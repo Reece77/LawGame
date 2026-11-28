@@ -65,6 +65,9 @@ class LedgerLineRow(Base):
     amount_cents: Mapped[int] = mapped_column(BigInteger)
     practice: Mapped[str | None] = mapped_column(String(40), nullable=True)
     office_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # PT-M19 (ADR PT-0021): the line's currency, and its value in US dollars when not dollars
+    currency: Mapped[str] = mapped_column(String(3), default="USD", server_default="USD")
+    reporting_cents: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
 
 
 class TurnSnapshotRow(Base):

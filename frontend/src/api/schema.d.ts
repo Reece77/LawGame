@@ -3118,6 +3118,14 @@ export interface components {
             has_office: boolean;
             /** Is Home */
             is_home: boolean;
+            /** Currency */
+            currency: string;
+            /** Market */
+            market: string;
+            /** Presence */
+            presence: string[];
+            /** Fx Index Pct */
+            fx_index_pct: number;
         };
         /** CityRivalOut */
         CityRivalOut: {
@@ -3704,6 +3712,7 @@ export interface components {
             wip_ageing: components["schemas"]["AgeBucketOut"][];
             /** Receivables Ageing */
             receivables_ageing: components["schemas"]["AgeBucketOut"][];
+            fx?: components["schemas"]["FxOut"] | null;
         };
         /**
          * FirmPoliciesOut
@@ -3849,6 +3858,34 @@ export interface components {
             played: components["schemas"]["PlayedOut"][];
             /** Opinions */
             opinions: components["schemas"]["OpinionOut"][];
+        };
+        /**
+         * FxOut
+         * @description PT-M19 (ADR PT-0021 7): the FX line. Offices abroad keep books in their own currency;
+         *     the firm consolidates to US dollars each month.
+         */
+        FxOut: {
+            /** Reserve Cents */
+            reserve_cents: number;
+            /** Net Assets Cents */
+            net_assets_cents: number;
+            /** Abroad Profit 12M Cents */
+            abroad_profit_12m_cents: number;
+            /** Abroad Share Bp */
+            abroad_share_bp: number;
+            /** Rates */
+            rates: components["schemas"]["FxRateOut"][];
+        };
+        /** FxRateOut */
+        FxRateOut: {
+            /** Currency */
+            currency: string;
+            /** Rate */
+            rate: number;
+            /** Year Before */
+            year_before: number;
+            /** Change Pct */
+            change_pct: number;
         };
         /** GameOut */
         GameOut: {
@@ -4330,6 +4367,24 @@ export interface components {
             family: number;
             /** Bar */
             bar: number;
+        };
+        /**
+         * LocalOut
+         * @description PT-M19: an office abroad's figures in its own currency (minor units).
+         */
+        LocalOut: {
+            /** Currency */
+            currency: string;
+            /** Rate */
+            rate: number;
+            /** Rent */
+            rent: number | null;
+            /** Lease Liability */
+            lease_liability: number | null;
+            /** Month Profit */
+            month_profit: number;
+            /** Year Profit */
+            year_profit: number;
         };
         /** MalpracticeClaimOut */
         MalpracticeClaimOut: {
@@ -5151,6 +5206,11 @@ export interface components {
             /** Clients */
             clients: number;
             pnl: components["schemas"]["ptk__api__offices__PnlOut"];
+            /** Currency */
+            currency: string;
+            /** Presence */
+            presence: string;
+            local: components["schemas"]["LocalOut"] | null;
         };
         /** OfficesOut */
         OfficesOut: {
@@ -5209,6 +5269,8 @@ export interface components {
              * @default 0
              */
             associates?: number;
+            /** Presence */
+            presence?: ("representative_office" | "association" | "joint_venture" | "licensed_firm" | "full_practice") | null;
         };
         /** OpenSearchIn */
         OpenSearchIn: {
@@ -5412,6 +5474,13 @@ export interface components {
             promised_points: number;
             /** Lobbied */
             lobbied: boolean;
+            /**
+             * Pay Currency
+             * @default USD
+             */
+            pay_currency?: string;
+            /** Drawn Ytd Local */
+            drawn_ytd_local?: number | null;
         };
         /** PartnershipOut */
         PartnershipOut: {
@@ -6550,6 +6619,14 @@ export interface components {
             foreign_lawyers: string | null;
             /** Ownership */
             ownership: string;
+            /** Market */
+            market: string;
+            /** Currency */
+            currency: string;
+            /** Presence */
+            presence: string[];
+            /** Tax Pct */
+            tax_pct: number;
         };
         /** RunByOut */
         RunByOut: {

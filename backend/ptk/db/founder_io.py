@@ -16,6 +16,7 @@ from dataclasses import asdict, replace
 from functools import cache
 from typing import Any
 
+from simcore.kernel.money import Cents
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -120,7 +121,7 @@ def personal_entries(
     )
 
 
-def personal_balances(session: Session) -> dict[tuple[int, str], int]:
+def personal_balances(session: Session) -> dict[tuple[int, str], Cents]:
     """(person id, account) -> balance, summed from the entries (the book's own check)."""
     rows = session.execute(
         select(

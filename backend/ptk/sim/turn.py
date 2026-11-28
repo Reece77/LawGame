@@ -14,7 +14,6 @@ from dataclasses import dataclass, field
 from typing import Final, cast
 
 from simcore.kernel.fastcopy import replace
-from simcore.kernel.money import Cents
 from simcore.people.models import WorkMonth
 from simcore.turn import Phase as CorePhase
 from simcore.turn import PhaseRegistry
@@ -40,8 +39,10 @@ from ptk.sim.firmorg.seat_phase import phase_twelve, phase_two
 from ptk.sim.founder import phase as founder_life
 from ptk.sim.founder.models import PersonalEntry
 from ptk.sim.geo import phase as geo
+from ptk.sim.geo.consolidation import fx_month, local_tax_entries
+from ptk.sim.geo.local import localise
 from ptk.sim.interfaces import DelegateHiringHook, delegate_hiring
-from ptk.sim.ledger import CASH, AccountCode, LedgerBalances, LedgerEntry, apply_entries
+from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, apply_entries, reported
 from ptk.sim.log import LogItem
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters import phase as matters
@@ -83,7 +84,7 @@ class TurnContext:
     balance: Balance
     data: GameData
     opening_balances: LedgerBalances
-    balances: Mapping[tuple[int, AccountCode], Cents]  # running: opening + entries so far
+    balances: LedgerBalances  # running: opening + entries so far
     entries: tuple[LedgerEntry, ...] = ()
     log_items: tuple[LogItem, ...] = ()
     snapshot: TurnSnapshot | None = None
@@ -112,6 +113,8 @@ class TurnContext:
         return self.state.turn
 
     def post(self, *entries: LedgerEntry) -> TurnContext:
+        # PT-M19 (ADR PT-0021): an office abroad's income and expenses in its own currency
+        entries = localise(self.state, self.data, entries)
         return replace(
             self, entries=self.entries + entries, balances=apply_entries(self.balances, entries)
         )
@@ -279,7 +282,7 @@ def snapshot_and_month_end_report(ctx: TurnContext) -> TurnContext:
     """11. KPIs per firm."""
     firms = tuple(
         partnership.with_kpis(
-            firm_snapshot(ctx.state.billing, f.id, ctx.turn, ctx.balances.get((f.id, CASH), 0)),
+            firm_snapshot(ctx.state.billing, f.id, ctx.turn, reported(ctx.balances, f.id, CASH)),
             ctx.state,
             ctx.balances,
         )
@@ -298,7 +301,7 @@ def event_director_requests(ctx: TurnContext) -> TurnContext:
     state = hiring.summer_month(state, ctx.balance, ctx.data)
     state, _expired = event_modifiers.expire(state)
     state = colleagues.colleagues_month(state, ctx.balance.colleagues)
-    cash = ctx.balances.get((state.player.id, CASH), 0)
+    cash = reported(ctx.balances, state.player.id, CASH)
     state, requests = director.direct(
         state, ctx.start or ctx.state, ctx.rng, ctx.balance, ctx.data, cash
     )
@@ -437,6 +440,10 @@ def _resolve(
     )
     for _name, phase in PHASES:
         ctx = phase(ctx)
+    # PT-M19: offices' local tax on the month's profit (ADR PT-0022 5), then the month's
+    # translation history after every posting (ADR PT-0021 7)
+    ctx = ctx.post(*local_tax_entries(ctx.state, ctx.entries, data))
+    ctx = replace(ctx, state=fx_month(ctx.state, ctx.balances, data))
     if ctx.snapshot is None:
         raise RuntimeError("snapshot phase did not run")
     # The founding partner's energy resets after phase 12 for the new month (ADR-0014).

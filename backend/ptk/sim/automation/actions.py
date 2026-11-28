@@ -39,7 +39,7 @@ from ptk.sim.errors import (
 )
 from ptk.sim.firmorg.seat_models import SeatAuthority
 from ptk.sim.firmorg.seats import managing_partner, with_authority
-from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry
+from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, reported
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
@@ -330,7 +330,7 @@ def apply_automation_action(
 ) -> AutoOutcome:
     match action:
         case GiveArea():
-            cash = ledger_balances.get((state.player.id, CASH), 0)
+            cash = reported(ledger_balances, state.player.id, CASH)
             return give_area(state, action, b, data, cash)
         case TakeOverArea():
             return take_over(state, action, b)

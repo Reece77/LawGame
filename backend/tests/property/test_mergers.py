@@ -29,6 +29,7 @@ from ptk.sim.ledger import (
     RIGHT_OF_USE,
     WIP,
     apply_entries,
+    reported,
 )
 from ptk.sim.matters.conflicts import conflict_index
 from ptk.sim.mergers import closing
@@ -77,7 +78,7 @@ def test_closing_combines_the_books_exactly(
     firm = targets(state, data, balance)[pick]
     state, deal = forced(state, firm, Terms(our_share_bp=share, rates=rates), data, balance)  # type: ignore[arg-type]
     rng = RngFactory(seed)
-    before = {a: balances.get((1, a), 0) for a in SHEET_ACCOUNTS}
+    before = {a: reported(balances, 1, a) for a in SHEET_ACCOUNTS}
     s = sheet(firm, rng, data, balance)
     assert s.assets == s.claims  # the other firm's sheet balances by construction
     ours_before = {r.client_id for r in state.market.relationships if r.firm_id == 1}
@@ -103,18 +104,18 @@ def test_closing_combines_the_books_exactly(
         PARTNERS_CAPITAL: before[PARTNERS_CAPITAL] - s.capital,
     }
     for account, value in expected.items():
-        assert after.get((1, account), 0) == value, account
+        assert reported(after, 1, account) == value, account
     # every sub-ledger is its account
-    assert after.get((1, WIP), 0) == wip_cents(after_state.billing, 1)
-    assert after.get((1, RECEIVABLES), 0) == receivables_cents(after_state.billing, 1)
+    assert reported(after, 1, WIP) == wip_cents(after_state.billing, 1)
+    assert reported(after, 1, RECEIVABLES) == receivables_cents(after_state.billing, 1)
     fp = after_state.partnership.of(1)
     assert fp is not None
     capital = sum(p.capital_cents for p in fp.partners) + sum(
         r.remaining_capital_cents for r in fp.capital_returns
     )
-    assert -after[(1, PARTNERS_CAPITAL)] == capital
+    assert -after[(1, PARTNERS_CAPITAL, "USD")] == capital
     owed = sum(a.remaining_cents for a in after_state.founder_life.annuities)
-    assert -after.get((1, ANNUITIES), 0) == owed
+    assert -reported(after, 1, ANNUITIES) == owed
     # the client book is combined exactly: one relationship per client, ours and the kept book
     rels = [r.client_id for r in after_state.market.relationships if r.firm_id == 1]
     assert len(rels) == len(set(rels))

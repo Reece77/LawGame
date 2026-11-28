@@ -22,12 +22,13 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.balance.seeds import SEEDS as BALANCE_SEEDS
 from ptk.balance.seeds import at_least
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, apply_entries
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, apply_entries
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
@@ -172,7 +173,7 @@ def _year_turns(
     while state.turn < start:
         state = rivals_month(state, rng, data, balance)
     # a firm this size holds working capital (the helper builds its people, not its books)
-    balances: dict[tuple[int, str], int] = {
+    balances: dict[BalanceKey, Cents] = {
         (1, CASH): T12_CAPITAL,
         (1, PARTNERS_CAPITAL): -T12_CAPITAL,
     }

@@ -7,7 +7,7 @@ from dataclasses import replace
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import apply_entries
+from ptk.sim.ledger import BalanceKey, apply_entries
 from ptk.sim.mergers.models import Deal, Terms, with_deal
 from ptk.sim.mergers.profile import rival_side
 from ptk.sim.mergers.talks import open_deal, put_mergers
@@ -18,7 +18,7 @@ from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 
-Balances = dict[tuple[int, str], int]
+Balances = dict[BalanceKey, int]
 
 
 def played(

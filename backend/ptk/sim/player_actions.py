@@ -20,7 +20,7 @@ generator (stream `delegate`) through `ptk.sim.interfaces`.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Final
 
 import numpy as np
@@ -45,7 +45,8 @@ from ptk.sim.firmorg.practices import ENTER_ACTION_TYPES, EnterPractice, enter_p
 from ptk.sim.firmorg.seats import SEAT_ACTION_TYPES, SeatAction, apply_seat_action
 from ptk.sim.founder.actions import FOUNDER_ACTION_TYPES, FounderAction, apply_founder_action
 from ptk.sim.geo.actions import GEO_ACTION_TYPES, GeoAction, apply_geo_action
-from ptk.sim.ledger import CASH, LedgerBalances
+from ptk.sim.geo.local import localise
+from ptk.sim.ledger import CASH, LedgerBalances, reported
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters.actions import MATTER_ACTION_TYPES, MatterAction, apply_matter_action
 from ptk.sim.mergers.actions import MERGER_ACTION_TYPES, MergerAction, apply_merger_action
@@ -145,7 +146,7 @@ def _seat(c: _Ctx, action: Any) -> Outcome:  # PT-M8
 
 
 def _risk(c: _Ctx, action: Any) -> Outcome:  # PT-M15: claims, cases, the policy
-    cash = c.ledger_balances.get((c.state.player.id, CASH), 0)
+    cash = reported(c.ledger_balances, c.state.player.id, CASH)
     return apply_risk_action(c.state, action, c.balance, c.data, cash)
 
 
@@ -209,7 +210,11 @@ def apply_action(
     data = world_data(data, balance, state.save_meta.master_seed)  # PT-M10: the save's world
     draws = lambda: rng.stream(state.turn, "actions", seq)  # noqa: E731
     ctx = _Ctx(state, seq, rng, balance, data, ledger_balances, draws)
-    return REGISTRY.handler(action)(ctx, action)
+    out = REGISTRY.handler(action)(ctx, action)
+    if not out.entries:
+        return out
+    # PT-M19 (ADR PT-0021): an office abroad's income and expenses in its own currency
+    return replace(out, entries=localise(out.state, data, out.entries))
 
 
 def action_from_payload(payload: dict[str, Any]) -> Action:

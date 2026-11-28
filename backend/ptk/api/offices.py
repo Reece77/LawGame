@@ -20,6 +20,7 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
+from simcore.kernel.money import Cents
 from sqlalchemy import func, select
 
 from ptk import loader
@@ -39,6 +40,7 @@ from ptk.sim.geo.actions import (
 from ptk.sim.geo.cities import person_office_id, rival_region
 from ptk.sim.geo.models import HOME_OFFICE_ID
 from ptk.sim.geo.offices import office_lawyers
+from ptk.sim.ledger import REPORTING, BalanceKey, reported
 from ptk.sim.state import GameState
 
 WINDOW = 12  # tunable-exempt: the trailing months of the office P&L
@@ -62,6 +64,11 @@ class CityOut(BaseModel):
     rivals: list[CityRivalOut]  # the region's largest firms present there (a team to lift)
     has_office: bool
     is_home: bool
+    # PT-M19 (ADR PT-0021, PT-0022): the city's jurisdiction on the frame
+    currency: str  # its offices' functional currency
+    market: str  # the jurisdiction's label (United States, England and Wales)
+    presence: list[str]  # the presence types a foreign firm may take now, by reach
+    fx_index_pct: int  # local prices' dollar value now as % of 2005's (100 in dollars)
 
 
 class PnlOut(BaseModel):
@@ -71,6 +78,17 @@ class PnlOut(BaseModel):
     year_fees_cents: int  # the trailing twelve months
     year_costs_cents: int
     year_profit_cents: int
+
+
+class LocalOut(BaseModel):
+    """PT-M19: an office abroad's figures in its own currency (minor units)."""
+
+    currency: str
+    rate: float  # US dollars per unit, this month's average
+    rent: int | None  # a month, the lease's
+    lease_liability: int | None
+    month_profit: int
+    year_profit: int
 
 
 class OfficeOut(BaseModel):
@@ -87,7 +105,10 @@ class OfficeOut(BaseModel):
     lease_liability_cents: int | None
     managing_partner: str | None
     clients: int  # the firm's clients whose work is this office's
-    pnl: PnlOut
+    pnl: PnlOut  # US dollars, each line at the rate it was posted at
+    currency: str  # PT-M19: the office's functional currency
+    presence: str  # PT-M19: how the firm is there (ADR PT-0022)
+    local: LocalOut | None  # PT-M19: an office abroad's figures in its own currency
 
 
 class RulesOut(BaseModel):
@@ -102,6 +123,10 @@ class RulesOut(BaseModel):
     llp: bool
     foreign_lawyers: str | None
     ownership: str
+    market: str  # PT-M19: the jurisdiction this bar belongs to
+    currency: str
+    presence: list[str]  # the presence types open now
+    tax_pct: float  # firm-level tax on its offices' profit
 
 
 class ContractOut(BaseModel):
@@ -160,6 +185,17 @@ class OpenOfficeIn(BaseModel):
     rival_key: str | None = None
     partners: int = 1
     associates: int = 0
+    # PT-M19: the presence type (ADR PT-0022); None: the widest the jurisdiction allows
+    presence: (
+        Literal[
+            "representative_office",
+            "association",
+            "joint_venture",
+            "licensed_firm",
+            "full_practice",
+        ]
+        | None
+    ) = None
 
 
 class ContractsIn(BaseModel):
@@ -183,9 +219,11 @@ def _name(state: GameState, pid: int) -> str:
 
 
 def _pnl(
-    path: Path, firm_id: int, turn: int, data: GameData
+    path: Path, firm_id: int, turn: int, data: GameData, local: bool = False
 ) -> dict[int, tuple[int, int, int, int]]:
-    """office id -> (month fees, month costs, year fees, year costs), from the saved ledger."""
+    """office id -> (month fees, month costs, year fees, year costs), from the saved ledger:
+    in US dollars at the rates the lines were posted at, or (`local`) the lines' own amounts
+    in a currency other than dollars (PT-M19)."""
     types = {a.code: a.type for a in data.accounts}
     pnl_accounts = [k for k, t in types.items() if t in ("income", "expense")]
     out: dict[int, list[int]] = {}
@@ -195,7 +233,11 @@ def _pnl(
                 LedgerEntryRow.turn,
                 LedgerLineRow.office_id,
                 LedgerLineRow.account,
-                func.sum(LedgerLineRow.amount_cents),
+                func.sum(
+                    LedgerLineRow.amount_cents
+                    if local
+                    else func.coalesce(LedgerLineRow.reporting_cents, LedgerLineRow.amount_cents)
+                ),
             )
             .join(LedgerEntryRow, LedgerLineRow.entry_id == LedgerEntryRow.id)
             .where(
@@ -203,6 +245,7 @@ def _pnl(
                 LedgerEntryRow.turn >= turn - WINDOW,
                 LedgerEntryRow.turn < turn,
                 LedgerLineRow.account.in_(pnl_accounts),
+                *((LedgerLineRow.currency != REPORTING,) if local else ()),
             )
             .group_by(LedgerEntryRow.turn, LedgerLineRow.office_id, LedgerLineRow.account)
         )
@@ -239,13 +282,17 @@ def _ownership(rules: Any, ym: tuple[int, int]) -> str:
 def offices_out(
     state: GameState,
     path: Path,
-    balances: dict[tuple[int, str], int],
+    balances: dict[BalanceKey, Cents],
     data: GameData,
     balance: Balance,
 ) -> OfficesOut:
     from simcore.kernel.calendar import turn_to_ym
 
     from ptk.sim.firmorg.seats import holder_of
+    from ptk.sim.geo import jurisdictions as gj
+    from ptk.sim.geo.jurisdictions import city_currency, office_currency
+    from ptk.sim.geo.local import city_rate_index
+    from ptk.sim.geo.offices import lease_money
 
     firm = state.player
     fid = firm.id
@@ -282,9 +329,17 @@ def offices_out(
                 rivals=[CityRivalOut(key=f.key, name=f.short) for f in present[:8]],
                 has_office=c.key in open_cities,
                 is_home=c.key == firm.home_city,
+                currency=city_currency(data, c.key),
+                market=gj.of_city(data, c.key).label if data.world.jurisdictions else c.region,
+                presence=list(gj.of_city(data, c.key).presence_open(ym))
+                if data.world.jurisdictions
+                else ["full_practice"],
+                fx_index_pct=round(city_rate_index(data, c.key, ym) * 100),
             )
         )
     pnl = _pnl(path, fid, state.turn, data)
+    local_pnl = _pnl(path, fid, state.turn, data, local=True)
+    last_ym = turn_to_ym(max(0, state.turn - 1), state.save_meta.start_ym)
     staff = [state.person(pid) for pid in state.staff_ids(fid)]
     city_label = {c.key: c.label for c in data.geo.cities}
 
@@ -310,9 +365,24 @@ def offices_out(
         mf, mc, yf, yc = pnl.get(oid, (0, 0, 0, 0))
         left = None
         liability = None
+        local_out = None
+        code = office_currency(data, o)
         if o is not None:
             left = max(0, o.term_months - o.lease_month(state.turn))
             liability = left * o.rent_cents
+            if code != REPORTING:
+                money = lease_money(state, data, o)
+                lmf, lmc, lyf, lyc = local_pnl.get(oid, (0, 0, 0, 0))
+                local_out = LocalOut(
+                    currency=code,
+                    rate=float(data.fx.average(code, last_ym)),
+                    rent=money.rent,
+                    lease_liability=left * money.rent,
+                    month_profit=lmf - lmc,
+                    year_profit=lyf - lyc,
+                )
+                # the dollar figures: the lease's rent at this month's rate
+                liability = money.dollars(left * money.rent)
         return OfficeOut(
             id=oid,
             city=city,
@@ -324,7 +394,15 @@ def offices_out(
             seats=o.seats if o is not None else None,
             lawyers=office_lawyers(state, fid, oid, data),
             staff=len(people),
-            rent_cents=o.rent_cents if o is not None else None,
+            rent_cents=(
+                (
+                    o.rent_cents
+                    if code == REPORTING
+                    else lease_money(state, data, o).dollars(lease_money(state, data, o).rent)
+                )
+                if o is not None
+                else None
+            ),
             lease_months_left=left,
             lease_liability_cents=liability,
             managing_partner=_name(state, mp) if mp is not None else None,
@@ -337,6 +415,9 @@ def offices_out(
                 year_costs_cents=yc,
                 year_profit_cents=yf - yc,
             ),
+            currency=code,
+            presence=o.presence if o is not None else "home",
+            local=local_out,
         )
 
     offices = [office_row(HOME_OFFICE_ID), *(office_row(o.id) for o in state.geo.firm_offices(fid))]
@@ -350,6 +431,7 @@ def offices_out(
             continue
         seen.add(rules.key)
         ins = rules.insurance
+        market = data.world.of_bar(rules.key)
         juris.append(
             RulesOut(
                 jurisdiction=rules.key,
@@ -361,6 +443,10 @@ def offices_out(
                 llp=rules.llp,
                 foreign_lawyers=rules.foreign_lawyers or None,
                 ownership=_ownership(rules, ym),
+                market=market.label if market is not None else rules.label,
+                currency=market.currency if market is not None else REPORTING,
+                presence=list(market.presence_open(ym)) if market is not None else [],
+                tax_pct=(gj.provider(market).tax_bp(market, ym) / 100) if market else 0.0,
             )
         )
     start = state.save_meta.start_ym
@@ -418,7 +504,7 @@ def offices_out(
         seat_sizes=list(balance.geo.seat_sizes),
         lease_months=balance.geo.lease_months,
         fit_out_per_seat_cents=balance.geo.fit_out_per_seat_cents,
-        lease_liabilities_cents=-balances.get((fid, "2500_leases"), 0),
+        lease_liabilities_cents=-reported(balances, fid, "2500_leases"),
     )
 
 
@@ -464,6 +550,7 @@ def make_offices_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                     rival_key=body.rival_key,
                     partners=body.partners,
                     associates=body.associates,
+                    presence=body.presence,
                 ),
             )
         )

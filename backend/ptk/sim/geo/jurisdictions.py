@@ -137,7 +137,11 @@ class RulesProvider(Protocol):
         ...
 
     def practice_open(
-        self, practice: str, presence: PresenceType, jurisdiction: JurisdictionDef, ym: tuple[int, int]
+        self,
+        practice: str,
+        presence: PresenceType,
+        jurisdiction: JurisdictionDef,
+        ym: tuple[int, int],
     ) -> bool: ...
 
     def local_law_allowed(
@@ -167,7 +171,11 @@ class DataRules:
         return None
 
     def practice_open(
-        self, practice: str, presence: PresenceType, jurisdiction: JurisdictionDef, ym: tuple[int, int]
+        self,
+        practice: str,
+        presence: PresenceType,
+        jurisdiction: JurisdictionDef,
+        ym: tuple[int, int],
     ) -> bool:
         rule = jurisdiction.presence_rule(presence, ym)
         return rule is not None and (not rule.practices or practice in rule.practices)
@@ -198,13 +206,16 @@ def provider(jurisdiction: JurisdictionDef) -> RulesProvider:
 def of_city(data: GameData, city: str) -> JurisdictionDef:
     """The jurisdiction a city is in (its bar jurisdiction's)."""
     bar = data.geo.city(city).jurisdiction
-    found = data.jurisdictions.of_bar(bar)
+    found = data.world.of_bar(bar)
     if found is None:
         raise KeyError(f"city {city}: bar {bar} is in no jurisdiction")
     return found
 
 
 def city_currency(data: GameData, city: str) -> str:
+    """A city's currency (the reporting currency where no jurisdictions are loaded)."""
+    if not data.world.jurisdictions:
+        return data.fx.reporting
     return of_city(data, city).currency
 
 
@@ -217,4 +228,6 @@ def office_currency(data: GameData, office: Office | None) -> str:
 
 def is_england_and_wales(data: GameData, city: str) -> bool:
     """London's rules on the frame (ADR PT-0022 6): the UK path reads the jurisdiction."""
+    if not data.world.jurisdictions:  # data without jurisdictions.yaml: PT-M11's test
+        return data.geo.city(city).region == "uk"
     return of_city(data, city).scale == "london"

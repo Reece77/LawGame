@@ -13621,6 +13621,25 @@
           "is_home": {
             "type": "boolean",
             "title": "Is Home"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "market": {
+            "type": "string",
+            "title": "Market"
+          },
+          "presence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Presence"
+          },
+          "fx_index_pct": {
+            "type": "integer",
+            "title": "Fx Index Pct"
           }
         },
         "type": "object",
@@ -13636,7 +13655,11 @@
           "rent_per_seat_cents",
           "rivals",
           "has_office",
-          "is_home"
+          "is_home",
+          "currency",
+          "market",
+          "presence",
+          "fx_index_pct"
         ],
         "title": "CityOut"
       },
@@ -15266,6 +15289,16 @@
             },
             "type": "array",
             "title": "Receivables Ageing"
+          },
+          "fx": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FxOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -15718,6 +15751,71 @@
           "opinions"
         ],
         "title": "FounderOut"
+      },
+      "FxOut": {
+        "properties": {
+          "reserve_cents": {
+            "type": "integer",
+            "title": "Reserve Cents"
+          },
+          "net_assets_cents": {
+            "type": "integer",
+            "title": "Net Assets Cents"
+          },
+          "abroad_profit_12m_cents": {
+            "type": "integer",
+            "title": "Abroad Profit 12M Cents"
+          },
+          "abroad_share_bp": {
+            "type": "integer",
+            "title": "Abroad Share Bp"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/FxRateOut"
+            },
+            "type": "array",
+            "title": "Rates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reserve_cents",
+          "net_assets_cents",
+          "abroad_profit_12m_cents",
+          "abroad_share_bp",
+          "rates"
+        ],
+        "title": "FxOut",
+        "description": "PT-M19 (ADR PT-0021 7): the FX line. Offices abroad keep books in their own currency;\nthe firm consolidates to US dollars each month."
+      },
+      "FxRateOut": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "year_before": {
+            "type": "number",
+            "title": "Year Before"
+          },
+          "change_pct": {
+            "type": "number",
+            "title": "Change Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "rate",
+          "year_before",
+          "change_pct"
+        ],
+        "title": "FxRateOut"
       },
       "GameOut": {
         "properties": {
@@ -17095,6 +17193,59 @@
           "bar"
         ],
         "title": "LegacyOut"
+      },
+      "LocalOut": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "rent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent"
+          },
+          "lease_liability": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Liability"
+          },
+          "month_profit": {
+            "type": "integer",
+            "title": "Month Profit"
+          },
+          "year_profit": {
+            "type": "integer",
+            "title": "Year Profit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "rate",
+          "rent",
+          "lease_liability",
+          "month_profit",
+          "year_profit"
+        ],
+        "title": "LocalOut",
+        "description": "PT-M19: an office abroad's figures in its own currency (minor units)."
       },
       "MalpracticeClaimOut": {
         "properties": {
@@ -19473,6 +19624,24 @@
           },
           "pnl": {
             "$ref": "#/components/schemas/ptk__api__offices__PnlOut"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "presence": {
+            "type": "string",
+            "title": "Presence"
+          },
+          "local": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocalOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -19490,7 +19659,10 @@
           "lease_liability_cents",
           "managing_partner",
           "clients",
-          "pnl"
+          "pnl",
+          "currency",
+          "presence",
+          "local"
         ],
         "title": "OfficeOut"
       },
@@ -19655,6 +19827,24 @@
             "type": "integer",
             "title": "Associates",
             "default": 0
+          },
+          "presence": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "representative_office",
+                  "association",
+                  "joint_venture",
+                  "licensed_firm",
+                  "full_practice"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presence"
           }
         },
         "type": "object",
@@ -20277,6 +20467,22 @@
           "lobbied": {
             "type": "boolean",
             "title": "Lobbied"
+          },
+          "pay_currency": {
+            "type": "string",
+            "title": "Pay Currency",
+            "default": "USD"
+          },
+          "drawn_ytd_local": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drawn Ytd Local"
           }
         },
         "type": "object",
@@ -23763,6 +23969,25 @@
           "ownership": {
             "type": "string",
             "title": "Ownership"
+          },
+          "market": {
+            "type": "string",
+            "title": "Market"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "presence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Presence"
+          },
+          "tax_pct": {
+            "type": "number",
+            "title": "Tax Pct"
           }
         },
         "type": "object",
@@ -23775,7 +24000,11 @@
           "client_money",
           "llp",
           "foreign_lawyers",
-          "ownership"
+          "ownership",
+          "market",
+          "currency",
+          "presence",
+          "tax_pct"
         ],
         "title": "RulesOut"
       },

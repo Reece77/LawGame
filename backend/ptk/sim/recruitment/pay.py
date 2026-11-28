@@ -15,6 +15,7 @@ from simcore.kernel.calendar import YearMonth
 from simcore.kernel.money import Cents, pct_of, round_half_even
 
 from ptk.sim.data_models import SCALE_LEVELS, Balance, GameData
+from ptk.sim.geo.jurisdictions import is_england_and_wales
 
 EQUITY_PARTNER: Final = "equity_partner"
 SENIOR_CLASS_INDEX: Final = 7  # tunable-exempt: senior associates are paid as class 8
@@ -64,7 +65,7 @@ def london_pay_cents(data: GameData, level: str, ym: YearMonth, city: str) -> Ce
     of the New York scale (bar_rules.yaml london_scale); None elsewhere or for other levels."""
     if not data.geo.london_scale or not data.geo.has_city(city):
         return None
-    if data.geo.city(city).region != "uk":
+    if not is_england_and_wales(data, city):  # PT-M19: the jurisdiction's London scale
         return None
     row = data.geo.london_row(ym)
     if row is None:

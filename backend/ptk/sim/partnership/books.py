@@ -38,9 +38,10 @@ from ptk.sim.ledger import (
     UNDISTRIBUTED_PROFIT,
     WIP,
     WIP_PROVISION,
-    AccountCode,
+    LedgerBalances,
     LedgerEntry,
     apply_entries,
+    reported,
 )
 from ptk.sim.log import LinkKind, LogItem, inbox_item
 from ptk.sim.partnership import formulas as fx
@@ -77,7 +78,7 @@ class MoneyMonth:
 class _Books:
     """Posts entries and keeps the running balances in step (cash decisions read them)."""
 
-    def __init__(self, state: GameState, balances: Mapping[tuple[int, AccountCode], int]):
+    def __init__(self, state: GameState, balances: LedgerBalances):
         self.state = state
         self.balances = dict(balances)
         self.entries: list[LedgerEntry] = []
@@ -103,12 +104,12 @@ class _Books:
         return cash(self.balances, firm_id)
 
     def bal(self, firm_id: int, account: str) -> int:
-        return self.balances.get((firm_id, account), 0)
+        return reported(self.balances, firm_id, account)
 
 
-def drawn_cents(balances: Mapping[tuple[int, AccountCode], int], firm_id: int) -> int:
+def drawn_cents(balances: LedgerBalances, firm_id: int) -> int:
     """The revolver's drawn balance (a credit on 2300)."""
-    return -balances.get((firm_id, REVOLVER), 0)
+    return -reported(balances, firm_id, REVOLVER)
 
 
 def headroom_cents(
@@ -137,11 +138,11 @@ def monthly_draw_cents(p: Partner, fp: FirmPartnership, turn: int) -> int:
     return round_half_even(pct_of(p.budget_cents, fp.agreement.draw_share_bp), fx.MONTHS_PER_YEAR)
 
 
-def working_capital_cents(balances: Mapping[tuple[int, AccountCode], int], firm_id: int) -> int:
+def working_capital_cents(balances: LedgerBalances, firm_id: int) -> int:
     """What profit is tied up in: WIP and receivables net of their provisions, less money
     received in advance (ADR PT-0003 3: the cash view leaves out their change)."""
     return sum(
-        balances.get((firm_id, a), 0)
+        reported(balances, firm_id, a)
         for a in (WIP, WIP_PROVISION, RECEIVABLES, BAD_DEBT_PROVISION, DEFERRED_FEES)
     )
 
@@ -167,7 +168,7 @@ def capital_required_cents(target_comp_cents: int, agreement: Agreement) -> int:
 
 def financing_month(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], int],
+    balances: LedgerBalances,
     receivables: Mapping[int, int],
     wip: Mapping[int, int],
     balance: Balance,

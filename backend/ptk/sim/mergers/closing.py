@@ -18,10 +18,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.ledger import LedgerLine as CoreLine
 from simcore.kernel.money import BP_DENOMINATOR
 from simcore.people.models import Employment, Person
 
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo.local import with_head_office
+from ptk.sim.geo.offices import LeaseMoney, lease_money
 from ptk.sim.ledger import (
     ANNUITIES,
     CASH,
@@ -29,6 +32,7 @@ from ptk.sim.ledger import (
     PARTNERS_CAPITAL,
     RECEIVABLES,
     RENT,
+    REPORTING,
     REVOLVER,
     RIGHT_OF_USE,
     WIP,
@@ -51,8 +55,12 @@ ASSOCIATE_LEVELS = tuple(f"associate_{n}" for n in range(1, 9))  # tunable-exemp
 EQUITY, INCOME, COUNSEL = "equity_partner", "income_partner", "counsel"
 
 
-def merger_office_lines(sheet_: Sheet, office_id: int | None) -> tuple[LedgerLine, ...]:
-    """The closing entry's lines (ADR PT-0016 2): the sheet less the eliminated lease."""
+def merger_office_lines(
+    sheet_: Sheet, office_id: int | None, money: LeaseMoney | None = None, rent_cents: int = 0
+) -> tuple[CoreLine, ...]:
+    """The closing entry's lines (ADR PT-0016 2): the sheet less the eliminated lease.
+    PT-M19: an office abroad takes its lease in its own currency (`money`; the sheet's lease is
+    `rent_cents` a month in 2005 dollars), balanced through the head office."""
     lines = [
         LedgerLine(CASH, sheet_.cash),
         LedgerLine(WIP, sheet_.wip),
@@ -61,12 +69,43 @@ def merger_office_lines(sheet_: Sheet, office_id: int | None) -> tuple[LedgerLin
         LedgerLine(REVOLVER, -sheet_.revolver),
         LedgerLine(PARTNERS_CAPITAL, -sheet_.capital),
     ]
-    if office_id is not None:
+    if office_id is not None and (money is None or money.currency == REPORTING):
         lines += [
             LedgerLine(RIGHT_OF_USE, sheet_.right_of_use, office_id=office_id),
             LedgerLine(LEASES, -sheet_.leases, office_id=office_id),
         ]
+    elif office_id is not None and money is not None:
+
+        def local(cents: int) -> int:
+            if rent_cents and cents % rent_cents == 0:
+                return money.rent * (cents // rent_cents)  # whole months: clears exactly
+            return round(cents * money.rent / rent_cents) if rent_cents else 0
+
+        for account, cents in ((RIGHT_OF_USE, sheet_.right_of_use), (LEASES, -sheet_.leases)):
+            amount = local(cents)
+            if amount:
+                lines.append(
+                    LedgerLine(
+                        account,
+                        amount,
+                        office_id=office_id,
+                        currency=money.currency,
+                        reporting=money.dollars(amount),
+                    )
+                )
+        return with_head_office(ln for ln in lines if ln.amount != 0)
     return tuple(ln for ln in lines if ln.amount != 0)
+
+
+def _office_lines(
+    state: GameState, sheet_: Sheet, office_id: int | None, data: GameData
+) -> tuple[CoreLine, ...]:
+    office = None if office_id is None else state.geo.office(office_id)
+    if office is None:
+        return merger_office_lines(sheet_, office_id)
+    return merger_office_lines(
+        sheet_, office_id, lease_money(state, data, office), office.rent_cents
+    )
 
 
 def _people(
@@ -528,7 +567,7 @@ def close_merger(
             turn=state.turn,
             firm_id=pid,
             memo=f"Merger: the books of {firm.name}",
-            lines=merger_office_lines(s, office_id),
+            lines=_office_lines(state, s, office_id, data),
         )
     ]
     if surrender > 0:

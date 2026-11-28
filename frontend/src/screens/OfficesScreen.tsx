@@ -29,6 +29,7 @@ import {
 } from '../lib/api';
 import { formatMoney, formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatLocalWhole } from '../lib/currency';
 
 // Offices (spec 8.8, 11.1, 5.7; PT-M11): the firm's offices with their leases, headcount,
 // managing partner, local clients and P&L; the cities it may open in; each office's bar rules;
@@ -40,6 +41,11 @@ const officeHelper = createColumnHelper<GameTableFeatures, OfficeRow>();
 const officeColumns = officeHelper.columns([
   officeHelper.accessor('label', { header: 'Office', sortFn: 'alphanumeric' }),
   officeHelper.accessor('how', { header: 'Opened by', cell: (c) => humanize(c.getValue()) }),
+  officeHelper.accessor('presence', {
+    header: 'Presence',
+    cell: (c) => (c.getValue() === 'home' ? 'home' : humanize(c.getValue())),
+  }),
+  officeHelper.accessor('currency', { header: 'Currency' }),
   officeHelper.accessor('opened', { header: 'Since' }),
   officeHelper.accessor('lawyers', {
     header: 'Lawyers',
@@ -71,9 +77,20 @@ const officeColumns = officeHelper.columns([
   }),
   officeHelper.accessor((r) => r.pnl.year_profit_cents, {
     id: 'profit',
-    header: 'Profit (12 mo)',
+    header: 'Profit (12 mo, $)',
     sortFn: 'basic',
     cell: (c) => num(formatMoneyShort(c.getValue())),
+  }),
+  // PT-M19: an office abroad's profit in its own currency beside the dollar figure
+  officeHelper.accessor((r) => r.local?.year_profit ?? null, {
+    id: 'local_profit',
+    header: 'Profit (12 mo, local)',
+    cell: ({ row }) =>
+      num(
+        row.original.local
+          ? formatLocalWhole(row.original.local.year_profit, row.original.local.currency)
+          : '—',
+      ),
   }),
   officeHelper.accessor((r) => r.pnl.month_profit_cents, {
     id: 'month',
@@ -104,7 +121,17 @@ const cityColumns = cityHelper.columns([
       </span>
     ),
   }),
+  cityHelper.accessor('market', { header: 'Jurisdiction' }),
   cityHelper.accessor('jurisdiction_label', { header: 'Bar' }),
+  cityHelper.accessor('currency', { header: 'Currency' }),
+  cityHelper.accessor((r) => r.presence.map(humanize).join(', '), {
+    id: 'presence',
+    header: 'Presence open',
+  }),
+  cityHelper.accessor('fx_index_pct', {
+    header: 'Prices in $ vs 2005',
+    cell: (c) => num(`${c.getValue()}%`),
+  }),
   cityHelper.accessor('demand_pct', {
     header: 'Market',
     sortFn: 'basic',
@@ -438,8 +465,15 @@ function Rules({ o }: { o: Offices }) {
         <div className="tst-panel" key={r.jurisdiction} data-testid={`rules-${r.jurisdiction}`}>
           <h3 className="tst-ptitle">{r.label}</h3>
           <Stack gap={2}>
+            <Text size="sm">
+              {r.market} · books in {r.currency}
+            </Text>
             <Text size="sm">Regulator: {r.regulator}</Text>
             <Text size="sm">Ownership: {r.ownership}</Text>
+            <Text size="sm" data-testid={`presence-${r.jurisdiction}`}>
+              Foreign firms may open as: {r.presence.map(humanize).join(', ') || 'none'}
+            </Text>
+            <Text size="sm">Tax on offices&apos; profit: {r.tax_pct}%</Text>
             {r.insurance_min_cents !== null && (
               <Text size="sm">
                 Indemnity insurance compulsory: at least {formatMoneyShort(r.insurance_min_cents)} a

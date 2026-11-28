@@ -9,7 +9,7 @@ from simcore.kernel.money import Cents
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import LedgerEntry, apply_entries
+from ptk.sim.ledger import BalanceKey, LedgerEntry, apply_entries, reported
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
@@ -22,7 +22,7 @@ class Played:
 
     state: GameState
     seed: int
-    balances: dict[tuple[int, str], Cents] = field(default_factory=dict)
+    balances: dict[BalanceKey, Cents] = field(default_factory=dict)
     entries: list[LedgerEntry] = field(default_factory=list)
     book: list[ClientBookEntry] = field(default_factory=list)
     results: list[TurnResult] = field(default_factory=list)
@@ -44,7 +44,7 @@ class Played:
         return result
 
     def balance_of(self, account: str, firm_id: int = 1) -> Cents:
-        return self.balances.get((firm_id, account), 0)
+        return reported(self.balances, firm_id, account)
 
 
 def played(data: GameData, balance: Balance, lawyers: int, months: int, seed: int = 1) -> Played:

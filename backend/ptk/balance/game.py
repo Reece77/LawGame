@@ -20,6 +20,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.money import Cents
 from simcore_llm.offline import MockLLMAdapter
 from simcore_llm.settings import LLMSettings
 
@@ -28,7 +29,15 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SimError
 from ptk.sim.firmorg.actions import OrgAction, apply_org_action
-from ptk.sim.ledger import CASH, LedgerEntry, apply_entries
+from ptk.sim.ledger import (
+    CASH,
+    BalanceKey,
+    LedgerEntry,
+    apply_entries,
+    line_practice,
+    reported,
+    reporting_value,
+)
 from ptk.sim.log import LogItem
 from ptk.sim.macro_seed import world_data
 from ptk.sim.partnership.kpis import explain
@@ -86,7 +95,7 @@ class Game:
     data: GameData
     balance: Balance
     state: GameState
-    balances: dict[tuple[int, str], int]
+    balances: dict[BalanceKey, Cents]
     seq: int = 0
     months: list[Month] = field(default_factory=list)
     refused: Counter[str] = field(default_factory=Counter)  # action kind -> refusals
@@ -113,10 +122,10 @@ class Game:
 
     @property
     def cash(self) -> int:
-        return self.balances.get((PLAYER, CASH), 0)
+        return reported(self.balances, PLAYER, CASH)
 
     def bal(self, account: str) -> int:
-        return self.balances.get((PLAYER, account), 0)
+        return reported(self.balances, PLAYER, account)
 
     def energy(self) -> int:
         return self.state.person_state(self.founder_id).energy or 0
@@ -221,7 +230,7 @@ class Game:
                 continue
             for line in entry.lines:
                 if types.get(line.account) == "income":
-                    by_practice[line.practice or ""] -= line.amount
+                    by_practice[line_practice(line) or ""] -= reporting_value(line)
         self.months.append(
             Month(
                 turn=turn,

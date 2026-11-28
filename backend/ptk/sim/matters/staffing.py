@@ -586,6 +586,7 @@ def office_groups(
         return (lambda _cid: 1.0), (lambda _cid: 0), [(None, list(earners))]
     from ptk.sim.geo.cities import client_office_id, office_city, person_office_id
     from ptk.sim.geo.formulas import rate_factor
+    from ptk.sim.geo.local import city_rate_index, month_of
 
     rates: dict[int, float] = {}
     offices: dict[int, int] = {}
@@ -599,7 +600,11 @@ def office_groups(
         if cid not in rates:
             oid = office(cid)
             city = data.geo.city(office_city(state, firm_id, oid)) if oid else None
-            rates[cid] = rate_factor(city) if city is not None else 1.0
+            rates[cid] = (
+                rate_factor(city, city_rate_index(data, city.key, month_of(state)))
+                if city is not None
+                else 1.0
+            )
         return rates[cid]
 
     ids = [0, *(o.id for o in state.geo.firm_offices(firm_id))]

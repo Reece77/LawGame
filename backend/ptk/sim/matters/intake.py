@@ -355,6 +355,7 @@ def local_terms(
     from ptk.sim.firmorg.seats import effect as seat_effect
     from ptk.sim.geo.cities import office_in
     from ptk.sim.geo.formulas import rate_factor
+    from ptk.sim.geo.local import city_rate_index, month_of
     from ptk.sim.mergers.verein import member_city_counts
 
     zeros = tuple(0 for _ in data.practices)
@@ -376,7 +377,7 @@ def local_terms(
             cache[city] = (
                 state.geo.city_demand(city) or zeros,
                 reach,
-                rate_factor(cdef),
+                rate_factor(cdef, city_rate_index(data, city, month_of(state))),
                 cdef.region,
             )
         return cache[city]

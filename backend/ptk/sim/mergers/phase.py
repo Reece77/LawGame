@@ -12,13 +12,10 @@ verein passes through each hook unchanged (no draws).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
-from simcore.kernel.money import Cents
-
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.ledger import AccountCode, LedgerEntry
+from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.mergers import clearance, closing, diligence, exits, integration, talks, terms, verein
 from ptk.sim.mergers.actions import end_deal
@@ -153,9 +150,7 @@ def after_votes(state: GameState, rng: RngFactory, data: GameData, balance: Bala
     return Step(state, tuple(entries), tuple(logs))
 
 
-def phase_six(
-    state: GameState, balances: Mapping[tuple[int, AccountCode], Cents], balance: Balance
-) -> Step:
+def phase_six(state: GameState, balances: LedgerBalances, balance: Balance) -> Step:
     if not state.mergers.vereins:
         return Step(state)
     from ptk.sim.partnership.common import revenue_12m

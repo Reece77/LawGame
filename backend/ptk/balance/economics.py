@@ -22,6 +22,7 @@ from ptk.balance.report import SCENARIO, _loaded
 from ptk.balance.seats import fill_seats
 from ptk.balance.strategies import PLAYABLE
 from ptk.sim.billing.kpis import trailing
+from ptk.sim.ledger import reported_items
 from ptk.sim.partnership.kpis import explain
 
 YEAR: Final = 2015
@@ -173,7 +174,7 @@ def _held(game: Game) -> set[str]:
 
 def _expenses(game: Game, types: Mapping[str, str]) -> dict[str, int]:
     out: Counter[str] = Counter()
-    for (firm, account), amount in game.balances.items():
+    for (firm, account), amount in reported_items(game.balances, PLAYER).items():
         if firm == PLAYER and types.get(account) == "expense":
             out[_group(account)] += amount
     return dict(out)

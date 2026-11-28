@@ -22,6 +22,7 @@ import {
   type Partnership,
 } from '../lib/api';
 import { RevolverCard } from './PartnershipScreen';
+import { formatRate } from '../lib/currency';
 import { formatBpPercent, formatMoneyWhole } from '../core/lib/format';
 
 // The Finance screen (spec 16; PT-M3b): the revenue chain's KPIs, the P&L in its accrual and
@@ -150,6 +151,59 @@ function Statements({ f }: { f: Finance }) {
           </Table>
         ))}
       </SimpleGrid>
+    </Card>
+  );
+}
+
+// PT-M19 (ADR PT-0021 7): the FX line. Offices abroad keep their books in their own currency
+// and the firm consolidates to US dollars each month; a move in a rate shows here and in PEP.
+function FxLine({ f }: { f: Finance }) {
+  const fx = f.fx;
+  if (!fx) return null;
+  return (
+    <Card withBorder data-testid="fx-line">
+      <Title order={4} mb="xs">
+        Currencies
+      </Title>
+      <Table>
+        <Table.Tbody>
+          {fx.rates.map((r) => (
+            <Table.Tr key={r.currency} data-testid={`fx-rate-${r.currency}`}>
+              <Table.Td>{r.currency}</Table.Td>
+              <Table.Td className="tst-num" ta="right">
+                {formatRate(r.rate, r.currency)}
+              </Table.Td>
+              <Table.Td className="tst-num" ta="right" c={r.change_pct < 0 ? 'red' : 'teal'}>
+                {r.change_pct > 0 ? '+' : ''}
+                {r.change_pct.toFixed(1)}% on a year
+              </Table.Td>
+            </Table.Tr>
+          ))}
+          <Table.Tr>
+            <Table.Td>Offices abroad: profit, last 12 months</Table.Td>
+            <Table.Td className="tst-num" ta="right" data-testid="fx-abroad-profit">
+              {formatMoneyWhole(fx.abroad_profit_12m_cents)}
+            </Table.Td>
+            <Table.Td className="tst-num" ta="right">
+              {formatBpPercent(fx.abroad_share_bp)} of the firm&apos;s
+            </Table.Td>
+          </Table.Tr>
+          <Table.Tr>
+            <Table.Td>Net assets abroad (closing rate)</Table.Td>
+            <Table.Td className="tst-num" ta="right">
+              {formatMoneyWhole(fx.net_assets_cents)}
+            </Table.Td>
+            <Table.Td />
+          </Table.Tr>
+          <Table.Tr>
+            <Table.Td>Translation reserve</Table.Td>
+            <Table.Td className="tst-num" ta="right" data-testid="fx-reserve">
+              {formatMoneyWhole(fx.reserve_cents)}
+            </Table.Td>
+            <Table.Td c="dimmed">in partners&apos; equity</Table.Td>
+          </Table.Tr>
+        </Table.Tbody>
+      </Table>
     </Card>
   );
 }
@@ -345,6 +399,7 @@ export function FinanceScreen() {
       <Title order={2}>Finance</Title>
       <RunBy slug={slug} areas={['billing', 'pricing', 'pro_bono']} />
       <Kpis f={f} />
+      <FxLine f={f} />
       <Statements f={f} />
       <SimpleGrid cols={{ base: 1, md: 3 }}>
         <BalanceSheet f={f} />

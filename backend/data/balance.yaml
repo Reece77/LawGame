@@ -1565,6 +1565,11 @@ tech: # PT-M14: legal technology and AI (spec 13; ADR PT-0011; ptk/sim/tech/, da
 # PT-M11: offices, cities and the UK path (ptk/sim/geo; spec 8.8, 5.2, 5.7, 11.1). Sources and
 # tags: docs/research/london-and-us-cities.md. Lease rent per seat and local markets are in
 # cities.yaml; bar rules, insurance and the London scale in bar_rules.yaml.
+fx: # PT-M19 (ptk/sim/geo/fx.py; ADR PT-0021): the seeded exchange-rate paths after 2025; stream fx_seed 160
+  # a seeded recession episode's FX move as a share of 2008's (currencies.yaml `recession`), by
+  # macro.seeded.episodes' order: 2008-09 (1.0), 2020 [D dossier s1.2: sterling fell 4.5% Feb-Mar
+  # 2020 against 28.8% in 2008, the Australian dollar 9.2% against 30.7%: about a quarter]
+  episode_scale: [1.0, 0.25]
 geo:
   seat_sizes: [5, 10, 15, 25, 50, 100] # lawyer seats a lease may be sized for
   lease_months: 120 # a lease's term (a renewal starts another) [A] dossier s7: 10-15 years typical

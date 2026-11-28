@@ -26,12 +26,11 @@ and ratings are as the firm sees them. It passes with the agreement's election t
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Final
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR, turn_to_ym
-from simcore.kernel.money import BP_DENOMINATOR, Cents
+from simcore.kernel.money import BP_DENOMINATOR
 
 from ptk.sim import interfaces as ix
 from ptk.sim.data_models import Balance, GameData
@@ -46,7 +45,7 @@ from ptk.sim.founder.models import (
     with_life,
 )
 from ptk.sim.founder.persona import heir_life, new_life
-from ptk.sim.ledger import AccountCode, LedgerEntry
+from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -194,7 +193,7 @@ def count(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> Month:
     """Phase 10: an open succession is decided (an election counted, or a hand-over)."""
     fl = state.founder_life
@@ -291,7 +290,7 @@ def hand_over(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> Month:
     """Play passes to the successor (TST 45.5's play the heir). Changes only the MP seat, the
     player flag (and the month's energy, PT-M4's hand-over), the old player's status and the

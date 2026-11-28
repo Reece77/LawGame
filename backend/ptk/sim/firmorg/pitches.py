@@ -42,13 +42,13 @@ ego).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 import numpy as np
 from simcore.kernel.calendar import format_turn, turn_to_ym
-from simcore.kernel.money import Cents, format_money
+from simcore.kernel.money import format_money
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError, SeatRuleError, SimError, UnknownPitchError
@@ -64,7 +64,7 @@ from ptk.sim.firmorg.seats import (
     true_score,
     with_leadership,
 )
-from ptk.sim.ledger import CASH, RENT, AccountCode, LedgerBalances, LedgerEntry
+from ptk.sim.ledger import CASH, RENT, AccountCode, LedgerBalances, LedgerEntry, reported
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -557,7 +557,7 @@ def execute(
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
     if p.cost_cents:
-        cash = balances.get((p.firm_id, CASH), 0)
+        cash = reported(balances, p.firm_id, CASH)
         if cash < p.cost_cents:
             raise SeatRuleError(f"the firm lacks the {format_money(p.cost_cents)} it needs")
         debit = PPE if p.kind == "fit_out" else MARKETING
@@ -700,7 +700,7 @@ def measure(state: GameState, p: Pitch, data: GameData) -> int:
 
 
 def follow_through(
-    state: GameState, b: Balance, data: GameData, balances: Mapping[tuple[int, AccountCode], Cents]
+    state: GameState, b: Balance, data: GameData, balances: LedgerBalances
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     """Running cost programmes save; approved pitches record_months old are scored."""
     entries: list[LedgerEntry] = []
@@ -792,7 +792,7 @@ def pitches_month(
     rng: RngFactory,
     b: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     if state.ended or not state.firms:
         return state, (), ()

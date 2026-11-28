@@ -129,8 +129,8 @@ def check_contingency(data: GameData, balance: Balance, seed: int, months: int =
         assert game.balance_of(WIP) == wip_cents(state.billing, 1)
         assert -game.balance_of(FUNDER_ADVANCES) == funder_advances_cents(state.billing, 1)
         # the client book balances: the bank is what is owed to clients
-        bank = sum(v for (f, a), v in game.balances.items() if a == CLIENT_BANK and f == 1)
-        owed = -sum(v for (f, a), v in game.balances.items() if a == OWED_TO_CLIENTS and f == 1)
+        bank = sum(v for (f, a, _c), v in game.balances.items() if a == CLIENT_BANK and f == 1)
+        owed = -sum(v for (f, a, _c), v in game.balances.items() if a == OWED_TO_CLIENTS and f == 1)
         assert bank == owed >= 0
         # a funded case lost: the advances are released, and no fee posts for it
         for e in state.billing.engagements:
@@ -248,6 +248,6 @@ def test_a_funded_loss_costs_only_the_unfunded_wip_and_a_win_pays_the_funder_fir
     cost = _funding_lines(result.ledger_entries, FUNDING_COSTS)
     assert repaid + cost == due and repaid <= adv  # paid first, from the fee, capped at it
     assert -game.balance_of(FUNDER_ADVANCES) == funder_advances_cents(game.state.billing, 1)
-    bank = sum(v for (f, a), v in game.balances.items() if a == CLIENT_BANK and f == 1)
-    owed = -sum(v for (f, a), v in game.balances.items() if a == OWED_TO_CLIENTS and f == 1)
+    bank = sum(v for (f, a, _c), v in game.balances.items() if a == CLIENT_BANK and f == 1)
+    owed = -sum(v for (f, a, _c), v in game.balances.items() if a == OWED_TO_CLIENTS and f == 1)
     assert bank == owed

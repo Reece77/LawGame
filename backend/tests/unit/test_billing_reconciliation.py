@@ -7,6 +7,7 @@ credited and written off.
 from __future__ import annotations
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.sim.billing import statements
 from ptk.sim.data_models import Balance, GameData
@@ -15,7 +16,9 @@ from ptk.sim.ledger import (
     RECEIVABLES,
     WIP,
     WIP_PROVISION,
+    BalanceKey,
     apply_entries,
+    reported,
 )
 from tests.billing_support import played
 
@@ -23,7 +26,7 @@ from tests.billing_support import played
 @pytest.mark.parametrize("seed", (1, 2, 3))
 def test_revenue_reconciles_month_by_month(seed: int, data: GameData, balance: Balance) -> None:
     game = played(data, balance, 20, 24, seed)
-    balances: dict[tuple[int, str], int] = {}
+    balances: dict[BalanceKey, Cents] = {}
     total_rev = total_cash = total_collected = 0
     for result in game.results:
         before = dict(balances)
@@ -31,7 +34,7 @@ def test_revenue_reconciles_month_by_month(seed: int, data: GameData, balance: B
         month = next(m for m in result.new_state.billing.months if m.turn == result.snapshot.turn)
 
         def delta(account: str, before=before, balances=balances) -> int:  # type: ignore[no-untyped-def]
-            return balances.get((1, account), 0) - before.get((1, account), 0)
+            return reported(balances, 1, account) - reported(before, 1, account)
 
         mine = [e for e in result.ledger_entries if e.firm_id == 1]  # PT-M5: rivals post too
         accrual = statements.accrual_pnl(mine)
@@ -65,5 +68,5 @@ def test_revenue_reconciles_month_by_month(seed: int, data: GameData, balance: B
     billed = sum(m.invoiced_cents - m.credited_cents for m in months)
     end = game.balances
     assert total_rev == billed + sum(
-        end.get((1, a), 0) for a in (WIP, WIP_PROVISION, DEFERRED_FEES)
+        reported(end, 1, a) for a in (WIP, WIP_PROVISION, DEFERRED_FEES)
     )

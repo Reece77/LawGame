@@ -10,7 +10,7 @@ from simcore.people.models import WorkMonth
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import LedgerEntry, apply_entries
+from ptk.sim.ledger import BalanceKey, LedgerEntry, apply_entries, reported
 from ptk.sim.log import LogItem
 from ptk.sim.player_actions import Action, apply_action
 from ptk.sim.setup import new_game
@@ -24,7 +24,7 @@ class Game:
     """A game played in memory: state, balances and everything posted so far."""
 
     state: GameState
-    balances: dict[tuple[int, str], Cents]
+    balances: dict[BalanceKey, Cents]
     data: GameData
     balance: Balance
     entries: list[LedgerEntry] = field(default_factory=list)
@@ -90,7 +90,7 @@ class Game:
         self.balances = apply_entries(self.balances, entries)
 
     def cash(self) -> Cents:
-        return self.balances.get((self.state.player.id, "1000_cash"), 0)
+        return reported(self.balances, self.state.player.id, "1000_cash")
 
 
 def mock_events(state: GameState, balance: Balance, data: GameData) -> GameState:

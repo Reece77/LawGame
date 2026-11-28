@@ -5,10 +5,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.kernel.money import Cents
+
 from ptk.sim.automation import owners
 from ptk.sim.automation.actions import AnswerProposal, GiveArea, apply_automation_action
 from ptk.sim.automation.run import AutoRun, area_gen
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.ledger import BalanceKey
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
 from tests.seats_support import funded, led_firm, mp
@@ -61,7 +64,7 @@ def automated_firm(
 
 
 def approve_all(
-    state: GameState, data: GameData, balance: Balance, balances: dict[tuple[int, str], int]
+    state: GameState, data: GameData, balance: Balance, balances: dict[BalanceKey, Cents]
 ) -> tuple[GameState, dict[tuple[int, str], int], int]:
     """The player's only action: approve every pending proposal. Returns approvals made."""
     from ptk.sim.ledger import apply_entries

@@ -84,7 +84,7 @@ def _fingerprint(path: Path, balance: Balance, data: GameData) -> dict[str, obje
         "names": [f"{p.first_name} {p.last_name}" for p in state.people],
         "final_turn": state.turn,
         "game_state": state.save_meta.game_state,
-        "balances": sorted([f, a, v] for (f, a), v in balances.items()),
+        "balances": sorted([f, a, c, v] for (f, a, c), v in balances.items()),
         "sha256": digest.hexdigest(),
     }
 
@@ -124,10 +124,17 @@ def _world_fingerprint(data: GameData, balance: Balance, seed: int) -> dict[str,
     points = [[p.ym, sorted(p.values.items())] for p in world.macro.points if p.ym >= (2026, 1)]
     rises = sorted((y, r) for y, r in world.macro.rate_rise.items() if y >= 2026)
     scale = [[r.from_ym, r.salaries] for r in world.salary_scale.scale]
+    # PT-M19: each currency's seeded path (exact rationals, as strings)
+    start = (world.fx.start[0] * 12 + world.fx.start[1] - 1, 2026 * 12)
+    fx = [
+        [c, [str(r) for r in path[start[1] - start[0] :]]]
+        for c, path in sorted(world.fx.paths.items())
+    ]
     return {
         "indices": hashlib.sha256(json.dumps(points).encode()).hexdigest(),
         "rate_rise": rises,
         "scale": scale,
+        "fx": hashlib.sha256(json.dumps(fx).encode()).hexdigest(),
     }
 
 

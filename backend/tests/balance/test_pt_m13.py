@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.balance.game import start_game
 from ptk.balance.known_misses import Reading, verdict
@@ -26,7 +27,7 @@ from ptk.balance.strategies import PLAYABLE
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, apply_entries
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, apply_entries
 from ptk.sim.mergers import closing
 from ptk.sim.mergers.integration import partners_lost_share
 from ptk.sim.mergers.models import Terms
@@ -100,7 +101,7 @@ def _merged_firm(
 
 
 def _median_2025(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -> float:
-    balances: dict[tuple[int, str], int] = {
+    balances: dict[BalanceKey, Cents] = {
         (1, CASH): T12_CAPITAL,
         (1, PARTNERS_CAPITAL): -T12_CAPITAL,
     }

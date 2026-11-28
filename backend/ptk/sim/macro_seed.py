@@ -26,7 +26,9 @@ History is pinned to December 2025 (`macro_history.yaml`, `salary_scale.yaml`); 
   keyed `(1,)`.
 
 `world_data(data, balance, seed)` returns the save's own `GameData` (memoised), its `macro`
-and `salary_scale` extended to December 2034; everything else is shared. The turn, actions and
+and `salary_scale` extended to December 2034 and (PT-M19) its exchange rates' seeded paths
+(`ptk.sim.geo.fx.seeded_paths`, stream fx_seed, linked to the same recessions); everything
+else is shared. The turn, actions and
 game creation call it, so every reader of the indices sees the save's world. Pure: the data,
 the balance and the seed decide everything.
 """
@@ -42,6 +44,7 @@ import numpy as np
 from simcore.kernel import dmath
 
 from ptk.sim.data_models import Balance, BonusRow, GameData, SalaryScale, ScaleRow
+from ptk.sim.geo.fx import seeded_paths
 from ptk.sim.macro_data import SERIES, V1_SERIES, MacroData, MacroPoint, SeededBalance
 from ptk.sim.streams import RngFactory
 
@@ -320,7 +323,12 @@ def world_data(data: GameData, balance: Balance, seed: int) -> GameData:
         seed=seed,
     )
     scale = seeded_scale(data.salary_scale, macro, rises, cfg, rng)
-    world = data.model_copy(update={"macro": macro, "salary_scale": scale})
+    update: dict[str, object] = {"macro": macro, "salary_scale": scale}
+    if data.fx.paths:  # PT-M19: each currency's seeded path (stream fx_seed, ADR PT-0021)
+        update["fx"] = seeded_paths(
+            data.fx, rng, cfg.start, cfg.until, _impulses(cfg, found), balance.fx
+        )
+    world = data.model_copy(update=update)
     _WORLDS[key] = (data, balance, world)
     while len(_WORLDS) > CACHE:
         _WORLDS.popitem(last=False)

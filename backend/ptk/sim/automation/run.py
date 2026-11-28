@@ -20,7 +20,7 @@ and no pending proposals is returned untouched (the brief's "nothing else moves"
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from typing import Final
 
@@ -39,7 +39,14 @@ from ptk.sim.automation.models import (
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
 from ptk.sim.firmorg.seats import managing_partner
-from ptk.sim.ledger import CASH, AccountCode, LedgerEntry, apply_entries
+from ptk.sim.ledger import (
+    CASH,
+    BalanceKey,
+    LedgerBalances,
+    LedgerEntry,
+    apply_entries,
+    reported,
+)
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
@@ -83,7 +90,7 @@ def _apply(
     rng: RngFactory,
     b: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     """One action through its own system's apply function (as `ptk.sim.player_actions.apply_action`,
     with the area's draws instead of the player's `actions` stream)."""
@@ -119,7 +126,7 @@ def _apply(
     from ptk.sim.risk.actions import RISK_ACTION_TYPES, apply_risk_action  # PT-M15
 
     if t in RISK_ACTION_TYPES.values():
-        cash = balances.get((state.player.id, CASH), 0)
+        cash = reported(balances, state.player.id, CASH)
         k = apply_risk_action(state, a, b, data, cash)  # type: ignore[arg-type]
         return k.state, k.entries, k.log
     h = apply_hiring(state, a, draws, b, data, balances)  # type: ignore[arg-type]
@@ -140,7 +147,7 @@ class AutoRun:
     rng: RngFactory
     balance: Balance
     data: GameData
-    balances: dict[tuple[int, AccountCode], Cents]
+    balances: dict[BalanceKey, Cents]
     owner: AreaOwner
     gen: np.random.Generator
     right: bool
@@ -407,7 +414,7 @@ def automation_month(
     rng: RngFactory,
     b: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> AutoMonth:
     """Phase 2: every owner runs their areas in priority order (the player's firm only)."""
     auto = state.automation

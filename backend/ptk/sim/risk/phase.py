@@ -11,14 +11,11 @@ fee arbitration awards (`arbitration`). Billing's audits run inside phase 5's bi
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass
-
-from simcore.kernel.money import Cents
 
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.ledger import CASH, AccountCode, LedgerEntry
+from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, reported
 from ptk.sim.log import LogItem
 from ptk.sim.risk import arbitration, claims, discipline, inquiries, insurance, review, trust
 from ptk.sim.risk import draws as dr
@@ -41,12 +38,12 @@ def month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> RiskMonth:
     if not balance.risk.enabled or state.ended:
         return RiskMonth(state, (), ())
     firm_id = state.player.id
-    books = Books(firm_id, state.turn, balances.get((firm_id, CASH), 0))
+    books = Books(firm_id, state.turn, reported(balances, firm_id, CASH))
     state = claims.make_claims(start, state, rng, balance, data)
     state = insurance.insurance_month(state, firm_id, books, balance, data)
     state = claims.claims_month(state, rng, books, balance, data)

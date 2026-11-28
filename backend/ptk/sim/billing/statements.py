@@ -4,15 +4,24 @@ The accrual view is the ledger's income and cost accounts. The cash view is cash
 revenue is what was collected (cash debited against receivables, client money's transfers
 included); costs are what was paid (cash credited against a cost account); the change in
 WIP, receivables, provisions and deferred income is left out. Both are queries; nothing here
-is stored.
+is stored. PT-M19: amounts are US dollars, each line at the rate it was posted at (a
+foreign line's reporting value; ADR PT-0021).
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from dataclasses import dataclass
 
-from ptk.sim.ledger import CASH, RECEIVABLES, AccountCode, LedgerEntry
+from ptk.sim.ledger import (
+    CASH,
+    RECEIVABLES,
+    AccountCode,
+    LedgerBalances,
+    LedgerEntry,
+    reported_items,
+    reporting_value,
+)
 
 INCOME = "4"
 COSTS = ("5", "6")
@@ -33,10 +42,11 @@ def accrual_pnl(entries: Iterable[LedgerEntry]) -> Pnl:
     by_account: dict[AccountCode, int] = {}
     for entry in entries:
         for line in entry.lines:
+            value = reporting_value(line)  # PT-M19: in dollars at the rate it was posted at
             if line.account.startswith(INCOME):
-                by_account[line.account] = by_account.get(line.account, 0) - line.amount
+                by_account[line.account] = by_account.get(line.account, 0) - value
             elif line.account.startswith(COSTS):
-                by_account[line.account] = by_account.get(line.account, 0) + line.amount
+                by_account[line.account] = by_account.get(line.account, 0) + value
     revenue = sum(v for a, v in by_account.items() if a.startswith(INCOME))
     costs = sum(v for a, v in by_account.items() if a.startswith(COSTS))
     return Pnl(revenue, costs, tuple(sorted(by_account.items())))
@@ -56,17 +66,18 @@ def cash_pnl(entries: Iterable[LedgerEntry]) -> Pnl:
             continue
         for line in entry.lines:
             if line.account.startswith(COSTS) and cash < 0:
-                by_account[line.account] = by_account.get(line.account, 0) + line.amount
+                value = reporting_value(line)
+                by_account[line.account] = by_account.get(line.account, 0) + value
     costs = sum(by_account.values())
     return Pnl(revenue, costs, (("collections", revenue), *sorted(by_account.items())))
 
 
-def balance_sheet(
-    balances: Mapping[tuple[int, AccountCode], int], firm_id: int
-) -> tuple[tuple[AccountCode, int], ...]:
+def balance_sheet(balances: LedgerBalances, firm_id: int) -> tuple[tuple[AccountCode, int], ...]:
     """Asset, liability and equity accounts with a balance (debits positive), by code."""
     return tuple(
         sorted(
-            (a, v) for (f, a), v in balances.items() if f == firm_id and a[0] in "123" and v != 0
+            (a, v)
+            for (f, a), v in reported_items(balances, firm_id).items()
+            if a[0] in "123" and v != 0
         )
     )

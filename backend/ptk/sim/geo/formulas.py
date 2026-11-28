@@ -54,6 +54,9 @@ def local_bp(value: Cents, bp: int) -> Cents:
     return value if bp == BP_DENOMINATOR else pct_of(value, bp)
 
 
-def rate_factor(city: CityDef) -> float:
-    """The local card over the firm's: 1.0 exactly in the home market (v1 unchanged)."""
-    return 1.0 if city.rate_bp == BP_DENOMINATOR else city.rate_bp / BP_DENOMINATOR
+def rate_factor(city: CityDef, fx_index: float = 1.0) -> float:
+    """The local card over the firm's: 1.0 exactly in the home market (v1 unchanged). PT-M19
+    (ADR PT-0021 6): a card set in local currency, times its dollar value this month over
+    2005's (`fx_index`, 1.0 in dollars)."""
+    base = 1.0 if city.rate_bp == BP_DENOMINATOR else city.rate_bp / BP_DENOMINATOR
+    return base if fx_index == 1.0 else base * fx_index

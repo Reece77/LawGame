@@ -23,6 +23,8 @@ accounts:
   - { code: 3000_partners_capital, name: "Partners' capital", type: equity }
   - { code: 3100_undistributed_profit, name: "Undistributed profit", type: equity }
   - { code: 3200_drawings, name: "Drawings", type: equity }
+  - { code: 3800_head_office, name: "Head office (the firm's position with its offices abroad)", type: equity } # PT-M19 (ADR PT-0021)
+  - { code: 3900_translation_reserve, name: "Translation reserve", type: equity } # PT-M19: shown on consolidation
   - { code: 4000_fees, name: "Fees", type: income }
   - { code: 4100_success_fees, name: "Success and contingency fees", type: income }
   - { code: 4200_disbursement_recoveries, name: "Disbursement recoveries", type: income }
@@ -49,5 +51,6 @@ accounts:
   - { code: 6900_general_admin, name: "General and administrative", type: expense }
   - { code: 6950_lobbying, name: "Lobbying and bar politics", type: expense }
   - { code: 6970_fines, name: "Fines and sanctions", type: expense }
+  - { code: 6980_local_tax, name: "Local tax on offices' profits", type: expense } # PT-M19 (ADR PT-0022 5)
   - { code: C1000_client_bank, name: "Client bank account", type: asset, book: client }
   - { code: C2000_owed_to_clients, name: "Owed to clients", type: liability, book: client }

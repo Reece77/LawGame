@@ -187,13 +187,27 @@ class FxData(BaseModel):
         return self.average(code, ym) / self.base(code)
 
 
+def load_fx(currencies: Mapping[str, object], history: Mapping[str, object]) -> FxData:
+    """FxData from currencies.yaml and fx_history.yaml: every currency's history path (to
+    December of history's last year; later months hold it until a save's seeded paths)."""
+    defs = tuple(CurrencyDef.model_validate(c) for c in currencies["currencies"])  # type: ignore[attr-defined]
+    hist = FxHistory.model_validate(history)
+    last = max(max(s.years) for s in hist.series.values())
+    return FxData(
+        reporting=str(currencies["reporting"]),
+        currencies=defs,
+        start=hist.start,
+        paths=history_paths(defs, hist, (last, MONTHS)),
+    )
+
+
 def _code(c: Currency) -> str:
     return c.code
 
 
-def history_paths(currencies: Sequence[CurrencyDef], history: FxHistory, until: YM) -> dict[
-    str, tuple[Fraction, ...]
-]:
+def history_paths(
+    currencies: Sequence[CurrencyDef], history: FxHistory, until: YM
+) -> dict[str, tuple[Fraction, ...]]:
     """Every non-reporting currency's path from history's start to `until`: the file's months
     (inverted where H.10 quotes units per dollar), a peg's rate where it has no series, and
     the last month held after history (seeded months replace that in `seeded_paths`)."""

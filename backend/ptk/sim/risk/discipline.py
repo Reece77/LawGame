@@ -23,15 +23,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import replace
 
 import numpy as np
-from simcore.kernel.money import Cents
 from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.ledger import AccountCode
+from ptk.sim.ledger import LedgerBalances
 from ptk.sim.risk import draws as dr
 from ptk.sim.risk import formulas as fx
 from ptk.sim.risk.common import (
@@ -228,7 +226,7 @@ def _leave(
     gen: np.random.Generator,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
     books: Books,
 ) -> GameState:
     e = state.employment_of(person.id)
@@ -268,7 +266,7 @@ def case_month(
     books: Books,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> GameState:
     from ptk.sim.reputation.formulas import apply_pulse
     from ptk.sim.state import with_person_states
@@ -341,7 +339,7 @@ def cases_month(
     books: Books,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> GameState:
     for case in [c for c in state.risk.cases if c.firm_id == books.firm_id and c.is_open]:
         if case.choice is None and case.stage != "hearing" and turn_due(case, books.turn, balance):

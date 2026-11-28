@@ -266,7 +266,14 @@ def firm_entries(session: Session, firm_id: int, first: int, last: int) -> list[
         .order_by(LedgerLineRow.id)
     ):
         lines.setdefault(ln.entry_id, []).append(
-            LedgerLine(ln.account, int(ln.amount_cents), ln.practice, ln.office_id)
+            LedgerLine(
+                ln.account,
+                int(ln.amount_cents),
+                ln.practice,
+                ln.office_id,
+                ln.currency,
+                None if ln.reporting_cents is None else int(ln.reporting_cents),
+            )
         )
     return [
         LedgerEntry(turn=e.turn, firm_id=e.firm_id, memo=e.memo, lines=tuple(lines[e.id]))

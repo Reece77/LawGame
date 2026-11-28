@@ -78,7 +78,7 @@ def test_new_game_balance_sheet_balances(
     types = data.account_types()
 
     def total(*kinds: str) -> int:
-        return sum(v for (_, a), v in balances.items() if types[a] in kinds)
+        return sum(v for (_, a, c), v in balances.items() if c == "USD" and types[a] in kinds)
 
     # Debits positive: assets = liabilities + equity + (income - expenses), with signs flipped.
     assert total("asset") == -(total("liability", "equity") + total("income", "expense"))

@@ -47,7 +47,7 @@ from ptk.sim.events.models import (
     Storyline,
     TextRequest,
 )
-from ptk.sim.ledger import CASH
+from ptk.sim.ledger import CASH, reported
 
 COUNTERS_ID: Final = 1
 EVENT_KINDS: Final = {"critical": "critical_event"}  # inbox template by severity; else "event"
@@ -317,7 +317,7 @@ def write_pending(
             budget_left=lambda: settings.monthly_budget_cents - spent,
             debug=os.environ.get("PTK_LLM_DEBUG") == "1",
         )
-        cash = ledger_balances(session).get((state.player.id, CASH), 0)
+        cash = reported(ledger_balances(session), state.player.id, CASH)
         kpis = kpis_of(state, cash, data)
         pending = [e for e in state.events.events if e.status == "pending"]
         for event in pending:

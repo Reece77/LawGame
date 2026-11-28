@@ -20,6 +20,8 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
+from simcore.kernel.money import Cents
+from simcore.people.models import Person
 from simcore.people.reveal import revealed_range, shown_rating
 
 from ptk import loader
@@ -28,7 +30,7 @@ from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.interfaces import ApproachRequest, Suitor, partner_flight
-from ptk.sim.ledger import CASH, PARTNERS_CAPITAL
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, REPORTING, BalanceKey, reported
 from ptk.sim.macro import lateral_heat
 from ptk.sim.macro_seed import world_data
 from ptk.sim.partnership import actions as pa
@@ -87,6 +89,30 @@ class PartnerOut(BaseModel):
     adjust_bp: int
     promised_points: float
     lobbied: bool  # this month
+    # PT-M19 (ADR PT-0021 8): a partner in an office abroad is paid in its currency at the
+    # month's rate; shares and capital stay in US dollars
+    pay_currency: str = "USD"
+    drawn_ytd_local: int | None = None  # this year's drawings in that currency (minor units)
+
+
+def _paid_abroad(
+    state: GameState, person: Person, drawn_cents: int, data: GameData
+) -> dict[str, object]:
+    """PT-M19: the currency a partner is paid in (their office's) and this year's drawings in
+    it at the last month's average rate."""
+    from simcore.kernel.calendar import turn_to_ym
+
+    from ptk.sim.geo.cities import person_office_id
+    from ptk.sim.geo.jurisdictions import office_currency
+    from ptk.sim.geo.local import local_amount
+
+    oid = person_office_id(state, state.player.id, person)
+    office = state.geo.office(oid) if oid else None
+    code = office_currency(data, office)
+    if code == REPORTING:
+        return {}
+    ym = turn_to_ym(max(0, state.turn - 1), state.save_meta.start_ym)
+    return {"pay_currency": code, "drawn_ytd_local": local_amount(data, code, ym, drawn_cents)}
 
 
 class TermOut(BaseModel):
@@ -354,7 +380,7 @@ def _range(person_id: int, state: GameState, key: str) -> RangeOut:
 
 def partnership_view(
     state: GameState,
-    balances: dict[tuple[int, str], int],
+    balances: dict[BalanceKey, Cents],
     balance: Balance,
     data: GameData,
 ) -> PartnershipOut:
@@ -415,6 +441,7 @@ def partnership_view(
                 adjust_bp=p.adjust_bp,
                 promised_points=p.promised_points,
                 lobbied=p.lobbied_turn == turn,
+                **_paid_abroad(state, person, p.drawn_ytd_cents, data),
             )
         )
     votes = []
@@ -538,7 +565,7 @@ def partnership_view(
     covs = fx.covenants(
         drawn,
         revenue_12m(fp),
-        -balances.get((firm, PARTNERS_CAPITAL), 0),
+        -reported(balances, firm, PARTNERS_CAPITAL),
         sum(
             d.book_cents for d in fp.departures if d.equity and turn - d.turn < 12
         ),  # tunable-exempt
@@ -595,12 +622,12 @@ def partnership_view(
         departures=departures,
         laterals=laterals,
         draws_suspended=fp.draws_suspended,
-        capital_cents=-balances.get((firm, PARTNERS_CAPITAL), 0),
+        capital_cents=-reported(balances, firm, PARTNERS_CAPITAL),
         capital_returns_cents=sum(
             r.remaining_capital_cents + r.remaining_current_cents for r in fp.capital_returns
         ),
         true_up_owed_cents=sum(max(0, p.current_cents) for p in fp.partners),
-        cash_cents=balances.get((firm, CASH), 0),
+        cash_cents=reported(balances, firm, CASH),
         last_profit_cents=fp.last_profit_cents,
         last_pep_cents=fp.last_pep_cents,
         revolver=revolver,

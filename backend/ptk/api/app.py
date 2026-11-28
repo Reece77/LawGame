@@ -65,7 +65,7 @@ from ptk.sim.errors import (
 )
 from ptk.sim.family.setup import FamilySpec
 from ptk.sim.founding import FounderSpec
-from ptk.sim.ledger import CASH
+from ptk.sim.ledger import CASH, reported
 
 _STATUS: dict[type[SimError], int] = {
     HolidayError: 400,  # PT-M7a
@@ -204,7 +204,7 @@ def _game(slug: str) -> GameOut:
         firm_name=firm.name,
         turn=state.turn,
         date_label=format_turn(state.turn, state.save_meta.start_ym),
-        cash_cents=balances.get((firm.id, CASH), 0),
+        cash_cents=reported(balances, firm.id, CASH),
         game_state=state.save_meta.game_state,
         turns_in_campaign=loader.balance().campaign.standard_turns,
         blocking_event_id=blocking_event_id(state),

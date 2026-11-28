@@ -7,12 +7,14 @@ from dataclasses import replace
 
 from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.firmorg.actions import CreateUnit, MovePerson, apply_org_action
 from ptk.sim.firmorg.seats import AppointSeat, SetAuthority, apply_seat_action
+from ptk.sim.ledger import BalanceKey
 from ptk.sim.partnership.effects import admit
 from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.staff import new_person
@@ -215,7 +217,7 @@ def funded(state: GameState) -> dict[tuple[int, str], int]:
     from ptk.sim.ledger import CASH, PARTNERS_CAPITAL
 
     firm = state.player.id
-    return {(firm, CASH): 5_000_000_000, (firm, PARTNERS_CAPITAL): -5_000_000_000}
+    return {(firm, CASH, "USD"): 5_000_000_000, (firm, PARTNERS_CAPITAL, "USD"): -5_000_000_000}
 
 
 def run(
@@ -223,7 +225,7 @@ def run(
     data: GameData,
     balance: Balance,
     turns: int,
-    balances: dict[tuple[int, str], int] | None = None,
+    balances: dict[BalanceKey, Cents] | None = None,
 ):  # type: ignore[no-untyped-def]
     """Advance `turns` months carrying the ledger; returns (state, results, balances)."""
     from ptk.sim.decisions import Decisions

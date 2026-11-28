@@ -37,9 +37,11 @@ from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo import formulas as gf
 from ptk.sim.geo.admissions import FOREIGN, start_admission
 from ptk.sim.geo.cities import office_in, rival_region
+from ptk.sim.geo.jurisdictions import PresenceType, is_england_and_wales, of_city, provider
+from ptk.sim.geo.local import month_of
 from ptk.sim.geo.markets import make_city_clients
 from ptk.sim.geo.models import HOME_OFFICE_ID, Office, OpenHow, with_office
-from ptk.sim.geo.offices import closing_entries, signing_entries
+from ptk.sim.geo.offices import closing_entries, lease_money, signing_entries
 from ptk.sim.interfaces import LateralArrival
 from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
@@ -76,6 +78,7 @@ class OpenOffice:
     rival_key: str | None = None  # team lift: the rival the team leaves
     partners: int = 1  # lateral group and team lift: partners in the team
     associates: int = 0  # ... and associates
+    presence: PresenceType | None = None  # PT-M19: the presence type (None: the widest open)
     kind: Literal["open_office"] = "open_office"
 
 
@@ -346,6 +349,17 @@ def open_office(
         raise _err(f"the firm already has an office in {cdef.label}")
     if a.seats not in balance.geo.seat_sizes:
         raise _err(f"an office has one of {list(balance.geo.seat_sizes)} seats")
+    # PT-M19 (ADR PT-0022): the jurisdiction's presence types and its rules provider
+    ym = month_of(state)
+    jur = of_city(data, cdef.key)
+    presence = a.presence or jur.best_presence(ym)
+    if presence is None:
+        raise _err(f"{jur.label} allows no foreign firm's office now")
+    rules = provider(jur)
+    if reason := rules.may_open(state, firm_id, cdef.key, presence, jur, data, ym):
+        raise _err(reason)
+    if a.practice is not None and not rules.practice_open(a.practice, presence, jur, ym):
+        raise _err(f"a {presence} in {jur.label} may not practise {a.practice}")
     team = a.partners + a.associates if a.how != "organic" else 1
     if team > a.seats:
         raise _err(f"{team} lawyers will not fit in {a.seats} seats")
@@ -382,10 +396,13 @@ def open_office(
         rent_cents=rent,
         fit_out_cents=gf.fit_out_cents(a.seats, balance.geo),
         lease_start_turn=state.turn,
+        presence=presence,
     )
     state = replace(state, geo=with_office(state.geo, office))
     state = make_city_clients(state, cdef.key, rng, data, balance)
-    entries: list[LedgerEntry] = list(signing_entries(office, state.turn))
+    entries: list[LedgerEntry] = list(
+        signing_entries(office, state.turn, lease_money(state, data, office))
+    )
     logs: list[LogItem] = []
     if partner is not None:
         state = _relocate(state, partner, cdef.key)
@@ -432,7 +449,7 @@ def _admit_where(
     person = state.person(person_id)
     if j in person.admissions:
         return state, (), ()
-    if data.geo.city(city).region == "uk":
+    if is_england_and_wales(data, city):  # PT-M19: London's rules read through the jurisdiction
         return start_admission(state, person_id, FOREIGN, "register", data, balance)
     try:
         return start_admission(state, person_id, j, "motion", data, balance)
@@ -480,7 +497,7 @@ def close_office(state: GameState, a: CloseOffice, balance: Balance, data: GameD
     if office is None or office.firm_id != firm_id or not office.is_open:
         raise _err(f"no open office {a.office_id}")
     state = spend_energy(state, a.actor_id, "close_office", balance)
-    entries = closing_entries(office, state.turn, balance)
+    entries = closing_entries(office, state.turn, balance, lease_money(state, data, office))
     home = state.firm(firm_id).home_city
     for pid in state.staff_ids(firm_id):
         p = state.person(pid)

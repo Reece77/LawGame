@@ -19,12 +19,12 @@ from ptk.sim.data_models import Balance, GameData, Scenario
 from ptk.sim.errors import UnknownDifficultyError, UnknownScenarioError
 from ptk.sim.family.setup import FamilySpec, start_family
 from ptk.sim.founding import FounderSpec, build_founder
-from ptk.sim.hiring.phases import starting_pay
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, LedgerEntry
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters.rates import starting_card
 from ptk.sim.matters.setup import new_market
 from ptk.sim.partnership.setup import founding_partnership
+from ptk.sim.recruitment.phases import starting_pay
 from ptk.sim.reputation.phase import seed as seed_reputation
 from ptk.sim.rivals.setup import new_rivals
 from ptk.sim.staff import new_person, starting_strain

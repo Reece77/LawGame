@@ -9,11 +9,11 @@ from typing import Literal
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.press import claims, moments
 from ptk.sim.press.config import TONES
 from ptk.sim.rankings.actions import MakeSubmission, make_submission
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.state import GameState
 
 

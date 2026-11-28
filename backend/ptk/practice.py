@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Final
 
 import numpy as np
+from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import ym_to_turn
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import AttrSet, Employment
@@ -39,12 +40,11 @@ from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SaveExistsError
-from ptk.sim.hiring.models import PersonState
-from ptk.sim.hiring.pay import firm_pay_cents
 from ptk.sim.interfaces import LateralArrival, partner_flight
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, LedgerEntry, apply_entries
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.models import Relationship
+from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.setup import new_game
 from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_people, with_person_states, with_reveals

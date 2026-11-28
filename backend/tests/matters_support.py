@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.hiring.models import PersonState
-from ptk.sim.hiring.phases import firm_pay_cents, starting_pay
 from ptk.sim.ledger import apply_entries
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
 from ptk.sim.matters.models import Relationship
+from ptk.sim.recruitment.phases import firm_pay_cents, starting_pay
 from ptk.sim.setup import new_game
 from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_person_states

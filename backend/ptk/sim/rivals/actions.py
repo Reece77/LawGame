@@ -16,7 +16,7 @@ import numpy as np
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.rivals import poaching, rfp
 from ptk.sim.state import GameState
 

@@ -24,7 +24,6 @@ from ptk.sim.errors import (
     UnknownClientError,
     UnknownMatterError,
 )
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.log import inbox_item
 from ptk.sim.matters import formulas as fx
 from ptk.sim.matters.assessment import merits_range, merits_words
@@ -33,6 +32,7 @@ from ptk.sim.matters.intake import bump, with_matter, with_relationship
 from ptk.sim.matters.models import Matter, MeritsAssessment, TeamMember, TeamRole
 from ptk.sim.matters.progress import settle
 from ptk.sim.matters.staffing import fee_earners, planned_load, staff_matter
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.state import GameState, with_firm
 
 type Draws = Callable[[], np.random.Generator]

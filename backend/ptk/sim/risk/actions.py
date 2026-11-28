@@ -17,7 +17,7 @@ from typing import Any, Literal
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import RiskActionError
-from ptk.sim.hiring.actions import Outcome, acting_firm
+from ptk.sim.recruitment.actions import Outcome, acting_firm
 from ptk.sim.risk import claims as cl
 from ptk.sim.risk import discipline as dc
 from ptk.sim.risk import inquiries as iq

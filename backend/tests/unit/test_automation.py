@@ -21,7 +21,6 @@ from ptk.sim.automation.run import overload, owner_quality, quality, with_automa
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import AutomationError, NotManagingPartnerError
 from ptk.sim.events.models import Effect, EventChoice, GameEvent
-from ptk.sim.hiring.actions import SetPayPolicy
 from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy
 from ptk.sim.org.actions import CreatePlan
 from ptk.sim.org.seats import ProposeExcoTerm
@@ -33,6 +32,7 @@ from ptk.sim.partnership.actions import (
     ProposePartner,
     ProposeTerms,
 )
+from ptk.sim.recruitment.actions import SetPayPolicy
 from ptk.sim.risk.actions import RespondClaim
 from ptk.sim.rivals.actions import ApproachRival
 from ptk.sim.streams import RngFactory

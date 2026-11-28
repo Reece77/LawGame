@@ -35,7 +35,6 @@ from ptk.sim.events.models import EventRequest, TextRequest
 from ptk.sim.founder import phase as founder_life
 from ptk.sim.founder.models import PersonalEntry
 from ptk.sim.geo import phase as geo
-from ptk.sim.hiring import phases as hiring
 from ptk.sim.interfaces import DelegateHiringHook, delegate_hiring
 from ptk.sim.ledger import CASH, AccountCode, LedgerBalances, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem
@@ -48,6 +47,7 @@ from ptk.sim.org.rules import growth_multipliers
 from ptk.sim.org.seat_models import SeatDecision
 from ptk.sim.org.seat_phase import phase_twelve, phase_two
 from ptk.sim.partnership import phase as partnership
+from ptk.sim.recruitment import phases as hiring
 from ptk.sim.reputation import turn_hooks as standing
 from ptk.sim.risk import phase as risk
 from ptk.sim.rivals import phase as rival_phase

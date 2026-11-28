@@ -26,15 +26,15 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import numpy as np
+from simcore.hiring.models import Candidate, Search
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.models import Person
 from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.models import Candidate, Search
-from ptk.sim.hiring.pay import band_cents
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.recruitment.pay import band_cents
 from ptk.sim.rivals import formulas as f
 from ptk.sim.rivals.decisions import add_partner, remove_lawyer
 from ptk.sim.rivals.models import Approach, Member, RivalFirm, RivalsState
@@ -375,7 +375,7 @@ def as_candidates(
     role = data.practice_role(chosen[0].practice).key
     search = Search(
         id=search_id,
-        firm_id=state.player.id,
+        entity_id=state.player.id,
         role=role,
         channel="referral",
         actor_id=actor_id,
@@ -385,7 +385,7 @@ def as_candidates(
     )
     state = with_search(state, search)
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
-    from ptk.sim.hiring.pay import market_pay_cents
+    from ptk.sim.recruitment.pay import market_pay_cents
 
     shelf = balance.hiring.candidate_shelf_turns
     cands, reveals, moved = [], [], []
@@ -416,7 +416,7 @@ def as_candidates(
         cands.append(
             Candidate(
                 person_id=person.id,
-                firm_id=state.player.id,
+                entity_id=state.player.id,
                 search_id=search_id,
                 channel="referral",
                 ask_cents=ask,

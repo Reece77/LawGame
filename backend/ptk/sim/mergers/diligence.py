@@ -18,13 +18,13 @@ from simcore.kernel.money import BP_DENOMINATOR
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.actions import Outcome
 from ptk.sim.ledger import CASH, PROFESSIONAL_FEES, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.mergers.books import hidden, sheet
 from ptk.sim.mergers.models import Deal, with_deal
 from ptk.sim.mergers.profile import annualised, rival_side
 from ptk.sim.mergers.talks import put_mergers
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.rivals.models import RivalFirm
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory

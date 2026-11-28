@@ -38,8 +38,8 @@ from ptk.sim.founder.models import (
 )
 from ptk.sim.founder.phase import ensure_player
 from ptk.sim.founder.retirement import terms as annuity_terms
-from ptk.sim.hiring.actions import Outcome
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState, with_employment, with_people, with_person_states
 
 type Draws = Any  # Callable[[], np.random.Generator]
@@ -550,7 +550,7 @@ def _join(state: GameState, child_id: int, balance: Balance, data: GameData) -> 
     from simcore.kernel.calendar import turn_to_ym
 
     from ptk.sim.family.setup import jurisdiction
-    from ptk.sim.hiring.pay import firm_pay_cents
+    from ptk.sim.recruitment.pay import firm_pay_cents
 
     fb = balance.family
     m = state.family.member(child_id)

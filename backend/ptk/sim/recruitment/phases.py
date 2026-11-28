@@ -24,20 +24,9 @@ from dataclasses import dataclass
 from typing import Final
 
 import numpy as np
-from simcore.kernel.calendar import MONTHS_PER_YEAR, YearMonth, format_turn, turn_to_ym
-from simcore.kernel.fastcopy import replace
-from simcore.kernel.money import Cents, pct_of
-from simcore.people.generator import people_gen_stream, weighted_pick
-from simcore.people.models import Employment, Person, RevealState, WorkMonth
-from simcore.people.reveal import apply_knowledge_action, new_reveal_state
-from simcore.people.strain import burnout_effects_active
-
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.modifiers import person_factor
-from ptk.sim.hiring.formulas import (
+from simcore.hiring.formulas import (
     ROLL_RANGE,
     acceptance_probability,
-    benefits_cents,
     bonus_fairness_shock,
     hours_term,
     interest_term,
@@ -49,35 +38,20 @@ from ptk.sim.hiring.formulas import (
     offer_score,
     pay_term,
     prospects_term,
-    recruiter_fee_cents,
-    rent_cents,
     resignation_bp,
     roll_succeeds,
 )
-from ptk.sim.hiring.models import (
-    ONE_BATCH,
-    Candidate,
-    CandidateStatus,
-    OfferStatus,
-    PersonState,
-    Search,
-)
-from ptk.sim.hiring.pay import (
-    firm_pay_cents,
-    firm_scale_cents,
-    london_pay_cents,
-    market_bonus_cents,
-    market_pay_cents,
-    on_scale,
-    policy_pay_cents,
-    prorated,
-)
-from ptk.sim.hiring.rules import (
-    campus_start_turn,
-    favoured_interests,
-    offer_pitch,
-    prestige,
-)
+from simcore.hiring.models import Candidate, CandidateStatus, OfferStatus, PersonState, Search
+from simcore.kernel.calendar import MONTHS_PER_YEAR, YearMonth, format_turn, turn_to_ym
+from simcore.kernel.fastcopy import replace
+from simcore.kernel.money import Cents, pct_of
+from simcore.people.generator import people_gen_stream, weighted_pick
+from simcore.people.models import Employment, Person, RevealState, WorkMonth
+from simcore.people.reveal import apply_knowledge_action, new_reveal_state
+from simcore.people.strain import burnout_effects_active
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.events.modifiers import person_factor
 from ptk.sim.interfaces import (
     founder_recruiting_term,
     founder_resign_mult,
@@ -101,6 +75,24 @@ from ptk.sim.ledger import (
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.macro import lateral_heat
 from ptk.sim.matters.pro_bono import morale_term as pro_bono_morale
+from ptk.sim.recruitment.channels import ONE_BATCH
+from ptk.sim.recruitment.costs import benefits_cents, recruiter_fee_cents, rent_cents
+from ptk.sim.recruitment.pay import (
+    firm_pay_cents,
+    firm_scale_cents,
+    london_pay_cents,
+    market_bonus_cents,
+    market_pay_cents,
+    on_scale,
+    policy_pay_cents,
+    prorated,
+)
+from ptk.sim.recruitment.rules import (
+    campus_start_turn,
+    favoured_interests,
+    offer_pitch,
+    prestige,
+)
 from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
@@ -217,13 +209,13 @@ def resolve_offers(
                 offer=hiring.offer,
                 prestige=prestige(
                     state,
-                    offer.firm_id,
+                    offer.entity_id,
                     balance,
                     person.role,
                     candidate.channel == "campus",
                 ),
                 pitch=offer_pitch(state, offer.actor_id, balance)
-                + founder_recruiting_term(state, offer.firm_id, balance),  # PT-M17
+                + founder_recruiting_term(state, offer.entity_id, balance),  # PT-M17
             )
             accepted = draw < acceptance_probability(score, hiring.offer)
         status: OfferStatus = "accepted" if accepted else "declined"
@@ -247,7 +239,7 @@ def resolve_offers(
             logs.append(
                 inbox_item(
                     state.turn,
-                    offer.firm_id,
+                    offer.entity_id,
                     "offer_declined",
                     link_kind="candidate",
                     link_id=person.id,
@@ -260,7 +252,7 @@ def resolve_offers(
             logs.append(
                 inbox_item(
                     state.turn,
-                    offer.firm_id,
+                    offer.entity_id,
                     "campus_offer_accepted",
                     link_kind="candidate",
                     link_id=person.id,
@@ -271,14 +263,14 @@ def resolve_offers(
                 )
             )
             continue
-        state = _hire(state, person, offer.firm_id, offer.salary_cents, balance)
+        state = _hire(state, person, offer.entity_id, offer.salary_cents, balance)
         if candidate is not None and candidate.channel == "recruiter":
             fee = recruiter_fee_cents(offer.salary_cents, person.level, hiring)
             if fee:
                 entries.append(
                     LedgerEntry.transfer(
                         turn=state.turn,
-                        firm_id=offer.firm_id,
+                        firm_id=offer.entity_id,
                         memo=f"Recruiter fee: {_name(person)}",
                         debit=RECRUITING,
                         credit=CASH,
@@ -288,7 +280,7 @@ def resolve_offers(
         logs.append(
             inbox_item(
                 state.turn,
-                offer.firm_id,
+                offer.entity_id,
                 "offer_accepted",
                 link_kind="person",
                 link_id=person.id,
@@ -315,14 +307,14 @@ def start_signed(
         if candidate is None or candidate.status != "signed":
             continue
         person = state.person(offer.candidate_id)
-        policy = state.firm(offer.firm_id).pay_policy
+        policy = state.firm(offer.entity_id).pay_policy
         salary = max(offer.salary_cents, firm_scale_cents(data, ym, person.level, policy))
         state = with_candidates(state, [replace(candidate, status="hired")])
-        state = _hire(state, person, offer.firm_id, salary, balance)
+        state = _hire(state, person, offer.entity_id, salary, balance)
         logs.append(
             inbox_item(
                 state.turn,
-                offer.firm_id,
+                offer.entity_id,
                 "class_started",
                 link_kind="person",
                 link_id=person.id,
@@ -393,7 +385,7 @@ def monthly_cost_lines(
     job_posts = sum(
         1
         for s in state.searches
-        if s.firm_id == firm_id and s.status == "open" and s.channel == "job_post"
+        if s.entity_id == firm_id and s.status == "open" and s.channel == "job_post"
     )
     summer = _summer_pay_cents(state, firm_id, balance, data)
     city = firm.home_city
@@ -448,7 +440,7 @@ def _summer_pay_cents(state: GameState, firm_id: int, balance: Balance, data: Ga
     summers = sum(
         1
         for c in state.candidates
-        if c.firm_id == firm_id and c.channel == "campus" and c.status == "open"
+        if c.entity_id == firm_id and c.channel == "campus" and c.status == "open"
     )
     if not summers:
         return 0
@@ -593,7 +585,7 @@ def search_city(state: GameState, search: Search) -> str:
     for sid, city in state.geo.search_cities:
         if sid == search.id:
             return city
-    return state.firm(search.firm_id).home_city
+    return state.firm(search.entity_id).home_city
 
 
 def _office_of(state: GameState, firm_id: int, person_id: int) -> int:
@@ -695,7 +687,7 @@ def morale_and_departures(
             lifer=LIFER in person.tags,
             burnout=burnout_effects_active(person, state.turn, balance),
             month_mult=month_multiplier(person.level, month, balance),
-            heat=heat * founder_resign_mult(state, employment.entity_id, balance),  # PT-M17
+            pull=heat * founder_resign_mult(state, employment.entity_id, balance),  # PT-M17
         )
         roll = int(rng.stream(state.turn, "resign", person.id).integers(0, ROLL_RANGE))
         if not roll_succeeds(roll, chance):
@@ -850,7 +842,7 @@ def _new_candidates(
         candidates.append(
             Candidate(
                 person_id=person.id,
-                firm_id=search.firm_id,
+                entity_id=search.entity_id,
                 search_id=search.id,
                 channel=search.channel,
                 ask_cents=ask,
@@ -859,7 +851,7 @@ def _new_candidates(
             )
         )
         reveal = new_reveal_state(
-            observer_id=search.firm_id,
+            observer_id=search.entity_id,
             person=person,
             turn=state.turn,
             rng=rng,
@@ -909,11 +901,9 @@ def lateral_batches(
             gen = people_gen_stream(rng, state.turn, search.id, n)
             level = search.level or weighted_pick(gen, mix, list(mix))
             tier = None
-            if search.school_tiers and role.kind == "lawyer":
-                weights = {
-                    t: balance.people.school_tier_weights.get(t, 1.0) for t in search.school_tiers
-                }
-                tier = weighted_pick(gen, weights, list(search.school_tiers))
+            if search.tiers and role.kind == "lawyer":
+                weights = {t: balance.people.school_tier_weights.get(t, 1.0) for t in search.tiers}
+                tier = weighted_pick(gen, weights, list(search.tiers))
             person = new_person(
                 gen,
                 data,
@@ -926,7 +916,7 @@ def lateral_batches(
                 jurisdiction=bar,
                 school_tier=tier,
             )
-            people.append((person, ask_cents(gen, person, state, search.firm_id, balance, data)))
+            people.append((person, ask_cents(gen, person, state, search.entity_id, balance, data)))
         state = _new_candidates(
             state,
             search,
@@ -942,7 +932,7 @@ def lateral_batches(
         logs.append(
             inbox_item(
                 state.turn,
-                search.firm_id,
+                search.entity_id,
                 "candidates_arrived",
                 link_kind="search",
                 link_id=search.id,
@@ -993,10 +983,10 @@ def campus_pools(
         people: list[tuple[Person, Cents]] = []
         # PT-M8 (spec 9.1): the CHRO's campus programme draws a stronger (or weaker) class
         lift = balance.seats.effects.chro_campus_points * seat_effect(
-            state, search.firm_id, "chro", balance, data
+            state, search.entity_id, "chro", balance, data
         )
         for index, tier in enumerate(data.school_tiers):
-            if tier not in tiers or (search.school_tiers and tier.key not in search.school_tiers):
+            if tier not in tiers or (search.tiers and tier.key not in search.tiers):
                 continue
             gen = rng.stream(state.turn, "campus", year, index, search.id)
             for _ in range(campus.per_tier.get(tier.key, 0)):
@@ -1015,7 +1005,7 @@ def campus_pools(
                 if lift:
                     person = _lifted(person, role.primary, lift)
                 people.append(
-                    (person, ask_cents(gen, person, state, search.firm_id, balance, data))
+                    (person, ask_cents(gen, person, state, search.entity_id, balance, data))
                 )
         state = _new_candidates(
             state, search, people, campus.knowledge, expires, rng, balance, data
@@ -1024,7 +1014,7 @@ def campus_pools(
         logs.append(
             inbox_item(
                 state.turn,
-                search.firm_id,
+                search.entity_id,
                 "summer_programme",
                 link_kind="search",
                 link_id=search.id,
@@ -1051,13 +1041,13 @@ def summer_month(state: GameState, balance: Balance, data: GameData) -> GameStat
     for c in state.candidates:
         if c.channel != "campus" or c.status != "open":
             continue
-        reveal = state.reveal(c.firm_id, c.person_id)
+        reveal = state.reveal(c.entity_id, c.person_id)
         if reveal is not None:
             updated.append(
                 apply_knowledge_action(
                     reveal,
                     SCOUTING,
-                    scouts.get(c.firm_id, 0.0),
+                    scouts.get(c.entity_id, 0.0),
                     balance,
                     turn=state.turn,
                     skill_keys=skill_keys,

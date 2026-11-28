@@ -16,7 +16,7 @@ from hypothesis import strategies as st
 from ptk.sim.billing import books
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
-from ptk.sim.hiring.actions import Interview, MakeOffer, OpenSearch, SetPayPolicy
+from ptk.sim.recruitment.actions import Interview, MakeOffer, OpenSearch, SetPayPolicy
 from tests.hiring_helpers import start
 from tests.matters_support import solvent
 

@@ -228,8 +228,8 @@ def bd(run: AutoRun) -> None:
 
 
 def hiring(run: AutoRun) -> None:
-    from ptk.sim.hiring.actions import SetPayPolicy
     from ptk.sim.org.actions import CreatePlan
+    from ptk.sim.recruitment.actions import SetPayPolicy
 
     _seat_rule(run)  # the CHRO's campus targets (PT-M8)
     b, state = run.balance, run.state

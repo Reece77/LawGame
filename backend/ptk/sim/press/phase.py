@@ -17,10 +17,10 @@ from dataclasses import replace
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.pay import market_scale_cents
 from ptk.sim.interfaces import rival_moves_in, rival_name
 from ptk.sim.log import LogItem
 from ptk.sim.press import characters, claims, moments
+from ptk.sim.recruitment.pay import market_scale_cents
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

@@ -148,8 +148,8 @@ def _hire_all(
 ) -> GameState:
     from simcore.people.reveal import new_reveal_state
 
-    from ptk.sim.hiring.pay import firm_pay_cents
     from ptk.sim.partnership.laterals import income_partner_salary
+    from ptk.sim.recruitment.pay import firm_pay_cents
     from ptk.sim.state import with_people, with_person_states, with_reveals
 
     firm = state.player

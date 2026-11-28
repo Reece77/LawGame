@@ -265,10 +265,10 @@ def answer_proposal(
 ) -> AutoOutcome:
     """Approve runs the proposed action as the MP (their energy spent, the player's `actions`
     stream); it is marked failed when a rule now refuses it. Decline closes it."""
-    from ptk.sim.hiring.actions import Outcome
     from ptk.sim.org.actions import ACTION_TYPES as ORG_ACTION_TYPES
     from ptk.sim.org.actions import apply_org_action
     from ptk.sim.player_actions import action_from_payload, apply_action
+    from ptk.sim.recruitment.actions import Outcome
 
     firm = _firm(state, a.actor_id)
     p = state.automation.proposal(a.proposal_id)

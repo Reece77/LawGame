@@ -16,7 +16,6 @@ import numpy as np
 
 from ptk.sim.data_models import COMP_SYSTEMS, Balance, GameData
 from ptk.sim.errors import PartnershipError, UnknownPersonError, UnknownVoteError
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.interfaces import CounterOffer
 from ptk.sim.ledger import CASH, REVOLVER, LedgerBalances, LedgerEntry, account_balance
 from ptk.sim.partnership import laterals
@@ -32,6 +31,7 @@ from ptk.sim.partnership.models import (
     with_sponsor,
     with_vote,
 )
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.state import GameState, with_people, with_person_states
 from ptk.sim.streams import RngFactory
 
@@ -330,7 +330,7 @@ def apply_partnership_action(
             )
             vote_id = vote.id
         elif a.track == "counsel":
-            from ptk.sim.hiring.pay import band_cents
+            from ptk.sim.recruitment.pay import band_cents
             from ptk.sim.state import with_employment
 
             person = state.person(a.person_id)

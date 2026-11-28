@@ -32,7 +32,6 @@ from ptk.sim.errors import (
     SeatRuleError,
     UnknownSeatError,
 )
-from ptk.sim.hiring.actions import spend_energy
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.org import actions as org_actions
 from ptk.sim.org.seat_data import SeatDef
@@ -45,6 +44,7 @@ from ptk.sim.org.seat_models import (
     SeatAuthority,
     SeatHolder,
 )
+from ptk.sim.recruitment.actions import spend_energy
 from ptk.sim.state import GameState
 
 type FitBand = Literal["weak", "fair", "good", "strong", "unknown"]

@@ -1,7 +1,7 @@
 """Small interfaces between lanes (PT-M1b and PT-M2 are built side by side).
 
 The delegate hook (TST formulas.md 13.10, ADR-0015) is how PT-M2's delegated hiring drives
-PT-M1b's hiring without reaching into `ptk.sim.hiring`. A delegate (a recruiting manager or a
+PT-M1b's hiring without reaching into `ptk.sim.recruitment`. A delegate (a recruiting manager or a
 practice group leader) acts in phase 2 by sending the same requests the player's actions
 send, as its own actor, with its own energy and its own random stream (`delegate`, keyed
 `(person_id, n)`, where n counts that delegate's actions this turn). Every rule the player
@@ -202,7 +202,7 @@ class DelegateHiringHook(Protocol):
 
 def delegate_hiring() -> DelegateHiringHook:
     """PT-M1b's implementation of the hook."""
-    from ptk.sim.hiring.hook import HIRING_HOOK
+    from ptk.sim.recruitment.hook import HIRING_HOOK
 
     return HIRING_HOOK
 

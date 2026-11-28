@@ -40,14 +40,14 @@ from ptk.sim.geo.cities import office_in, rival_region
 from ptk.sim.geo.markets import make_city_clients
 from ptk.sim.geo.models import HOME_OFFICE_ID, Office, OpenHow, with_office
 from ptk.sim.geo.offices import closing_entries, signing_entries
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
-from ptk.sim.hiring.pay import firm_pay_cents
 from ptk.sim.interfaces import LateralArrival
 from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import client_weight
 from ptk.sim.matters.models import Relationship
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,

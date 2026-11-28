@@ -21,6 +21,8 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from simcore.hiring.formulas import ROLL_RANGE, monthly_salary_cents, roll_succeeds
+from simcore.hiring.models import Candidate, Offer, PayPolicy, PolicyMode, Search
 from simcore.kernel.scale import clamp_morale
 from simcore.people.models import Person
 from simcore.people.reveal import apply_knowledge_action
@@ -39,12 +41,12 @@ from ptk.sim.errors import (
     UnknownRoleError,
     UnknownSearchError,
 )
-from ptk.sim.hiring.formulas import ROLL_RANGE, energy_cost, monthly_salary_cents, roll_succeeds
-from ptk.sim.hiring.models import CHANNELS, Candidate, Offer, PayPolicy, PolicyMode, Search
-from ptk.sim.hiring.rules import campus_offers_open, campus_registration_open
 from ptk.sim.interfaces import HiringChannel
 from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, LedgerLine, account_balance
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.recruitment.channels import CHANNELS
+from ptk.sim.recruitment.costs import energy_cost
+from ptk.sim.recruitment.rules import campus_offers_open, campus_registration_open
 from ptk.sim.state import (
     GameState,
     with_candidates,
@@ -182,7 +184,7 @@ def spend_energy(state: GameState, actor_id: int, action: str, balance: Balance)
 
 def open_candidate(state: GameState, firm_id: int, candidate_id: int) -> Candidate:
     candidate = state.candidate(candidate_id)
-    if candidate is None or candidate.firm_id != firm_id or candidate.status != "open":
+    if candidate is None or candidate.entity_id != firm_id or candidate.status != "open":
         raise UnknownCandidateError(f"no open candidate {candidate_id}")
     return candidate
 
@@ -227,7 +229,7 @@ def open_search(
                 f"campus registration is open in months {int(months.lo)}-{int(months.hi)}"
             )
         if any(
-            s.firm_id == firm
+            s.entity_id == firm
             and s.channel == "campus"
             and s.role == role.key
             and s.status == "open"
@@ -249,13 +251,13 @@ def open_search(
     state = spend_energy(state, action.actor_id, action.channel, balance)
     search = Search(
         id=state.next_id("search"),
-        firm_id=firm,
+        entity_id=firm,
         role=role.key,
         channel=action.channel,
         actor_id=action.actor_id,
         opened_turn=state.turn,
         level=action.level,
-        school_tiers=tuple(sorted(set(action.school_tiers))),
+        tiers=tuple(sorted(set(action.school_tiers))),
         plan_id=action.plan_id,
     )
     state = with_search(state, search)
@@ -277,7 +279,7 @@ def open_search(
 def close_search(state: GameState, action: CloseSearch, balance: Balance) -> Outcome:
     firm = acting_firm(state, action.actor_id)
     search = state.search(action.search_id)
-    if search is None or search.firm_id != firm or search.status != "open":
+    if search is None or search.entity_id != firm or search.status != "open":
         raise UnknownSearchError(f"no open search {action.search_id}")
     state = spend_energy(state, action.actor_id, "close_search", balance)
     return Outcome(with_search(state, replace(search, status="closed", closed_turn=state.turn)))
@@ -357,7 +359,7 @@ def scout(state: GameState, action: Scout, balance: Balance, data: GameData) -> 
     """A month of scouting on every open candidate of one search (TST 11.12)."""
     firm = acting_firm(state, action.actor_id)
     search = state.search(action.search_id)
-    if search is None or search.firm_id != firm:
+    if search is None or search.entity_id != firm:
         raise UnknownSearchError(f"no search {action.search_id}")
     pool = [c for c in state.candidates if c.search_id == search.id and c.status == "open"]
     if not pool:
@@ -402,7 +404,7 @@ def make_offer(state: GameState, action: MakeOffer, balance: Balance) -> Outcome
     state = spend_energy(state, action.actor_id, "offer", balance)
     offer = Offer(
         id=state.next_id("offer"),
-        firm_id=firm,
+        entity_id=firm,
         candidate_id=candidate.person_id,
         actor_id=action.actor_id,
         salary_cents=action.salary_cents,
@@ -418,7 +420,7 @@ def withdraw_offer(state: GameState, action: WithdrawOffer, balance: Balance) ->
     """Removes the pending offer; the candidate stays open (TST 7)."""
     firm = acting_firm(state, action.actor_id)
     offer = state.offer(action.offer_id)
-    if offer is None or offer.firm_id != firm or offer.status != "pending":
+    if offer is None or offer.entity_id != firm or offer.status != "pending":
         raise UnknownOfferError(f"no pending offer {action.offer_id}")
     state = spend_energy(state, action.actor_id, "withdraw_offer", balance)
     return Outcome(with_offer(state, replace(offer, status="withdrawn", resolved_turn=state.turn)))
@@ -446,7 +448,7 @@ PARTNER_LEVELS = frozenset({"income_partner", "equity_partner"})
 
 def lay_off(state: GameState, action: LayOff, balance: Balance) -> Outcome:
     """PT-M10 (TST's fire): a notice month, then gone; severance paid now from cash."""
-    from ptk.sim.hiring.phases import salary_account  # phases reads this module's types
+    from ptk.sim.recruitment.phases import salary_account  # phases reads this module's types
 
     firm = acting_firm(state, action.actor_id)
     employment = state.employment_of(action.person_id)

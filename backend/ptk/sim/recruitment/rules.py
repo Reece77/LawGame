@@ -12,13 +12,13 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from simcore.hiring.formulas import HintBand, hint_band, is_lowball, offer_score, pitch
+from simcore.hiring.models import Candidate
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.models import Person
 from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.formulas import HintBand, hint_band, is_lowball, offer_score, pitch
-from ptk.sim.hiring.models import Candidate
 from ptk.sim.state import GameState
 
 RECRUITING = "recruiting"
@@ -120,9 +120,9 @@ def offer_preview(
     ask = candidate.ask_cents
     # money-exact: ratio
     ratio = salary_cents / ask if ask else 0.0
-    reveal = state.reveal(candidate.firm_id, person.id)
+    reveal = state.reveal(candidate.entity_id, person.id)
     if reveal is None:  # every candidate gets a knowledge record when generated
-        raise RuntimeError(f"firm {candidate.firm_id} has no knowledge of {person.id}")
+        raise RuntimeError(f"firm {candidate.entity_id} has no knowledge of {person.id}")
     fit = 0 if reveal.profile_revealed_turn is None else favoured_interests(person, data, balance)
     lo, hi = revealed_range(person, reveal, RISK_APPETITE)
     score = offer_score(
@@ -131,7 +131,7 @@ def offer_preview(
         risk_appetite=(lo + hi) / 2,
         offer=balance.hiring.offer,
         prestige=prestige(
-            state, candidate.firm_id, balance, person.role, candidate.channel == "campus"
+            state, candidate.entity_id, balance, person.role, candidate.channel == "campus"
         ),
         pitch=0.0 if actor_id is None else offer_pitch(state, actor_id, balance),
     )

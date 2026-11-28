@@ -22,7 +22,6 @@ from ptk.sim.geo.offices import (
     renewed,
     signing_entries,
 )
-from ptk.sim.hiring.pay import london_pay_cents, market_pay_cents
 from ptk.sim.ledger import (
     CASH,
     DEPRECIATION,
@@ -34,6 +33,7 @@ from ptk.sim.ledger import (
     apply_entries,
 )
 from ptk.sim.player_actions import apply_action
+from ptk.sim.recruitment.pay import london_pay_cents, market_pay_cents
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 from tests.geo_support import london_game, open_london

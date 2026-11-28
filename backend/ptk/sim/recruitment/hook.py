@@ -14,17 +14,6 @@ import numpy as np
 from simcore.kernel.money import Cents
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.actions import (
-    CloseSearch,
-    HiringAction,
-    Interview,
-    MakeOffer,
-    OpenSearch,
-    ReferenceCheck,
-    Scout,
-    apply_hiring,
-)
-from ptk.sim.hiring.formulas import energy_cost
 from ptk.sim.interfaces import (
     CandidateView,
     CloseSearchRequest,
@@ -40,6 +29,17 @@ from ptk.sim.interfaces import (
     SearchView,
 )
 from ptk.sim.ledger import AccountCode
+from ptk.sim.recruitment.actions import (
+    CloseSearch,
+    HiringAction,
+    Interview,
+    MakeOffer,
+    OpenSearch,
+    ReferenceCheck,
+    Scout,
+    apply_hiring,
+)
+from ptk.sim.recruitment.costs import energy_cost
 from ptk.sim.state import GameState, with_person_states
 
 
@@ -102,14 +102,14 @@ class HiringHook:
         return tuple(
             SearchView(
                 search_id=s.id,
-                firm_id=s.firm_id,
+                firm_id=s.entity_id,
                 role=s.role,
-                channel=s.channel,
+                channel=s.channel,  # type: ignore[arg-type]  # PT channels (simcore: str)
                 opened_turn=s.opened_turn,
                 plan_id=s.plan_id,
             )
             for s in state.searches
-            if s.firm_id == firm_id and s.status == "open"
+            if s.entity_id == firm_id and s.status == "open"
         )
 
     def candidates(
@@ -117,7 +117,7 @@ class HiringHook:
     ) -> tuple[CandidateView, ...]:
         out = []
         for c in state.candidates:
-            if c.firm_id != firm_id or c.status != "open":
+            if c.entity_id != firm_id or c.status != "open":
                 continue
             person = state.person(c.person_id)
             if role is not None and person.role != role:
@@ -130,7 +130,7 @@ class HiringHook:
                     search_id=c.search_id,
                     role=person.role,
                     level=person.level,
-                    channel=c.channel,
+                    channel=c.channel,  # type: ignore[arg-type]  # PT channels (simcore: str)
                     ask_cents=c.ask_cents,
                     interviewed=c.interviewed_turn is not None,
                     pending_offer_id=pending.id if pending is not None else None,
@@ -160,14 +160,14 @@ class HiringHook:
             HireView(
                 offer_id=o.id,
                 person_id=o.candidate_id,
-                firm_id=o.firm_id,
+                firm_id=o.entity_id,
                 plan_id=o.plan_id,
                 unit_id=o.unit_id,
                 accepted_turn=turn,
                 start_turn=o.start_turn,
             )
             for o in state.offers
-            if o.firm_id == firm_id and o.status == "accepted" and o.resolved_turn == turn
+            if o.entity_id == firm_id and o.status == "accepted" and o.resolved_turn == turn
         )
 
 

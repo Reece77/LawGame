@@ -23,8 +23,8 @@ from ptk.balance.game import Game, start_game
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.actions import OfferTrainingContracts, OpenOffice
 from ptk.sim.geo.offices import office_pnl
-from ptk.sim.hiring.actions import OpenSearch
 from ptk.sim.ledger import LedgerEntry
+from ptk.sim.recruitment.actions import OpenSearch
 
 OPEN_YM: Final = (2007, 1)  # the brief's "opens London in 2007"
 CITY: Final = "london"

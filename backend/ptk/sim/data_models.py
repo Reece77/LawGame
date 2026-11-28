@@ -526,6 +526,11 @@ class ResignBalance(_Strict):
     associate_months: dict[int, float]
     partner_months: dict[int, float]
 
+    @property
+    def lateral_market_pull(self) -> float:
+        """sim-core's name for `lateral_market_heat` (`simcore.hiring.formulas`, PT-M19b)."""
+        return self.lateral_market_heat
+
 
 class TagRevealBalance(_Strict):
     reveal_bp_per_month: float = Field(ge=0)

@@ -42,20 +42,6 @@ from ptk.sim.errors import GameOverError
 from ptk.sim.events.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
 from ptk.sim.founder.actions import FOUNDER_ACTION_TYPES, FounderAction, apply_founder_action
 from ptk.sim.geo.actions import GEO_ACTION_TYPES, GeoAction, apply_geo_action
-from ptk.sim.hiring.actions import (
-    CloseSearch,
-    HiringAction,
-    Interview,
-    LayOff,
-    MakeOffer,
-    OpenSearch,
-    Outcome,
-    ReferenceCheck,
-    Scout,
-    SetPayPolicy,
-    WithdrawOffer,
-    apply_hiring,
-)
 from ptk.sim.ledger import CASH, LedgerBalances
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters.actions import MATTER_ACTION_TYPES, MatterAction, apply_matter_action
@@ -69,6 +55,20 @@ from ptk.sim.partnership.actions import (
     apply_partnership_action,
 )
 from ptk.sim.press.actions import STANDING_ACTION_TYPES, StandingAction, apply_standing_action
+from ptk.sim.recruitment.actions import (
+    CloseSearch,
+    HiringAction,
+    Interview,
+    LayOff,
+    MakeOffer,
+    OpenSearch,
+    Outcome,
+    ReferenceCheck,
+    Scout,
+    SetPayPolicy,
+    WithdrawOffer,
+    apply_hiring,
+)
 from ptk.sim.risk.actions import RISK_ACTION_TYPES, RiskAction, apply_risk_action
 from ptk.sim.rivals.actions import RIVAL_ACTION_TYPES, RivalAction, apply_rival_action
 from ptk.sim.state import GameState

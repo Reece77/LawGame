@@ -16,6 +16,7 @@ import math
 from dataclasses import replace
 
 import numpy as np
+from simcore.hiring.models import Search
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment
@@ -23,8 +24,6 @@ from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import PartnershipError
-from ptk.sim.hiring.models import Search
-from ptk.sim.hiring.pay import band_cents
 from ptk.sim.interfaces import HookResult, LateralArrival
 from ptk.sim.ledger import CASH, PROFESSIONAL_FEES, RECRUITING, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
@@ -41,6 +40,7 @@ from ptk.sim.partnership.models import (
     with_lateral,
     with_partner,
 )
+from ptk.sim.recruitment.pay import band_cents
 from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
@@ -93,7 +93,7 @@ def search(
         state,
         Search(
             id=search_id,
-            firm_id=firm_id,
+            entity_id=firm_id,
             role=role.key,
             channel="recruiter",
             actor_id=actor_id,

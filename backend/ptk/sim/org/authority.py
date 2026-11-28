@@ -359,7 +359,7 @@ def _team(
 
 def _chro(h: _Holder) -> None:
     state, b, data = h.state, h.balance, h.data
-    from ptk.sim.hiring.rules import campus_registration_open
+    from ptk.sim.recruitment.rules import campus_registration_open
 
     if not campus_registration_open(state, b):
         return

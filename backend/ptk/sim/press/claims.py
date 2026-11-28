@@ -33,12 +33,12 @@ from simcore.kernel.money import BP_DENOMINATOR
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.pay import EQUITY_PARTNER
 from ptk.sim.interfaces import confidence_change, founder_persona_source
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.press import moments
 from ptk.sim.press.config import CLAIM_KINDS, REMINDER, TIMED
 from ptk.sim.press.models import Claim, PressState
+from ptk.sim.recruitment.pay import EQUITY_PARTNER
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
 

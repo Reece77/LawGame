@@ -146,7 +146,7 @@ def _joined_partner_books(
 
 
 def _rent_month(state: GameState, firm_id: int, b: Balance) -> int:
-    from ptk.sim.hiring.formulas import rent_cents
+    from ptk.sim.recruitment.costs import rent_cents
 
     heads = len(state.staff(firm_id))
     return int(rent_cents(heads, state.firm(firm_id).home_city, b.pay))
@@ -495,7 +495,7 @@ def answer_pitch(
     data: GameData,
     balances: LedgerBalances,
 ) -> PitchOutcome:
-    from ptk.sim.hiring.actions import spend_energy
+    from ptk.sim.recruitment.actions import spend_energy
 
     firm = org_actions.acting_firm(state, a.actor_id)
     if a.actor_id != managing_partner(state, firm):
@@ -642,7 +642,8 @@ def execute(
 
 
 def _keep_energy(state: GameState, before: object) -> GameState:
-    from ptk.sim.hiring.models import PersonState
+    from simcore.hiring.models import PersonState
+
     from ptk.sim.state import with_person_states
 
     assert isinstance(before, PersonState)

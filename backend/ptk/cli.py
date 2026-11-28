@@ -15,16 +15,6 @@ from ptk.sim.errors import SimError
 from ptk.sim.events.actions import ChooseEvent
 from ptk.sim.events.effects import critical_open
 from ptk.sim.founding import FounderSpec
-from ptk.sim.hiring.actions import (
-    CloseSearch,
-    Interview,
-    MakeOffer,
-    OpenSearch,
-    ReferenceCheck,
-    Scout,
-    SetPayPolicy,
-    WithdrawOffer,
-)
 from ptk.sim.ledger import CASH
 from ptk.sim.matters.actions import (
     AssignToMatter,
@@ -34,6 +24,16 @@ from ptk.sim.matters.actions import (
     SetMatterLead,
 )
 from ptk.sim.player_actions import Action
+from ptk.sim.recruitment.actions import (
+    CloseSearch,
+    Interview,
+    MakeOffer,
+    OpenSearch,
+    ReferenceCheck,
+    Scout,
+    SetPayPolicy,
+    WithdrawOffer,
+)
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 hire_app = typer.Typer(no_args_is_help=True, help="Recruitment: searches, interviews, offers, pay")

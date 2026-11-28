@@ -12,6 +12,7 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
+from simcore.hiring.models import Candidate
 from simcore.kernel.calendar import MONTH_ABBR, format_turn, turn_to_ym
 
 from ptk import loader
@@ -21,7 +22,10 @@ from ptk.db import inbox, saves
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.sim.data_models import LATERAL_CHANNELS, SCALE_LEVELS, Balance, GameData
 from ptk.sim.errors import NotFoundError
-from ptk.sim.hiring.actions import (
+from ptk.sim.interfaces import HiringChannel
+from ptk.sim.macro_seed import world_data
+from ptk.sim.player_actions import Action
+from ptk.sim.recruitment.actions import (
     LATERAL_PARTNER_LEVELS,
     CloseSearch,
     Interview,
@@ -32,18 +36,15 @@ from ptk.sim.hiring.actions import (
     SetPayPolicy,
     WithdrawOffer,
 )
-from ptk.sim.hiring.models import CHANNELS, Candidate
-from ptk.sim.hiring.pay import market_scale_cents, policy_pay_cents
-from ptk.sim.hiring.phases import bonus_cents, monthly_cost_lines
-from ptk.sim.hiring.rules import (
+from ptk.sim.recruitment.channels import CHANNELS
+from ptk.sim.recruitment.pay import market_scale_cents, policy_pay_cents
+from ptk.sim.recruitment.phases import bonus_cents, monthly_cost_lines
+from ptk.sim.recruitment.rules import (
     campus_offers_open,
     campus_registration_open,
     offer_allowed,
     offer_preview,
 )
-from ptk.sim.interfaces import HiringChannel
-from ptk.sim.macro_seed import world_data
-from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
 CHANNEL_LABELS: dict[str, str] = {
@@ -243,7 +244,7 @@ def _candidate_out(
     state: GameState, c: Candidate, data: GameData, balance: Balance
 ) -> CandidateOut:
     person = state.person(c.person_id)
-    reveal = state.reveal(c.firm_id, person.id)
+    reveal = state.reveal(c.entity_id, person.id)
     assert reveal is not None
     fields = _row_fields(person, reveal, state, data, balance, False)
     pending = state.pending_offer_for(person.id)
@@ -279,11 +280,11 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
     founder = _founder(state)
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
     campus_cfg = balance.campus
-    open_cands = [c for c in state.candidates if c.firm_id == firm.id and c.status == "open"]
+    open_cands = [c for c in state.candidates if c.entity_id == firm.id and c.status == "open"]
     signed = []
     for o in state.offers:
         cand = state.candidate(o.candidate_id)
-        if o.firm_id == firm.id and o.status == "accepted" and cand and cand.status == "signed":
+        if o.entity_id == firm.id and o.status == "accepted" and cand and cand.status == "signed":
             person = state.person(o.candidate_id)
             signed.append(
                 SignedOut(
@@ -305,7 +306,7 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
         registered_roles=[
             data.role(s.role).label
             for s in state.searches
-            if s.firm_id == firm.id and s.channel == "campus" and s.status == "open"
+            if s.entity_id == firm.id and s.channel == "campus" and s.status == "open"
         ],
         summer_associates=sum(1 for c in open_cands if c.channel == "campus"),
         signed=signed,
@@ -318,13 +319,13 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
             channel=s.channel,
             channel_label=CHANNEL_LABELS[s.channel],
             level=s.level,
-            school_tiers=list(s.school_tiers),
+            school_tiers=list(s.tiers),
             status=s.status,
             opened_label=_label(s.opened_turn, state),
             open_candidates=sum(1 for c in open_cands if c.search_id == s.id),
         )
         for s in sorted(state.searches, key=lambda s: -s.id)
-        if s.firm_id == firm.id
+        if s.entity_id == firm.id
         and (s.status == "open" or any(c.search_id == s.id for c in open_cands))
     ]
     offers = [
@@ -338,7 +339,7 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
             start_label=_label(o.start_turn, state),
         )
         for o in state.offers
-        if o.firm_id == firm.id and o.status == "pending"
+        if o.entity_id == firm.id and o.status == "pending"
     ]
     policy = firm.pay_policy
     scale = [
@@ -502,7 +503,7 @@ def make_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def preview(slug: str, candidate_id: int, salary_cents: int) -> OfferPreviewOut:
         state = saves.read_state(_path(slug))[0]
         cand = state.candidate(candidate_id)
-        if cand is None or cand.firm_id != state.player.id or cand.status != "open":
+        if cand is None or cand.entity_id != state.player.id or cand.status != "open":
             raise NotFoundError(f"no open candidate {candidate_id}")
         p = offer_preview(
             state, cand, salary_cents, loader.balance(), loader.game_data(), _founder(state)

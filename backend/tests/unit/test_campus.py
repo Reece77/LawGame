@@ -7,8 +7,8 @@ from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import CampusSeasonError
-from ptk.sim.hiring.actions import Interview, MakeOffer, OpenSearch
-from ptk.sim.hiring.pay import firm_scale_cents
+from ptk.sim.recruitment.actions import Interview, MakeOffer, OpenSearch
+from ptk.sim.recruitment.pay import firm_scale_cents
 from tests.hiring_helpers import Game, start
 
 

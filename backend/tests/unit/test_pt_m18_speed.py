@@ -104,7 +104,7 @@ def test_memoised_lookups_match_the_scans(firm: GameState) -> None:
             assert state.employer_of(pid) == (
                 None
                 if _scan_employment(state, pid) is None
-                else _scan_employment(state, pid).firm_id  # type: ignore[union-attr]
+                else _scan_employment(state, pid).entity_id  # type: ignore[union-attr]
             )
             assert state.person_state(pid) == next(
                 (ps for ps in state.person_states if ps.person_id == pid),

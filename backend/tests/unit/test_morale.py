@@ -5,10 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from simcore.people.models import WorkMonth
-
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.formulas import (
+from simcore.hiring.formulas import (
     bonus_fairness_shock,
     hours_term,
     morale_step,
@@ -16,7 +13,10 @@ from ptk.sim.hiring.formulas import (
     prospects_term,
     resignation_bp,
 )
-from ptk.sim.hiring.phases import month_multiplier, morale_and_departures
+from simcore.people.models import WorkMonth
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.recruitment.phases import month_multiplier, morale_and_departures
 from ptk.sim.streams import RngFactory
 from tests.hiring_helpers import Game, start
 

@@ -11,10 +11,10 @@ from hypothesis import strategies as st
 
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.actions import LayOff
 from ptk.sim.macro import level, market_rise
 from ptk.sim.macro_data import SERIES
 from ptk.sim.macro_seed import fit_series, recessions, world_data
+from ptk.sim.recruitment.actions import LayOff
 from ptk.sim.streams import RngFactory
 from tests.conftest import DATA_DIR
 

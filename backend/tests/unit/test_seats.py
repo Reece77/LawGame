@@ -196,8 +196,8 @@ def test_cfo_pricing_and_coo_effects(data: GameData, balance: Balance) -> None:
     """PT-M8 after PT-M7b: the CFO's days to pay, the pricing director's discounts and the
     COO's rent, each x e (spec 9.1); vacant from their stages counts -0.5."""
     from ptk.sim.billing.phase import _Run
-    from ptk.sim.hiring.formulas import rent_cents
-    from ptk.sim.hiring.phases import _office_rent
+    from ptk.sim.recruitment.costs import rent_cents
+    from ptk.sim.recruitment.phases import _office_rent
     from ptk.sim.streams import RngFactory
 
     state = staged(data, balance, stage=3)

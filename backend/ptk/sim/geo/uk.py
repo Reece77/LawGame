@@ -25,10 +25,10 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo.admissions import SOLICITOR, admit
 from ptk.sim.geo.models import Trainee, TrainingContract
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
-from ptk.sim.hiring.pay import firm_pay_cents, london_pay_cents
 from ptk.sim.ledger import CASH, RECRUITING, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.pay import firm_pay_cents, london_pay_cents
 from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,

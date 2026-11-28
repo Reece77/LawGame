@@ -89,10 +89,10 @@ def _apply(
     with the area's draws instead of the player's `actions` stream)."""
     from ptk.sim.billing.actions import BILLING_ACTION_TYPES, apply_billing_action
     from ptk.sim.events.actions import EVENT_ACTION_TYPES, apply_event_action
-    from ptk.sim.hiring.actions import apply_hiring
     from ptk.sim.matters.actions import MATTER_ACTION_TYPES, apply_matter_action
     from ptk.sim.org.actions import OrgAction, apply_org_action
     from ptk.sim.partnership.actions import PARTNERSHIP_ACTION_TYPES, apply_partnership_action
+    from ptk.sim.recruitment.actions import apply_hiring
     from ptk.sim.rivals.actions import RIVAL_ACTION_TYPES, apply_rival_action
 
     t = type(action)

@@ -15,10 +15,10 @@ from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.interfaces import bump_relationship, relationship_score
 from ptk.sim.log import inbox_item
 from ptk.sim.rankings.models import Submission
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.state import GameState
 
 MATTER_SHARE: Final = 0.7  # tunable-exempt: the submission's matters against its referees

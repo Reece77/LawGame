@@ -115,7 +115,8 @@ def test_promote_to_never_reaches_partnership(balance: Balance) -> None:
 
 def test_one_off_morale_reaches_current_morale(data: GameData, balance: Balance) -> None:
     """Phase 8: the org adds this turn's one-off changes to PT-M1b's current morale, once."""
-    from ptk.sim.hiring.models import PersonState
+    from simcore.hiring.models import PersonState
+
     from ptk.sim.org.phase import clear_nudges
     from ptk.sim.state import with_person_states
 

@@ -57,6 +57,32 @@ def loaded() -> tuple[GameData, Balance]:
 
 _FIELDS: dict[type, tuple[str, ...]] = {}
 
+# PT-M19b (Reece, 2026-11-28): classes lifted into sim-core are digested under the names they
+# had in ptk when the fixture was recorded, so moving a class changes no hash while a change
+# to any of its values or fields still does. One sim-core class to one recorded name; a test
+# checks each side is unique, each class exists and no live ptk class has a recorded name.
+LIFTED: Final[Mapping[str, str]] = {
+    "simcore.people.models.Employment": "ptk.sim.people.models.Employment",
+    "simcore.people.models.Familiarity": "ptk.sim.people.models.Familiarity",
+    "simcore.people.models.HiddenTraits": "ptk.sim.people.models.HiddenTraits",
+    "simcore.people.models.Person": "ptk.sim.people.models.Person",
+    "simcore.people.models.Personality": "ptk.sim.people.models.Personality",
+    "simcore.people.models.RevealRecord": "ptk.sim.people.models.RevealRecord",
+    "simcore.people.models.RevealState": "ptk.sim.people.models.RevealState",
+    "simcore.people.models.Skills": "ptk.sim.people.models.Skills",
+    "simcore.people.models.WorkMonth": "ptk.sim.people.models.WorkMonth",
+}
+_LABELS: dict[type, bytes] = {}
+
+
+def class_label(cls: type) -> bytes:
+    """A dataclass's name in the digest: its recorded name if lifted, else module.qualname."""
+    label = _LABELS.get(cls)
+    if label is None:
+        name = f"{cls.__module__}.{cls.__qualname__}"
+        label = _LABELS[cls] = f"dc:{LIFTED.get(name, name)}".encode()
+    return label
+
 
 def _fields(cls: type) -> tuple[str, ...]:
     names = _FIELDS.get(cls)
@@ -104,7 +130,7 @@ class Digester:
             return f"enum:{type(value).__name__}.{value.name}".encode()
         if dataclasses.is_dataclass(value) and not isinstance(value, type):
             cls = type(value)
-            parts = [f"dc:{cls.__module__}.{cls.__qualname__}".encode()]
+            parts = [class_label(cls)]
             left_out = self._skip.get(cls, frozenset())
             parts += [
                 self.digest(getattr(value, name)) for name in _fields(cls) if name not in left_out

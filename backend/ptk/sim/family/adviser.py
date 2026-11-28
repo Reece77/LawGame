@@ -53,7 +53,7 @@ def adviser_id(state: GameState) -> int | None:
         if life.status != "senior_partner" or life.person_id == you:
             continue
         e = state.employment_of(life.person_id)
-        if e is None or e.status != "active" or e.firm_id != state.player.id:
+        if e is None or e.status != "active" or e.entity_id != state.player.id:
             continue
         key = (life.until_turn or 0, life.person_id)
         if best is None or key > best:

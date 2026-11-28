@@ -58,7 +58,7 @@ def test_starting_staff_on_the_scale(data: GameData, balance: Balance) -> None:
     game = start(data, balance)
     for e in game.state.employments:
         person = game.state.person(e.person_id)
-        if person.founding_partner:
+        if person.founding_member:
             assert e.salary_cents == 0  # equity partners take profit, not salary
         else:
             assert e.salary_cents == market_scale_cents(data, (2005, 1), person.level)

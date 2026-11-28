@@ -1,11 +1,11 @@
 import { Badge, Group, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { Link, useParams } from 'react-router';
-import { AttributeRange } from '../components/AttributeRange';
+import { AttributeRange } from '../core/components/AttributeRange';
 import { PersonOrgPanel } from '../components/PersonOrgPanel';
-import { rangeText } from '../lib/attr';
+import { rangeText } from '../core/lib/attr';
 import { StrainBar } from '../components/StrainBar';
 import { usePerson, type PersonProfile } from '../lib/api';
-import { formatMoneyWhole, humanize } from '../lib/format';
+import { formatMoneyWhole, humanize } from '../core/lib/format';
 
 // The Person profile (spec 16): skills and personality as revealed ranges, the practice
 // familiarity grid, potential as a phrase, and strain for the player's own people.

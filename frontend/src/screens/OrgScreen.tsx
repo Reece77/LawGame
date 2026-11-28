@@ -18,7 +18,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { FirmPolicies } from '../components/FirmPolicies';
 import { LeadershipPanel } from '../components/LeadershipPanel';
-import { humanize } from '../lib/format';
+import { humanize } from '../core/lib/format';
 import {
   supervisorColor,
   useOrg,

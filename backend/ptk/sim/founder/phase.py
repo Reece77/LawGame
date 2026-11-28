@@ -259,11 +259,13 @@ def _sources(
     ):
         life = persona.leverage(life, turn, state.save_meta.start_ym, balance)
     staff = state.staff_ids(firm)
-    before = {e.person_id for e in start.employments if e.firm_id == firm and e.status == "active"}
+    before = {
+        e.person_id for e in start.employments if e.entity_id == firm and e.status == "active"
+    }
     fired = sum(
         1
         for e in state.employments
-        if e.firm_id == firm
+        if e.entity_id == firm
         and e.person_id in before
         and e.end_reason == "fired"
         and e.status != "active"
@@ -294,7 +296,9 @@ def _sources(
 
 
 def _from_rival(state: GameState, person_id: int) -> bool:
-    return any(e.person_id == person_id and e.firm_id != state.player.id for e in state.employments)
+    return any(
+        e.person_id == person_id and e.entity_id != state.player.id for e in state.employments
+    )
 
 
 def _rival_arrivals(state: GameState, start: GameState, laterals: set[int]) -> int:

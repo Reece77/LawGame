@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attributeTier, byStrength, rangeText, strainBand } from './attr';
+import { attributeTier, byStrength, moraleBand, rangeText, strainBand } from './attr';
 
 describe('attribute display', () => {
   it('labels a range or a known value', () => {
@@ -12,7 +12,10 @@ describe('attribute display', () => {
     expect(attributeTier({ lo: 14, hi: 17 })).toBe(3);
     expect(attributeTier({ lo: 16, hi: 18 })).toBe(4);
   });
-  it('bands strain', () => {
+  it('bands morale and strain', () => {
+    expect(moraleBand(30)).toBe('low');
+    expect(moraleBand(50)).toBe('mid');
+    expect(moraleBand(60)).toBe('high');
     expect(strainBand(20)).toBe('ok');
     expect(strainBand(65)).toBe('high');
     expect(strainBand(80)).toBe('burnout');

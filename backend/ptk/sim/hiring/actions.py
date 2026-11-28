@@ -22,6 +22,8 @@ from typing import Literal
 
 import numpy as np
 from simcore.kernel.scale import clamp_morale
+from simcore.people.models import Person
+from simcore.people.reveal import apply_knowledge_action
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import (
@@ -43,8 +45,6 @@ from ptk.sim.hiring.rules import campus_offers_open, campus_registration_open
 from ptk.sim.interfaces import HiringChannel
 from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, LedgerLine, account_balance
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.people.models import Person
-from ptk.sim.people.reveal import apply_knowledge_action
 from ptk.sim.state import (
     GameState,
     with_candidates,
@@ -166,7 +166,7 @@ def acting_firm(state: GameState, actor_id: int) -> int:
     employment = state.employment_of(actor_id)
     if employment is None or employment.status != "active":
         raise UnknownPersonError(f"person {actor_id} is not on staff and cannot act")
-    return employment.firm_id
+    return employment.entity_id
 
 
 def spend_energy(state: GameState, actor_id: int, action: str, balance: Balance) -> GameState:
@@ -450,7 +450,7 @@ def lay_off(state: GameState, action: LayOff, balance: Balance) -> Outcome:
 
     firm = acting_firm(state, action.actor_id)
     employment = state.employment_of(action.person_id)
-    if employment is None or employment.firm_id != firm or employment.status != "active":
+    if employment is None or employment.entity_id != firm or employment.status != "active":
         raise UnknownPersonError(f"person {action.person_id} is not on the firm's active staff")
     person = state.person(action.person_id)
     if person.is_founder or person.id == action.actor_id:

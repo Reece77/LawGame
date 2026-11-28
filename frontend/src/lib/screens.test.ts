@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readAll, STORAGE_KEY, writeTable, sortSummary } from '../hooks/useTableViews';
 import { formatUnit, itemText } from './explain';
-import { formatBpShort, formatHours } from './format';
+import { formatBpShort, formatHours } from '../core/lib/format';
 import { sparkPoints } from './spark';
 
 class MemoryStorage {

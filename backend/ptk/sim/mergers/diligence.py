@@ -133,7 +133,8 @@ def money_range(value: int, level: int, offset: float, balance: Balance) -> tupl
 
 def partner_quality(state: GameState, firm: RivalFirm, data: GameData, balance: Balance) -> float:
     """The other firm's key partners' mean current ability (engine-only)."""
-    from ptk.sim.people.formulas import current_ability
+    from simcore.people.formulas import current_ability
+
     from ptk.sim.rivals.people import key_people
 
     vals = []

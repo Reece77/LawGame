@@ -25,11 +25,15 @@ from typing import Final
 
 import numpy as np
 from simcore.kernel.calendar import MONTHS_PER_YEAR, YearMonth, format_turn, turn_to_ym
+from simcore.kernel.fastcopy import replace
 from simcore.kernel.money import Cents, pct_of
+from simcore.people.generator import people_gen_stream, weighted_pick
+from simcore.people.models import Employment, Person, RevealState, WorkMonth
+from simcore.people.reveal import apply_knowledge_action, new_reveal_state
+from simcore.people.strain import burnout_effects_active
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.modifiers import person_factor
-from ptk.sim.fastcopy import replace
 from ptk.sim.hiring.formulas import (
     ROLL_RANGE,
     acceptance_probability,
@@ -97,10 +101,7 @@ from ptk.sim.ledger import (
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.macro import lateral_heat
 from ptk.sim.matters.pro_bono import morale_term as pro_bono_morale
-from ptk.sim.people.generator import generate_person, people_gen_stream, weighted_pick
-from ptk.sim.people.models import Employment, Person, RevealState, WorkMonth
-from ptk.sim.people.reveal import apply_knowledge_action, new_reveal_state
-from ptk.sim.people.strain import burnout_effects_active
+from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
     with_candidates,
@@ -145,7 +146,7 @@ def _employees(state: GameState) -> list[tuple[Employment, Person]]:
     for e in state.employments:
         if e.counts_as_staff:
             person = state.person(e.person_id)
-            if not person.founding_partner:
+            if not person.founding_member:
                 pairs.append((e, person))
     return sorted(pairs, key=lambda pair: pair[1].id)
 
@@ -162,7 +163,7 @@ def end_notices(state: GameState) -> tuple[GameState, tuple[LogItem, ...]]:
             logs.append(
                 inbox_item(
                     state.turn,
-                    e.firm_id,
+                    e.entity_id,
                     "employee_left",
                     name=_name(state.person(e.person_id)),
                     reason=e.end_reason or "left",
@@ -178,7 +179,7 @@ def _hire(
     hire = Employment(
         id=state.next_id("employment"),
         person_id=person.id,
-        firm_id=firm_id,
+        entity_id=firm_id,
         start_turn=state.turn,
         salary_cents=salary,
     )
@@ -473,7 +474,7 @@ def bonus_cents(
         MONTHS_PER_YEAR,
     )
     if on_scale(person.level):
-        return policy_pay_cents(market, state.firm(e.firm_id).pay_policy), market
+        return policy_pay_cents(market, state.firm(e.entity_id).pay_policy), market
     return market, market
 
 
@@ -613,7 +614,7 @@ def hours_ratio(person: Person, work: WorkMonth | None, balance: Balance) -> flo
     if work is None or target <= 0:
         return None
     # PT-M7a (spec 7.8): pro bono counts toward the target only as far as the firm credits it
-    billable = sum(t for _, t in work.practice_tenths) - work.pro_bono_tenths + work.credited_tenths
+    billable = sum(t for _, t in work.area_tenths) - work.pro_bono_tenths + work.credited_tenths
     return billable * MONTHS_PER_YEAR / (target * TENTHS_PER_HOUR)
 
 
@@ -628,7 +629,7 @@ def morale_terms(
     """P + interesting work + hours + prospects + the manager term (spec 5.3; TST 9) + pro
     bono (PT-M7a, spec 7.8: real responsibility early)."""
     cfg = balance.morale
-    city = person_city(state, e.firm_id, person)  # PT-M11: where they work
+    city = person_city(state, e.entity_id, person)  # PT-M11: where they work
     market = market_pay_cents(data, balance, person.level, _ym(state), city)
     return (
         pay_term(e.salary_cents, market, cfg)
@@ -694,7 +695,7 @@ def morale_and_departures(
             lifer=LIFER in person.tags,
             burnout=burnout_effects_active(person, state.turn, balance),
             month_mult=month_multiplier(person.level, month, balance),
-            heat=heat * founder_resign_mult(state, employment.firm_id, balance),  # PT-M17
+            heat=heat * founder_resign_mult(state, employment.entity_id, balance),  # PT-M17
         )
         roll = int(rng.stream(state.turn, "resign", person.id).integers(0, ROLL_RANGE))
         if not roll_succeeds(roll, chance):
@@ -706,7 +707,7 @@ def morale_and_departures(
         logs.append(
             inbox_item(
                 state.turn,
-                employment.firm_id,
+                employment.entity_id,
                 "resigned",
                 link_kind="person",
                 link_id=person.id,
@@ -724,7 +725,7 @@ def monthly_tag_reveals(
     logs: list[LogItem] = []
     updated: list[RevealState] = []
     for employment, person in _employees(state):
-        reveal = state.reveal(employment.firm_id, person.id)
+        reveal = state.reveal(employment.entity_id, person.id)
         if reveal is None or not person.tags:
             continue
         known = {t for t, _ in reveal.revealed_tags}
@@ -747,7 +748,7 @@ def monthly_tag_reveals(
         logs += [
             inbox_item(
                 state.turn,
-                employment.firm_id,
+                employment.entity_id,
                 "tag_revealed",
                 link_kind="person",
                 link_id=person.id,
@@ -772,11 +773,13 @@ def apply_scale(state: GameState, data: GameData) -> GameState:
         person = state.person(e.person_id)
         if not on_scale(person.level):
             continue
-        scale = firm_scale_cents(data, ym, person.level, state.firm(e.firm_id).pay_policy)
+        scale = firm_scale_cents(data, ym, person.level, state.firm(e.entity_id).pay_policy)
         if state.geo.offices:  # PT-M11: a London associate is on the London scale
-            london = london_pay_cents(data, person.level, ym, person_city(state, e.firm_id, person))
+            london = london_pay_cents(
+                data, person.level, ym, person_city(state, e.entity_id, person)
+            )
             if london is not None:
-                scale = policy_pay_cents(london, state.firm(e.firm_id).pay_policy)
+                scale = policy_pay_cents(london, state.firm(e.entity_id).pay_policy)
         if scale > e.salary_cents:
             state = with_employment(state, replace(e, salary_cents=scale))
     return state
@@ -812,10 +815,8 @@ def ask_cents(
     market = market_pay_cents(
         data, balance, person.level, _ym(state), person_city(state, firm_id, person)
     )
-    if person.school_tier is not None:
-        market = pct_of(
-            market, ask_cfg.tier_bp.get(person.school_tier, 10_000)
-        )  # tunable-exempt: 100%
+    if person.tier is not None:
+        market = pct_of(market, ask_cfg.tier_bp.get(person.tier, 10_000))  # tunable-exempt: 100%
     factor = max(0.5, 1 + float(gen.normal(0.0, ask_cfg.noise_sd)))  # tunable-exempt: a floor
     step = ask_cfg.round_to_cents
     return max(step, round(market * factor / step) * step)
@@ -858,7 +859,7 @@ def _new_candidates(
             )
         )
         reveal = new_reveal_state(
-            observer_firm_id=search.firm_id,
+            observer_id=search.firm_id,
             person=person,
             turn=state.turn,
             rng=rng,
@@ -913,7 +914,7 @@ def lateral_batches(
                     t: balance.people.school_tier_weights.get(t, 1.0) for t in search.school_tiers
                 }
                 tier = weighted_pick(gen, weights, list(search.school_tiers))
-            person = generate_person(
+            person = new_person(
                 gen,
                 data,
                 balance,
@@ -999,7 +1000,7 @@ def campus_pools(
                 continue
             gen = rng.stream(state.turn, "campus", year, index, search.id)
             for _ in range(campus.per_tier.get(tier.key, 0)):
-                person = generate_person(
+                person = new_person(
                     gen,
                     data,
                     balance,
@@ -1045,7 +1046,7 @@ def summer_month(state: GameState, balance: Balance, data: GameData) -> GameStat
     for e in state.employments:
         if e.status == "active":
             judgment = state.person(e.person_id).skills["judgment_of_talent"]
-            scouts[e.firm_id] = max(scouts.get(e.firm_id, 0.0), judgment)
+            scouts[e.entity_id] = max(scouts.get(e.entity_id, 0.0), judgment)
     updated = []
     for c in state.candidates:
         if c.channel != "campus" or c.status != "open":
@@ -1081,13 +1082,13 @@ def starting_pay(state: GameState, balance: Balance, data: GameData) -> GameStat
     ym = _ym(state)
     for e in state.employments:
         person = state.person(e.person_id)
-        firm = state.firm(e.firm_id)
+        firm = state.firm(e.entity_id)
         salary = firm_pay_cents(data, balance, person.level, ym, firm.home_city, firm.pay_policy)
         state = with_employment(state, replace(e, salary_cents=salary))
     morale = [
         PersonState(person_id=p.id, morale=balance.morale.start)
         for p in state.people
-        if not p.founding_partner
+        if not p.founding_member
     ]
     state = with_person_states(state, morale)
     return reset_energy(state, balance)

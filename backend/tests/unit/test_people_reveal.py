@@ -5,17 +5,17 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import UnknownKnowledgeActionError
-from ptk.sim.people.formulas import displayed_range, potential_phrase
-from ptk.sim.people.models import PA_KEY, RevealRecord, fam_key
-from ptk.sim.people.reveal import (
+from simcore.people.formulas import displayed_range, potential_phrase
+from simcore.people.models import PA_KEY, RevealRecord, fam_key
+from simcore.people.reveal import (
     apply_knowledge_action,
     new_reveal_state,
     reveal_keys,
     revealed_range,
 )
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.errors import UnknownKnowledgeActionError
 from ptk.sim.streams import RngFactory
 from tests.unit.test_people_generation import make
 
@@ -46,7 +46,7 @@ def test_stranger_ranges_hold_the_truth(data: GameData, balance: Balance) -> Non
     person = make(data, balance, "white_collar", "associate_4")
     rng = RngFactory(7)
     state = new_reveal_state(
-        observer_firm_id=1, person=person, turn=3, rng=rng, data=data, balance=balance
+        observer_id=1, person=person, turn=3, rng=rng, data=data, balance=balance
     )
     assert [k for k, _ in state.attributes] == reveal_keys(data)
     assert state.profile_revealed_turn is None and state.revealed_tags == ()
@@ -65,11 +65,11 @@ def test_stranger_ranges_hold_the_truth(data: GameData, balance: Balance) -> Non
     fam = state.record(fam_key("white_collar"))
     assert fam.hw == balance.reveal.initial_hw.familiarity < balance.reveal.initial_hw.skill
     again = new_reveal_state(
-        observer_firm_id=1, person=person, turn=3, rng=rng, data=data, balance=balance
+        observer_id=1, person=person, turn=3, rng=rng, data=data, balance=balance
     )
     assert again == state  # seeded
     other = new_reveal_state(
-        observer_firm_id=2, person=person, turn=3, rng=rng, data=data, balance=balance
+        observer_id=2, person=person, turn=3, rng=rng, data=data, balance=balance
     )
     assert other.attributes != state.attributes
 
@@ -77,7 +77,7 @@ def test_stranger_ranges_hold_the_truth(data: GameData, balance: Balance) -> Non
 def test_own_founders_known_exactly(data: GameData, balance: Balance) -> None:
     person = make(data, balance, "corporate_ma", "equity_partner")
     state = new_reveal_state(
-        observer_firm_id=1,
+        observer_id=1,
         person=person,
         turn=0,
         rng=RngFactory(1),
@@ -94,7 +94,7 @@ def test_own_founders_known_exactly(data: GameData, balance: Balance) -> None:
 def test_actions_narrow_never_widen(data: GameData, balance: Balance) -> None:
     person = make(data, balance, "ip", "associate_2")
     state = new_reveal_state(
-        observer_firm_id=1, person=person, turn=0, rng=RngFactory(1), data=data, balance=balance
+        observer_id=1, person=person, turn=0, rng=RngFactory(1), data=data, balance=balance
     )
     skills = frozenset(data.skill_keys)
     after = apply_knowledge_action(state, "interview", 10, balance, turn=1, skill_keys=skills)
@@ -111,7 +111,7 @@ def test_actions_narrow_never_widen(data: GameData, balance: Balance) -> None:
 def test_familiarity_range_follows_growth(data: GameData, balance: Balance) -> None:
     person = make(data, balance, "ip", "associate_2")
     state = new_reveal_state(
-        observer_firm_id=1, person=person, turn=0, rng=RngFactory(1), data=data, balance=balance
+        observer_id=1, person=person, turn=0, rng=RngFactory(1), data=data, balance=balance
     )
     attrs = tuple(
         (k, RevealRecord(0.0, r.offset, 0) if k == fam_key("ip") else r)

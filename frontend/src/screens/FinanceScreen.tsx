@@ -22,7 +22,7 @@ import {
   type Partnership,
 } from '../lib/api';
 import { RevolverCard } from './PartnershipScreen';
-import { formatBpPercent, formatMoneyWhole } from '../lib/format';
+import { formatBpPercent, formatMoneyWhole } from '../core/lib/format';
 
 // The Finance screen (spec 16; PT-M3b): the revenue chain's KPIs, the P&L in its accrual and
 // cash views, the balance sheet, WIP and receivables ageing, and open bills with their

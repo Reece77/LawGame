@@ -133,7 +133,8 @@ def _weak_candidate(g: LifeGame, data: GameData, balance: Balance) -> tuple[int,
         else:
             p = replace(p, personality=p.personality.updated({"ambition": 1.0}))
         people.append(p)
-    from ptk.sim.people.reveal import new_reveal_state
+    from simcore.people.reveal import new_reveal_state
+
     from ptk.sim.state import with_people, with_reveals
 
     g.state = with_people(g.state, people)
@@ -141,7 +142,7 @@ def _weak_candidate(g: LifeGame, data: GameData, balance: Balance) -> tuple[int,
         g.state,
         [
             new_reveal_state(
-                observer_firm_id=1,
+                observer_id=1,
                 person=g.state.person(pid),
                 turn=g.state.turn,
                 rng=g.rng,

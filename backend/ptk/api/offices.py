@@ -392,7 +392,7 @@ def offices_out(
             name=f"{p.first_name} {p.last_name}",
             level=p.level.replace("_", " "),
             office_id=person_office_id(state, fid, p),
-            admissions=[labels.get(b, b) for b in p.bar_admissions],
+            admissions=[labels.get(b, b) for b in p.admissions],
         )
         for p in staff
         if data.role(p.role).kind == "lawyer"

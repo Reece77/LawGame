@@ -1,6 +1,6 @@
 import { Group, Progress, Text } from '@mantine/core';
-import { strainBand } from '../lib/attr';
-import { formatWhole } from '../lib/format';
+import { strainBand } from '../core/lib/attr';
+import { formatWhole } from '../core/lib/format';
 
 const COLORS = { ok: 'accent', high: 'orange', burnout: 'red' } as const;
 

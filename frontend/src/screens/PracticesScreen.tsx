@@ -20,7 +20,7 @@ import {
   formatMoneyWhole,
   formatRatio,
   humanize,
-} from '../lib/format';
+} from '../core/lib/format';
 import { bandText, signedDelta } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 

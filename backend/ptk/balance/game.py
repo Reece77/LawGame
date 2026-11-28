@@ -24,7 +24,6 @@ from simcore_llm.offline import MockLLMAdapter
 from simcore_llm.settings import LLMSettings
 
 from ptk.events.service import Writer, write_pending_events
-from ptk.sim.actions import Action, apply_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SimError
@@ -34,6 +33,7 @@ from ptk.sim.log import LogItem
 from ptk.sim.macro_seed import world_data
 from ptk.sim.org.actions import OrgAction, apply_org_action
 from ptk.sim.partnership.kpis import explain
+from ptk.sim.player_actions import Action, apply_action
 from ptk.sim.setup import new_game
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -255,7 +255,7 @@ class Game:
 
 def _laid_off(state: GameState, person_id: int) -> bool:
     """PT-M7c: the person's last employment at the player's firm ended in a layoff."""
-    ends = [e for e in state.employments if e.person_id == person_id and e.firm_id == PLAYER]
+    ends = [e for e in state.employments if e.person_id == person_id and e.entity_id == PLAYER]
     return bool(ends) and ends[-1].end_reason == "fired"
 
 

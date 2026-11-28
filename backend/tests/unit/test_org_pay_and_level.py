@@ -97,7 +97,7 @@ def test_promotion_ladder(data: GameData, balance: Balance) -> None:
 def test_who_cannot_be_promoted(data: GameData, balance: Balance) -> None:
     state = game(data, balance)
     fid = founder(state)
-    partner = next(p.id for p in staff(state) if p.founding_partner)
+    partner = next(p.id for p in staff(state) if p.founding_member)
     paralegal = _person(state, "paralegal")
     with pytest.raises(OrgRuleError, match="as far as a promotion goes"):
         act(state, Promote(fid, partner), data, balance)

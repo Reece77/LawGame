@@ -11,7 +11,7 @@ import {
   type ClientDetail,
   type MatterRow,
 } from '../lib/api';
-import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // A client (spec 16): relationship, relationship partner, practices used, panel, the GC (as

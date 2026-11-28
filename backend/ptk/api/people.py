@@ -15,6 +15,9 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.formulas import current_ability, potential_phrase
+from simcore.people.models import PA_KEY, Person, RevealState, fam_key
+from simcore.people.reveal import revealed_range
 
 from ptk import loader
 from ptk.config import get_settings
@@ -22,9 +25,6 @@ from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.macro_seed import world_data
-from ptk.sim.people.formulas import current_ability, potential_phrase
-from ptk.sim.people.models import PA_KEY, Person, RevealState, fam_key
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 
@@ -151,7 +151,7 @@ def _row_fields(
         "practice": role.practice,
         "age": person.age(state.turn),
         "is_founder": person.is_founder,
-        "founding_partner": person.founding_partner,
+        "founding_partner": person.founding_member,
         "own_firm": own,
         "ability": RangeOut(
             lo=math.floor(current_ability(lows, role.primary, role.secondary)),
@@ -219,7 +219,7 @@ def person_profile(state: GameState, person_id: int, data: GameData, balance: Ba
     profile = reveal.profile_revealed_turn is not None
     level = balance.people.levels[person.level]
     labels = {j.key: j.label for j in data.jurisdictions}
-    tier = data.school_tier(person.school_tier).label if person.school_tier else None
+    tier = data.school_tier(person.tier).label if person.tier else None
     background = data.background(person.background) if person.background else None
     return PersonOut.model_validate(
         {
@@ -228,7 +228,7 @@ def person_profile(state: GameState, person_id: int, data: GameData, balance: Ba
             "last_name": person.last_name,
             "city": person.city,
             "school_tier": tier,
-            "bar_admissions": [labels.get(b, b) for b in person.bar_admissions],
+            "bar_admissions": [labels.get(b, b) for b in person.admissions],
             **_geo_fields(state, person, own, labels, data),
             "background": background.label if background else None,
             "skills": [
@@ -314,7 +314,7 @@ def _geo_fields(
     recorded = {r.jurisdiction for r in state.geo.admissions if r.person_id == person.id}
     rows = [
         AdmissionOut(jurisdiction=labels.get(b, b), how="home", since=None)
-        for b in person.bar_admissions
+        for b in person.admissions
         if b not in recorded
     ] + rows
     rows += [

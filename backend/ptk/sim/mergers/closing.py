@@ -19,6 +19,7 @@ from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import BP_DENOMINATOR
+from simcore.people.models import Employment, Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import (
@@ -42,7 +43,6 @@ from ptk.sim.mergers.models import Deal, Integration, Sheet, with_deal, with_int
 from ptk.sim.mergers.profile import Side, clash, player_side, rival_side, round_pools
 from ptk.sim.mergers.talks import put_mergers
 from ptk.sim.mergers.terms import merged_card, our_change, pool_cents, their_change
-from ptk.sim.people.models import Employment, Person
 from ptk.sim.rivals.models import PLAYER_PANEL_KEY, RivalFirm
 from ptk.sim.state import GameState, with_firm
 from ptk.sim.streams import RngFactory
@@ -80,8 +80,8 @@ def _people(
 ) -> tuple[list[Person], list[str]]:
     """The other firm's lawyers as people: its key people first, then its pools' rest."""
     from ptk.sim.geo.cities import city_def
-    from ptk.sim.people.generator import generate_person
     from ptk.sim.rivals.people import person_of
+    from ptk.sim.staff import new_person
 
     fp = state.partnership.of(state.player.id)
     two_tier = fp is not None and fp.agreement.two_tier
@@ -122,7 +122,7 @@ def _people(
             else:
                 level = ASSOCIATE_LEVELS[int(gen.integers(len(ASSOCIATE_LEVELS)))]
             out.append(
-                generate_person(
+                new_person(
                     gen,
                     data,
                     balance,
@@ -146,9 +146,10 @@ def _hire_all(
     data: GameData,
     balance: Balance,
 ) -> GameState:
+    from simcore.people.reveal import new_reveal_state
+
     from ptk.sim.hiring.pay import firm_pay_cents
     from ptk.sim.partnership.laterals import income_partner_salary
-    from ptk.sim.people.reveal import new_reveal_state
     from ptk.sim.state import with_people, with_person_states, with_reveals
 
     firm = state.player
@@ -167,7 +168,7 @@ def _hire_all(
             Employment(
                 id=emp_id + i,
                 person_id=p.id,
-                firm_id=firm.id,
+                entity_id=firm.id,
                 start_turn=state.turn,
                 salary_cents=salary,
             )
@@ -181,7 +182,7 @@ def _hire_all(
     )
     reveals = [
         new_reveal_state(
-            observer_firm_id=firm.id, person=p, turn=state.turn, rng=rng, data=data, balance=balance
+            observer_id=firm.id, person=p, turn=state.turn, rng=rng, data=data, balance=balance
         )
         for p in people
     ]

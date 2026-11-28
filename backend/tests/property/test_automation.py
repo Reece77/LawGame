@@ -55,8 +55,8 @@ def test_owners_stay_within_their_limits(firm, data: GameData, limits) -> None: 
 
 
 def test_no_applied_decision_is_a_one_off(firm, data: GameData) -> None:  # type: ignore[no-untyped-def]
-    from ptk.sim.actions import ACTION_TYPES
     from ptk.sim.org.actions import ACTION_TYPES as ORG_TYPES
+    from ptk.sim.player_actions import ACTION_TYPES
 
     state, b = firm
     _, results, _ = run(state, data, b, 3)

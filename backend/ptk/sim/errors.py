@@ -10,6 +10,9 @@ them and a sim-core error is caught as PT's.
 from __future__ import annotations
 
 from simcore.kernel.errors import (
+    InvalidActionError as InvalidActionError,
+)
+from simcore.kernel.errors import (
     InvalidDataError as InvalidDataError,
 )
 from simcore.kernel.errors import (
@@ -17,6 +20,9 @@ from simcore.kernel.errors import (
 )
 from simcore.kernel.errors import (
     InvalidMoneyError as InvalidMoneyError,
+)
+from simcore.kernel.errors import (
+    InvalidPersonError as InvalidPersonError,
 )
 from simcore.kernel.errors import (
     InvalidSeedError as InvalidSeedError,
@@ -29,6 +35,9 @@ from simcore.kernel.errors import (
 )
 from simcore.kernel.errors import (
     UnbalancedEntryError as UnbalancedEntryError,
+)
+from simcore.kernel.errors import (
+    UnknownKnowledgeActionError as UnknownKnowledgeActionError,
 )
 from simcore.kernel.errors import (
     UnknownStreamError as UnknownStreamError,
@@ -71,23 +80,7 @@ class InvalidFounderError(SimError):
     code = "invalid_founder"
 
 
-class InvalidPersonError(SimError):
-    """A person was asked for with a role and level that do not fit."""
-
-    code = "invalid_person"
-
-
-class UnknownKnowledgeActionError(SimError):
-    code = "unknown_knowledge_action"
-
-
 # --- Hiring and actions (PT-M1b; TST's names) ---------------------------------------------
-
-
-class InvalidActionError(SimError):
-    """An immediate action breaks a rule (ADR-0014)."""
-
-    code = "invalid_action"
 
 
 class InsufficientEnergyError(SimError):

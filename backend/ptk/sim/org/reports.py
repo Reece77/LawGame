@@ -22,6 +22,7 @@ from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import format_money
+from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.models import TextRequest
@@ -39,7 +40,6 @@ from ptk.sim.org.seats import (
     slots,
     with_firm_leadership,
 )
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 QUARTER: Final = 3  # tunable-exempt: calendar

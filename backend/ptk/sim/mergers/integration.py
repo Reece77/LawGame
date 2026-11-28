@@ -111,7 +111,7 @@ def month(
             if person_id in gone:
                 continue
             e = state.employment_of(person_id)
-            if e is None or e.firm_id != pid:
+            if e is None or e.entity_id != pid:
                 lost.append((person_id, state.turn))
         clients = list(integ.lost_clients)
         market = state.market

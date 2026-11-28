@@ -195,7 +195,7 @@ def test_the_chart_refuses_a_bridge_across_the_wrong_books() -> None:
 # --- Hidden values ------------------------------------------------------------------------
 
 HIDDEN: typing.Final = {
-    ("ptk.sim.people.models", "Person"): {"hidden", "potential_ability", "tags", "portability_bp"},
+    ("simcore.people.models", "Person"): {"hidden", "potential_ability", "tags", "portability_bp"},
     ("ptk.sim.matters.models", "Matter"): {"hidden_conflict", "merits", "opposing_quality"},
     ("ptk.sim.matters.models", "Judge"): {"traits"},
     ("ptk.sim.matters.models", "GeneralCounsel"): {"personality"},

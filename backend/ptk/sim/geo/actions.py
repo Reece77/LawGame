@@ -29,6 +29,8 @@ from typing import Literal
 
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
+from simcore.people.models import Employment, Person
+from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
@@ -46,9 +48,7 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import client_weight
 from ptk.sim.matters.models import Relationship
-from ptk.sim.people.generator import generate_person
-from ptk.sim.people.models import Employment, Person
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
     with_employment,
@@ -174,7 +174,7 @@ def _know(
         state,
         [
             new_reveal_state(
-                observer_firm_id=firm_id,
+                observer_id=firm_id,
                 person=person,
                 turn=state.turn,
                 rng=rng,
@@ -198,7 +198,7 @@ def _hire(
         Employment(
             id=state.next_id("employment"),
             person_id=person.id,
-            firm_id=firm_id,
+            entity_id=firm_id,
             start_turn=state.turn,
             salary_cents=salary,
         ),
@@ -244,7 +244,7 @@ def build_team(
         n += 1
         gen = draw(n)
         pid = state.next_id("person")
-        person = generate_person(
+        person = new_person(
             gen,
             data,
             balance,
@@ -304,7 +304,7 @@ def build_team(
         gen = draw(n)
         level = LIFT_LEVELS[int(gen.integers(len(LIFT_LEVELS)))]
         pid = state.next_id("person")
-        person = generate_person(
+        person = new_person(
             gen,
             data,
             balance,
@@ -352,7 +352,7 @@ def open_office(
     partner: Person | None = None
     if a.how == "organic":
         e = state.employment_of(a.partner_id) if a.partner_id is not None else None
-        if a.partner_id is None or e is None or e.firm_id != firm_id or e.status != "active":
+        if a.partner_id is None or e is None or e.entity_id != firm_id or e.status != "active":
             raise _err("an organic start needs one of the firm's partners (not leaving) to move")
         partner = state.person(a.partner_id)
         if partner.level not in PARTNER_LEVELS:
@@ -430,7 +430,7 @@ def _admit_where(
     qualify, else the bar exam (nothing where already admitted)."""
     j = data.geo.city(city).jurisdiction
     person = state.person(person_id)
-    if j in person.bar_admissions:
+    if j in person.admissions:
         return state, (), ()
     if data.geo.city(city).region == "uk":
         return start_admission(state, person_id, FOREIGN, "register", data, balance)

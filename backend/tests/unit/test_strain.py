@@ -6,17 +6,17 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.people.formulas import strain_comfort, strain_delta
-from ptk.sim.people.founder import FounderSpec
-from ptk.sim.people.models import Person, WorkMonth
-from ptk.sim.people.strain import (
+from simcore.people.formulas import strain_comfort, strain_delta
+from simcore.people.models import Person, WorkMonth
+from simcore.people.strain import (
     burnout_effects_active,
-    initial_strain,
     monthly_capacity_tenths,
     strain_month,
 )
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.founding import FounderSpec
+from ptk.sim.staff import starting_strain
 from ptk.sim.streams import RngFactory
 from tests.unit.test_founder import build
 from tests.unit.test_people_generation import make
@@ -126,6 +126,6 @@ def test_founders_case(data: GameData, balance: Balance) -> None:
 
 def test_initial_strain_is_seeded(balance: Balance) -> None:
     rng = RngFactory(8)
-    value = initial_strain(rng, 0, 5, balance)
-    assert 10 <= value <= 30 and value == initial_strain(rng, 0, 5, balance)
-    assert value != initial_strain(rng, 0, 6, balance)
+    value = starting_strain(rng, 0, 5, balance)
+    assert 10 <= value <= 30 and value == starting_strain(rng, 0, 5, balance)
+    assert value != starting_strain(rng, 0, 6, balance)

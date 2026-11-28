@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from simcore.kernel.money import BP_DENOMINATOR
+from simcore.people.reveal import shown_rating
 
 from ptk.balance.game import PLAYER, Game, is_associate
 from ptk.sim.hiring.actions import Interview, LayOff, MakeOffer, OpenSearch, SetPayPolicy
@@ -29,7 +30,6 @@ from ptk.sim.partnership.actions import (
 )
 from ptk.sim.partnership.careers import eligible, tracks_for
 from ptk.sim.partnership.models import FirmPartnership
-from ptk.sim.people.reveal import shown_rating
 from ptk.sim.rivals.actions import PitchRfp
 
 CAMPUS_OPEN = 1  # January: register for the campus season

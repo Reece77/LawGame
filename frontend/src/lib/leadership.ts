@@ -4,7 +4,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Schemas } from '../api/client';
 import { unwrap } from './api';
-import { formatMoney } from './format';
+import { formatMoney } from '../core/lib/format';
 
 export type Leadership = Schemas['LeadershipOut'];
 export type Seat = Schemas['SeatOut'];

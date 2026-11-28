@@ -30,7 +30,7 @@ def founding_partnership(
 ) -> PartnershipState:
     cfg = balance.partnership
     staff = set(state.staff_ids(firm_id))
-    founders = [p for p in state.people if p.founding_partner and p.id in staff]
+    founders = [p for p in state.people if p.founding_member and p.id in staff]
     books = {p.id: float(max(p.book_cents, 1)) for p in founders}
     capital = fx.split_cents(capital_cents, books)
     budget_total = pct_of(sum(p.book_cents for p in founders), cfg.budget.first_year_margin_bp)

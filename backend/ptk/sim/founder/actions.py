@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR
+from simcore.people.models import Employment
 
 from ptk.sim import interfaces as ix
 from ptk.sim.data_models import Balance, GameData
@@ -39,7 +40,6 @@ from ptk.sim.founder.phase import ensure_player
 from ptk.sim.founder.retirement import terms as annuity_terms
 from ptk.sim.hiring.actions import Outcome
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.people.models import Employment
 from ptk.sim.state import GameState, with_employment, with_people, with_person_states
 
 type Draws = Any  # Callable[[], np.random.Generator]
@@ -578,8 +578,8 @@ def _join(state: GameState, child_id: int, balance: Balance, data: GameData) -> 
             replace(
                 person,
                 level=FIRST_YEAR,
-                school_tier=tier,
-                bar_admissions=(jurisdiction(state, data),),
+                tier=tier,
+                admissions=(jurisdiction(state, data),),
             )
         ],
     )

@@ -19,7 +19,6 @@ from ptk.api.people import RangeOut, _row_fields
 from ptk.config import get_settings
 from ptk.db import inbox, saves
 from ptk.db.core import make_sessionmaker, shared_engine
-from ptk.sim.actions import Action
 from ptk.sim.data_models import LATERAL_CHANNELS, SCALE_LEVELS, Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.hiring.actions import (
@@ -44,6 +43,7 @@ from ptk.sim.hiring.rules import (
 )
 from ptk.sim.interfaces import HiringChannel
 from ptk.sim.macro_seed import world_data
+from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
 CHANNEL_LABELS: dict[str, str] = {
@@ -259,7 +259,7 @@ def _candidate_out(
         role_label=str(fields["role_label"]),
         level=person.level,
         age=person.age(state.turn),
-        school_tier=data.school_tier(person.school_tier).label if person.school_tier else None,
+        school_tier=data.school_tier(person.tier).label if person.tier else None,
         channel=c.channel,
         search_id=c.search_id,
         ask_cents=c.ask_cents,

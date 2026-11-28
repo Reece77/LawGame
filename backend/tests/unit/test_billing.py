@@ -239,7 +239,7 @@ def test_success_bonus_on_a_closed_deal(data: GameData, balance: Balance) -> Non
 
 
 def test_partner_write_down_applies_to_the_next_bill(data: GameData, balance: Balance) -> None:
-    from ptk.sim.actions import apply_action
+    from ptk.sim.player_actions import apply_action
 
     game = played(data, balance, 24, 4, seed=7)
     mid = _open_matter(game.state)
@@ -310,7 +310,7 @@ def test_dispute_answers(balance: Balance) -> None:
 
 
 def test_respond_dispute_action_posts_a_credit_note(data: GameData, balance: Balance) -> None:
-    from ptk.sim.actions import apply_action
+    from ptk.sim.player_actions import apply_action
 
     game = played(data, balance, 12, 2, seed=8)
     founder = game.state.founder_of(1)

@@ -143,7 +143,7 @@ def test_hard_and_easy_scale_books_revolver_loyalty_and_card(
     lv = {d.id: d for d in data.difficulties}
 
     def books(s: GameState) -> dict[int, int]:
-        return {p.id: p.book_cents for p in s.people if p.founding_partner}
+        return {p.id: p.book_cents for p in s.people if p.founding_member}
 
     for s, d in ((hard, "hard"), (easy, "easy")):
         for pid, cents in books(std).items():

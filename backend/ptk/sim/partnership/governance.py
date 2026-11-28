@@ -194,7 +194,7 @@ def practice_utilisation(
 
 def candidate_quality(state: GameState, firm_id: int, person_id: int, data: GameData) -> float:
     """The candidate's ability as the firm sees it (displayed ranges, never true values)."""
-    from ptk.sim.people.reveal import shown_rating
+    from simcore.people.reveal import shown_rating
 
     person = state.person(person_id)
     reveal = state.reveal(firm_id, person_id)

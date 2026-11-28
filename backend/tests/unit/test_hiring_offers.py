@@ -172,7 +172,7 @@ def test_tier_filter_and_lowball(data: GameData, balance: Balance) -> None:
     game.act(OpenSearch(game.founder_id, "ip", "job_post", school_tiers=("t14",)))
     game.advance()
     cands = [c for c in game.state.candidates if c.status == "open"]
-    assert cands and {game.state.person(c.person_id).school_tier for c in cands} == {"t14"}
+    assert cands and {game.state.person(c.person_id).tier for c in cands} == {"t14"}
     c = cands[0]
     game.act(Interview(game.founder_id, c.person_id))
     preview = offer_preview(game.state, c, int(c.ask_cents * 0.8), balance, data)

@@ -22,6 +22,9 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 from simcore.kernel.calendar import format_turn
+from simcore.people.formulas import current_ability, potential_phrase
+from simcore.people.models import PA_KEY
+from simcore.people.reveal import revealed_range
 
 from ptk import loader
 from ptk.config import get_settings
@@ -48,9 +51,6 @@ from ptk.sim.founder.models import (
 )
 from ptk.sim.founder.personal import income_statement
 from ptk.sim.founder.retirement import terms as annuity_terms
-from ptk.sim.people.formulas import current_ability, potential_phrase
-from ptk.sim.people.models import PA_KEY
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 YEAR = 12  # tunable-exempt: months in the income statement
@@ -527,7 +527,7 @@ def family_view(state: GameState, balance: Balance, data: GameData) -> FamilyOut
                 closeness=round(m.closeness) if child else None,
                 school=m.school,
                 law_school=m.law_school,
-                at_firm=e is not None and e.firm_id == state.player.id,
+                at_firm=e is not None and e.entity_id == state.player.id,
                 level=p.level if e is not None else None,
                 ability=ability,
                 potential=pot,

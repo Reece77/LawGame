@@ -6,11 +6,11 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from simcore.people.growth import grow_person
+from simcore.people.models import WorkMonth
+from simcore.people.strain import strain_month
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.people.growth import grow_person
-from ptk.sim.people.models import WorkMonth
-from ptk.sim.people.strain import strain_month
 from ptk.sim.streams import RngFactory
 from tests.conftest import DATA_DIR
 from tests.unit.test_people_generation import make

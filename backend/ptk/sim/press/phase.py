@@ -30,11 +30,11 @@ FIRST_YEAR = "associate_1"  # tunable-exempt: the scale's first-year step names 
 def fired_this_month(state: GameState, start: GameState) -> tuple[int, int]:
     """(people fired this month, the firm's staff at the month's start)."""
     pid = state.player.id
-    before = {e.person_id for e in start.employments if e.firm_id == pid and e.status == "active"}
+    before = {e.person_id for e in start.employments if e.entity_id == pid and e.status == "active"}
     fired = sum(
         1
         for e in state.employments
-        if e.firm_id == pid
+        if e.entity_id == pid
         and e.person_id in before
         and e.end_reason == "fired"
         and e.status != "active"

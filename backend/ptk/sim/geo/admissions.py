@@ -20,6 +20,7 @@ from dataclasses import replace
 from typing import Final
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR, turn_to_ym
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.cities import matter_office_id, office_jurisdiction, person_office_id
@@ -27,7 +28,6 @@ from ptk.sim.geo.models import AdmissionRecord, Exam, ProHacVice, with_admission
 from ptk.sim.ledger import CASH, PROFESSIONAL_FEES, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.models import Matter
-from ptk.sim.people.models import Person
 from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
@@ -44,7 +44,7 @@ def court_ok(person: Person, matter: Matter, data: GameData, base: str) -> bool:
     """The matter's court admits the person: admitted there, arbitration, or pro hac vice
     offered (granted at a fee when they lead)."""
     cj = data.geo.court_jurisdiction(matter.court)
-    if cj is None or cj == base or cj in person.bar_admissions:
+    if cj is None or cj == base or cj in person.admissions:
         return True
     rules = data.geo.rules(cj)
     return rules is not None and rules.pro_hac_vice_cents is not None
@@ -52,9 +52,9 @@ def court_ok(person: Person, matter: Matter, data: GameData, base: str) -> bool:
 
 def admitted_for(person: Person, matter: Matter, jurisdiction: str, data: GameData) -> bool:
     """Admitted where the matter's office is (the RFL rule for non-contentious London work)."""
-    if jurisdiction in person.bar_admissions:
+    if jurisdiction in person.admissions:
         return True
-    if jurisdiction == SOLICITOR and FOREIGN in person.bar_admissions:
+    if jurisdiction == SOLICITOR and FOREIGN in person.admissions:
         rules = data.geo.rules(SOLICITOR)
         return rules is not None and rules.foreign_lead and matter.kind not in CONTENTIOUS
     return False
@@ -79,7 +79,7 @@ def lead_check(state: GameState, matter: Matter, data: GameData) -> Callable[[Pe
 
 def needs_pro_hac_vice(person: Person, matter: Matter, data: GameData, base: str) -> str | None:
     cj = data.geo.court_jurisdiction(matter.court)
-    if cj is None or cj == base or cj in person.bar_admissions:
+    if cj is None or cj == base or cj in person.admissions:
         return None
     return cj
 
@@ -172,7 +172,7 @@ def start_admission(
     rules = data.geo.rules(jurisdiction)
     if rules is None:
         raise ValueError(f"no bar rules for {jurisdiction!r}")
-    if jurisdiction in person.bar_admissions:
+    if jurisdiction in person.admissions:
         raise ValueError(f"already admitted in {rules.label}")
     if any(e.person_id == person_id and e.jurisdiction == jurisdiction for e in state.geo.exams):
         raise ValueError("an admission is already in progress")
@@ -181,7 +181,7 @@ def start_admission(
     turn = state.turn
     adm = rules.admission
     if jurisdiction == FOREIGN:
-        if not any(j.startswith("us_") for j in person.bar_admissions):
+        if not any(j.startswith("us_") for j in person.admissions):
             raise ValueError("only a lawyer admitted in the US registers as a foreign lawyer")
         state = admit(state, person_id, jurisdiction, "rfl")
         cost = balance.geo.rfl_cost_cents
@@ -189,7 +189,7 @@ def start_admission(
     if kind == "motion":
         if adm.motion_years is None:
             raise ValueError(f"{rules.label} does not admit on motion")
-        if not set(adm.motion_from) & set(person.bar_admissions):
+        if not set(adm.motion_from) & set(person.admissions):
             raise ValueError(f"{rules.label} admits on motion only from {list(adm.motion_from)}")
         if years_admitted(state, person, data) < adm.motion_years:
             raise ValueError(f"motion needs {adm.motion_years} years in practice")
@@ -235,10 +235,10 @@ def _fee(
 
 def admit(state: GameState, person_id: int, jurisdiction: str, how: str) -> GameState:
     person = state.person(person_id)
-    if jurisdiction in person.bar_admissions:
+    if jurisdiction in person.admissions:
         return state
-    bars = tuple(sorted({*person.bar_admissions, jurisdiction}))
-    state = with_person(state, replace(person, bar_admissions=bars))
+    bars = tuple(sorted({*person.admissions, jurisdiction}))
+    state = with_person(state, replace(person, admissions=bars))
     record = AdmissionRecord(person_id, jurisdiction, state.turn, how)  # type: ignore[arg-type]
     return replace(state, geo=with_admission(state.geo, record))
 

@@ -1,7 +1,7 @@
 import { Badge, Button, Card, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { formatMoney } from '../lib/format';
+import { formatMoney } from '../core/lib/format';
 import { formatCase, useLeadershipAction, type SeatPitch } from '../lib/leadership';
 
 // A seat holder's pitch in the inbox (PT-M8; TST formulas.md 27.1): what, why, the cost, a

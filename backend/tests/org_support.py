@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.people.models import Employment, Person
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.org.actions import OrgAction, apply_org_action
-from ptk.sim.people.models import Employment, Person
 from ptk.sim.setup import new_game
 from ptk.sim.state import GameState
 from tests.unit.test_people_generation import make
@@ -46,7 +47,7 @@ def hire(
     """Add a generated person to the firm's books (a test shortcut for PT-M1b's hiring)."""
     pid = max(p.id for p in state.people) + 1
     person = replace(make(data, balance, role, level, n=n), id=pid)
-    emp = Employment(id=pid, person_id=pid, firm_id=FIRM, start_turn=state.turn)
+    emp = Employment(id=pid, person_id=pid, entity_id=FIRM, start_turn=state.turn)
     return replace(
         state, people=(*state.people, person), employments=(*state.employments, emp)
     ), pid

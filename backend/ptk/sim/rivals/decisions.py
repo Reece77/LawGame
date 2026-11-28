@@ -18,8 +18,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from simcore.kernel.fastcopy import replace
 
-from ptk.sim.fastcopy import replace
 from ptk.sim.rivals import formulas as f
 from ptk.sim.rivals.data import RIVAL_ACTIONS
 from ptk.sim.rivals.economy import Month, rate_gap, target_lawyers

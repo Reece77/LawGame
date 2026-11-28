@@ -18,8 +18,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from simcore.kernel.fastcopy import replace
+from simcore.people.models import WorkMonth
+
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.fastcopy import replace
 from ptk.sim.log import LogItem
 from ptk.sim.matters.failures import fail_clients
 from ptk.sim.matters.intake import expire_conflicted, intake, with_matter
@@ -28,7 +30,6 @@ from ptk.sim.matters.pro_bono import named_intake, record_month
 from ptk.sim.matters.progress import work_month
 from ptk.sim.matters.rates import yearly_rise
 from ptk.sim.matters.staffing import fee_earners, month_hours, planned_load, staff_matter
-from ptk.sim.people.models import WorkMonth
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

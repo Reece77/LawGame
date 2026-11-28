@@ -14,7 +14,7 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { humanize } from '../lib/format';
+import { humanize } from '../core/lib/format';
 import { useLeadership, useLeadershipAction, type Seat, type SeatSlot } from '../lib/leadership';
 
 // The Org screen's Leadership panel (PT-M8; spec 9.1-9.2): every seat open at the firm's

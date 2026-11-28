@@ -137,7 +137,7 @@ def _groups(run: AutoRun) -> list[tuple[int, str, int]]:
 
 
 def _shown(run: AutoRun, person_id: int) -> float:
-    from ptk.sim.people.reveal import shown_rating
+    from simcore.people.reveal import shown_rating
 
     rec = run.state.reveal(run.firm_id, person_id)
     if rec is None:

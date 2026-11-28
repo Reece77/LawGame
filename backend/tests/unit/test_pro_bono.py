@@ -8,6 +8,7 @@ from dataclasses import replace
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from simcore.people.models import WorkMonth
 
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.data_models import Balance, GameData
@@ -20,7 +21,6 @@ from ptk.sim.matters.actions import SetProBonoCredit
 from ptk.sim.matters.models import PRO_BONO_CLIENT_ID
 from ptk.sim.matters.pro_bono import morale_term, recruiting_appeal
 from ptk.sim.matters.staffing import credit_hours, pro_bono_pool_tenths
-from ptk.sim.people.models import WorkMonth
 from ptk.sim.state import with_firm
 from tests.conftest import DATA_DIR
 from tests.hiring_helpers import start

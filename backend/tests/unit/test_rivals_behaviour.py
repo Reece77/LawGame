@@ -107,13 +107,13 @@ def test_the_player_approaches_a_rivals_people_and_hires_one(
     # a hire takes them off the rival, with its book, at the next phase 8
     state = hire_away(out.state, "skadden", 0.0, data, balance)
     person = found[0]
-    from ptk.sim.people.models import Employment
+    from simcore.people.models import Employment
 
     state = replace(
         state,
         employments=(
             *state.employments,
-            Employment(id=state.next_id("employment"), person_id=person, firm_id=1, start_turn=0),
+            Employment(id=state.next_id("employment"), person_id=person, entity_id=1, start_turn=0),
         ),
     )
     lost_before = firm.lost_to_player

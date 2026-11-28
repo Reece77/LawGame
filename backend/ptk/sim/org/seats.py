@@ -22,6 +22,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.people.models import Person
+from simcore.people.reveal import revealed_range
+
 from ptk.sim.data_models import BUSINESS_SERVICES_LEVELS, PARTNER_LEVELS, Balance, GameData
 from ptk.sim.errors import (
     InvalidActionError,
@@ -42,8 +45,6 @@ from ptk.sim.org.seat_models import (
     SeatAuthority,
     SeatHolder,
 )
-from ptk.sim.people.models import Person
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 type FitBand = Literal["weak", "fair", "good", "strong", "unknown"]
@@ -165,7 +166,7 @@ def ineligible_reason(
 ) -> str | None:
     """Why the person may not hold the seat, or None (spec 9.1's Who column)."""
     e = state.employment_of(person_id)
-    if e is None or e.firm_id != firm_id or e.status != "active":
+    if e is None or e.entity_id != firm_id or e.status != "active":
         return "not on the firm's active staff"
     person = state.person(person_id)
     level = person.level

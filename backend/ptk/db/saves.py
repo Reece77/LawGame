@@ -40,13 +40,13 @@ from ptk.db.state_io import (
     write_turn,
 )
 from ptk.db.tech_io import write_tech
-from ptk.sim.actions import Action, action_payload, apply_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
 from ptk.sim.family.setup import FamilySpec
+from ptk.sim.founding import FounderSpec
 from ptk.sim.hiring.actions import Outcome
-from ptk.sim.people.founder import FounderSpec
+from ptk.sim.player_actions import Action, action_payload, apply_action
 from ptk.sim.setup import new_game
 from ptk.sim.state import GameState
 from ptk.sim.streams import MAX_SEED, RngFactory

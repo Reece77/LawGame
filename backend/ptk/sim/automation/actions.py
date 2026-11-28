@@ -3,8 +3,8 @@
 Ported from backend/tst/sim/automation/actions.py @ 80a38079 (Tech Startup Tycoon); changed:
 Partner Track's areas and owners; the managing partner gives and takes back areas
 (`automation.change_energy`); proposals are automation's own and approving one runs its action
-as the MP through `ptk.sim.actions.apply_action` (the player's own stream), so the MP's energy
-is spent as if they had acted. No subsidiaries.
+as the MP through `ptk.sim.player_actions.apply_action` (the player's own stream), so the MP's
+energy is spent as if they had acted. No subsidiaries.
 
 - `GiveArea`: an area (a practice group's staffing: its slot) to an eligible owner with a
   per-decision and a monthly limit (defaults: `default_limit_bp` of cash, and
@@ -265,10 +265,10 @@ def answer_proposal(
 ) -> AutoOutcome:
     """Approve runs the proposed action as the MP (their energy spent, the player's `actions`
     stream); it is marked failed when a rule now refuses it. Decline closes it."""
-    from ptk.sim.actions import action_from_payload, apply_action
     from ptk.sim.hiring.actions import Outcome
     from ptk.sim.org.actions import ACTION_TYPES as ORG_ACTION_TYPES
     from ptk.sim.org.actions import apply_org_action
+    from ptk.sim.player_actions import action_from_payload, apply_action
 
     firm = _firm(state, a.actor_id)
     p = state.automation.proposal(a.proposal_id)

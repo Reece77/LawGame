@@ -13,12 +13,12 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.models import Person
+from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.hiring.formulas import HintBand, hint_band, is_lowball, offer_score, pitch
 from ptk.sim.hiring.models import Candidate
-from ptk.sim.people.models import Person
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 RECRUITING = "recruiting"

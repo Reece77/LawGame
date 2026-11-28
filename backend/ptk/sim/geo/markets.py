@@ -25,6 +25,7 @@ import numpy as np
 from simcore.kernel import dmath
 from simcore.kernel.calendar import MONTHS_PER_YEAR, turn_to_ym
 from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
+from simcore.people.models import Personality
 
 from ptk.sim.data_models import Balance, GameData, PracticeDef
 from ptk.sim.geo.cities import city_def, region_of_city, rival_region
@@ -32,7 +33,6 @@ from ptk.sim.geo.data import CityDef
 from ptk.sim.macro import demand_factor
 from ptk.sim.macro_data import MacroData
 from ptk.sim.matters.models import Client, GeneralCounsel, SizeClass
-from ptk.sim.people.models import Personality
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

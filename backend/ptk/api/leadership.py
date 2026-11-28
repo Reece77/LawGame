@@ -21,11 +21,11 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
+from simcore.people.reveal import revealed_range
 
 from ptk import loader
 from ptk.config import get_settings
 from ptk.db import saves
-from ptk.sim.actions import Action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.org.pitches import CASE_UNIT, MODIFIABLE, AnswerPitch, record
@@ -45,7 +45,7 @@ from ptk.sim.org.seats import (
     seated_holder,
     slots,
 )
-from ptk.sim.people.reveal import revealed_range
+from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
 type CaseUnitOut = Literal["cents", "people", "bp", "morale"]

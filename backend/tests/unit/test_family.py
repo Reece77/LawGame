@@ -98,7 +98,7 @@ def test_education_and_joining_the_firm(data: GameData, balance: Balance) -> Non
     g.state = set_age(g.state, older, balance.family.education.qualify_age)
     g.act(JoinFirm(you, older))
     e = g.state.employment_of(older)
-    assert e is not None and e.firm_id == 1 and g.state.person(older).level == "associate_1"
+    assert e is not None and e.entity_id == 1 and g.state.person(older).level == "associate_1"
     assert "family_joined_firm" in [i.kind for i in g.log]
     g.advance(2)  # an associate now: phase 8 grows them, the partnership watches promotions
 

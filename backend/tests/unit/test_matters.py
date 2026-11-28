@@ -8,8 +8,8 @@ from dataclasses import replace
 
 import numpy as np
 import pytest
+from simcore.people.models import Person
 
-from ptk.sim.actions import apply_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import MatterActionError, NotFoundError, OverCapacityError, StaffingError
 from ptk.sim.matters import formulas as fx
@@ -30,7 +30,7 @@ from ptk.sim.matters.phase import intake_and_staffing
 from ptk.sim.matters.progress import assign_judge, resolve, surface_hidden_conflicts, team_month
 from ptk.sim.matters.setup import new_market
 from ptk.sim.matters.staffing import fee_earners, month_hours, staff_matter
-from ptk.sim.people.models import Person
+from ptk.sim.player_actions import apply_action
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from tests.matters_support import game, play
@@ -120,7 +120,7 @@ def test_founders_books_come_with_their_clients(data: GameData, balance: Balance
     for seed in (1, 2, 3):
         state = game(data, balance, seed=seed)
         rels = state.market.relationships
-        founders = {p.id: p for p in state.people if p.founding_partner}
+        founders = {p.id: p for p in state.people if p.founding_member}
         assert rels and {r.partner_id for r in rels} <= set(founders)
         for r in rels:
             assert (
@@ -516,7 +516,7 @@ def test_hours_feed_growth_and_morale_inputs(data: GameData, balance: Balance) -
     month = intake_and_staffing(state, RngFactory(1), data, balance)
     worked = [w for w in month.work.values() if w.total_tenths > 0]
     assert worked and all(w.substantive_tenths <= w.total_tenths for w in worked)
-    assert {p for w in worked for p, _ in w.practice_tenths} <= set(data.practice_keys)
+    assert {p for w in worked for p, _ in w.area_tenths} <= set(data.practice_keys)
 
 
 # --- Real people (ADR PT-0013) -------------------------------------------------------------

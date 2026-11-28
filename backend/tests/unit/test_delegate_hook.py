@@ -24,7 +24,7 @@ def test_a_delegate_hires_through_the_hook(data: GameData, balance: Balance) -> 
     delegate = next(
         e.person_id
         for e in game.state.staff(1)
-        if not game.state.person(e.person_id).founding_partner
+        if not game.state.person(e.person_id).founding_member
     )
     rng = game.rng
     n = 0

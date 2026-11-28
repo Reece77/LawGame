@@ -73,3 +73,35 @@ def test_a_short_run_repeats_and_its_memo_matches_a_fresh_digest(
         game.turn()
         memoised = m30.month_digest(running, game)
     assert memoised == m30.month_digest(m30.Digester(), game) == first[3]
+
+
+def test_lifted_classes_keep_their_recorded_names_one_to_one() -> None:
+    """PT-M19b: each lifted sim-core class has exactly one recorded ptk name, no two share
+    one, no live ptk class carries one, and every other class is digested by its own name."""
+    import dataclasses
+    import importlib
+    import inspect
+    import pkgutil
+
+    import ptk.sim
+
+    assert len(set(m30.LIFTED.values())) == len(m30.LIFTED)
+    lifted = []
+    for name in m30.LIFTED:
+        module, _, qualname = name.rpartition(".")
+        cls = getattr(importlib.import_module(module), qualname)
+        assert dataclasses.is_dataclass(cls) and module.startswith("simcore."), name
+        lifted.append(cls)
+        assert m30.class_label(cls) == f"dc:{m30.LIFTED[name]}".encode()
+    live = {
+        f"{obj.__module__}.{obj.__qualname__}"
+        for info in pkgutil.walk_packages(ptk.sim.__path__, "ptk.sim.")
+        for _, obj in inspect.getmembers(importlib.import_module(info.name), inspect.isclass)
+        if dataclasses.is_dataclass(obj)
+    }
+    assert not live & set(m30.LIFTED.values())
+    d = m30.Digester()
+    a, b = lifted[0], lifted[1]  # distinct classes still digest apart
+    assert m30.class_label(a) != m30.class_label(b)
+    assert m30.class_label(m30.Digester) == b"dc:ptk.balance.state_cache.Digester"
+    assert d.digest(1) == m30.Digester().digest(1)

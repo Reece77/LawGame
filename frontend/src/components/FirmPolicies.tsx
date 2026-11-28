@@ -1,6 +1,6 @@
 import { Alert, Button, Group, NumberInput, Stack, Switch, Text } from '@mantine/core';
 import { useState } from 'react';
-import { formatBpPercent, formatWhole } from '../lib/format';
+import { formatBpPercent, formatWhole } from '../core/lib/format';
 import { useFirmPolicies, usePolicyAction, type FirmPolicies as Policies } from '../lib/api';
 
 // PT-M7a: the firm's policies on the Org screen: the pro bono credit (spec 7.8) and each

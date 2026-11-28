@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from simcore.kernel.hidden import check_public
+from simcore.people.reveal import revealed_range
 from simcore_llm.prompts import PublicFacts
 
 from ptk.events.validator import allowed_effects
@@ -28,7 +29,6 @@ from ptk.sim.events.data import EFFECT_TARGETS, MODIFIER_STATS, EventTemplate
 from ptk.sim.events.formulas import effect_cap
 from ptk.sim.events.models import GameEvent
 from ptk.sim.events.render import full_name
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 STRONG_AT, WEAK_AT = 14, 6  # tunable-exempt: words for displayed 1-20 ranges
@@ -82,7 +82,7 @@ def person_context(
     }
     if person.real:
         out["real"] = True
-    if employment is not None and employment.firm_id == firm_id:
+    if employment is not None and employment.entity_id == firm_id:
         out["tenure_months"] = state.turn - employment.start_turn
         ps = state.person_state(person_id)
         if ps.morale is not None:

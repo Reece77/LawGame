@@ -35,21 +35,21 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR
-
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import InvalidFounderError
-from ptk.sim.people.generator import (
+from simcore.people.generator import (
     draw_familiarity,
     draw_interests,
     draw_name,
     draw_portability_bp,
-    draw_school_tier,
     draw_tags,
     draw_traits,
     draw_work_style,
     potential_ability,
 )
-from ptk.sim.people.models import HiddenTraits, Person, Personality, Skills, role_ability
+from simcore.people.models import HiddenTraits, Person, Personality, Skills, role_ability
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.errors import InvalidFounderError
+from ptk.sim.staff import NAME_POOL, draw_school_tier
 from ptk.sim.streams import RngFactory
 
 NAME_MAX = 40  # tunable-exempt: column width of person names
@@ -200,7 +200,7 @@ def build_founder(
     if named:
         first, last = (spec.first_name or "").strip(), (spec.last_name or "").strip()
     else:
-        first, last = draw_name(gen, data)
+        first, last = draw_name(gen, data, NAME_POOL)
     listed = (founder.familiar_range.lo, founder.familiar_range.hi)
     other = (balance.people.other_familiarity.lo, balance.people.other_familiarity.hi)
     familiarity = draw_familiarity(
@@ -234,13 +234,13 @@ def build_founder(
         interests=tuple(interests),
         work_style=work_style,
         tags=tags,
-        school_tier=tier,
-        bar_admissions=tuple(sorted({jurisdiction, *background.bar_admissions})),
+        tier=tier,
+        admissions=tuple(sorted({jurisdiction, *background.bar_admissions})),
         city=city,
         strain=balance.strain.founder_start,
         book_cents=book,
         portability_bp=portability,
         is_founder=founder_index == 0,
-        founding_partner=True,
+        founding_member=True,
         background=background.key,
     )

@@ -7,8 +7,9 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 
 from simcore.kernel.money import Cents
+from simcore.people.generator import people_gen_stream
+from simcore.people.reveal import new_reveal_state
 
-from ptk.sim.actions import Action, apply_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.interfaces import LateralArrival, Suitor, partner_flight
@@ -17,9 +18,9 @@ from ptk.sim.log import LogItem
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.models import Relationship
 from ptk.sim.partnership.models import FirmPartnership
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.player_actions import Action, apply_action
 from ptk.sim.setup import new_game
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_people, with_reveals
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
@@ -125,7 +126,7 @@ def add_partner(
     `clients` of the universe's unclaimed clients as immediate relationships."""
     state = g.state
     pid = max(p.id for p in state.people) + 1
-    person = generate_person(
+    person = new_person(
         people_gen_stream(g.rng, state.turn, EXTRA_SEARCH, pid + n),
         g.data,
         g.balance,
@@ -143,7 +144,7 @@ def add_partner(
         person = replace(person, birth_turn=state.turn - 12 * TEST_PARTNER_MAX_AGE)
     state = with_people(state, [person])
     reveal = new_reveal_state(
-        observer_firm_id=state.player.id,
+        observer_id=state.player.id,
         person=person,
         turn=state.turn,
         rng=g.rng,

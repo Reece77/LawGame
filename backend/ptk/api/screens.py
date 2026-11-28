@@ -22,6 +22,9 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.money import BP_DENOMINATOR
+from simcore.people.formulas import fam_factor
+from simcore.people.models import Person, fam_key
+from simcore.people.reveal import revealed_range
 from sqlalchemy import select
 
 from ptk import loader
@@ -46,9 +49,6 @@ from ptk.sim.matters.rates import (
     start_card_bp,
 )
 from ptk.sim.matters.staffing import fee_earners, planned_load
-from ptk.sim.people.formulas import fam_factor
-from ptk.sim.people.models import Person, fam_key
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.reputation.formulas import card_progress, market_quantile, reputation
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory

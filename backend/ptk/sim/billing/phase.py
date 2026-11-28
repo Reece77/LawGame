@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.fastcopy import replace
 from simcore.kernel.money import BP_DENOMINATOR, pct_of, round_half_even, times
 
 from ptk.sim.billing import audits as au
@@ -56,7 +57,6 @@ from ptk.sim.billing.models import (
     MonthTotals,
 )
 from ptk.sim.data_models import Balance, BillingBalance, GameData
-from ptk.sim.fastcopy import replace
 from ptk.sim.interfaces import (
     ClientBillingView,
     MatterBillingView,

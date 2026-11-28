@@ -21,9 +21,9 @@ from typing import Final
 
 import numpy as np
 from simcore.kernel import dmath
+from simcore.kernel.fastcopy import replace
 
 from ptk.sim.data_models import Balance, GameData, MatterKindDef, PracticeDef
-from ptk.sim.fastcopy import replace
 from ptk.sim.interfaces import practice_leader_effect
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters import formulas as fx

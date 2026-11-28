@@ -12,6 +12,7 @@ import json
 from functools import lru_cache
 from typing import Any
 
+from simcore.people.models import Personality
 from sqlalchemy import delete, func, insert, select
 from sqlalchemy.orm import Session
 
@@ -42,7 +43,6 @@ from ptk.sim.matters.models import (
     SettlementOffer,
     TeamMember,
 )
-from ptk.sim.people.models import Personality
 
 
 def _items(values: Any) -> list[list[Any]]:

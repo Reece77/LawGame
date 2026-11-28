@@ -11,23 +11,23 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import Employment, Person, RevealState
+from simcore.people.reveal import apply_knowledge_action, new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData, Scenario
 from ptk.sim.errors import UnknownDifficultyError, UnknownScenarioError
 from ptk.sim.family.setup import FamilySpec, start_family
+from ptk.sim.founding import FounderSpec, build_founder
 from ptk.sim.hiring.phases import starting_pay
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, LedgerEntry
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters.rates import starting_card
 from ptk.sim.matters.setup import new_market
 from ptk.sim.partnership.setup import founding_partnership
-from ptk.sim.people.founder import FounderSpec, build_founder
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import Employment, Person, RevealState
-from ptk.sim.people.reveal import apply_knowledge_action, new_reveal_state
-from ptk.sim.people.strain import initial_strain
 from ptk.sim.reputation.phase import seed as seed_reputation
 from ptk.sim.rivals.setup import new_rivals
+from ptk.sim.staff import new_person, starting_strain
 from ptk.sim.state import FirmState, GameState, SaveMeta
 from ptk.sim.streams import RngFactory
 
@@ -84,7 +84,7 @@ def new_game(
     if level.books_mult_bp != BP_DENOMINATOR:  # PT-M7b: the difficulty's books
         people = tuple(
             replace(p, book_cents=pct_of(p.book_cents, level.books_mult_bp))
-            if p.founding_partner
+            if p.founding_member
             else p
             for p in people
         )
@@ -154,7 +154,7 @@ def _starting_people(
     staff = []
     for n, spec in enumerate(scenario.starting_staff):
         person_id = len(founders) + n + 1
-        person = generate_person(
+        person = new_person(
             people_gen_stream(rng, turn, STARTING_STAFF_SEARCH, n),
             data,
             balance,
@@ -166,27 +166,28 @@ def _starting_people(
             jurisdiction=bar,
             practice=spec.practice,
         )
-        staff.append(replace(person, strain=initial_strain(rng, turn, person_id, balance)))
+        staff.append(replace(person, strain=starting_strain(rng, turn, person_id, balance)))
     scout = founders[0].skills["judgment_of_talent"]
     skill_keys = frozenset(data.skill_keys)
     reveals = []
     for person in (*founders, *staff):
         known = new_reveal_state(
-            observer_firm_id=PLAYER_FIRM_ID,
+            observer_id=PLAYER_FIRM_ID,
             person=person,
             turn=turn,
             rng=rng,
             data=data,
             balance=balance,
-            knows_exactly=person.founding_partner,
+            knows_exactly=person.founding_member,
         )
-        if not person.founding_partner:
+        if not person.founding_member:
             known = apply_knowledge_action(
                 known, HIRE_ACTION, scout, balance, turn=turn, skill_keys=skill_keys
             )
         reveals.append(known)
     people = (*founders, *staff)
     employments = tuple(
-        Employment(id=p.id, person_id=p.id, firm_id=PLAYER_FIRM_ID, start_turn=turn) for p in people
+        Employment(id=p.id, person_id=p.id, entity_id=PLAYER_FIRM_ID, start_turn=turn)
+        for p in people
     )
     return people, employments, tuple(reveals)

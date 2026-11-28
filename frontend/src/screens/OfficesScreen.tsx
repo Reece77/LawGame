@@ -27,7 +27,7 @@ import {
   type OfficeRow,
   type Offices,
 } from '../lib/api';
-import { formatMoney, formatMoneyShort, formatWhole, humanize } from '../lib/format';
+import { formatMoney, formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // Offices (spec 8.8, 11.1, 5.7; PT-M11): the firm's offices with their leases, headcount,

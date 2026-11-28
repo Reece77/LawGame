@@ -6,6 +6,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.hiring.models import PersonState
@@ -13,8 +15,7 @@ from ptk.sim.hiring.pay import firm_pay_cents
 from ptk.sim.org.actions import CreateUnit, MovePerson, apply_org_action
 from ptk.sim.org.seats import AppointSeat, SetAuthority, apply_seat_action
 from ptk.sim.partnership.effects import admit
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import Employment
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_firm, with_people, with_person_states
 from ptk.sim.streams import RngFactory
 from tests.matters_support import grown_firm
@@ -61,7 +62,7 @@ def add_bs(
     """A business-services person joins the books (a test shortcut for hiring)."""
     pid = max(p.id for p in state.people) + 1
     rng = RngFactory(state.save_meta.master_seed)
-    person = generate_person(
+    person = new_person(
         people_gen_stream(rng, state.turn, BS_SEARCH, pid + n),
         data,
         balance,
@@ -77,7 +78,7 @@ def add_bs(
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
     salary = firm_pay_cents(data, balance, level, ym, firm.home_city, firm.pay_policy)
     emp = Employment(
-        id=pid, person_id=pid, firm_id=firm.id, start_turn=state.turn, salary_cents=salary
+        id=pid, person_id=pid, entity_id=firm.id, start_turn=state.turn, salary_cents=salary
     )
     state = with_person_states(state, [PersonState(pid, morale=balance.morale.start)])
     return replace(state, employments=(*state.employments, emp)), pid

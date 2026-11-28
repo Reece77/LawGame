@@ -85,7 +85,7 @@ def _apply(
     data: GameData,
     balances: Mapping[tuple[int, AccountCode], Cents],
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
-    """One action through its own system's apply function (as `ptk.sim.actions.apply_action`,
+    """One action through its own system's apply function (as `ptk.sim.player_actions.apply_action`,
     with the area's draws instead of the player's `actions` stream)."""
     from ptk.sim.billing.actions import BILLING_ACTION_TYPES, apply_billing_action
     from ptk.sim.events.actions import EVENT_ACTION_TYPES, apply_event_action
@@ -127,7 +127,7 @@ def _apply(
 
 
 def payload_json(action: object) -> str:
-    from ptk.sim.actions import action_payload
+    from ptk.sim.player_actions import action_payload
 
     return json.dumps(action_payload(action), sort_keys=True)  # type: ignore[arg-type]
 

@@ -2,7 +2,7 @@ import { Card, Group, Table, Text, Title } from '@mantine/core';
 import { useParams } from 'react-router';
 import { Guidance } from '../components/Guidance';
 import { useGame, usePayroll, useTexts } from '../lib/api';
-import { formatMoney } from '../lib/format';
+import { formatMoney } from '../core/lib/format';
 import { useMergers } from '../lib/mergersApi';
 import { ExitCard, VereinCard } from './MergersScreen';
 

@@ -7,11 +7,11 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from simcore.people.formulas import familiarity_after
 
 from ptk.balance.game import start_game
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.org.practices import EnterPractice, firm_practices
-from ptk.sim.people.formulas import familiarity_after
 from tests.pt_m12_support import DATA
 
 ARB = "international_arbitration"

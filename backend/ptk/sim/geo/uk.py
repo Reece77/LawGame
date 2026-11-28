@@ -18,6 +18,8 @@ from dataclasses import replace
 
 import numpy as np
 from simcore.kernel.calendar import MONTHS_PER_YEAR, turn_to_ym, ym_to_turn
+from simcore.people.models import Employment
+from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
@@ -27,9 +29,7 @@ from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.hiring.pay import firm_pay_cents, london_pay_cents
 from ptk.sim.ledger import CASH, RECRUITING, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.people.generator import generate_person
-from ptk.sim.people.models import Employment
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
     with_employment,
@@ -135,7 +135,7 @@ def trainees_join(
             seats = _seats(gen, data)
             role = data.practice_role(seats[0])
             pid = state.next_id("person")
-            person = generate_person(
+            person = new_person(
                 gen,
                 data,
                 balance,
@@ -151,7 +151,7 @@ def trainees_join(
                 state,
                 [
                     new_reveal_state(
-                        observer_firm_id=c.firm_id,
+                        observer_id=c.firm_id,
                         person=person,
                         turn=state.turn,
                         rng=rng,
@@ -166,7 +166,7 @@ def trainees_join(
                 Employment(
                     id=state.next_id("employment"),
                     person_id=pid,
-                    firm_id=c.firm_id,
+                    entity_id=c.firm_id,
                     start_turn=state.turn,
                     salary_cents=salary,
                 ),
@@ -209,7 +209,7 @@ def trainees_month(
         if e is None:
             continue
         person = state.person(t.person_id)
-        firm = state.firm(e.firm_id)
+        firm = state.firm(e.entity_id)
         if state.turn >= t.qualify_turn:
             practice = t.seat(state.turn - 1, gb.trainee_seat_months)
             person = replace(person, level=NQ, role=data.practice_role(practice).key)
@@ -220,7 +220,7 @@ def trainees_month(
             logs.append(
                 inbox_item(
                     state.turn,
-                    e.firm_id,
+                    e.entity_id,
                     "trainee_qualified",
                     link_kind="person",
                     link_id=person.id,

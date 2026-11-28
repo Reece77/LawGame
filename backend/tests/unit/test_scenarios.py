@@ -6,10 +6,10 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.phase import advance_class_year
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.partnership.careers import eligible
-from ptk.sim.people.phase import advance_class_year
 from tests.partnership_support import start
 
 

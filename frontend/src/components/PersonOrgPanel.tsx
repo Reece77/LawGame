@@ -1,6 +1,6 @@
 import { Badge, Button } from '@mantine/core';
 import { Link } from 'react-router';
-import { humanize } from '../lib/format';
+import { humanize } from '../core/lib/format';
 import { supervisorColor, useOrgAction, usePersonOrg } from '../lib/org';
 
 // The profile's org panel (PT-M2): unit, supervising partner, direct reports, and promotion

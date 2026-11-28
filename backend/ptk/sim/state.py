@@ -12,13 +12,14 @@ from dataclasses import dataclass, field
 from typing import Final, Literal
 
 from simcore.kernel.calendar import YearMonth
+from simcore.kernel.fastcopy import replace
+from simcore.people.models import Employment, Person, RevealState
 from simcore.state import SubStateRegistry, SubStateSpec
 
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.events.models import EMPTY_EVENTS, EventsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
-from ptk.sim.fastcopy import replace
 from ptk.sim.founder.models import EMPTY_FOUNDER_LIFE, FounderLifeState
 from ptk.sim.geo.models import EMPTY_GEO, GeoState
 from ptk.sim.hiring.models import Candidate, Offer, PayPolicy, PersonState, Search
@@ -27,7 +28,6 @@ from ptk.sim.mergers.models import EMPTY_MERGERS, MergersState
 from ptk.sim.org.models import EMPTY_ORG, OrgState
 from ptk.sim.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from ptk.sim.partnership.models import EMPTY_PARTNERSHIP, PartnershipState
-from ptk.sim.people.models import Employment, Person, RevealState
 from ptk.sim.reputation.models import EMPTY_STANDING, StandingState
 from ptk.sim.risk.models import EMPTY_RISK, RiskState
 from ptk.sim.rivals.models import EMPTY_RIVALS, RIVAL_PERSON_BASE, RivalsState
@@ -166,7 +166,9 @@ class GameState:
             return hit[1]
         ids = tuple(
             sorted(
-                e.person_id for e in self.employments if e.firm_id == firm_id and e.counts_as_staff
+                e.person_id
+                for e in self.employments
+                if e.entity_id == firm_id and e.counts_as_staff
             )
         )
         if len(_STAFF) >= _STAFF_KEEP:
@@ -185,14 +187,14 @@ class GameState:
     def employer_of(self, person_id: int) -> int | None:
         """The firm whose books the person is on (active or notice), if any."""
         e = self.employment_of(person_id)
-        return None if e is None else e.firm_id
+        return None if e is None else e.entity_id
 
     def reveal(self, observer_firm_id: int, person_id: int) -> RevealState | None:
         index = _indexed("reveal", self.reveals, _reveal_key)
         if index is not None:
             return index.get((observer_firm_id, person_id))
         for state in self.reveals:
-            if state.observer_firm_id == observer_firm_id and state.person_id == person_id:
+            if state.observer_id == observer_firm_id and state.person_id == person_id:
                 return state
         return None
 
@@ -225,7 +227,7 @@ class GameState:
         """A firm's active and notice employments, by person id."""
         return tuple(
             sorted(
-                (e for e in self.employments if e.firm_id == firm_id and e.counts_as_staff),
+                (e for e in self.employments if e.entity_id == firm_id and e.counts_as_staff),
                 key=lambda e: e.person_id,
             )
         )
@@ -305,7 +307,7 @@ def _staff_key(e: Employment) -> int | None:
 
 
 def _reveal_key(r: RevealState) -> tuple[int, int]:
-    return (r.observer_firm_id, r.person_id)
+    return (r.observer_id, r.person_id)
 
 
 def _person_state_key(ps: PersonState) -> int:
@@ -358,11 +360,11 @@ def with_person_states(state: GameState, states: Iterable[PersonState]) -> GameS
 
 
 def with_reveals(state: GameState, reveals: Iterable[RevealState]) -> GameState:
-    new = {(r.observer_firm_id, r.person_id): r for r in reveals}
+    new = {(r.observer_id, r.person_id): r for r in reveals}
     if not new:
         return state
-    rest = [r for r in state.reveals if (r.observer_firm_id, r.person_id) not in new]
-    merged = sorted([*rest, *new.values()], key=lambda r: (r.observer_firm_id, r.person_id))
+    rest = [r for r in state.reveals if (r.observer_id, r.person_id) not in new]
+    merged = sorted([*rest, *new.values()], key=lambda r: (r.observer_id, r.person_id))
     return replace(state, reveals=tuple(merged))
 
 

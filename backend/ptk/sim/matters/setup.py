@@ -22,6 +22,7 @@ import numpy as np
 from simcore.kernel import dmath
 from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
+from simcore.people.models import Person, Personality
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
@@ -34,7 +35,6 @@ from ptk.sim.matters.models import (
     Relationship,
     SizeClass,
 )
-from ptk.sim.people.models import Person, Personality
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -181,7 +181,7 @@ def founders_books(
     shares = wallets(clients, data, balance)
     keys = data.practice_keys
     staff = set(state.staff_ids(firm_id))
-    founders = [p for p in state.people if p.founding_partner and p.id in staff]
+    founders = [p for p in state.people if p.founding_member and p.id in staff]
     chosen: dict[int, Relationship] = {}
     mid_score = (cfg.start_relationship.lo + cfg.start_relationship.hi) / 2
     level = data.difficulty(state.save_meta.difficulty)

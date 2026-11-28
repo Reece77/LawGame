@@ -6,11 +6,11 @@ import math
 from dataclasses import replace
 
 from simcore.kernel.calendar import ym_to_turn
+from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.ledger import apply_entries
-from ptk.sim.people.models import Employment
 from ptk.sim.rivals import phase as rival_phase
 from ptk.sim.rivals.people import person_of, update_member
 from ptk.sim.setup import new_game
@@ -92,7 +92,7 @@ def hire_away(
             Employment(
                 id=next_id + i,
                 person_id=m.person_id,
-                firm_id=state.player.id,
+                entity_id=state.player.id,
                 start_turn=state.turn,
                 salary_cents=50_000_000,
             )

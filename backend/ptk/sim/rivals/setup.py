@@ -18,7 +18,6 @@ from dataclasses import replace
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.matters.models import Judge, JudgeTraits
-from ptk.sim.people.generator import NAME_POOL
 from ptk.sim.rivals import streams
 from ptk.sim.rivals.data import FirmDef, NotableDef, PersonalityDef
 from ptk.sim.rivals.models import (
@@ -29,6 +28,7 @@ from ptk.sim.rivals.models import (
     RivalsState,
 )
 from ptk.sim.rivals.people import ASSOCIATE_LEVELS, STANDING_ORDER, add_members, books, new_member
+from ptk.sim.staff import NAME_POOL
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

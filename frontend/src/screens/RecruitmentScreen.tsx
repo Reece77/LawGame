@@ -18,7 +18,7 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { rangeText } from '../lib/attr';
+import { rangeText } from '../core/lib/attr';
 import {
   useOffices,
   useOfferPreview,
@@ -29,7 +29,7 @@ import {
   type Recruitment,
   type RecruitmentAction,
 } from '../lib/api';
-import { formatMoney, formatMoneyWhole, humanize } from '../lib/format';
+import { formatMoney, formatMoneyWhole, humanize } from '../core/lib/format';
 
 // Recruitment (spec 16, 5.7): the campus season, searches, candidates as the firm sees them
 // (revealed ranges and the potential phrase; asks exactly), offers and the pay policy. Every

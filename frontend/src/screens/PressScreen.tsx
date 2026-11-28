@@ -26,7 +26,7 @@ import {
   type PressMoment,
   type PressStatement,
 } from '../lib/api';
-import { humanize } from '../lib/format';
+import { humanize } from '../core/lib/format';
 import { bandText, claimProblem, signedDelta, type ClaimDraft } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 

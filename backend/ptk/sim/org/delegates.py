@@ -25,6 +25,8 @@ from fractions import Fraction
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, Cents
 from simcore.kernel.scale import PRIMARY_WEIGHT, SECONDARY_WEIGHT
+from simcore.people.models import PA_KEY
+from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
@@ -43,8 +45,6 @@ from ptk.sim.ledger import AccountCode, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem
 from ptk.sim.org.actions import pause_unqualified_plans, place, with_plan
 from ptk.sim.org.models import POTENTIAL_LEVELS, HiringPlan, PlanActivity, PlanFocus
-from ptk.sim.people.models import PA_KEY
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

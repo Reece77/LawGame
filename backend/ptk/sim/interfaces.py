@@ -123,7 +123,7 @@ class SearchView:
 @dataclass(frozen=True, slots=True)
 class CandidateView:
     """An open candidate as the firm sees it. Rank candidates by the firm's revealed ranges
-    (`ptk.sim.people.reveal.revealed_range` on `state.reveal(firm_id, candidate_id)`)."""
+    (`simcore.people.reveal.revealed_range` on `state.reveal(firm_id, candidate_id)`)."""
 
     candidate_id: int  # person id
     search_id: int

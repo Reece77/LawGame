@@ -1,8 +1,8 @@
 // Ported from TST frontend/src/lib/explain.ts @ 02fba2aa; changed: Partner Track's units
 // (hours, ratio, a revealed range, text) and no signed form.
 import type { Schemas } from '../api/client';
-import { rangeText } from './attr';
-import { formatHours, formatMoneyWhole } from './format';
+import { rangeText } from '../core/lib/attr';
+import { formatHours, formatMoneyWhole } from '../core/lib/format';
 
 type Item = Schemas['ExplainItemOut'];
 type Unit = Item['unit'];

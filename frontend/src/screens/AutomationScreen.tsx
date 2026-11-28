@@ -28,7 +28,7 @@ import {
   type Automation,
   type Proposal,
 } from '../lib/automation';
-import { formatMoney, formatMoneyWhole, humanize } from '../lib/format';
+import { formatMoney, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 const helper = createColumnHelper<GameTableFeatures, Area>();

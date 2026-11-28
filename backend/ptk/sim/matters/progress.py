@@ -29,9 +29,11 @@ from dataclasses import dataclass
 from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.fastcopy import replace
+from simcore.people.models import Person
+from simcore.people.strain import burnout_effects_active
 
 from ptk.sim.data_models import Balance, GameData, KindDef
-from ptk.sim.fastcopy import replace
 from ptk.sim.interfaces import seat_effect, tech_hours
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.macro import docket_slowed, driver_shortfall
@@ -49,8 +51,6 @@ from ptk.sim.matters.models import (
     SettlementOffer,
 )
 from ptk.sim.org.formulas import span_limit
-from ptk.sim.people.models import Person
-from ptk.sim.people.strain import burnout_effects_active
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

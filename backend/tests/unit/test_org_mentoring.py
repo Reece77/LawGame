@@ -4,12 +4,12 @@ each employee's monthly growth in phase 8."""
 from __future__ import annotations
 
 import pytest
+from simcore.people.models import WorkMonth, role_ability
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.org.actions import CreateUnit, MovePerson, SetLeader
 from ptk.sim.org.rules import growth_multipliers, manager_terms, org_view
-from ptk.sim.people.models import WorkMonth, role_ability
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn

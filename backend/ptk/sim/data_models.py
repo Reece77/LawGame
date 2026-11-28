@@ -6,6 +6,57 @@ from functools import cached_property
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from simcore.people.config import (
+    REVEAL_ACTIONS as REVEAL_ACTIONS,
+)
+from simcore.people.config import (
+    AgeBand as AgeBand,
+)
+from simcore.people.config import (
+    FamiliarityBalance as FamiliarityBalance,
+)
+from simcore.people.config import (
+    GrowthBalance as GrowthBalance,
+)
+from simcore.people.config import (
+    InitialHalfWidth as InitialHalfWidth,
+)
+from simcore.people.config import (
+    LearnBalance as LearnBalance,
+)
+from simcore.people.config import (
+    LevelCA as LevelCA,
+)
+from simcore.people.config import (
+    NamePool as NamePool,
+)
+from simcore.people.config import (
+    RevealBalance as RevealBalance,
+)
+from simcore.people.config import (
+    SkillNoise as SkillNoise,
+)
+from simcore.people.config import (
+    Span as Span,
+)
+from simcore.people.config import (
+    StrainBalance as StrainBalance,
+)
+from simcore.people.config import (
+    Tag as Tag,
+)
+from simcore.people.config import (
+    TagBoost as TagBoost,
+)
+from simcore.people.config import (
+    TagCondition as TagCondition,
+)
+from simcore.people.config import (
+    band_value as band_value,
+)
+from simcore.people.config import (
+    check_bands as _check_bands,
+)
 
 from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
@@ -80,15 +131,6 @@ OFF_SCALE_LEVELS: Final = (
     "manager",
     "director",
     "chief",
-)
-# Knowledge actions that narrow revealed ranges (formulas.md 4; PT keeps TST's first six).
-REVEAL_ACTIONS: Final = (
-    "job_post_screen",
-    "network_intro",
-    "interview",
-    "reference_check",
-    "scouting_month",
-    "employed_month",
 )
 
 
@@ -174,55 +216,6 @@ class BackupBalance(_Strict):
 # --- People (PT-M1a) -----------------------------------------------------------------------
 
 
-class Span(_Strict):
-    """An inclusive [min, max] pair, written in YAML as a two-item list."""
-
-    lo: float
-    hi: float
-
-    @model_validator(mode="before")
-    @classmethod
-    def _from_list(cls, value: object) -> object:
-        if isinstance(value, list | tuple):
-            if len(value) != 2:  # tunable-exempt: a pair
-                raise ValueError("expected [min, max]")
-            return {"lo": value[0], "hi": value[-1]}
-        return value
-
-    @model_validator(mode="after")
-    def _ordered(self) -> Span:
-        if self.lo > self.hi:
-            raise ValueError(f"min {self.lo} is greater than max {self.hi}")
-        return self
-
-
-class AgeBand(_Strict):
-    from_age: int = Field(ge=0)
-    value: float
-
-
-def _check_bands(bands: tuple[AgeBand, ...], name: str) -> None:
-    if not bands or bands[0].from_age != 0:
-        raise ValueError(f"{name}: the first band must start at from_age 0")
-    ages = [b.from_age for b in bands]
-    if ages != sorted(set(ages)):
-        raise ValueError(f"{name}: from_age values must be strictly increasing")
-
-
-def band_value(bands: tuple[AgeBand, ...], age: int) -> float:
-    """Value of the last band whose from_age <= age."""
-    value = bands[0].value
-    for band in bands:
-        if age >= band.from_age:
-            value = band.value
-    return value
-
-
-class LevelCA(_Strict):
-    mean: float
-    sd: float = Field(ge=0)
-
-
 class LevelDef(_Strict):
     kind: PersonKind
     ca: LevelCA
@@ -237,11 +230,6 @@ class LevelDef(_Strict):
         if (self.kind == "business_services") != (self.home_familiarity is None):
             raise ValueError("home_familiarity is set for lawyers and paralegals only")
         return self
-
-
-class SkillNoise(_Strict):
-    primary: float = Field(ge=0)
-    secondary: float = Field(ge=0)
 
 
 class PeopleBalance(_Strict):
@@ -274,88 +262,6 @@ class PeopleBalance(_Strict):
         weights = self.school_tier_weights.values()
         if any(w < 0 for w in weights) or not any(w > 0 for w in weights):
             raise ValueError("school_tier_weights need a positive weight and none negative")
-        return self
-
-
-class LearnBalance(_Strict):
-    reference_share: float = Field(gt=0, le=1)
-    clamp: Span
-
-
-class GrowthBalance(_Strict):
-    rate: float = Field(ge=0)
-    age_factor: tuple[AgeBand, ...]
-    decline: tuple[AgeBand, ...]
-    noise_rel_sd: float = Field(ge=0)
-    learn: LearnBalance
-
-    @model_validator(mode="after")
-    def _check(self) -> GrowthBalance:
-        _check_bands(self.age_factor, "age_factor")
-        _check_bands(self.decline, "decline")
-        return self
-
-
-class FamiliarityBalance(_Strict):
-    per_100h: float = Field(ge=0)
-    taper_from: float = Field(ge=1, lt=20)
-    decay_per_month: float = Field(ge=0)
-    floor_below_peak: float = Field(ge=0)
-    factor_at_one: float = Field(gt=0, le=1)
-    full_at: float = Field(gt=1, le=20)
-
-
-class StrainBalance(_Strict):
-    load: float = Field(ge=0)
-    comfort_base: float = Field(gt=0)
-    comfort_per_stamina: float = Field(ge=0)
-    stamina_neutral: float
-    risk_base: float = Field(ge=0)
-    risk_divisor: float = Field(gt=0)
-    grinder_load: float = Field(ge=0)
-    recover: float = Field(ge=0)
-    holiday: float = Field(ge=0)
-    sabbatical: float = Field(ge=0)
-    burnout_at: float = Field(gt=0, le=100)
-    burnout_exit: float = Field(ge=0)
-    burnout_capacity: float = Field(gt=0, le=1)
-    burnout_effect_months: int = Field(ge=0)
-    founder_start: float = Field(ge=0, le=100)
-
-    @model_validator(mode="after")
-    def _check(self) -> StrainBalance:
-        if self.burnout_exit >= self.burnout_at:
-            raise ValueError("strain.burnout_exit must be below burnout_at")
-        return self
-
-
-class InitialHalfWidth(_Strict):
-    skill: float = Field(ge=0)
-    personality: float = Field(ge=0)
-    pa: float = Field(ge=0)
-    familiarity: float = Field(ge=0)
-
-
-class RevealBalance(_Strict):
-    initial_hw: InitialHalfWidth
-    strength: dict[str, float]
-    pa_strength: dict[str, float]
-    scout_base: float
-    scout_divisor: float = Field(gt=0)
-    pa_scout_divisor: float = Field(gt=0)
-    pa_scout_clamp: Span
-    founder_pa_hw: float = Field(ge=0)
-    pa_phrase_bounds: tuple[float, ...]
-
-    @model_validator(mode="after")
-    def _check(self) -> RevealBalance:
-        for name, table in (("strength", self.strength), ("pa_strength", self.pa_strength)):
-            if sorted(table) != sorted(REVEAL_ACTIONS):
-                raise ValueError(f"{name} must define exactly {list(REVEAL_ACTIONS)}")
-            if any(not 0 <= s <= 1 for s in table.values()):
-                raise ValueError(f"{name} values must be fractions in [0, 1]")
-        if list(self.pa_phrase_bounds) != sorted(self.pa_phrase_bounds):
-            raise ValueError("pa_phrase_bounds must be increasing")
         return self
 
 
@@ -1651,31 +1557,6 @@ class Role(_Strict):
         return self.primary + self.secondary
 
 
-class TagCondition(_Strict):
-    attr: str
-    op: Literal[">=", "<="]
-    value: float
-
-    def holds(self, value: float) -> bool:
-        return value >= self.value if self.op == ">=" else value <= self.value
-
-
-class TagBoost(_Strict):
-    multiplier: float = Field(ge=0)
-    when: tuple[TagCondition, ...] = Field(min_length=1)
-
-
-class Tag(_Strict):
-    key: str = Field(pattern=_KEY)
-    label: str = Field(min_length=1)
-    base_bp: int = Field(ge=0)
-    boost: TagBoost
-    excludes: tuple[str, ...]
-    reveal_text: str = Field(min_length=1)
-    effect_note: str
-    negative: bool = False  # ADR PT-0013: never attached to a person flagged real
-
-
 class Background(_Strict):
     key: str = Field(pattern=_KEY)
     label: str = Field(min_length=1)
@@ -1707,11 +1588,6 @@ class PersonalityPreset(_Strict):
     label: str = Field(min_length=1)
     description: str = Field(min_length=1)
     values: dict[str, float]
-
-
-class NamePool(_Strict):
-    first: tuple[str, ...] = Field(min_length=1)
-    last: tuple[str, ...] = Field(min_length=1)
 
 
 class ScaleRow(_Strict):
@@ -1965,6 +1841,16 @@ class GameData(_Strict):
         """In practices.yaml order; computed once (PT-M12, T12: twenty practices, read in
         every phase)."""
         return tuple(p.key for p in self.practices)
+
+    @property
+    def area_keys(self) -> tuple[str, ...]:
+        """sim-core's people keep familiarity per area: PT's areas are its practices."""
+        return self.practice_keys
+
+    @property
+    def familiarity_main_draws(self) -> int:
+        """Practices drawn from a person's main generator (PT-M12; sim-core's people)."""
+        return self.market.familiarity_main_draws
 
     def seat(self, key: str) -> SeatDef:
         """A seats.yaml seat (PT-M8)."""

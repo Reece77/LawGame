@@ -13,6 +13,7 @@ an owner decides and are never shown: the player sees fit bands from displayed r
 from __future__ import annotations
 
 from simcore.kernel.money import BP_DENOMINATOR, Cents
+from simcore.people.reveal import revealed_range
 
 from ptk.sim.automation.config import AreaDef
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
@@ -27,7 +28,6 @@ from ptk.sim.org.seats import (
     slots,
     true_score,
 )
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 SINGLE = 0
@@ -60,7 +60,7 @@ def area_slots(state: GameState, firm_id: int, area: str, b: Balance) -> tuple[i
 
 def _partner(state: GameState, firm_id: int, person_id: int) -> bool:
     e = state.employment_of(person_id)
-    if e is None or e.firm_id != firm_id or e.status != "active":
+    if e is None or e.entity_id != firm_id or e.status != "active":
         return False
     p = state.person(person_id)
     return p.level in PARTNER_LEVELS and person_id != managing_partner(state, firm_id)

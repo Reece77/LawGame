@@ -6,6 +6,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
+from simcore.people.models import Person
+
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.ledger import (
     CASH,
@@ -20,7 +22,6 @@ from ptk.sim.ledger import (
     LedgerLine,
 )
 from ptk.sim.log import LinkKind, LogItem, ParamValue, inbox_item
-from ptk.sim.people.models import Person
 from ptk.sim.risk.models import RiskState
 from ptk.sim.state import GameState
 

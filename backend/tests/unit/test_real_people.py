@@ -5,9 +5,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.people.models import WorkMonth
+from simcore.people.strain import strain_month
+
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.people.models import WorkMonth
-from ptk.sim.people.strain import strain_month
 from ptk.sim.rivals.people import person_of
 from ptk.sim.state import GameState
 from tests.rivals_support import hire_away, play_until, start
@@ -93,7 +94,7 @@ def test_a_real_person_never_burns_out(data: GameData, balance: Balance) -> None
     state = start(data, balance, 10)
     m = next(m for m in state.rivals.members if m.notable)
     person = replace(person_of(state, m, data, balance), strain=balance.strain.burnout_at - 2)
-    month = WorkMonth(person_id=person.id, practice_tenths=(("corporate_ma", 4000),))
+    month = WorkMonth(person_id=person.id, area_tenths=(("corporate_ma", 4000),))
     for turn in range(12):
         person = strain_month(person, turn, month, balance)
         assert person.burnout_since is None

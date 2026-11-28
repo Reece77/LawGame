@@ -41,6 +41,8 @@ from typing import Final
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import Cents
+from simcore.people.models import fam_key
+from simcore.people.reveal import revealed_range
 
 from ptk.sim.billing.actions import WriteDownMatter, apply_billing_action
 from ptk.sim.data_models import Balance, GameData
@@ -59,8 +61,6 @@ from ptk.sim.org.seats import (
     true_score,
     with_leadership,
 )
-from ptk.sim.people.models import fam_key
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.rivals.actions import PitchRfp, apply_rival_action
 from ptk.sim.rivals.rfp import PITCH_SKILLS
 from ptk.sim.state import GameState, with_person_states

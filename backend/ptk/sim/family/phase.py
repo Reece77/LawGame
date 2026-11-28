@@ -18,6 +18,7 @@ from dataclasses import replace
 from typing import Final
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR
+from simcore.people.formulas import clamp_strain
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.family.models import (
@@ -50,7 +51,6 @@ from ptk.sim.founder.models import (
 from ptk.sim.founder.persona import raise_trait
 from ptk.sim.interfaces import candidate_rating, confidence_change
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.people.formulas import clamp_strain
 from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 

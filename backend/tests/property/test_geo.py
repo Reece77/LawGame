@@ -94,12 +94,12 @@ def test_no_lawyer_leads_a_matter_where_they_are_not_admitted(
     people = []
     for i, p in enumerate(staff):
         g = grants[(i + seed_people) % len(grants)] if grants else None
-        bars = set(p.bar_admissions)
+        bars = set(p.admissions)
         if g is not None and (i + seed_people) % 3 == 0:
             bars.discard(g)
         elif g is not None:
             bars.add(g)
-        people.append(replace(p, bar_admissions=tuple(sorted(bars))))
+        people.append(replace(p, admissions=tuple(sorted(bars))))
     state = with_people(state, people)
     client = next(c for c in state.market.clients if (c.city == "london") == london)
     matter = Matter(

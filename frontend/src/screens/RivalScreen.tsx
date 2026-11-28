@@ -17,7 +17,7 @@ import { DataTable } from '../components/DataTable';
 import { useApproachRival, usePracticeLabels, useRival, type RivalDetail } from '../lib/api';
 import { bandText } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
-import { formatMoneyShort, formatWhole, humanize } from '../lib/format';
+import { formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
 import { News } from './MarketScreen';
 
 // A rival firm (spec 10, 16): the press's figures by year, lawyers by practice, its key

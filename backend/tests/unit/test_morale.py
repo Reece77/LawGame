@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.people.models import WorkMonth
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.hiring.formulas import (
@@ -16,7 +17,6 @@ from ptk.sim.hiring.formulas import (
     resignation_bp,
 )
 from ptk.sim.hiring.phases import month_multiplier, morale_and_departures
-from ptk.sim.people.models import WorkMonth
 from ptk.sim.streams import RngFactory
 from tests.hiring_helpers import Game, start
 
@@ -91,7 +91,7 @@ def test_morale_follows_pay_and_hours(data: GameData, balance: Balance) -> None:
     fair, _ = morale_and_departures(state, rng, balance, data, {})
     low, _ = morale_and_departures(replace(state, employments=underpaid), rng, balance, data, {})
     assert low.person_state(pid).morale < fair.person_state(pid).morale  # type: ignore[operator]
-    grind = {pid: WorkMonth(pid, practice_tenths=(("corporate_ma", 2600),))}  # 3,120 h a year
+    grind = {pid: WorkMonth(pid, area_tenths=(("corporate_ma", 2600),))}  # 3,120 h a year
     tired, _ = morale_and_departures(state, rng, balance, data, grind)
     assert tired.person_state(pid).morale < fair.person_state(pid).morale  # type: ignore[operator]
 
@@ -136,6 +136,6 @@ def test_founding_partners_never_resign(data: GameData, balance: Balance) -> Non
     game = start(data, balance, seed=1)
     game.advance(120)
     for e in game.state.employments:
-        if game.state.person(e.person_id).founding_partner:
+        if game.state.person(e.person_id).founding_member:
             assert e.status == "active"
             assert game.state.person_state(e.person_id).morale is None

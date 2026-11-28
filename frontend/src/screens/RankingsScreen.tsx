@@ -30,7 +30,7 @@ import {
   type SubmissionReferee,
   type TableRow,
 } from '../lib/api';
-import { formatMoneyShort, formatWhole, humanize } from '../lib/format';
+import { formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
 import { bandHistoryText, bandText, toggleId } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 

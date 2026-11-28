@@ -21,9 +21,9 @@ from functools import cached_property
 
 from simcore.kernel import dmath
 from simcore.kernel.calendar import turn_to_ym, ym_to_turn
+from simcore.kernel.fastcopy import replace
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.fastcopy import replace
 from ptk.sim.ledger import CASH, DRAWINGS, FEES, GENERAL_ADMIN, SALARIES, LedgerEntry, LedgerLine
 from ptk.sim.rivals.data import FirmDef, HistoryEventDef, PersonalityDef
 from ptk.sim.rivals.models import RivalFirm

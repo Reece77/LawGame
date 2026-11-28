@@ -17,6 +17,9 @@ from dataclasses import replace
 
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import Employment
+from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import PartnershipError
@@ -38,9 +41,7 @@ from ptk.sim.partnership.models import (
     with_lateral,
     with_partner,
 )
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import Employment
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
     with_employment,
@@ -116,7 +117,7 @@ def search(
     for i in range(1, n + 1):
         gen = people_gen_stream(rng, turn, search_id, i)
         pid = state.next_id("person")
-        person = generate_person(
+        person = new_person(
             gen, data, balance, turn, role, EQUITY, person_id=pid, city=city, jurisdiction=bar
         )
         blo, bhi = cfg.book_cents
@@ -144,7 +145,7 @@ def search(
             state,
             [
                 new_reveal_state(
-                    observer_firm_id=firm_id,
+                    observer_id=firm_id,
                     person=person,
                     turn=turn,
                     rng=rng,
@@ -338,7 +339,7 @@ def arrive_partner(
         Employment(
             id=state.next_id("employment"),
             person_id=person.id,
-            firm_id=firm_id,
+            entity_id=firm_id,
             start_turn=turn,
             salary_cents=salary,
         ),

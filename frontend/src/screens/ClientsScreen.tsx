@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { useTableViews } from '../hooks/useTableViews';
 import { useClients, usePracticeLabels, type ClientRow } from '../lib/api';
-import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // Clients (spec 16): wallet estimate (a range), our share (a range), relationship, the

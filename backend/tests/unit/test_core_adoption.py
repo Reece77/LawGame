@@ -233,3 +233,91 @@ def test_pts_calendar_keeps_its_2005_default() -> None:
 
     assert dates.turn_to_ym(0) == (2005, 1) and calendar.turn_to_ym(0) == (2010, 1)
     assert dates.format_turn(359) == calendar.format_turn(359, (2005, 1)) == "Dec 2034"
+
+
+# --- PT-M19b: sim-core 0.2's lifted modules ---------------------------------------------------
+
+LIFTED: typing.Final = ("people", "hiring", "org", "actions")
+# PT names that are only homonyms of a lifted sim-core name (a different thing, not a copy)
+HOMONYMS: typing.Final = frozenset(
+    {
+        "ptk.sim.events.director.Candidate",  # an event candidate, not a hiring candidate
+        "ptk.sim.firmorg.pitches.Candidate",  # a pitch's candidate
+        "ptk.sim.founder.config.Span",  # integer spans of the founder's config
+        "ptk.sim.risk.config.Span",  # integer spans of the risk config
+        "ptk.sim.tech.config.Band",  # tech's own bands
+        "ptk.sim.interfaces.manager_morale_term",  # the state-level term over seats and units
+        "ptk.sim.partnership.phase.people_month",  # the partnership's month for its people
+    }
+)
+
+
+def _defined(module: object) -> set[str]:
+    """Public functions and classes a module defines itself (not those it imports)."""
+    import inspect
+
+    name = getattr(module, "__name__", "")
+    return {
+        k
+        for k, v in vars(module).items()
+        if not k.startswith("_")
+        and (inspect.isfunction(v) or inspect.isclass(v))
+        and getattr(v, "__module__", None) == name
+    }
+
+
+def test_no_lifted_module_has_a_copy_in_ptk() -> None:
+    """No ptk/sim package or module takes a lifted package's name, and no ptk.sim module
+    defines a public function or class under a name a lifted sim-core module defines."""
+    import importlib
+
+    import simcore
+
+    for name in LIFTED:
+        assert not (PTK / "sim" / name).exists(), name
+        assert not (PTK / "sim" / f"{name}.py").exists(), name
+    core: dict[str, str] = {}
+    for pkg in LIFTED:
+        base = importlib.import_module(f"simcore.{pkg}")
+        mods = [base, *(
+            importlib.import_module(f"simcore.{pkg}.{m.name}")
+            for m in pkgutil.iter_modules(base.__path__)
+        )]  # fmt: skip
+        for mod in mods:
+            core.update(dict.fromkeys(_defined(mod), mod.__name__))
+    assert simcore.__version__ >= "0.2.0"
+    clashes = []
+    import ptk.sim
+
+    for info in pkgutil.walk_packages(ptk.sim.__path__, "ptk.sim."):
+        mod = importlib.import_module(info.name)
+        clashes += [
+            f"{info.name}.{n}"
+            for n in _defined(mod)
+            if n in core and f"{info.name}.{n}" not in HOMONYMS
+        ]
+    assert clashes == []
+
+
+def test_the_lifted_people_draw_as_before(data: GameData, balance: Balance) -> None:
+    """The law adapter generates through sim-core's generator: a person from PT's starting
+    stream is the same object whichever way it is asked for."""
+    from simcore.people.generator import generate_person, people_gen_stream
+
+    from ptk.sim.staff import NAME_POOL, new_person, tier_rule
+
+    role = data.role(data.roles[0].key)
+    level = next(k for k, v in balance.people.levels.items() if v.kind == role.kind)
+    a = new_person(
+        people_gen_stream(streams.RngFactory(5), 0, 0, 1), data, balance, 0, role, level,
+        person_id=1, city="new_york", jurisdiction="us_ny",
+    )  # fmt: skip
+    b = generate_person(
+        people_gen_stream(streams.RngFactory(5), 0, 0, 1), data, balance, 0, role, level,
+        person_id=1, city="new_york", name_pool=NAME_POOL,
+        home_area=role.practice if role.kind == "lawyer" else None,
+        tiers=tier_rule(data, balance) if role.kind == "lawyer" else None,
+        portable=level in {"income_partner", "equity_partner"},
+        admissions=("us_ny",) if role.kind == "lawyer" and level != "trainee" else (),
+    )  # fmt: skip
+    assert a == b

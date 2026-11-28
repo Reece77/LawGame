@@ -25,7 +25,7 @@ from typing import Any, Final
 
 import numpy as np
 from simcore.actions import ActionRegistry
-from simcore.actions import action_payload as _payload
+from simcore.actions import action_payload as action_payload
 
 from ptk.sim.automation.actions import (
     AUTOMATION_ACTION_TYPES,
@@ -210,11 +210,6 @@ def apply_action(
     draws = lambda: rng.stream(state.turn, "actions", seq)  # noqa: E731
     ctx = _Ctx(state, seq, rng, balance, data, ledger_balances, draws)
     return REGISTRY.handler(action)(ctx, action)
-
-
-def action_payload(action: Action) -> dict[str, Any]:
-    """The decision_log payload: the action's fields (tuples as lists)."""
-    return _payload(action)
 
 
 def action_from_payload(payload: dict[str, Any]) -> Action:

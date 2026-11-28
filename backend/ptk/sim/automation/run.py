@@ -129,7 +129,7 @@ def _apply(
 def payload_json(action: object) -> str:
     from ptk.sim.player_actions import action_payload
 
-    return json.dumps(action_payload(action), sort_keys=True)  # type: ignore[arg-type]
+    return json.dumps(action_payload(action), sort_keys=True)
 
 
 @dataclass(slots=True)

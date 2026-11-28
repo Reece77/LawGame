@@ -20,8 +20,8 @@ from ptk.events.service import Writer, write_pending_events
 from ptk.sim import turn as turn_module
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
+from ptk.sim.firmorg.actions import CreatePlan, CreateUnit, MovePerson, SetLeader, apply_org_action
 from ptk.sim.ledger import apply_entries
-from ptk.sim.org.actions import CreatePlan, CreateUnit, MovePerson, SetLeader, apply_org_action
 from ptk.sim.setup import new_game
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn

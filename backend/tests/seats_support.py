@@ -11,8 +11,8 @@ from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.org.actions import CreateUnit, MovePerson, apply_org_action
-from ptk.sim.org.seats import AppointSeat, SetAuthority, apply_seat_action
+from ptk.sim.firmorg.actions import CreateUnit, MovePerson, apply_org_action
+from ptk.sim.firmorg.seats import AppointSeat, SetAuthority, apply_seat_action
 from ptk.sim.partnership.effects import admit
 from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.staff import new_person
@@ -50,8 +50,8 @@ def staged(
 
 def appointed_committee(state: GameState) -> GameState:
     """The agreement's exco_elected term voted false: the MP appoints the committee."""
-    from ptk.sim.org.seat_models import FirmLeadership
-    from ptk.sim.org.seats import with_firm_leadership
+    from ptk.sim.firmorg.seat_models import FirmLeadership
+    from ptk.sim.firmorg.seats import with_firm_leadership
 
     return with_firm_leadership(state, FirmLeadership(state.player.id, exco_elected=False))
 
@@ -164,7 +164,7 @@ CHIEFS = (
 def led_firm(data: GameData, balance: Balance, seed: int = 1, lawyers: int = 110) -> GameState:
     """A stage-3 firm with a practice group per practice and every seat filled by the best
     displayed fit (chiefs hired at chief level), each given authority with default rails."""
-    from ptk.sim.org.seats import candidates
+    from ptk.sim.firmorg.seats import candidates
 
     state = appointed_committee(staged(data, balance, lawyers=lawyers, seed=seed))
     for practice in data.practice_keys:
@@ -178,7 +178,7 @@ def led_firm(data: GameData, balance: Balance, seed: int = 1, lawyers: int = 110
         state = appoint(state, data, balance, seat, pid)
     firm = state.player.id
     used: set[int] = set()
-    for u in state.org.firm_units(firm):
+    for u in state.org.entity_units(firm):
         if u.kind != "practice_group":
             continue
         pick = next(
@@ -204,7 +204,7 @@ def led_firm(data: GameData, balance: Balance, seed: int = 1, lawyers: int = 110
         state = appoint(state, data, balance, "executive_committee", pid, slot=slot)
     for seat in ("cfo", "coo", "cmo", "chro", "pricing_director", "general_counsel"):
         state = authorise(state, data, balance, seat)
-    for u in state.org.firm_units(firm):
+    for u in state.org.entity_units(firm):
         if u.kind == "practice_group" and u.leader_id is not None:
             state = authorise(state, data, balance, "practice_group_leader", slot=u.id)
     return state

@@ -13,13 +13,13 @@ from simcore.kernel.money import Cents
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.models import TextRequest
+from ptk.sim.firmorg.authority import seats_act
+from ptk.sim.firmorg.pitches import pitches_month
+from ptk.sim.firmorg.reports import december, partners_meeting, report_requests
+from ptk.sim.firmorg.seat_models import MP, SeatDecision
+from ptk.sim.firmorg.seats import effect
 from ptk.sim.ledger import AccountCode, LedgerEntry
 from ptk.sim.log import LogItem
-from ptk.sim.org.authority import seats_act
-from ptk.sim.org.pitches import pitches_month
-from ptk.sim.org.reports import december, partners_meeting, report_requests
-from ptk.sim.org.seat_models import MP, SeatDecision
-from ptk.sim.org.seats import effect
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

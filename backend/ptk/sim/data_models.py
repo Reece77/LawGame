@@ -66,12 +66,18 @@ from ptk.sim.events.data import (
     EventTemplate,
     template_problems,
 )
+from ptk.sim.firmorg.seat_data import (
+    AuthorityBalance,
+    PitchesBalance,
+    SeatDef,
+    SeatsBalance,
+    SeatsData,
+)
 from ptk.sim.founder.config import FamilyBalance, FounderLifeBalance, SuccessionBalance
 from ptk.sim.geo.data import GeoBalance, GeoData
 from ptk.sim.macro_data import SERIES as MACRO_SERIES
 from ptk.sim.macro_data import MacroBalance, MacroData
 from ptk.sim.mergers.config import MergersBalance
-from ptk.sim.org.seat_data import AuthorityBalance, PitchesBalance, SeatDef, SeatsBalance, SeatsData
 from ptk.sim.press.config import PressBalance
 from ptk.sim.rankings.config import RankingsBalance
 from ptk.sim.reputation.config import ReputationBalance
@@ -559,7 +565,7 @@ class DelegatesBalance(_Strict):
 
 
 class EnterBalance(_Strict):
-    """PT-M12: entering a practice with a lateral team (`ptk.sim.org.practices`)."""
+    """PT-M12: entering a practice with a lateral team (`ptk.sim.firmorg.practices`)."""
 
     team_partners: int = Field(gt=0)
     team_associates: int = Field(ge=0)
@@ -1200,7 +1206,7 @@ class Balance(_Strict):
     rates: RatesBalance  # PT-M7a
     macro: MacroBalance  # PT-M7: the macro and legal indices
     holiday: HolidayBalance  # PT-M7a
-    seats: SeatsBalance  # PT-M8 (ptk.sim.org.seat_data)
+    seats: SeatsBalance  # PT-M8 (ptk.sim.firmorg.seat_data)
     authority: AuthorityBalance  # PT-M8
     pitches: PitchesBalance  # PT-M8
     founder_life: FounderLifeBalance  # PT-M17

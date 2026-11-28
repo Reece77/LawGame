@@ -148,8 +148,8 @@ def digest_item(state: GameState, turn: int, b: Balance, data: GameData) -> LogI
 
 def kpis(state: GameState, o: AreaOwner, b: Balance, data: GameData) -> tuple[tuple[str, int], ...]:
     """An area's two or three KPIs now, as the firm sees them (TST 40.4)."""
+    from ptk.sim.firmorg.authority import utilisation_bp
     from ptk.sim.ledger import REVOLVER  # noqa: F401  (named for the reader)
-    from ptk.sim.org.authority import utilisation_bp
 
     firm = o.firm_id
     rule = owners.area_def(b, o.area).rule
@@ -182,7 +182,7 @@ def kpis(state: GameState, o: AreaOwner, b: Balance, data: GameData) -> tuple[tu
             ("clients", sum(1 for r in state.market.relationships if r.firm_id == firm)),
         )
     if rule == "hiring":
-        plans = sum(1 for p in state.org.firm_plans(firm) if p.status == "active")
+        plans = sum(1 for p in state.org.entity_plans(firm) if p.status == "active")
         return (("lawyers", len(lawyers)), ("open_plans", plans))
     if rule == "development":
         fp = state.partnership.of(firm)

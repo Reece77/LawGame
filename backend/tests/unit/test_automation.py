@@ -21,9 +21,9 @@ from ptk.sim.automation.run import overload, owner_quality, quality, with_automa
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import AutomationError, NotManagingPartnerError
 from ptk.sim.events.models import Effect, EventChoice, GameEvent
+from ptk.sim.firmorg.actions import CreatePlan
+from ptk.sim.firmorg.seats import ProposeExcoTerm
 from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy
-from ptk.sim.org.actions import CreatePlan
-from ptk.sim.org.seats import ProposeExcoTerm
 from ptk.sim.partnership.actions import (
     CapitalCall,
     Counter,
@@ -74,7 +74,7 @@ def test_every_area_of_spec_9_4_exists_with_an_owner_seat(balance: Balance, data
 
 
 def test_a_vacant_seat_cannot_be_automated(led, data: GameData) -> None:  # type: ignore[no-untyped-def]
-    from ptk.sim.org.seats import AppointSeat, apply_seat_action
+    from ptk.sim.firmorg.seats import AppointSeat, apply_seat_action
 
     state, b = led
     firm = state.player.id
@@ -141,8 +141,8 @@ def test_a_decision_at_the_limit_is_a_proposal_and_the_month_has_a_cap(  # type:
     state, b = automated
     firm = state.player.id
     unit, practice, leader = next(
-        (u.id, u.practice, u.leader_id)
-        for u in state.org.firm_units(firm)
+        (u.id, u.area, u.leader_id)
+        for u in state.org.entity_units(firm)
         if u.kind == "practice_group" and u.leader_id is not None
     )
     plan = CreatePlan(

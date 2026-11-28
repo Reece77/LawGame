@@ -25,11 +25,14 @@ from fractions import Fraction
 import numpy as np
 from simcore.kernel.money import BP_DENOMINATOR, Cents
 from simcore.kernel.scale import PRIMARY_WEIGHT, SECONDARY_WEIGHT
+from simcore.org.models import HiringPlan, PlanActivity, PlanFocus
 from simcore.people.models import PA_KEY
 from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
+from ptk.sim.firmorg.actions import pause_unqualified_plans, place, with_plan
+from ptk.sim.firmorg.kinds import POTENTIAL_LEVELS
 from ptk.sim.interfaces import (
     CandidateView,
     CloseSearchRequest,
@@ -43,8 +46,6 @@ from ptk.sim.interfaces import (
 )
 from ptk.sim.ledger import AccountCode, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem
-from ptk.sim.org.actions import pause_unqualified_plans, place, with_plan
-from ptk.sim.org.models import POTENTIAL_LEVELS, HiringPlan, PlanActivity, PlanFocus
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -183,13 +184,13 @@ class _Run:
         self.balances = apply_entries(self.balances, out.entries)
         self.entries += out.entries
         self.logs += out.log
-        self.taken.append(DelegateAction(plan.firm_id, actor, plan.id, request))
+        self.taken.append(DelegateAction(plan.entity_id, actor, plan.id, request))
         self.counts[actor] = n + 1
         return True
 
 
 def _pending(run: _Run, plan: HiringPlan) -> int:
-    pool = run.hook.candidates(run.state, plan.firm_id, plan.role)
+    pool = run.hook.candidates(run.state, plan.entity_id, plan.role)
     return sum(1 for c in pool if c.pending_offer_id is not None and c.plan_id == plan.id)
 
 
@@ -199,22 +200,22 @@ def still_needed(run: _Run, plan: HiringPlan) -> int:
 
 
 def _role_pool(run: _Run, plan: HiringPlan) -> tuple[CandidateView, ...]:
-    pool = run.hook.candidates(run.state, plan.firm_id, plan.role)
-    if plan.campus:
+    pool = run.hook.candidates(run.state, plan.entity_id, plan.role)
+    if plan.channel == "campus":
         return tuple(c for c in pool if c.channel == "campus")
     return tuple(c for c in pool if plan.level is None or c.level == plan.level)
 
 
 def _work_plan(run: _Run, plan: HiringPlan) -> PlanActivity:
     """Steps 1-5 of TST formulas.md 13.10 for one plan."""
-    firm, owner, role = plan.firm_id, plan.owner_id, plan.role
+    firm, owner, role = plan.entity_id, plan.owner_id, plan.role
     activity = PlanActivity(turn=run.state.turn)
     reserve = run.balance.org.delegates.reserve
 
     # 1. Short, and nothing open for the role: open a search.
-    channel: HiringChannel = ANY_CHANNEL if plan.channel == "any" else plan.channel
+    channel: HiringChannel = ANY_CHANNEL if plan.channel == "any" else plan.channel  # type: ignore[assignment]
     searching = any(
-        s.role == role and (s.channel == "campus") == plan.campus
+        s.role == role and (s.channel == "campus") == (plan.channel == "campus")
         for s in run.hook.searches(run.state, firm)
     )
     if still_needed(run, plan) > 0 and not searching:
@@ -292,7 +293,7 @@ def _record_hires(run: _Run) -> None:
             plan = run.state.org.plan(hire.plan_id) if hire.plan_id is not None else None
             unit = hire.unit_id if hire.unit_id is not None else (plan.unit_id if plan else None)
             live = run.state.org.unit(unit) if unit is not None else None
-            if live is not None and live.status == "active" and live.firm_id == firm.id:
+            if live is not None and live.status == "active" and live.entity_id == firm.id:
                 run.state = place(run.state, hire.person_id, unit)
             if plan is None or hire.person_id in plan.hires:
                 continue
@@ -315,15 +316,15 @@ def _release_searches(run: _Run) -> None:
     for plan in run.state.org.plans:
         if plan.status not in ("filled", "closed"):
             continue
-        if run.state.employer_of(plan.owner_id) != plan.firm_id:
+        if run.state.employer_of(plan.owner_id) != plan.entity_id:
             continue
         others = any(
             p.status == "active" and p.role == plan.role and p.id != plan.id
-            for p in run.state.org.firm_plans(plan.firm_id)
+            for p in run.state.org.entity_plans(plan.entity_id)
         )
         if others:
             continue
-        for search in run.hook.searches(run.state, plan.firm_id):
+        for search in run.hook.searches(run.state, plan.entity_id):
             if search.plan_id == plan.id:
                 run.attempt(plan, CloseSearchRequest(search.search_id))
 
@@ -365,7 +366,7 @@ def run_delegates(
         run.logs.append(
             LogItem(
                 turn=run.state.turn,
-                firm_id=plan.firm_id,
+                firm_id=plan.entity_id,
                 kind="plan_activity",
                 message=(
                     f"{owner.first_name} {owner.last_name} "

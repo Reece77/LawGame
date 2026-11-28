@@ -332,7 +332,7 @@ def practices_screen(state: GameState, data: GameData, balance: Balance) -> list
     player = state.player
     start_bp = start_card_bp(state.save_meta.difficulty, data, balance)
     market = round(market_index(state.turn, start, data, balance) * BP_DENOMINATOR)
-    from ptk.sim.org.practices import firm_practices
+    from ptk.sim.firmorg.practices import firm_practices
 
     held = set(firm_practices(state, firm, data))  # PT-M12
     out = []
@@ -689,7 +689,7 @@ def make_screens_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def enter_practice(slug: str, practice: str, body: EnterPracticeIn) -> list[PracticeScreenOut]:
         """PT-M12: enter a practice (a lateral partner search, a lateral team or a partner
         retraining)."""
-        from ptk.sim.org.practices import EnterPractice
+        from ptk.sim.firmorg.practices import EnterPractice
 
         path = _path(slug)
         state = saves.read_state(path)[0]

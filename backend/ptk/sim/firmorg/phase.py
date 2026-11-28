@@ -1,7 +1,7 @@
 """The org's parts of the turn (PT-M2): applying and clearing one-off morale after phase 8.
 
-Delegated hiring (phase 2) is `ptk.sim.org.delegates`; the mentoring multiplier on growth
-(phase 8) is `ptk.sim.org.rules.growth_multipliers`.
+Delegated hiring (phase 2) is `ptk.sim.firmorg.delegates`; the mentoring multiplier on growth
+(phase 8) is `ptk.sim.firmorg.rules.growth_multipliers`.
 """
 
 from __future__ import annotations

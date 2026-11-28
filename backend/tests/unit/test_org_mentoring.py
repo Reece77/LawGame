@@ -8,8 +8,8 @@ from simcore.people.models import WorkMonth, role_ability
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.org.actions import CreateUnit, MovePerson, SetLeader
-from ptk.sim.org.rules import growth_multipliers, manager_terms, org_view
+from ptk.sim.firmorg.actions import CreateUnit, MovePerson, SetLeader
+from ptk.sim.firmorg.rules import growth_multipliers, manager_terms, org_view
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
@@ -38,7 +38,7 @@ def _led_team(
     junior = next(p.id for p in people if p.level == "associate_1")
     other = next(p.id for p in people if p.level == "associate_2")
     state = act(state, CreateUnit(fid, "team", "Trial"), data, balance)
-    team = state.org.firm_units(FIRM)[0].id
+    team = state.org.entity_units(FIRM)[0].id
     for pid in (lead, junior, other):
         state = act(state, MovePerson(fid, pid, team), data, balance)
     state = act(state, SetLeader(fid, team, lead), data, balance)

@@ -17,8 +17,8 @@ from simcore.people.reveal import revealed_range
 
 from ptk.sim.automation.config import AreaDef
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
-from ptk.sim.org.seat_models import EXCO, PGL
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.seat_models import EXCO, PGL
+from ptk.sim.firmorg.seats import (
     FitBand,
     displayed_score,
     fit_band,
@@ -52,8 +52,8 @@ def area_slots(state: GameState, firm_id: int, area: str, b: Balance) -> tuple[i
     if area_def(b, area).seat == PGL:
         return tuple(
             u.id
-            for u in state.org.firm_units(firm_id)
-            if u.kind == "practice_group" and u.practice is not None
+            for u in state.org.entity_units(firm_id)
+            if u.kind == "practice_group" and u.area is not None
         )
     return (SINGLE,)
 

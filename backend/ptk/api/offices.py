@@ -245,7 +245,7 @@ def offices_out(
 ) -> OfficesOut:
     from simcore.kernel.calendar import turn_to_ym
 
-    from ptk.sim.org.seats import holder_of
+    from ptk.sim.firmorg.seats import holder_of
 
     firm = state.player
     fid = firm.id

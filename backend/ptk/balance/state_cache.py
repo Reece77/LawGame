@@ -62,6 +62,13 @@ _FIELDS: dict[type, tuple[str, ...]] = {}
 # to any of its values or fields still does. One sim-core class to one recorded name; a test
 # checks each side is unique, each class exists and no live ptk class has a recorded name.
 LIFTED: Final[Mapping[str, str]] = {
+    "simcore.org.models.HiringPlan": "ptk.sim.org.models.HiringPlan",
+    "simcore.org.models.Membership": "ptk.sim.org.models.Membership",
+    "simcore.org.models.MoraleNudge": "ptk.sim.org.models.MoraleNudge",
+    "simcore.org.models.OrgPerson": "ptk.sim.org.models.OrgPerson",
+    "simcore.org.models.OrgState": "ptk.sim.org.models.OrgState",
+    "simcore.org.models.OrgUnit": "ptk.sim.org.models.OrgUnit",
+    "simcore.org.models.PlanActivity": "ptk.sim.org.models.PlanActivity",
     "simcore.hiring.models.Candidate": "ptk.sim.hiring.models.Candidate",
     "simcore.hiring.models.Offer": "ptk.sim.hiring.models.Offer",
     "simcore.hiring.models.PayPolicy": "ptk.sim.hiring.models.PayPolicy",

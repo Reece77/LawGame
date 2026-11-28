@@ -276,13 +276,10 @@ def _sources(
     if staff and raised >= pb.raise_share * len(staff):
         life = persona.apply_source(life, "raises", turn, balance)
     for u in state.org.units:
-        if u.firm_id != firm or u.created_turn != turn or u.practice is None:
+        if u.entity_id != firm or u.created_turn != turn or u.area is None:
             continue
         earlier = any(
-            x.practice == u.practice
-            and x.id != u.id
-            and x.created_turn < turn
-            and x.firm_id == firm
+            x.area == u.area and x.id != u.id and x.created_turn < turn and x.entity_id == firm
             for x in state.org.units
         )
         if not earlier:

@@ -26,10 +26,9 @@ from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.models import TextRequest
-from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.org.seat_data import REPORTING_SEATS
-from ptk.sim.org.seat_models import EXCO
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.seat_data import REPORTING_SEATS
+from ptk.sim.firmorg.seat_models import EXCO
+from ptk.sim.firmorg.seats import (
     exco_elected,
     exco_max,
     in_play,
@@ -40,6 +39,7 @@ from ptk.sim.org.seats import (
     slots,
     with_firm_leadership,
 )
+from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState
 
 QUARTER: Final = 3  # tunable-exempt: calendar
@@ -153,7 +153,7 @@ def report_facts(
     state: GameState, turn: int, firm_id: int, pid: int, data: GameData, b: Balance
 ) -> tuple[str, list[str]]:
     """(title, facts) of a holder's quarterly report; facts are engine-supplied and shown."""
-    from ptk.sim.org.pitches import record
+    from ptk.sim.firmorg.pitches import record
 
     seats = [h for h in state.leadership.seats_of(pid) if h.seat in REPORTING_SEATS]
     seat_key = seats[0].seat if seats else "coo"

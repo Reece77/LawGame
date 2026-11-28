@@ -14,6 +14,7 @@ from typing import Final, Literal
 from simcore.hiring.models import Candidate, Offer, PayPolicy, PersonState, Search
 from simcore.kernel.calendar import YearMonth
 from simcore.kernel.fastcopy import replace
+from simcore.org.models import OrgState
 from simcore.people.models import Employment, Person, RevealState
 from simcore.state import SubStateRegistry, SubStateSpec
 
@@ -21,12 +22,12 @@ from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.events.models import EMPTY_EVENTS, EventsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
+from ptk.sim.firmorg.kinds import EMPTY_ORG
+from ptk.sim.firmorg.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from ptk.sim.founder.models import EMPTY_FOUNDER_LIFE, FounderLifeState
 from ptk.sim.geo.models import EMPTY_GEO, GeoState
 from ptk.sim.matters.models import EMPTY_MARKET, MarketState
 from ptk.sim.mergers.models import EMPTY_MERGERS, MergersState
-from ptk.sim.org.models import EMPTY_ORG, OrgState
-from ptk.sim.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from ptk.sim.partnership.models import EMPTY_PARTNERSHIP, PartnershipState
 from ptk.sim.reputation.models import EMPTY_STANDING, StandingState
 from ptk.sim.risk.models import EMPTY_RISK, RiskState

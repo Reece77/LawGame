@@ -6,7 +6,7 @@ import pytest
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError, OrgActionError, OrgRuleError, UnknownUnitError
-from ptk.sim.org.actions import (
+from ptk.sim.firmorg.actions import (
     CreateUnit,
     DissolveUnit,
     MovePerson,
@@ -24,14 +24,14 @@ def _group(
     state = act(
         state, CreateUnit(founder(state), "practice_group", practice=practice), data, balance
     )
-    return state, state.org.firm_units(FIRM)[-1].id
+    return state, state.org.entity_units(FIRM)[-1].id
 
 
 def test_practice_group_defaults_to_its_practice(data: GameData, balance: Balance) -> None:
     state, gid = _group(game(data, balance), data, balance, "commercial_litigation")
     unit = state.org.unit(gid)
     assert unit is not None
-    assert (unit.kind, unit.name, unit.practice, unit.parent_id) == (
+    assert (unit.kind, unit.name, unit.area, unit.parent_id) == (
         "practice_group",
         "Commercial litigation",
         "commercial_litigation",
@@ -59,7 +59,7 @@ def test_team_placement_rules(data: GameData, balance: Balance) -> None:
     state, gid = _group(game(data, balance), data, balance, "corporate_ma")
     fid = founder(state)
     state = act(state, CreateUnit(fid, "team", "Deals", parent_id=gid), data, balance)
-    team = state.org.firm_units(FIRM)[-1].id
+    team = state.org.entity_units(FIRM)[-1].id
     with pytest.raises(OrgRuleError, match="under the firm or a practice group"):
         act(state, CreateUnit(fid, "team", "Sub", parent_id=team), data, balance)
     with pytest.raises(OrgRuleError, match="already a unit"):
@@ -106,7 +106,7 @@ def test_a_person_leads_at_most_one_unit(data: GameData, balance: Balance) -> No
     fid = founder(state)
     state = act(state, CreateUnit(fid, "team", "One"), data, balance)
     state = act(state, CreateUnit(fid, "team", "Two"), data, balance)
-    one, two = (u.id for u in state.org.firm_units(FIRM))
+    one, two = (u.id for u in state.org.entity_units(FIRM))
     a = staff(state)[0].id
     state = act(state, MovePerson(fid, a, one), data, balance)
     state = act(state, SetLeader(fid, one, a), data, balance)
@@ -118,7 +118,7 @@ def test_dissolve_moves_members_and_teams_up(data: GameData, balance: Balance) -
     state, gid = _group(game(data, balance), data, balance, "corporate_ma")
     fid = founder(state)
     state = act(state, CreateUnit(fid, "team", "Deals", parent_id=gid), data, balance)
-    team = state.org.firm_units(FIRM)[-1].id
+    team = state.org.entity_units(FIRM)[-1].id
     a, b = (p.id for p in staff(state)[:2])
     state = act(state, MovePerson(fid, a, gid), data, balance)
     state = act(state, MovePerson(fid, b, team), data, balance)
@@ -130,7 +130,7 @@ def test_dissolve_moves_members_and_teams_up(data: GameData, balance: Balance) -
     dissolved = state.org.unit(gid)
     assert dissolved is not None and dissolved.status == "dissolved" and dissolved.leader_id is None
     assert [(n.person_id, n.points) for n in state.org.nudges[before:]] == [(a, -2)]
-    assert [u.id for u in state.org.firm_units(FIRM)] == [team]
+    assert [u.id for u in state.org.entity_units(FIRM)] == [team]
     # A dissolved practice's group may be created again.
     state, again = _group(state, data, balance, "corporate_ma")
     assert again != gid

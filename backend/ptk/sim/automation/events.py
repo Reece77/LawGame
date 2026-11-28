@@ -91,8 +91,8 @@ def answerer(state: GameState, event: GameEvent, b: Balance) -> AreaOwner | None
 def _group_of(state: GameState, event: GameEvent) -> int | None:
     if event.practice is None:
         return None
-    for u in state.org.firm_units(event.firm_id):
-        if u.kind == "practice_group" and u.practice == event.practice:
+    for u in state.org.entity_units(event.firm_id):
+        if u.kind == "practice_group" and u.area == event.practice:
             return u.id
     return None
 

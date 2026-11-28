@@ -28,9 +28,9 @@ from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
-from ptk.sim.org.pitches import CASE_UNIT, MODIFIABLE, AnswerPitch, record
-from ptk.sim.org.seat_models import EXCO, PGL, Pitch
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.pitches import CASE_UNIT, MODIFIABLE, AnswerPitch, record
+from ptk.sim.firmorg.seat_models import EXCO, PGL, Pitch
+from ptk.sim.firmorg.seats import (
     AppointSeat,
     FitBand,
     ProposeExcoTerm,
@@ -198,7 +198,7 @@ def _holder(
         lo, hi = revealed_range(person, reveal, key) if reveal is not None else (1, 20)
         ranges.append(SkillRangeOut(key=key, label=_label(data, key), lo=lo, hi=hi))
     hits, misses = record(state, pid)
-    from ptk.sim.org.seats import ineligible_reason
+    from ptk.sim.firmorg.seats import ineligible_reason
 
     return SeatHolderOut(
         person_id=pid,
@@ -222,7 +222,7 @@ def _slot_label(state: GameState, seat_key: str, slot: int, label: str) -> str:
 
 
 def pitch_out(state: GameState, p: Pitch, data: GameData) -> SeatPitchOut:
-    from ptk.sim.org.pitches import pitch_text
+    from ptk.sim.firmorg.pitches import pitch_text
 
     return SeatPitchOut(
         id=p.id,
@@ -391,7 +391,7 @@ def make_leadership_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter
             from ptk.db.core import make_sessionmaker, shared_engine
             from ptk.db.leadership_io import write_leadership
             from ptk.db.state_io import load_state, write_log
-            from ptk.sim.org.pitches import draw_pitches
+            from ptk.sim.firmorg.pitches import draw_pitches
             from ptk.sim.streams import RngFactory
 
             path = _path(slug)

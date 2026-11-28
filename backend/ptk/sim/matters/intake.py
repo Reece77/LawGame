@@ -352,10 +352,10 @@ def local_terms(
     state: GameState, firm_id: int, data: GameData, balance: Balance
 ) -> Callable[[str], LocalTerms]:
     """PT-M11: a city's (demand, reach penalty, rate factor, region) for its clients' work."""
+    from ptk.sim.firmorg.seats import effect as seat_effect
     from ptk.sim.geo.cities import office_in
     from ptk.sim.geo.formulas import rate_factor
     from ptk.sim.mergers.verein import member_city_counts
-    from ptk.sim.org.seats import effect as seat_effect
 
     zeros = tuple(0 for _ in data.practices)
     cache: dict[str, LocalTerms] = {}

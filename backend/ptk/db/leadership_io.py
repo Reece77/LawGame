@@ -1,7 +1,7 @@
 """Load and write seats, authority, pitches and seat decisions (schema v13, PT-M8): one row
 holding the `LeadershipState` as JSON (current state, rewritten when it changes).
 
-The codec rebuilds the frozen dataclasses of `ptk.sim.org.seat_models` from their type hints,
+The codec rebuilds the frozen dataclasses of `ptk.sim.firmorg.seat_models` from their type hints,
 as `ptk.db.partnership_io` does for the partnership.
 """
 
@@ -19,8 +19,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ptk.db.models import LeadershipRow
-from ptk.sim.org import seat_models as sm
-from ptk.sim.org.seat_models import EMPTY_LEADERSHIP, LeadershipState, SeatDecision
+from ptk.sim.firmorg import seat_models as sm
+from ptk.sim.firmorg.seat_models import EMPTY_LEADERSHIP, LeadershipState, SeatDecision
 
 ROW_ID = 1  # the one row
 

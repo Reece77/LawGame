@@ -224,7 +224,7 @@ def build_team(
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     """A lateral group's or a lifted team's partners (with their books) and associates.
     PT-M12: `stream` (the n-th person's generator) and `client_city` (the clients' market key)
-    let a team join the home office (entering a practice, `ptk.sim.org.practices`)."""
+    let a team join the home office (entering a practice, `ptk.sim.firmorg.practices`)."""
     from ptk.sim.partnership.common import firm_partnership, put
     from ptk.sim.partnership.laterals import CLIENT_BOOK_CENTS, arrive_partner
     from ptk.sim.partnership.models import Arrival

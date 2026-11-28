@@ -7,7 +7,7 @@ from dataclasses import replace
 from simcore.people.models import Employment, Person
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.org.actions import OrgAction, apply_org_action
+from ptk.sim.firmorg.actions import OrgAction, apply_org_action
 from ptk.sim.setup import new_game
 from ptk.sim.state import GameState
 from tests.unit.test_people_generation import make

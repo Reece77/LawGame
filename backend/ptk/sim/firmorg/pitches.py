@@ -53,19 +53,19 @@ from simcore.kernel.money import Cents, format_money
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError, SeatRuleError, SimError, UnknownPitchError
 from ptk.sim.events.models import Modifier, with_modifier
-from ptk.sim.ledger import CASH, RENT, AccountCode, LedgerBalances, LedgerEntry
-from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.org import actions as org_actions
-from ptk.sim.org.authority import _lawyer_role, _members, quality, utilisation_bp
-from ptk.sim.org.seat_data import PitchKind, SeatDef
-from ptk.sim.org.seat_models import EXCO, Pitch
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg import actions as org_actions
+from ptk.sim.firmorg.authority import _lawyer_role, _members, quality, utilisation_bp
+from ptk.sim.firmorg.seat_data import PitchKind, SeatDef
+from ptk.sim.firmorg.seat_models import EXCO, Pitch
+from ptk.sim.firmorg.seats import (
     displayed_score,
     effect,
     managing_partner,
     true_score,
     with_leadership,
 )
+from ptk.sim.ledger import CASH, RENT, AccountCode, LedgerBalances, LedgerEntry
+from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -157,15 +157,15 @@ def _rent_month(state: GameState, firm_id: int, b: Balance) -> int:
 
 def _lateral(state: GameState, firm: int, slot: int, b: Balance, data: GameData) -> list[Candidate]:
     unit = state.org.unit(slot)
-    if unit is None or unit.practice is None:
+    if unit is None or unit.area is None:
         return []
     util = utilisation_bp(state, _members(state, unit.id), data, b)
     if util is None or util < b.pitches.busy_bp:
         return []
     book = round(
-        _partner_book(state, firm, unit.practice, data) * b.pitches.kinds["lateral_partner"].central
+        _partner_book(state, firm, unit.area, data) * b.pitches.kinds["lateral_partner"].central
     )
-    label = data.practice(unit.practice).label
+    label = data.practice(unit.area).label
     return [
         Candidate(
             score=float(book) * util / BP,
@@ -181,7 +181,7 @@ def _lateral(state: GameState, firm: int, slot: int, b: Balance, data: GameData)
 
 
 def _new_groups(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
-    grouped = {u.practice for u in state.org.firm_units(firm) if u.kind == "practice_group"}
+    grouped = {u.area for u in state.org.entity_units(firm) if u.kind == "practice_group"}
     out = []
     for i, p in enumerate(data.practice_keys):
         if p in grouped:
@@ -208,11 +208,11 @@ def _new_groups(state: GameState, firm: int, b: Balance, data: GameData) -> list
 
 def _campus(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
     out = []
-    plans = state.org.firm_plans(firm)
-    for unit in state.org.firm_units(firm):
+    plans = state.org.entity_plans(firm)
+    for unit in state.org.entity_units(firm):
         if unit.kind != "practice_group" or unit.leader_id is None:
             continue
-        if any(p.unit_id == unit.id and p.campus for p in plans):
+        if any(p.unit_id == unit.id and (p.channel == "campus") for p in plans):
             continue
         util = utilisation_bp(state, _members(state, unit.id), data, b)
         if util is None or util < b.pitches.busy_bp:
@@ -406,7 +406,7 @@ def draw_pitches(
 ) -> tuple[GameState, list[LogItem]]:
     """Phase 2, a quarter's first month: each holder with authority may pitch once.
     `force` (the e2e suite's debug route only): every holder pitches now."""
-    from ptk.sim.org.authority import acting_holders
+    from ptk.sim.firmorg.authority import acting_holders
 
     logs: list[LogItem] = []
     if not state.firms or not (force or is_draw_month(state)):
@@ -576,11 +576,11 @@ def execute(
             from ptk.sim.partnership.actions import LateralSearch, apply_partnership_action
 
             unit = state.org.unit(p.param("unit"))
-            if unit is None or unit.practice is None:
+            if unit is None or unit.area is None:
                 raise SeatRuleError("the group has gone")
             energy = state.person_state(mp)
             out = apply_partnership_action(
-                state, LateralSearch(mp, unit.practice), rng, draws, b, data, balances
+                state, LateralSearch(mp, unit.area), rng, draws, b, data, balances
             )
             state = _keep_energy(out.state, energy)  # the holder's work, not the MP's
             entries += out.entries
@@ -598,14 +598,14 @@ def execute(
             state = _with_pitch(state, p)
         case "campus_size":
             unit = state.org.unit(p.param("unit"))
-            if unit is None or unit.leader_id is None or unit.practice is None:
+            if unit is None or unit.leader_id is None or unit.area is None:
                 raise SeatRuleError("the group has no leader to own a campus target")
             o = org_actions.create_plan(
                 state,
                 org_actions.CreatePlan(
                     actor_id=p.person_id,
                     owner_id=unit.leader_id,
-                    role=_lawyer_role(data, unit.practice),
+                    role=_lawyer_role(data, unit.area),
                     target=p.param("size"),
                     channel="campus",
                     ratio_bp=b.authority.plan_ratio_bp,
@@ -674,7 +674,7 @@ def measure(state: GameState, p: Pitch, data: GameData) -> int:
     match p.kind:
         case "lateral_partner":
             unit = state.org.unit(p.param("unit"))
-            practice = unit.practice if unit is not None and unit.practice else ""
+            practice = unit.area if unit is not None and unit.area else ""
             return _joined_partner_books(state, p.firm_id, practice, since, data) if practice else 0
         case "new_group":
             unit = state.org.unit(p.param("unit"))

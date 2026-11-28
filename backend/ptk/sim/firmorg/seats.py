@@ -32,10 +32,9 @@ from ptk.sim.errors import (
     SeatRuleError,
     UnknownSeatError,
 )
-from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.org import actions as org_actions
-from ptk.sim.org.seat_data import SeatDef
-from ptk.sim.org.seat_models import (
+from ptk.sim.firmorg import actions as org_actions
+from ptk.sim.firmorg.seat_data import SeatDef
+from ptk.sim.firmorg.seat_models import (
     EXCO,
     MP,
     PGL,
@@ -44,6 +43,7 @@ from ptk.sim.org.seat_models import (
     SeatAuthority,
     SeatHolder,
 )
+from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.recruitment.actions import spend_energy
 from ptk.sim.state import GameState
 
@@ -109,7 +109,7 @@ def seat_def(data: GameData, seat: str) -> SeatDef:
 
 
 def lawyer_count(state: GameState, firm_id: int, data: GameData) -> int:
-    from ptk.sim.org.rules import lawyer_count as count
+    from ptk.sim.firmorg.rules import lawyer_count as count
 
     return count(state, firm_id, data)
 
@@ -132,7 +132,9 @@ def slots(state: GameState, firm_id: int, seat: SeatDef, balance: Balance) -> tu
         case "one":
             return (SINGLE_SLOT,)
         case "per_group":
-            return tuple(u.id for u in state.org.firm_units(firm_id) if u.kind == "practice_group")
+            return tuple(
+                u.id for u in state.org.entity_units(firm_id) if u.kind == "practice_group"
+            )
         case "committee":
             return tuple(range(1, exco_max(state, firm_id, balance) + 1))
         case _:
@@ -154,7 +156,7 @@ def holder_of(state: GameState, firm_id: int, seat: str, slot: int = SINGLE_SLOT
         return managing_partner(state, firm_id)
     if seat == PGL:
         unit = state.org.unit(slot)
-        if unit is None or unit.firm_id != firm_id or unit.status != "active":
+        if unit is None or unit.entity_id != firm_id or unit.status != "active":
             return None
         return unit.leader_id
     h = state.leadership.holder(firm_id, seat, slot)
@@ -285,8 +287,8 @@ def effect(
 
 
 def group_of_practice(state: GameState, firm_id: int, practice: str) -> int | None:
-    for u in state.org.firm_units(firm_id):
-        if u.kind == "practice_group" and u.practice == practice:
+    for u in state.org.entity_units(firm_id):
+        if u.kind == "practice_group" and u.area == practice:
             return u.id
     return None
 

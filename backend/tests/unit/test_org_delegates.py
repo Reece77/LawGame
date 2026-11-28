@@ -6,13 +6,18 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.org.models import PlanActivity
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OrgRuleError
+from ptk.sim.firmorg.actions import ClosePlan, CreatePlan, CreateUnit, MovePerson, SetLeader
+from ptk.sim.firmorg.delegates import (
+    activity_text,
+    available_hook,
+    plan_offer_salary,
+    run_delegates,
+)
 from ptk.sim.interfaces import InterviewRequest, OfferRequest, OpenSearchRequest, ScoutRequest
-from ptk.sim.org.actions import ClosePlan, CreatePlan, CreateUnit, MovePerson, SetLeader
-from ptk.sim.org.delegates import activity_text, available_hook, plan_offer_salary, run_delegates
-from ptk.sim.org.models import PlanActivity
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from tests.org_fake_hiring import FakeHiring
@@ -23,7 +28,7 @@ def _group_with_leader(data: GameData, balance: Balance) -> tuple[GameState, int
     state = game(data, balance)
     fid = founder(state)
     state = act(state, CreateUnit(fid, "practice_group", practice="corporate_ma"), data, balance)
-    gid = state.org.firm_units(FIRM)[0].id
+    gid = state.org.entity_units(FIRM)[0].id
     leader = next(p.id for p in staff(state) if p.level == "associate_5")
     state = act(state, MovePerson(fid, leader, gid), data, balance)
     state = act(state, SetLeader(fid, gid, leader), data, balance)
@@ -33,8 +38,8 @@ def _group_with_leader(data: GameData, balance: Balance) -> tuple[GameState, int
 def _plan(state: GameState, data: GameData, balance: Balance, **kw: object) -> GameState:
     state_, gid, leader = (
         state,
-        state.org.firm_units(FIRM)[0].id,
-        state.org.firm_units(FIRM)[0].leader_id,
+        state.org.entity_units(FIRM)[0].id,
+        state.org.entity_units(FIRM)[0].leader_id,
     )
     assert leader is not None
     fields: dict[str, object] = dict(
@@ -85,7 +90,7 @@ def test_delegate_acts_with_own_energy_and_stream(data: GameData, balance: Balan
         )
         assert value == expected
     assert [d[2] for d in fake.draw_log] == list(range(len(fake.draw_log)))
-    plan = state.org.firm_plans(FIRM)[0]
+    plan = state.org.entity_plans(FIRM)[0]
     assert plan.last_activity == PlanActivity(turn=0, searches=1, interviews=4, scouted=4, offers=2)
     assert len(logs) == 1 and logs[0].kind == "plan_activity"
     assert "interviewed 4" in logs[0].message and "made 2 offers" in logs[0].message
@@ -101,7 +106,7 @@ def test_offers_go_to_the_best_known_and_at_the_plan_ratio(
     fake = FakeHiring(seed=1)
     rng = RngFactory(1)
     state, _, _, taken = run_delegates(state, rng, balance, data, {}, fake)
-    from ptk.sim.org.delegates import known_score
+    from ptk.sim.firmorg.delegates import known_score
 
     pool = fake.candidates(state, FIRM, "corporate_ma")
     best = max(
@@ -121,10 +126,10 @@ def test_hires_join_the_unit_and_fill_the_plan(data: GameData, balance: Balance)
     rng = RngFactory(state.save_meta.master_seed)
     for _ in range(6):
         state = run_delegates(state, rng, balance, data, {}, fake)[0]
-        if state.org.firm_plans(FIRM)[0].status == "filled":
+        if state.org.entity_plans(FIRM)[0].status == "filled":
             break
         state = replace(state, turn=state.turn + 1)
-    plan = state.org.firm_plans(FIRM)[0]
+    plan = state.org.entity_plans(FIRM)[0]
     assert plan.status == "filled" and plan.hired == 1 and len(plan.hires) == 1
     assert state.org.unit_of(plan.hires[0]) == gid
     # The filled plan's delegate closes its search the next month.
@@ -139,7 +144,7 @@ def test_plans_pause_when_the_owner_stops_leading(data: GameData, balance: Balan
     fid = founder(state)
     state = act(state, MovePerson(fid, other, gid), data, balance)
     state = act(state, SetLeader(fid, gid, other), data, balance)
-    assert state.org.firm_plans(FIRM)[0].status == "paused"
+    assert state.org.entity_plans(FIRM)[0].status == "paused"
     fake = FakeHiring(seed=1)
     assert run_delegates(state, RngFactory(1), balance, data, {}, fake)[3] == ()
 
@@ -174,8 +179,8 @@ def test_campus_target_per_group(data: GameData, balance: Balance) -> None:
     fid = founder(state)
     campus = CreatePlan(fid, leader, "corporate_ma", 3, "campus", 10000, unit_id=gid)
     state = act(state, campus, data, balance)
-    plan = state.org.firm_plans(FIRM)[0]
-    assert plan.campus and plan.level == "associate_1"
+    plan = state.org.entity_plans(FIRM)[0]
+    assert plan.channel == "campus" and plan.level == "associate_1"
     with pytest.raises(OrgRuleError, match="already has a campus target"):
         act(state, campus, data, balance)
     with pytest.raises(OrgRuleError, match="group's own practice"):

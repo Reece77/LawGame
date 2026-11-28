@@ -22,8 +22,8 @@ from typing import Final
 
 from ptk.balance import moves as mv
 from ptk.balance.game import Game, start_game
+from ptk.sim.firmorg.seats import AppointSeat
 from ptk.sim.matters.actions import SetConflictChecks
-from ptk.sim.org.seats import AppointSeat
 from ptk.sim.partnership.actions import LateralOffer, LateralSearch
 from ptk.sim.risk.actions import SetSupervision
 

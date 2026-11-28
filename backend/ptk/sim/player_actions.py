@@ -40,15 +40,15 @@ from ptk.sim.billing.actions import (
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import GameOverError
 from ptk.sim.events.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
+from ptk.sim.firmorg.pitches import AnswerPitch, answer_pitch
+from ptk.sim.firmorg.practices import ENTER_ACTION_TYPES, EnterPractice, enter_practice
+from ptk.sim.firmorg.seats import SEAT_ACTION_TYPES, SeatAction, apply_seat_action
 from ptk.sim.founder.actions import FOUNDER_ACTION_TYPES, FounderAction, apply_founder_action
 from ptk.sim.geo.actions import GEO_ACTION_TYPES, GeoAction, apply_geo_action
 from ptk.sim.ledger import CASH, LedgerBalances
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters.actions import MATTER_ACTION_TYPES, MatterAction, apply_matter_action
 from ptk.sim.mergers.actions import MERGER_ACTION_TYPES, MergerAction, apply_merger_action
-from ptk.sim.org.pitches import AnswerPitch, answer_pitch
-from ptk.sim.org.practices import ENTER_ACTION_TYPES, EnterPractice, enter_practice
-from ptk.sim.org.seats import SEAT_ACTION_TYPES, SeatAction, apply_seat_action
 from ptk.sim.partnership.actions import (
     PARTNERSHIP_ACTION_TYPES,
     PartnershipAction,

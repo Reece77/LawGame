@@ -16,15 +16,16 @@ from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.org.formulas import (
+from simcore.org.formulas import (
     growth_multiplier,
     manager_morale_term,
     manager_quality,
     span_factor,
     span_limit,
 )
-from ptk.sim.org.models import OrgUnit
+from simcore.org.models import OrgUnit
+
+from ptk.sim.data_models import Balance, GameData
 from ptk.sim.state import GameState
 
 LEADERSHIP = "leadership"
@@ -81,7 +82,7 @@ def org_view(state: GameState, firm_id: int) -> OrgView:
 def _build_org_view(state: GameState, firm_id: int) -> OrgView:
     staff = state.staff_ids(firm_id)
     founder_id = state.founder_of(firm_id)
-    units = {u.id: u for u in state.org.firm_units(firm_id)}
+    units = {u.id: u for u in state.org.entity_units(firm_id)}
     placed = {m.person_id: m.unit_id for m in state.org.members}
     unit_of: dict[int, int | None] = {}
     members: dict[int | None, list[int]] = defaultdict(list)

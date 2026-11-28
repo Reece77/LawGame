@@ -12,9 +12,9 @@ from simcore.kernel.money import BP_DENOMINATOR
 from simcore.people.reveal import shown_rating
 
 from ptk.balance.game import PLAYER, Game, is_associate
+from ptk.sim.firmorg.actions import CreatePlan, CreateUnit, MovePerson, SetLeader
 from ptk.sim.ledger import REVOLVER
 from ptk.sim.matters.actions import Introduce, SetHoursPolicy, SetMatterHours, SetRatePolicy
-from ptk.sim.org.actions import CreatePlan, CreateUnit, MovePerson, SetLeader
 from ptk.sim.partnership.actions import (
     CapitalCall,
     CompRound,
@@ -76,7 +76,7 @@ def unit_of(g: Game, practice: str) -> int | None:
         (
             u.id
             for u in g.state.org.units
-            if u.firm_id == PLAYER and u.status == "active" and u.practice == practice
+            if u.entity_id == PLAYER and u.status == "active" and u.area == practice
         ),
         None,
     )

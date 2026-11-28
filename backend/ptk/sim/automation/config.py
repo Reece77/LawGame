@@ -14,7 +14,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ptk.sim.org.seat_data import Guardrail
+from ptk.sim.firmorg.seat_data import Guardrail
 
 type AreaRule = Literal[
     "staffing",

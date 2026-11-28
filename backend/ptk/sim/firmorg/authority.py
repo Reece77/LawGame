@@ -47,20 +47,20 @@ from simcore.people.reveal import revealed_range
 from ptk.sim.billing.actions import WriteDownMatter, apply_billing_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OneOffError, SimError
-from ptk.sim.ledger import AccountCode, LedgerEntry
-from ptk.sim.log import LogItem
-from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy, apply_matter_action
-from ptk.sim.matters.intake import key_clients
-from ptk.sim.org.actions import CreatePlan, apply_org_action
-from ptk.sim.org.seat_data import SeatDef
-from ptk.sim.org.seat_models import PGL, SeatAuthority, SeatDecision
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.actions import CreatePlan, apply_org_action
+from ptk.sim.firmorg.seat_data import SeatDef
+from ptk.sim.firmorg.seat_models import PGL, SeatAuthority, SeatDecision
+from ptk.sim.firmorg.seats import (
     seat_index,
     seated_holder,
     slots,
     true_score,
     with_leadership,
 )
+from ptk.sim.ledger import AccountCode, LedgerEntry
+from ptk.sim.log import LogItem
+from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy, apply_matter_action
+from ptk.sim.matters.intake import key_clients
 from ptk.sim.rivals.actions import PitchRfp, apply_rival_action
 from ptk.sim.rivals.rfp import PITCH_SKILLS
 from ptk.sim.state import GameState, with_person_states
@@ -154,7 +154,7 @@ def _check_waiver(state: GameState, action: SeekWaiver, balance: Balance) -> Non
 
 
 def _members(state: GameState, unit_id: int) -> tuple[int, ...]:
-    from ptk.sim.org.actions import unit_members
+    from ptk.sim.firmorg.actions import unit_members
 
     out = set(unit_members(state, unit_id))
     for u in state.org.units:
@@ -237,19 +237,21 @@ class _Holder:
 def _pgl(h: _Holder) -> None:
     state, b, data = h.state, h.balance, h.data
     unit = state.org.unit(h.slot)
-    if unit is None or unit.practice is None:
+    if unit is None or unit.area is None:
         return
     members = _members(state, unit.id)
     util = utilisation_bp(state, members, data, b)
     if util is None or util < h.rail("busy_bp"):
         return
-    if any(p.unit_id == unit.id and p.status == "active" for p in state.org.firm_plans(h.firm_id)):
+    if any(
+        p.unit_id == unit.id and p.status == "active" for p in state.org.entity_plans(h.firm_id)
+    ):
         return
     room = h.rail("headcount_cap") - len(members)
     want = min(b.authority.hire_step if h.right else b.authority.hire_step - 1, room)
     if want <= 0:
         return
-    role = _lawyer_role(data, unit.practice)
+    role = _lawyer_role(data, unit.area)
     h.act(
         CreatePlan(
             actor_id=h.person_id,
@@ -366,16 +368,19 @@ def _chro(h: _Holder) -> None:
     size = h.rail("class_size") if h.right else h.rail("class_size") - 1
     if size <= 0:
         return
-    for unit in state.org.firm_units(h.firm_id):
-        if unit.kind != "practice_group" or unit.leader_id is None or unit.practice is None:
+    for unit in state.org.entity_units(h.firm_id):
+        if unit.kind != "practice_group" or unit.leader_id is None or unit.area is None:
             continue
-        if any(p.unit_id == unit.id and p.campus for p in h.state.org.firm_plans(h.firm_id)):
+        if any(
+            p.unit_id == unit.id and (p.channel == "campus")
+            for p in h.state.org.entity_plans(h.firm_id)
+        ):
             continue
         h.act(
             CreatePlan(
                 actor_id=h.person_id,
                 owner_id=unit.leader_id,
-                role=_lawyer_role(data, unit.practice),
+                role=_lawyer_role(data, unit.area),
                 target=size,
                 channel="campus",
                 ratio_bp=b.authority.plan_ratio_bp,
@@ -435,7 +440,7 @@ def acting_holders(
 ) -> list[tuple[SeatDef, int, int, SeatAuthority]]:
     """(seat, slot, holder, authority) of every seat holder with authority, in seats.yaml
     then slot order."""
-    from ptk.sim.org.seats import in_play
+    from ptk.sim.firmorg.seats import in_play
 
     out = []
     for seat in data.seats.seats:

@@ -30,6 +30,7 @@ from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.fastcopy import replace
+from simcore.org.formulas import span_limit
 from simcore.people.models import Person
 from simcore.people.strain import burnout_effects_active
 
@@ -50,7 +51,6 @@ from ptk.sim.matters.models import (
     Relationship,
     SettlementOffer,
 )
-from ptk.sim.org.formulas import span_limit
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

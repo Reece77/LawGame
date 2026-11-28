@@ -5,8 +5,8 @@ candidate by displayed fit who holds no other seat. The do-nothing script never 
 from __future__ import annotations
 
 from ptk.balance.game import Game
-from ptk.sim.org.seat_models import EXCO
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.seat_models import EXCO
+from ptk.sim.firmorg.seats import (
     AppointSeat,
     candidates,
     exco_elected,
@@ -32,7 +32,7 @@ def fill_seats(g: Game) -> None:
             if seated_holder(g.state, firm, seat, slot, b) is not None:
                 continue
             seated = {h.person_id for h in g.state.leadership.holders if h.seat != EXCO}
-            seated |= {u.leader_id for u in g.state.org.firm_units(firm) if u.leader_id}
+            seated |= {u.leader_id for u in g.state.org.entity_units(firm) if u.leader_id}
             if seat.key == EXCO:
                 seated = {h.person_id for h in g.state.leadership.holders if h.seat == EXCO}
             for pid, _ in candidates(g.state, firm, seat, b):

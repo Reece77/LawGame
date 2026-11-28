@@ -38,7 +38,7 @@ from ptk.sim.events.models import (
 )
 from ptk.sim.events.render import placeholder_names, render
 from ptk.sim.events.triggers import TriggerHit, crisis_hits, matter_draws, triggers
-from ptk.sim.org.rules import org_view
+from ptk.sim.firmorg.rules import org_view
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

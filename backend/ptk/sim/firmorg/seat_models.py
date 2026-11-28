@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from ptk.sim.org.seat_data import PitchKind
+from ptk.sim.firmorg.seat_data import PitchKind
 
 type PitchStatus = Literal["pending", "approved", "declined", "lapsed", "failed"]
 type PitchOutcome = Literal["hit", "miss"]

@@ -36,7 +36,7 @@ def management_credit(
 ) -> float:
     cfg = balance.partnership.management_credit
     credit = cfg.mp if fp.mp_id == person_id else 0.0
-    leaders = {u.leader_id for u in state.org.firm_units(fp.firm_id)}
+    leaders = {u.leader_id for u in state.org.entity_units(fp.firm_id)}
     if person_id in leaders and fp.mp_id != person_id:
         credit += cfg.unit_leader
     return credit

@@ -32,6 +32,11 @@ from ptk.sim.errors import GameOverError
 from ptk.sim.events import colleagues, director, effects
 from ptk.sim.events import modifiers as event_modifiers
 from ptk.sim.events.models import EventRequest, TextRequest
+from ptk.sim.firmorg.delegates import DelegateAction, available_hook, run_delegates
+from ptk.sim.firmorg.phase import clear_nudges
+from ptk.sim.firmorg.rules import growth_multipliers
+from ptk.sim.firmorg.seat_models import SeatDecision
+from ptk.sim.firmorg.seat_phase import phase_twelve, phase_two
 from ptk.sim.founder import phase as founder_life
 from ptk.sim.founder.models import PersonalEntry
 from ptk.sim.geo import phase as geo
@@ -41,11 +46,6 @@ from ptk.sim.log import LogItem
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters import phase as matters
 from ptk.sim.mergers import phase as mergers
-from ptk.sim.org.delegates import DelegateAction, available_hook, run_delegates
-from ptk.sim.org.phase import clear_nudges
-from ptk.sim.org.rules import growth_multipliers
-from ptk.sim.org.seat_models import SeatDecision
-from ptk.sim.org.seat_phase import phase_twelve, phase_two
 from ptk.sim.partnership import phase as partnership
 from ptk.sim.recruitment import phases as hiring
 from ptk.sim.reputation import turn_hooks as standing

@@ -8,15 +8,15 @@ import pytest
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OneOffError
-from ptk.sim.matters.actions import SeekWaiver
-from ptk.sim.org.authority import (
+from ptk.sim.firmorg.authority import (
     AUTHORITY_KINDS,
     ONE_OFF_KINDS,
     apply_authorised,
     quality,
 )
-from ptk.sim.org.pitches import AnswerPitch, answer_pitch, chance
-from ptk.sim.org.reports import report_requests, report_text
+from ptk.sim.firmorg.pitches import AnswerPitch, answer_pitch, chance
+from ptk.sim.firmorg.reports import report_requests, report_text
+from ptk.sim.matters.actions import SeekWaiver
 from ptk.sim.partnership.actions import ProposePartner
 from ptk.sim.streams import RngFactory
 from tests.seats_support import led_firm, mp, run, steady
@@ -146,8 +146,8 @@ def test_reports_are_requested_quarterly_and_carry_no_hidden_values(led, data: G
 
 
 def test_every_pitch_kind_executes_and_is_scored(led, data: GameData) -> None:  # type: ignore[no-untyped-def]
-    from ptk.sim.org.pitches import _with_pitch, candidates, follow_through
-    from ptk.sim.org.seat_models import Pitch
+    from ptk.sim.firmorg.pitches import _with_pitch, candidates, follow_through
+    from ptk.sim.firmorg.seat_models import Pitch
 
     state, b = led
     state, _, balances = run(state, data, b, 4)
@@ -158,7 +158,7 @@ def test_every_pitch_kind_executes_and_is_scored(led, data: GameData) -> None:  
             continue
         slots = [0]
         if seat.key == "practice_group_leader":
-            slots = [u.id for u in state.org.firm_units(firm) if u.kind == "practice_group"]
+            slots = [u.id for u in state.org.entity_units(firm) if u.kind == "practice_group"]
         for slot in slots:
             holder = next(
                 (h.person_id for h in state.leadership.holders if h.seat == seat.key), None
@@ -200,18 +200,18 @@ def test_every_pitch_kind_executes_and_is_scored(led, data: GameData) -> None:  
 
 
 def test_group_class_and_rate_pitches_execute(led, data: GameData) -> None:  # type: ignore[no-untyped-def]
-    from ptk.sim.org.actions import ClosePlan, DissolveUnit, apply_org_action
-    from ptk.sim.org.pitches import _with_pitch
-    from ptk.sim.org.seat_models import Pitch
+    from ptk.sim.firmorg.actions import ClosePlan, DissolveUnit, apply_org_action
+    from ptk.sim.firmorg.pitches import _with_pitch
+    from ptk.sim.firmorg.seat_models import Pitch
 
     state, b = led
     firm = state.player.id
-    units = [u for u in state.org.firm_units(firm) if u.kind == "practice_group"]
+    units = [u for u in state.org.entity_units(firm) if u.kind == "practice_group"]
     dissolved, campus = units[0], units[1]
     actor = mp(state)
     state = apply_org_action(state, DissolveUnit(actor, dissolved.id), b, data).state
-    for plan in state.org.firm_plans(firm):
-        if plan.campus and plan.unit_id == campus.id:
+    for plan in state.org.entity_plans(firm):
+        if plan.channel == "campus" and plan.unit_id == campus.id:
             state = apply_org_action(state, ClosePlan(actor, plan.id), b, data).state
     practice = data.practice_keys.index(dissolved.practice or "")
     holder = campus.leader_id
@@ -241,9 +241,9 @@ def test_group_class_and_rate_pitches_execute(led, data: GameData) -> None:  # t
         done = out.state.leadership.pitch(pid)
         assert done is not None and done.status == "approved", (kind, out.log)
         if kind == "new_group":
-            assert done.param("unit") in {u.id for u in out.state.org.firm_units(firm)}
+            assert done.param("unit") in {u.id for u in out.state.org.entity_units(firm)}
         if kind == "campus_size":
             plan = out.state.org.plan(done.param("plan"))
-            assert plan is not None and plan.campus and plan.target == 3
+            assert plan is not None and plan.channel == "campus" and plan.target == 3
         if kind == "rate_move":
             assert out.state.firm(firm).rate_rise_bp == 500

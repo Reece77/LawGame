@@ -20,6 +20,18 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.org.formulas import is_raise_bonus
+from simcore.org.models import (
+    HiringPlan,
+    Membership,
+    MoraleNudge,
+    OrgPerson,
+    OrgState,
+    OrgUnit,
+    PlanFocus,
+    PlanStatus,
+)
+
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import (
@@ -29,25 +41,16 @@ from ptk.sim.errors import (
     UnknownPlanError,
     UnknownUnitError,
 )
-from ptk.sim.log import LogItem
-from ptk.sim.org.formulas import is_raise_bonus
-from ptk.sim.org.models import (
+from ptk.sim.firmorg.kinds import (
     CAMPUS_LEVEL,
     PLAN_CHANNELS,
     PLAN_FOCUSES,
     UNIT_KINDS,
-    HiringPlan,
-    Membership,
-    MoraleNudge,
-    OrgPerson,
-    OrgState,
-    OrgUnit,
     PlanChannel,
-    PlanFocus,
-    PlanStatus,
     UnitKind,
 )
-from ptk.sim.org.rules import practice_groups_unlocked
+from ptk.sim.firmorg.rules import practice_groups_unlocked
+from ptk.sim.log import LogItem
 from ptk.sim.state import GameState
 
 UNIT_NAME_MAX: Final = 64  # tunable-exempt: org_unit.name column width
@@ -247,7 +250,7 @@ def acting_firm(state: GameState, actor_id: int) -> int:
 
 def active_unit(state: GameState, firm_id: int, unit_id: int) -> OrgUnit:
     unit = state.org.unit(unit_id)
-    if unit is None or unit.firm_id != firm_id or unit.status != "active":
+    if unit is None or unit.entity_id != firm_id or unit.status != "active":
         raise UnknownUnitError(f"no unit {unit_id}")
     return unit
 
@@ -275,7 +278,7 @@ def _clean_name(state: GameState, firm_id: int, name: str, keep: int | None = No
         raise OrgRuleError("a unit needs a name")
     if len(cleaned) > UNIT_NAME_MAX:
         raise OrgRuleError(f"a unit name may have at most {UNIT_NAME_MAX} characters")
-    taken = {u.name.casefold() for u in state.org.firm_units(firm_id) if u.id != keep}
+    taken = {u.name.casefold() for u in state.org.entity_units(firm_id) if u.id != keep}
     if cleaned.casefold() in taken:
         raise OrgRuleError(f"there is already a unit named {cleaned!r}")
     return cleaned
@@ -299,7 +302,7 @@ def create_unit(
             raise OrgRuleError(
                 f"practice groups unlock at {balance.org.practice_group_unlock_lawyers} lawyers"
             )
-        if any(u.practice == action.practice for u in state.org.firm_units(firm)):
+        if any(u.area == action.practice for u in state.org.entity_units(firm)):
             raise OrgRuleError("the firm already has a group for that practice")
         default = next(p.label for p in data.practices if p.key == action.practice)
         name = _clean_name(state, firm, action.name if action.name is not None else default)
@@ -313,13 +316,13 @@ def create_unit(
         name = _clean_name(state, firm, action.name or "")
     unit = OrgUnit(
         id=state.org.next_unit_id,
-        firm_id=firm,
+        entity_id=firm,
         kind=action.unit_kind,
         name=name,
         parent_id=action.parent_id,
         leader_id=None,
         created_turn=state.turn,
-        practice=action.practice,
+        area=action.practice,
     )
     state = with_org(state, replace(state.org, next_unit_id=unit.id + 1))
     return OrgOutcome(with_unit(state, unit), unit_id=unit.id)
@@ -333,10 +336,10 @@ def dissolve_unit(state: GameState, action: DissolveUnit, balance: Balance) -> O
     for pid in unit_members(state, unit.id):
         state = place(state, pid, parent)
         state = nudge(state, pid, balance.org.reorg.dissolve_members, "unit dissolved")
-    for child in state.org.firm_units(firm):
+    for child in state.org.entity_units(firm):
         if child.parent_id == unit.id:
             state = with_unit(state, replace(child, parent_id=parent))
-    for plan in state.org.firm_plans(firm):
+    for plan in state.org.entity_plans(firm):
         if plan.unit_id == unit.id:
             state = with_plan(state, replace(plan, unit_id=parent))
     dissolved = replace(unit, status="dissolved", dissolved_turn=state.turn, leader_id=None)
@@ -530,10 +533,10 @@ def _check_plan(
     # A campus plan is a practice group's campus target: next September's first years.
     if unit is None or unit.kind != "practice_group":
         raise OrgRuleError("a campus target belongs to a practice group")
-    if data.role(role).practice != unit.practice:
+    if data.role(role).practice != unit.area:
         raise OrgRuleError("a campus target hires the group's own practice")
-    for other in state.org.firm_plans(firm):
-        if other.id != plan_id and other.campus and other.unit_id == unit.id:
+    for other in state.org.entity_plans(firm):
+        if other.id != plan_id and (other.channel == "campus") and other.unit_id == unit.id:
             raise OrgRuleError(f"{unit.name} already has a campus target")
     return CAMPUS_LEVEL
 
@@ -548,7 +551,7 @@ def create_plan(
     )  # fmt: skip
     plan = HiringPlan(
         id=state.org.next_plan_id,
-        firm_id=firm,
+        entity_id=firm,
         owner_id=action.owner_id,
         unit_id=action.unit_id,
         role=action.role,
@@ -565,7 +568,7 @@ def create_plan(
 
 def live_plan(state: GameState, firm_id: int, plan_id: int) -> HiringPlan:
     plan = state.org.plan(plan_id)
-    if plan is None or plan.firm_id != firm_id or plan.status == "closed":
+    if plan is None or plan.entity_id != firm_id or plan.status == "closed":
         raise UnknownPlanError(f"no hiring plan {plan_id}")
     return plan
 
@@ -609,7 +612,7 @@ def pause_unqualified_plans(state: GameState, balance: Balance) -> GameState:
     for plan in state.org.plans:
         if plan.status not in ("active", "filled"):
             continue
-        on_staff = state.employer_of(plan.owner_id) == plan.firm_id
+        on_staff = state.employer_of(plan.owner_id) == plan.entity_id
         if not on_staff or not may_own_plan(state, plan.owner_id, balance):
             state = with_plan(state, replace(plan, status="paused"))
     return state

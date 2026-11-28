@@ -11,7 +11,7 @@ from simcore.people.formulas import familiarity_after
 
 from ptk.balance.game import start_game
 from ptk.loader import load_balance, load_game_data
-from ptk.sim.org.practices import EnterPractice, firm_practices
+from ptk.sim.firmorg.practices import EnterPractice, firm_practices
 from tests.pt_m12_support import DATA
 
 ARB = "international_arbitration"
@@ -80,7 +80,7 @@ def test_a_group_opens_by_pt_m2s_rules(g: Any) -> None:
     g.balance = low
     assert unlock > 1
     assert g.act(EnterPractice(g.founder_id, "energy", "team"))
-    groups = [u for u in g.state.org.firm_units(1) if u.practice == "energy"]
+    groups = [u for u in g.state.org.entity_units(1) if u.area == "energy"]
     assert len(groups) == 1 and groups[0].kind == "practice_group"
     _ = data
 

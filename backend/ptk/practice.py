@@ -196,7 +196,7 @@ def build(
 def _at_stage(state: GameState, data: GameData, balance: Balance) -> GameState:
     """PT-M8: the grown firm opens at the stage its lawyers give (spec 3), as phase 10 would
     set it at the month's end, so the seats of its stage can be filled at once."""
-    from ptk.sim.org.rules import lawyer_count
+    from ptk.sim.firmorg.rules import lawyer_count
     from ptk.sim.partnership.formulas import stage_for
     from ptk.sim.state import with_firm
 

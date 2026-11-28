@@ -11,9 +11,8 @@ from hypothesis import strategies as st
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotManagingPartnerError, SeatRuleError
-from ptk.sim.interfaces import seat_effect
-from ptk.sim.org.seat_models import EXCO, PGL
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.seat_models import EXCO, PGL
+from ptk.sim.firmorg.seats import (
     AppointSeat,
     ProposeExcoTerm,
     apply_seat_action,
@@ -23,6 +22,7 @@ from ptk.sim.org.seats import (
     ineligible_reason,
     true_score,
 )
+from ptk.sim.interfaces import seat_effect
 from ptk.sim.state import with_firm
 from tests.seats_support import (
     add_bs,

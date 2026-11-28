@@ -38,9 +38,9 @@ from ptk.sim.automation.models import (
 )
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
+from ptk.sim.firmorg.seats import managing_partner
 from ptk.sim.ledger import CASH, AccountCode, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.org.seats import managing_partner
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
 
@@ -89,8 +89,8 @@ def _apply(
     with the area's draws instead of the player's `actions` stream)."""
     from ptk.sim.billing.actions import BILLING_ACTION_TYPES, apply_billing_action
     from ptk.sim.events.actions import EVENT_ACTION_TYPES, apply_event_action
+    from ptk.sim.firmorg.actions import OrgAction, apply_org_action
     from ptk.sim.matters.actions import MATTER_ACTION_TYPES, apply_matter_action
-    from ptk.sim.org.actions import OrgAction, apply_org_action
     from ptk.sim.partnership.actions import PARTNERSHIP_ACTION_TYPES, apply_partnership_action
     from ptk.sim.recruitment.actions import apply_hiring
     from ptk.sim.rivals.actions import RIVAL_ACTION_TYPES, apply_rival_action

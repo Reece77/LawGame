@@ -74,12 +74,12 @@ def _group(
     state: GameState, firm_id: int, actor_id: int, practice: str, balance: Balance, data: GameData
 ) -> GameState:
     """PT-M2's practice group for the practice, when its rules allow one."""
-    from ptk.sim.org.actions import CreateUnit, create_unit
-    from ptk.sim.org.rules import practice_groups_unlocked
+    from ptk.sim.firmorg.actions import CreateUnit, create_unit
+    from ptk.sim.firmorg.rules import practice_groups_unlocked
 
     if not practice_groups_unlocked(state, firm_id, data, balance):
         return state
-    if any(u.practice == practice for u in state.org.firm_units(firm_id)):
+    if any(u.area == practice for u in state.org.entity_units(firm_id)):
         return state
     return create_unit(
         state, CreateUnit(actor_id, "practice_group", practice=practice), balance, data

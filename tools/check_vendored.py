@@ -40,7 +40,7 @@ RENAMES = (
 
 
 CORE_UI = REPO / "frontend" / "src" / "core"
-SIMCORE_TAG = "v0.2.0"
+SIMCORE_TAG = "v0.3.0"
 MANIFEST_SHA256 = "b4da794039025fe550eb28cfbb5a74a600fcf74940c327acc5c93689d7314dae"
 CORE_UI_SKIP = ("MANIFEST.json", "README.md")
 

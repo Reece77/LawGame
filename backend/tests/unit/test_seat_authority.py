@@ -213,7 +213,7 @@ def test_group_class_and_rate_pitches_execute(led, data: GameData) -> None:  # t
     for plan in state.org.entity_plans(firm):
         if plan.channel == "campus" and plan.unit_id == campus.id:
             state = apply_org_action(state, ClosePlan(actor, plan.id), b, data).state
-    practice = data.practice_keys.index(dissolved.practice or "")
+    practice = data.practice_keys.index(dissolved.area or "")
     holder = campus.leader_id
     assert holder is not None
     chro = next(h.person_id for h in state.leadership.holders if h.seat == "chro")

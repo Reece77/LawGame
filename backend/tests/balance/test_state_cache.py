@@ -90,7 +90,7 @@ def test_lifted_classes_keep_their_recorded_names_one_to_one() -> None:
     for name in m30.LIFTED:
         module, _, qualname = name.rpartition(".")
         cls = getattr(importlib.import_module(module), qualname)
-        assert dataclasses.is_dataclass(cls) and module.startswith("simcore."), name
+        assert dataclasses.is_dataclass(cls) and module.startswith(("simcore.", "ptk.sim.")), name
         lifted.append(cls)
         assert m30.class_label(cls) == f"dc:{m30.LIFTED[name]}".encode()
     live = {

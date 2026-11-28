@@ -57,11 +57,18 @@ def loaded() -> tuple[GameData, Balance]:
 
 _FIELDS: dict[type, tuple[str, ...]] = {}
 
-# PT-M19b (Reece, 2026-11-28): classes lifted into sim-core are digested under the names they
-# had in ptk when the fixture was recorded, so moving a class changes no hash while a change
-# to any of its values or fields still does. One sim-core class to one recorded name; a test
+# PT-M19b (Reece, 2026-11-28): classes lifted into sim-core, and PT's own state classes whose
+# package was renamed so as not to shadow sim-core's (`org` is `firmorg`), are digested under
+# the names they had when the fixture was recorded, so moving a class changes no hash while a
+# change to any of its values or fields still does. One class to one recorded name; a test
 # checks each side is unique, each class exists and no live ptk class has a recorded name.
 LIFTED: Final[Mapping[str, str]] = {
+    "ptk.sim.firmorg.seat_models.FirmLeadership": "ptk.sim.org.seat_models.FirmLeadership",
+    "ptk.sim.firmorg.seat_models.LeadershipState": "ptk.sim.org.seat_models.LeadershipState",
+    "ptk.sim.firmorg.seat_models.Pitch": "ptk.sim.org.seat_models.Pitch",
+    "ptk.sim.firmorg.seat_models.SeatAuthority": "ptk.sim.org.seat_models.SeatAuthority",
+    "ptk.sim.firmorg.seat_models.SeatDecision": "ptk.sim.org.seat_models.SeatDecision",
+    "ptk.sim.firmorg.seat_models.SeatHolder": "ptk.sim.org.seat_models.SeatHolder",
     "simcore.org.models.HiringPlan": "ptk.sim.org.models.HiringPlan",
     "simcore.org.models.Membership": "ptk.sim.org.models.Membership",
     "simcore.org.models.MoraleNudge": "ptk.sim.org.models.MoraleNudge",

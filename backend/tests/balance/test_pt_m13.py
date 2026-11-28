@@ -102,10 +102,10 @@ def _merged_firm(
 
 def _median_2025(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -> float:
     balances: dict[BalanceKey, Cents] = {
-        (1, CASH): T12_CAPITAL,
-        (1, PARTNERS_CAPITAL): -T12_CAPITAL,
+        (1, CASH, "USD"): T12_CAPITAL,
+        (1, PARTNERS_CAPITAL, "USD"): -T12_CAPITAL,
     }
-    turns: list[tuple[GameState, dict[tuple[int, str], int]]] = []
+    turns: list[tuple[GameState, dict[BalanceKey, Cents]]] = []
     end = turn_of(state, T12_YEAR + 1, 1)
     while state.turn < end and not state.ended:
         before = state

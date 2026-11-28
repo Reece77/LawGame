@@ -150,7 +150,7 @@ PRACTICE_SAVES: Final = {
     "pt-2016": PracticeSave(
         key="pt-2016",
         label="May 2016: a 60-lawyer firm a month before the EU referendum",
-        seed=2016,
+        seed=2022,  # tunable-exempt: a seed whose unmanaged firm is alive in May 2016
         scenario="biglaw_spinout",
         until_ym=(2016, 5),
         capital_cents=2_500_000_000,  # tunable-exempt: the practice save's own setting, $25M

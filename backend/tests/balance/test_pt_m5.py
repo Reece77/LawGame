@@ -174,10 +174,10 @@ def _year_turns(
         state = rivals_month(state, rng, data, balance)
     # a firm this size holds working capital (the helper builds its people, not its books)
     balances: dict[BalanceKey, Cents] = {
-        (1, CASH): T12_CAPITAL,
-        (1, PARTNERS_CAPITAL): -T12_CAPITAL,
+        (1, CASH, "USD"): T12_CAPITAL,
+        (1, PARTNERS_CAPITAL, "USD"): -T12_CAPITAL,
     }
-    turns: list[tuple[GameState, dict[tuple[int, str], int]]] = []
+    turns: list[tuple[GameState, dict[BalanceKey, Cents]]] = []
     end = turn_of(state, year + 1, 1)
     while state.turn < end and not state.ended:
         before = state

@@ -39,6 +39,8 @@ Any change to a result. TST's adoption (SC-3, a TST session after its v6 closes)
 9. **T12 readings** (this container, `make check-timing`, median of five / gate minimum): two offices 162 / 150 ms (PT-M18's level, 162), the 2006 merger 194 / 168, the 2025 merger 229 / 227 (a reading; PT-M19a's 225), December 2025 139 / 133, December 2034 155 / 140. Every gate is within 250 ms. CI's readings are in the pull request.
 10. **Local exit-test runs on the candidate:** the whole suite with the golden seeds (`-m "not timing and not nightly"`), all nine 132-month state-cache runs (`tests/balance/test_state_cache.py`, nightly marker included) and `make e2e` (26 passed), before the tag; sim-core's `downstream` job repeats the golden and state-cache runs in CI.
 
+11. **The `determinism` workflow (rule 3 evidence, then fixed):** its job ran the golden seeds twice, serially, inside a 15-minute limit, and was cancelled on every recent run, on `main` as on this branch (main: 2026-11-26 23:48, 11-27 00:59, 21:24, 11-28 02:56, 14:30, all `cancelled` at about 15 minutes). The limit is not raised: each pass now runs the seeds in parallel workers (`-n auto`), still two separate runs whose results must both equal the snapshots.
+
 ## Cuts to 0.3 (also in sim-core's `docs/adoption.md`)
 
 1. Hiring's phases and actions (searches, campus, payroll, morale and departures, tag reveals, the delegate hook): ten PT domain imports and `GameState`; needs a recruiting-context provider.

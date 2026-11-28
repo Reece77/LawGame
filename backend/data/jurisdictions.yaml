@@ -1,0 +1,39 @@
+# Jurisdictions: the legal markets a firm may enter (PT-M19; ADR PT-0022;
+# docs/research/world-framework.md s4-s5). S sourced, D derived, A assumed.
+#
+#   key: the jurisdiction. currency: currencies.yaml code (each office's functional currency,
+#     ADR PT-0021). bar: bar_rules.yaml keys this jurisdiction covers (the first is its home
+#     bar, whose dated ownership rules are the jurisdiction's, ADR PT-0010).
+#   presence: the presence types a US firm may take, each with dated conditions: `licence`
+#     (months to grant, a cost to 6600), `local_partner_bp` (the least share of local partners),
+#     `foreign_cap` (most foreign lawyers in the office; none: no cap), `practices` (open
+#     practices; empty: all), `local_law` (local-law work allowed).
+#   scale: the local salary scale (`new_york` the US scale with cities' pay_bp; `london` the
+#     London scale in bar_rules.yaml). rate_bp: the jurisdiction's default local rate card (a
+#     city's own rate_bp wins). mix: demand by practice (a city's own mix wins).
+#   tax_bp: firm-level tax on its offices' monthly profit (0: a transparent partnership whose
+#     partners' own tax is outside the books, dossier s5). rivals: firms.yaml keys based there.
+#   provider: the rules provider (ptk.sim.geo.jurisdictions.PROVIDERS); `data` reads this file.
+jurisdictions:
+  - key: us
+    label: United States
+    currency: USD
+    bar: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1] }
+    scale: new_york
+    rate_bp: 10000
+    tax_bp: 0
+    provider: data
+    src: "the home market (v1); dossier s4-s5"
+  - key: ew
+    label: England and Wales
+    currency: GBP
+    bar: [ew, ew_rfl]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1] }
+    scale: london
+    rate_bp: 10000
+    tax_bp: 0
+    provider: data
+    src: "[S] PT-M11 dossier part A s6 (foreign firms practise through solicitors and RFLs); dossier s4-s5"

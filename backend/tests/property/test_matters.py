@@ -14,7 +14,6 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from ptk.loader import load_balance, load_game_data
-from ptk.sim.actions import apply_action
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SimError
 from ptk.sim.matters.actions import AssignToMatter, SeekWaiver, SetMatterHours
@@ -22,6 +21,7 @@ from ptk.sim.matters.conflicts import open_conflicts
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.models import Relationship
 from ptk.sim.matters.phase import intake_and_staffing
+from ptk.sim.player_actions import apply_action
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
@@ -42,7 +42,7 @@ def _check_month(state: GameState, seed: int) -> None:
     assert person_hours == by_matter + flow
     for pid, w in month.work.items():
         mine = [r for r in records if r.person_id == pid]
-        assert sum(t for _, t in w.practice_tenths) == sum(r.tenths for r in mine)
+        assert sum(t for _, t in w.area_tenths) == sum(r.tenths for r in mine)
         assert w.substantive_tenths == sum(r.substantive_tenths for r in mine)
     assert all(r.tenths > 0 and r.value_cents >= 0 for r in records)
     open_ids = {m.id for m in month.state.market.open_matters(state.player.id)}
@@ -137,7 +137,7 @@ SMALL = BALANCE.model_copy(
     update={"clients": BALANCE.clients.model_copy(update={"generated_count": 20})}
 )
 GROWN = grown_firm(HEAVY, SMALL, 30, seed=3)
-_partner = next(p.id for p in GROWN.people if p.founding_partner)
+_partner = next(p.id for p in GROWN.people if p.founding_member)
 _market = GROWN.market
 for _c in sorted(_market.clients, key=lambda c: -c.revenue_bn)[:40]:  # the largest clients too
     if _market.relationship(_c.id, 1) is None:

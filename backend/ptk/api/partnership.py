@@ -20,6 +20,7 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
+from simcore.people.reveal import revealed_range, shown_rating
 
 from ptk import loader
 from ptk.config import get_settings
@@ -46,7 +47,6 @@ from ptk.sim.partnership.governance import (
 )
 from ptk.sim.partnership.kpis import explain
 from ptk.sim.partnership.models import AGREEMENT_TERMS, FirmPartnership
-from ptk.sim.people.reveal import revealed_range, shown_rating
 from ptk.sim.state import GameState
 
 BAND_STEP = 10_000_000  # tunable-exempt: market bands are shown in $100,000 steps

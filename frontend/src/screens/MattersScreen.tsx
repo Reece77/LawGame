@@ -13,7 +13,7 @@ import {
   type MatterRow,
   type MatterStatusFilter,
 } from '../lib/api';
-import { formatBpShort, formatHours, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpShort, formatHours, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // Matters (spec 16): the firm's named matters. Every number is the API's, formatted here.

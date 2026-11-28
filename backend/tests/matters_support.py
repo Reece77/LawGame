@@ -4,19 +4,20 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.hiring.models import PersonState
-from ptk.sim.hiring.phases import firm_pay_cents, starting_pay
 from ptk.sim.ledger import apply_entries
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
 from ptk.sim.matters.models import Relationship
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import Employment
+from ptk.sim.recruitment.phases import firm_pay_cents, starting_pay
 from ptk.sim.setup import new_game
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
@@ -114,7 +115,7 @@ def grown_firm(
             if sum(1 for p in people if data.role(p.role).kind == "lawyer") >= lawyers:
                 break
             pid = max(p.id for p in people) + 1
-            person = generate_person(
+            person = new_person(
                 people_gen_stream(rng, 0, GROW_SEARCH, pid),
                 data,
                 balance,
@@ -126,7 +127,7 @@ def grown_firm(
                 jurisdiction="us_ny",
             )
             people.append(person)
-            employments.append(Employment(id=pid, person_id=pid, firm_id=firm, start_turn=0))
+            employments.append(Employment(id=pid, person_id=pid, entity_id=firm, start_turn=0))
         n += 1
     state = replace(state, people=tuple(people), employments=tuple(employments))
     state = starting_pay(state, balance, data)
@@ -190,7 +191,7 @@ def top_up(state: GameState, data: GameData, balance: Balance, like: GameState) 
     moods: list[PersonState] = []
     for old in gone:
         pid = max(p.id for p in people) + 1
-        person = generate_person(
+        person = new_person(
             people_gen_stream(rng, state.turn, GROW_SEARCH, pid),
             data,
             balance,
@@ -215,7 +216,7 @@ def top_up(state: GameState, data: GameData, balance: Balance, like: GameState) 
             Employment(
                 id=max(e.id for e in employments) + 1,
                 person_id=pid,
-                firm_id=firm.id,
+                entity_id=firm.id,
                 start_turn=state.turn,
                 salary_cents=salary,
             )

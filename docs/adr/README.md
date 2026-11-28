@@ -51,3 +51,4 @@ Partner Track inherits Tech Startup Tycoon's ADRs by reference where they apply.
 | [PT-0016](PT-0016-mergers-and-the-verein.md) | Mergers and the verein: books at closing, identity, the pin, the exit | Accepted (PT-M13) |
 | [PT-0018](PT-0018-contingency-and-litigation-funding.md) | Contingency cases off the books until recovery; litigation funding as a non-recourse liability (PT-M12) | Accepted |
 | [PT-0019](PT-0019-partner-track-on-sim-core-0-1.md) | Partner Track on sim-core 0.1: kernel, llm, db and guards from sim-core; books, phases, sub-states and hidden markers declared with its types; entry type, CoreState and KPI providers cut to 0.2 | Accepted |
+| [PT-0020](PT-0020-partner-track-on-sim-core-0-2.md) | Partner Track on sim-core 0.2: people, hiring's and org's models and formulas and the action registry lifted; the digest keeps recorded names; the rest cut to 0.3 | Accepted |

@@ -45,7 +45,7 @@ def _f(action: object, name: str) -> Any:
 
 
 def _salary(state: GameState, level: str, data: GameData, b: Balance) -> int:
-    from ptk.sim.hiring.pay import firm_pay_cents
+    from ptk.sim.recruitment.pay import firm_pay_cents
 
     firm = state.player
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)

@@ -5,14 +5,15 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.hiring.formulas import monthly_salary_cents
+from simcore.hiring.models import PayPolicy
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.actions import SetPayPolicy
-from ptk.sim.hiring.formulas import benefits_cents, monthly_salary_cents
-from ptk.sim.hiring.models import PayPolicy
-from ptk.sim.hiring.pay import (
+from ptk.sim.recruitment.actions import SetPayPolicy
+from ptk.sim.recruitment.costs import benefits_cents
+from ptk.sim.recruitment.pay import (
     band_cents,
     class_index,
     firm_scale_cents,
@@ -20,7 +21,7 @@ from ptk.sim.hiring.pay import (
     market_scale_cents,
     prorated,
 )
-from ptk.sim.hiring.phases import apply_scale, monthly_cost_lines
+from ptk.sim.recruitment.phases import apply_scale, monthly_cost_lines
 from tests.hiring_helpers import start
 
 
@@ -58,7 +59,7 @@ def test_starting_staff_on_the_scale(data: GameData, balance: Balance) -> None:
     game = start(data, balance)
     for e in game.state.employments:
         person = game.state.person(e.person_id)
-        if person.founding_partner:
+        if person.founding_member:
             assert e.salary_cents == 0  # equity partners take profit, not salary
         else:
             assert e.salary_cents == market_scale_cents(data, (2005, 1), person.level)

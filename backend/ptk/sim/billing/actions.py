@@ -23,10 +23,10 @@ from ptk.sim.billing.models import DISPUTE_CHOICES, BillingState, DisputeChoice
 from ptk.sim.billing.phase import resolve_dispute
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import BillingActionError, UnknownBillError, UnknownMatterError
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.interfaces import bump_relationship, relationship_score
 from ptk.sim.ledger import CASH, FEES, FUNDER_ADVANCES, RECEIVABLES, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

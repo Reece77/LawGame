@@ -13,11 +13,12 @@ an owner decides and are never shown: the player sees fit bands from displayed r
 from __future__ import annotations
 
 from simcore.kernel.money import BP_DENOMINATOR, Cents
+from simcore.people.reveal import revealed_range
 
 from ptk.sim.automation.config import AreaDef
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
-from ptk.sim.org.seat_models import EXCO, PGL
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.seat_models import EXCO, PGL
+from ptk.sim.firmorg.seats import (
     FitBand,
     displayed_score,
     fit_band,
@@ -27,7 +28,6 @@ from ptk.sim.org.seats import (
     slots,
     true_score,
 )
-from ptk.sim.people.reveal import revealed_range
 from ptk.sim.state import GameState
 
 SINGLE = 0
@@ -52,15 +52,15 @@ def area_slots(state: GameState, firm_id: int, area: str, b: Balance) -> tuple[i
     if area_def(b, area).seat == PGL:
         return tuple(
             u.id
-            for u in state.org.firm_units(firm_id)
-            if u.kind == "practice_group" and u.practice is not None
+            for u in state.org.entity_units(firm_id)
+            if u.kind == "practice_group" and u.area is not None
         )
     return (SINGLE,)
 
 
 def _partner(state: GameState, firm_id: int, person_id: int) -> bool:
     e = state.employment_of(person_id)
-    if e is None or e.firm_id != firm_id or e.status != "active":
+    if e is None or e.entity_id != firm_id or e.status != "active":
         return False
     p = state.person(person_id)
     return p.level in PARTNER_LEVELS and person_id != managing_partner(state, firm_id)

@@ -3,7 +3,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RunBy } from '../components/RunBy';
-import { formatMoneyShort, humanize } from '../lib/format';
+import { formatMoneyShort, humanize } from '../core/lib/format';
 import {
   useRespondCase,
   useRespondClaim,

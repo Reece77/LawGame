@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import pytest
 from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
+from simcore.people.formulas import current_ability
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidPersonError
-from ptk.sim.people.formulas import current_ability
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import Person
+from ptk.sim.staff import new_person
 from ptk.sim.streams import RngFactory
 
 
@@ -24,7 +25,7 @@ def make(
     practice: str | None = None,
 ) -> Person:
     gen = people_gen_stream(RngFactory(seed), 0, 0, n)
-    return generate_person(
+    return new_person(
         gen,
         data,
         balance,
@@ -66,8 +67,8 @@ def test_same_seed_same_person(data: GameData, balance: Balance) -> None:
 def test_lawyer_has_tier_familiarity_and_bar(data: GameData, balance: Balance) -> None:
     for n in range(50):
         p = make(data, balance, "ip", "associate_5", n=n)
-        assert p.school_tier in {"t14", "national", "regional"}
-        assert p.bar_admissions == ("us_ny",)
+        assert p.tier in {"t14", "national", "regional"}
+        assert p.admissions == ("us_ny",)
         assert 12 <= p.familiarity["ip"] <= 13
         assert all(1 <= p.familiarity[k] <= 6 for k in data.practice_keys if k != "ip")
         assert p.familiarity_peak == p.familiarity
@@ -87,12 +88,12 @@ def _role(data: GameData, key: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
 def test_partners_draw_portability_trainees_unadmitted(data: GameData, balance: Balance) -> None:
     partner = make(data, balance, "corporate_ma", "equity_partner")
     assert partner.portability_bp is not None and 2000 <= partner.portability_bp <= 8000
-    assert make(data, balance, "corporate_ma", "trainee").bar_admissions == ()
+    assert make(data, balance, "corporate_ma", "trainee").admissions == ()
 
 
 def test_paralegal_and_business_services(data: GameData, balance: Balance) -> None:
     para = make(data, balance, "paralegal", "paralegal", practice="real_estate")
-    assert para.school_tier is None and para.bar_admissions == ()
+    assert para.tier is None and para.admissions == ()
     assert 10 <= para.familiarity["real_estate"] <= 12
     staff = make(data, balance, "it", "manager")
     assert all(v == 1.0 for v in staff.familiarity.as_dict().values())
@@ -111,7 +112,7 @@ def test_ca_tracks_level_and_school_tier(data: GameData, balance: Balance) -> No
         tier: [
             current_ability(p.skills.as_dict(), *_role(data, "corporate_ma"))
             for p in people
-            if p.school_tier == tier
+            if p.tier == tier
         ]
         for tier in ("t14", "national", "regional")
     }

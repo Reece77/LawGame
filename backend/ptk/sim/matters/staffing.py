@@ -46,10 +46,12 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.fastcopy import replace
 from simcore.kernel.money import round_half_even
+from simcore.people.models import Person, WorkMonth
+from simcore.people.strain import monthly_capacity_tenths
 
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData, KindDef
-from ptk.sim.fastcopy import replace
 from ptk.sim.interfaces import (
     NO_TECH_HOURS,
     TechHoursView,
@@ -68,8 +70,6 @@ from ptk.sim.matters.models import (
     TeamRole,
 )
 from ptk.sim.matters.rates import client_indexes, indexed_rate
-from ptk.sim.people.models import Person, WorkMonth
-from ptk.sim.people.strain import monthly_capacity_tenths
 from ptk.sim.state import GameState
 
 ROLE_BY_LEVEL: Final[tuple[TeamRole, ...]] = ("paralegal", "junior", "junior", "senior", "lead")
@@ -802,7 +802,7 @@ def month_hours(
             pro_bono[e.id] = pb
         work[e.id] = WorkMonth(
             person_id=e.id,
-            practice_tenths=tuple((p, t) for p, t in by_practice.items() if t > 0),
+            area_tenths=tuple((p, t) for p, t in by_practice.items() if t > 0),
             substantive_tenths=sum(r.substantive_tenths for r in mine)
             + tech.training_tenths.get(e.id, 0),  # PT-M14: training is learning
             other_tenths=e.other,

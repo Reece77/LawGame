@@ -53,7 +53,7 @@ def _play(game: Game, script: Script, until: tuple[int, int]) -> None:
 
 
 def _juniors(game: Game) -> dict[int, float]:
-    from ptk.sim.people.models import current_ability
+    from simcore.people.models import current_ability
 
     return {p.id: current_ability(p, game.data) for p in game.lawyers() if p.level in JUNIORS}
 

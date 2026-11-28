@@ -5,16 +5,17 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.models import PersonState
-from ptk.sim.hiring.pay import firm_pay_cents
-from ptk.sim.org.actions import CreateUnit, MovePerson, apply_org_action
-from ptk.sim.org.seats import AppointSeat, SetAuthority, apply_seat_action
+from ptk.sim.firmorg.actions import CreateUnit, MovePerson, apply_org_action
+from ptk.sim.firmorg.seats import AppointSeat, SetAuthority, apply_seat_action
 from ptk.sim.partnership.effects import admit
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import Employment
+from ptk.sim.recruitment.pay import firm_pay_cents
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_firm, with_people, with_person_states
 from ptk.sim.streams import RngFactory
 from tests.matters_support import grown_firm
@@ -49,8 +50,8 @@ def staged(
 
 def appointed_committee(state: GameState) -> GameState:
     """The agreement's exco_elected term voted false: the MP appoints the committee."""
-    from ptk.sim.org.seat_models import FirmLeadership
-    from ptk.sim.org.seats import with_firm_leadership
+    from ptk.sim.firmorg.seat_models import FirmLeadership
+    from ptk.sim.firmorg.seats import with_firm_leadership
 
     return with_firm_leadership(state, FirmLeadership(state.player.id, exco_elected=False))
 
@@ -61,7 +62,7 @@ def add_bs(
     """A business-services person joins the books (a test shortcut for hiring)."""
     pid = max(p.id for p in state.people) + 1
     rng = RngFactory(state.save_meta.master_seed)
-    person = generate_person(
+    person = new_person(
         people_gen_stream(rng, state.turn, BS_SEARCH, pid + n),
         data,
         balance,
@@ -77,7 +78,7 @@ def add_bs(
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
     salary = firm_pay_cents(data, balance, level, ym, firm.home_city, firm.pay_policy)
     emp = Employment(
-        id=pid, person_id=pid, firm_id=firm.id, start_turn=state.turn, salary_cents=salary
+        id=pid, person_id=pid, entity_id=firm.id, start_turn=state.turn, salary_cents=salary
     )
     state = with_person_states(state, [PersonState(pid, morale=balance.morale.start)])
     return replace(state, employments=(*state.employments, emp)), pid
@@ -163,7 +164,7 @@ CHIEFS = (
 def led_firm(data: GameData, balance: Balance, seed: int = 1, lawyers: int = 110) -> GameState:
     """A stage-3 firm with a practice group per practice and every seat filled by the best
     displayed fit (chiefs hired at chief level), each given authority with default rails."""
-    from ptk.sim.org.seats import candidates
+    from ptk.sim.firmorg.seats import candidates
 
     state = appointed_committee(staged(data, balance, lawyers=lawyers, seed=seed))
     for practice in data.practice_keys:
@@ -177,7 +178,7 @@ def led_firm(data: GameData, balance: Balance, seed: int = 1, lawyers: int = 110
         state = appoint(state, data, balance, seat, pid)
     firm = state.player.id
     used: set[int] = set()
-    for u in state.org.firm_units(firm):
+    for u in state.org.entity_units(firm):
         if u.kind != "practice_group":
             continue
         pick = next(
@@ -203,7 +204,7 @@ def led_firm(data: GameData, balance: Balance, seed: int = 1, lawyers: int = 110
         state = appoint(state, data, balance, "executive_committee", pid, slot=slot)
     for seat in ("cfo", "coo", "cmo", "chro", "pricing_director", "general_counsel"):
         state = authorise(state, data, balance, seat)
-    for u in state.org.firm_units(firm):
+    for u in state.org.entity_units(firm):
         if u.kind == "practice_group" and u.leader_id is not None:
             state = authorise(state, data, balance, "practice_group_leader", slot=u.id)
     return state

@@ -81,7 +81,7 @@ class AutoProposal:
     person_id: int
     made_turn: int
     expires_turn: int
-    action_json: str  # the action's payload (ptk.sim.actions.action_payload), sorted keys
+    action_json: str  # the action's payload (ptk.sim.player_actions.action_payload), sorted keys
     title: str
     why: str  # "it is a one-off", "it is at or above the limit"
     recommendation: str  # the owner's own words (from displayed facts only)

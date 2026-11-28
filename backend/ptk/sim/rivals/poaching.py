@@ -26,15 +26,15 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import numpy as np
+from simcore.hiring.models import Candidate, Search
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.models import Person
+from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.models import Candidate, Search
-from ptk.sim.hiring.pay import band_cents
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.people.models import Person
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.recruitment.pay import band_cents
 from ptk.sim.rivals import formulas as f
 from ptk.sim.rivals.decisions import add_partner, remove_lawyer
 from ptk.sim.rivals.models import Approach, Member, RivalFirm, RivalsState
@@ -71,7 +71,7 @@ def player_targets(state: GameState, data: GameData) -> list[tuple[int, str]]:
         if e.status != "active":
             continue
         p = state.person(e.person_id)
-        if p.founding_partner or p.level not in TARGET_LEVELS:  # founders: PT-M4's flight
+        if p.founding_member or p.level not in TARGET_LEVELS:  # founders: PT-M4's flight
             continue
         practice = data.role(p.role).practice
         if practice is None:
@@ -199,7 +199,7 @@ def resolve_approaches(
             or not firm.active
             or e is None
             or e.status != "active"
-            or e.firm_id != state.player.id
+            or e.entity_id != state.player.id
         ):
             out.append(replace(a, status="lapsed", resolved_turn=turn))
             continue
@@ -278,7 +278,7 @@ def join_from_player(
             (
                 x
                 for x in state.employments
-                if x.person_id == person_id and x.firm_id == player and x.status == "ended"
+                if x.person_id == person_id and x.entity_id == player and x.status == "ended"
             ),
             None,
         )
@@ -375,7 +375,7 @@ def as_candidates(
     role = data.practice_role(chosen[0].practice).key
     search = Search(
         id=search_id,
-        firm_id=state.player.id,
+        entity_id=state.player.id,
         role=role,
         channel="referral",
         actor_id=actor_id,
@@ -385,7 +385,7 @@ def as_candidates(
     )
     state = with_search(state, search)
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
-    from ptk.sim.hiring.pay import market_pay_cents
+    from ptk.sim.recruitment.pay import market_pay_cents
 
     shelf = balance.hiring.candidate_shelf_turns
     cands, reveals, moved = [], [], []
@@ -399,7 +399,7 @@ def as_candidates(
         if state.reveal(state.player.id, person.id) is None:
             reveals.append(
                 new_reveal_state(
-                    observer_firm_id=state.player.id,
+                    observer_id=state.player.id,
                     person=person,
                     turn=state.turn,
                     rng=RngFactory(state.save_meta.master_seed),
@@ -416,7 +416,7 @@ def as_candidates(
         cands.append(
             Candidate(
                 person_id=person.id,
-                firm_id=state.player.id,
+                entity_id=state.player.id,
                 search_id=search_id,
                 channel="referral",
                 ask_cents=ask,
@@ -518,7 +518,7 @@ def hired_by_player(
     firms = {f.id: f for f in rivals.firms}
     for m in rivals.members:
         e = state.employment_of(m.person_id)
-        if e is None or e.firm_id != player:
+        if e is None or e.entity_id != player:
             continue
         firm = firms[m.firm_id]
         firm = remove_lawyer(firm, m.practice, m.kind == "partner")

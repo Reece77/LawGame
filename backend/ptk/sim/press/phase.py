@@ -17,10 +17,10 @@ from dataclasses import replace
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.hiring.pay import market_scale_cents
 from ptk.sim.interfaces import rival_moves_in, rival_name
 from ptk.sim.log import LogItem
 from ptk.sim.press import characters, claims, moments
+from ptk.sim.recruitment.pay import market_scale_cents
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -30,11 +30,11 @@ FIRST_YEAR = "associate_1"  # tunable-exempt: the scale's first-year step names 
 def fired_this_month(state: GameState, start: GameState) -> tuple[int, int]:
     """(people fired this month, the firm's staff at the month's start)."""
     pid = state.player.id
-    before = {e.person_id for e in start.employments if e.firm_id == pid and e.status == "active"}
+    before = {e.person_id for e in start.employments if e.entity_id == pid and e.status == "active"}
     fired = sum(
         1
         for e in state.employments
-        if e.firm_id == pid
+        if e.entity_id == pid
         and e.person_id in before
         and e.end_reason == "fired"
         and e.status != "active"

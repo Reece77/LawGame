@@ -64,8 +64,8 @@ from ptk.sim.errors import (
     UnknownScenarioError,
 )
 from ptk.sim.family.setup import FamilySpec
+from ptk.sim.founding import FounderSpec
 from ptk.sim.ledger import CASH
-from ptk.sim.people.founder import FounderSpec
 
 _STATUS: dict[type[SimError], int] = {
     HolidayError: 400,  # PT-M7a

@@ -57,8 +57,8 @@ from ptk.sim import interfaces
 from ptk.sim.automation import owners
 from ptk.sim.automation.run import AutoRun
 from ptk.sim.data_models import PARTNER_LEVELS
+from ptk.sim.firmorg.seats import managing_partner
 from ptk.sim.ledger import CASH, REVOLVER
-from ptk.sim.org.seats import managing_partner
 from ptk.sim.partnership.models import FirmPartnership
 from ptk.sim.state import GameState
 
@@ -113,7 +113,7 @@ def _held(run: AutoRun) -> list[str]:
 
 
 def firm_utilisation_bp(run: AutoRun) -> int:
-    from ptk.sim.org.authority import utilisation_bp
+    from ptk.sim.firmorg.authority import utilisation_bp
 
     people = tuple(e.person_id for e in run.state.staff(run.firm_id))
     return utilisation_bp(run.state, people, run.data, run.balance) or 0
@@ -127,17 +127,17 @@ def _month_value(run: AutoRun) -> int:
 def _groups(run: AutoRun) -> list[tuple[int, str, int]]:
     """(unit id, practice, leader id) of the practice groups with an eligible leader."""
     out = []
-    for unit in run.state.org.firm_units(run.firm_id):
-        if unit.kind != "practice_group" or unit.practice is None or unit.leader_id is None:
+    for unit in run.state.org.entity_units(run.firm_id):
+        if unit.kind != "practice_group" or unit.area is None or unit.leader_id is None:
             continue
         if run.state.employer_of(unit.leader_id) != run.firm_id:
             continue
-        out.append((unit.id, unit.practice, unit.leader_id))
+        out.append((unit.id, unit.area, unit.leader_id))
     return out
 
 
 def _shown(run: AutoRun, person_id: int) -> float:
-    from ptk.sim.people.reveal import shown_rating
+    from simcore.people.reveal import shown_rating
 
     rec = run.state.reveal(run.firm_id, person_id)
     if rec is None:
@@ -228,8 +228,8 @@ def bd(run: AutoRun) -> None:
 
 
 def hiring(run: AutoRun) -> None:
-    from ptk.sim.hiring.actions import SetPayPolicy
-    from ptk.sim.org.actions import CreatePlan
+    from ptk.sim.firmorg.actions import CreatePlan
+    from ptk.sim.recruitment.actions import SetPayPolicy
 
     _seat_rule(run)  # the CHRO's campus targets (PT-M8)
     b, state = run.balance, run.state
@@ -244,10 +244,10 @@ def hiring(run: AutoRun) -> None:
         else:  # before practice groups: the CHRO's own plans, one per practice held
             targets = [(None, p, run.owner.person_id) for p in _held(run)]
         for unit, practice, leader in targets:
-            plans = run.state.org.firm_plans(run.firm_id)
+            plans = run.state.org.entity_plans(run.firm_id)
             if any(
                 p.status == "active"
-                and not p.campus
+                and p.channel != "campus"
                 and p.unit_id == unit
                 and (unit is not None or p.role == run.data.practice_role(practice).key)
                 for p in plans
@@ -445,7 +445,7 @@ def laterals(run: AutoRun) -> None:
 
 
 def offices(run: AutoRun) -> None:
-    from ptk.sim.org.actions import CreatePlan
+    from ptk.sim.firmorg.actions import CreatePlan
 
     per_100 = run.rail("support_per_100")
     if per_100 <= 0:
@@ -459,11 +459,11 @@ def offices(run: AutoRun) -> None:
     )
     want = run.noisy(lawyers * per_100 // 100)
     if support >= want or any(
-        p.status == "active" and p.role == "operations" for p in state.org.firm_plans(run.firm_id)
+        p.status == "active" and p.role == "operations" for p in state.org.entity_plans(run.firm_id)
     ):
         return
     owner = run.owner.person_id
-    from ptk.sim.org.actions import may_own_plan
+    from ptk.sim.firmorg.actions import may_own_plan
 
     if not may_own_plan(state, owner, run.balance):
         return

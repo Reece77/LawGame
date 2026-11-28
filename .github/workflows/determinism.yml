@@ -1,4 +1,6 @@
 # The golden seeds on two Python processes must agree (ADR-0002): run them twice on main.
+# PT-M19b: each pass runs the seeds in parallel workers (`-n auto`); run one after the other
+# they took longer than the job's limit, and every run on main was cancelled.
 name: determinism
 
 on:
@@ -20,4 +22,4 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --project backend --locked
-      - run: cd backend && uv run pytest tests/golden -q && uv run pytest tests/golden -q 
+      - run: cd backend && uv run pytest tests/golden -q -n auto && uv run pytest tests/golden -q -n auto 

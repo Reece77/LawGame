@@ -10,7 +10,7 @@ from typing import Literal
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.effects import choose
-from ptk.sim.hiring.actions import Outcome
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState
 
 

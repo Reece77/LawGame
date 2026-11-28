@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from simcore.people.formulas import current_ability
+
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.people.formulas import current_ability
 from ptk.sim.rivals.people import person_of
 from tests.rivals_support import start
 

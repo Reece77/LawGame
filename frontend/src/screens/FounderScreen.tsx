@@ -19,7 +19,7 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useFounder, useFounderAction, type Founder, type SuccessorCandidate } from '../lib/api';
-import { formatBpPercent, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
 
 // The Founder screen (spec 2.3-2.5, 16; PT-M17): the persona and its causes, the personal
 // account, the foundation, bar politics, the legacy score, retirement and annuities, and the

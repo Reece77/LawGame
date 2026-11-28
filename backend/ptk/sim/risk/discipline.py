@@ -28,10 +28,10 @@ from dataclasses import replace
 
 import numpy as np
 from simcore.kernel.money import Cents
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import AccountCode
-from ptk.sim.people.models import Person
 from ptk.sim.risk import draws as dr
 from ptk.sim.risk import formulas as fx
 from ptk.sim.risk.common import (
@@ -234,7 +234,7 @@ def _leave(
     e = state.employment_of(person.id)
     if e is None or e.status == "ended":
         return state
-    fp = state.partnership.of(e.firm_id)
+    fp = state.partnership.of(e.entity_id)
     # PT-M18: a partner by level who is not on the partnership's record (a lateral or an
     # admission still in hand) leaves as an employee does; departure is for the record's
     # partners only (it raised "not a partner" and stopped the turn)

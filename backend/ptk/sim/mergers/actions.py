@@ -20,11 +20,11 @@ from typing import Literal
 
 from ptk.sim.data_models import COMP_SYSTEMS, Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.hiring.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.log import inbox_item
 from ptk.sim.mergers.models import Deal, Terms, with_cooldown, with_deal
 from ptk.sim.mergers.talks import approach, book_for, eligible, put_mergers
 from ptk.sim.partnership.common import require_mp
+from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

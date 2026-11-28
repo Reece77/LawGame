@@ -9,12 +9,12 @@ from dataclasses import dataclass
 from typing import Final
 
 from simcore.kernel.money import BP_DENOMINATOR
+from simcore.people.reveal import shown_rating
 
 from ptk.balance.game import PLAYER, Game, is_associate
-from ptk.sim.hiring.actions import Interview, LayOff, MakeOffer, OpenSearch, SetPayPolicy
+from ptk.sim.firmorg.actions import CreatePlan, CreateUnit, MovePerson, SetLeader
 from ptk.sim.ledger import REVOLVER
 from ptk.sim.matters.actions import Introduce, SetHoursPolicy, SetMatterHours, SetRatePolicy
-from ptk.sim.org.actions import CreatePlan, CreateUnit, MovePerson, SetLeader
 from ptk.sim.partnership.actions import (
     CapitalCall,
     CompRound,
@@ -29,7 +29,7 @@ from ptk.sim.partnership.actions import (
 )
 from ptk.sim.partnership.careers import eligible, tracks_for
 from ptk.sim.partnership.models import FirmPartnership
-from ptk.sim.people.reveal import shown_rating
+from ptk.sim.recruitment.actions import Interview, LayOff, MakeOffer, OpenSearch, SetPayPolicy
 from ptk.sim.rivals.actions import PitchRfp
 
 CAMPUS_OPEN = 1  # January: register for the campus season
@@ -76,7 +76,7 @@ def unit_of(g: Game, practice: str) -> int | None:
         (
             u.id
             for u in g.state.org.units
-            if u.firm_id == PLAYER and u.status == "active" and u.practice == practice
+            if u.entity_id == PLAYER and u.status == "active" and u.area == practice
         ),
         None,
     )
@@ -84,7 +84,7 @@ def unit_of(g: Game, practice: str) -> int | None:
 
 def _open_search(g: Game, role: str, channel: str) -> bool:
     return any(
-        s.firm_id == PLAYER and s.status == "open" and s.role == role and s.channel == channel
+        s.entity_id == PLAYER and s.status == "open" and s.role == role and s.channel == channel
         for s in g.state.searches
     )
 
@@ -101,7 +101,7 @@ def campus(g: Game, practice: str, n: int, premium_bp: int = 10_000) -> None:
     summers = [
         c
         for c in g.state.candidates
-        if c.firm_id == PLAYER
+        if c.entity_id == PLAYER
         and c.channel == "campus"
         and c.status == "open"
         and g.state.person(c.person_id).role == role
@@ -125,7 +125,7 @@ def lateral_associates(g: Game, practice: str, n: int, channel: str = "job_post"
     cands = [
         c
         for c in g.state.candidates
-        if c.firm_id == PLAYER
+        if c.entity_id == PLAYER
         and c.channel == channel
         and c.status == "open"
         and c.person_id not in pending

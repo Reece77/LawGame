@@ -16,8 +16,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from simcore.kernel.hidden import HIDDEN_KEY, hidden_field
-
-from ptk.sim.people.models import AttrSet, Personality
+from simcore.people.models import AttrSet, Personality
 
 type SizeClass = Literal["large", "mid"]
 type MatterStatus = Literal["open", "conflicted", "closed", "declined"]

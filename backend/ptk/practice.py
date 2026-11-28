@@ -22,7 +22,11 @@ from pathlib import Path
 from typing import Final
 
 import numpy as np
+from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import ym_to_turn
+from simcore.people.generator import people_gen_stream
+from simcore.people.models import AttrSet, Employment
+from simcore.people.reveal import new_reveal_state
 from simcore_llm.offline import MockLLMAdapter
 from simcore_llm.settings import LLMSettings
 
@@ -36,16 +40,13 @@ from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SaveExistsError
-from ptk.sim.hiring.models import PersonState
-from ptk.sim.hiring.pay import firm_pay_cents
 from ptk.sim.interfaces import LateralArrival, partner_flight
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, LedgerEntry, apply_entries
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.models import Relationship
-from ptk.sim.people.generator import generate_person, people_gen_stream
-from ptk.sim.people.models import AttrSet, Employment
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.setup import new_game
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_people, with_person_states, with_reveals
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
@@ -195,7 +196,7 @@ def build(
 def _at_stage(state: GameState, data: GameData, balance: Balance) -> GameState:
     """PT-M8: the grown firm opens at the stage its lawyers give (spec 3), as phase 10 would
     set it at the month's end, so the seats of its stage can be filled at once."""
-    from ptk.sim.org.rules import lawyer_count
+    from ptk.sim.firmorg.rules import lawyer_count
     from ptk.sim.partnership.formulas import stage_for
     from ptk.sim.state import with_firm
 
@@ -232,7 +233,7 @@ def _grow(
         nonlocal n
         n += 1
         pid = max(p.id for p in state.people) + 1
-        return generate_person(
+        return new_person(
             people_gen_stream(rng, state.turn, PRACTICE_SEARCH, n),
             data,
             balance,
@@ -246,7 +247,7 @@ def _grow(
 
     def observe(st: GameState, p) -> GameState:
         reveal = new_reveal_state(
-            observer_firm_id=firm.id, person=p, turn=st.turn, rng=rng, data=data, balance=balance
+            observer_id=firm.id, person=p, turn=st.turn, rng=rng, data=data, balance=balance
         )
         return with_reveals(st, [reveal])
 
@@ -279,7 +280,7 @@ def _grow(
             employment = Employment(
                 id=state.next_id("employment"),
                 person_id=p.id,
-                firm_id=firm.id,
+                entity_id=firm.id,
                 start_turn=state.turn,
                 salary_cents=salary,
             )

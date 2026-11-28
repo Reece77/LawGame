@@ -15,7 +15,7 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useFamily, useFamilyAction, type Family, type FamilyMember } from '../lib/api';
-import { formatBpPercent, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
 
 // The Family screen (spec 2.4, 16; PT-M17; TST 45.1-45.3, 45.6): family time and the
 // relationship, each member's public facts and the player's view of them (ranges and a

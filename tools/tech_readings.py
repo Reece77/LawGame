@@ -95,7 +95,7 @@ def _branch(name: str, game) -> Branch:  # type: ignore[no-untyped-def]
 
 
 def _juniors(game) -> dict[int, float]:  # type: ignore[no-untyped-def]
-    from ptk.sim.people.models import current_ability
+    from simcore.people.models import current_ability
 
     return {
         p.id: current_ability(p, game.data) for p in game.lawyers() if p.level in JUNIORS

@@ -96,7 +96,7 @@ class Writer:
 
 def kpis_of(state: GameState, cash_cents: int, data: GameData) -> Kpis:
     from ptk.sim.events.director import monthly_fees_cents
-    from ptk.sim.org.rules import lawyer_count
+    from ptk.sim.firmorg.rules import lawyer_count
 
     fid = state.player.id
     return Kpis(
@@ -194,7 +194,7 @@ def fallback_text(
     """(template text, facts) for a read-only text (16.8)."""
     if kind == "seat_report" and ref_id is not None:  # PT-M8 (TST 27.2)
         from ptk.loader import balance as load_balance
-        from ptk.sim.org.reports import report_text
+        from ptk.sim.firmorg.reports import report_text
 
         if state.employer_of(ref_id) is None:
             return "", []

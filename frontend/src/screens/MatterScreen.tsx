@@ -13,7 +13,7 @@ import {
 } from '@mantine/core';
 import { useState, type DragEvent } from 'react';
 import { Link, useParams } from 'react-router';
-import { AttributeRange } from '../components/AttributeRange';
+import { AttributeRange } from '../core/components/AttributeRange';
 import { Explain } from '../components/Explain';
 import { StrainBar } from '../components/StrainBar';
 import {
@@ -29,7 +29,7 @@ import {
   type MatterDetail,
   type StaffingBoard,
 } from '../lib/api';
-import { formatBpShort, formatHours, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpShort, formatHours, formatMoneyWhole, humanize } from '../core/lib/format';
 
 // A matter (spec 16): the staffing board (drag people onto the matter, hours a month, strain
 // warnings), phase timeline, bills, events and settlement offers. The engine decides every

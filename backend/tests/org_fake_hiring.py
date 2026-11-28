@@ -16,6 +16,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import Cents
+from simcore.people.reveal import apply_knowledge_action, new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
@@ -33,8 +34,7 @@ from ptk.sim.interfaces import (
     SearchView,
 )
 from ptk.sim.ledger import AccountCode
-from ptk.sim.people.generator import generate_person
-from ptk.sim.people.reveal import apply_knowledge_action, new_reveal_state
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -246,7 +246,7 @@ class FakeHiring:
         people, reveals = list(state.people), list(state.reveals)
         for _ in range(PER_SEARCH):
             pid = max(p.id for p in people) + 1
-            person = generate_person(
+            person = new_person(
                 gen,
                 data,
                 balance,
@@ -260,7 +260,7 @@ class FakeHiring:
             people.append(person)
             reveals.append(
                 new_reveal_state(
-                    observer_firm_id=firm,
+                    observer_id=firm,
                     person=person,
                     turn=state.turn,
                     rng=rng,
@@ -269,7 +269,7 @@ class FakeHiring:
                 )
             )
             self.pool[pid] = (sid, level, request.channel)
-        reveals.sort(key=lambda r: (r.observer_firm_id, r.person_id))
+        reveals.sort(key=lambda r: (r.observer_id, r.person_id))
         return replace(state, people=tuple(people), reveals=tuple(reveals))
 
     def _narrow(
@@ -286,7 +286,7 @@ class FakeHiring:
         keys = frozenset(data.skill_keys)
         reveals = tuple(
             apply_knowledge_action(rv, action, scout, balance, turn=state.turn, skill_keys=keys)
-            if rv.observer_firm_id == firm and rv.person_id == person_id
+            if rv.observer_id == firm and rv.person_id == person_id
             else rv
             for rv in state.reveals
         )

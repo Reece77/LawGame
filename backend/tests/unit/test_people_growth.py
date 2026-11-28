@@ -5,12 +5,12 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.people.formulas import fam_factor, familiarity_after, growth_delta, learn_factor
+from simcore.people.growth import grow_person
+from simcore.people.models import WorkMonth, current_ability
+from simcore.people.phase import advance_class_year
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.people.formulas import fam_factor, familiarity_after, growth_delta, learn_factor
-from ptk.sim.people.growth import grow_person
-from ptk.sim.people.models import WorkMonth, current_ability
-from ptk.sim.people.phase import advance_class_year
 from ptk.sim.streams import RngFactory
 from tests.unit.test_people_generation import make
 

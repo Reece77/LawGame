@@ -27,7 +27,7 @@ import {
   type Rfp,
   type RivalRow,
 } from '../lib/api';
-import { formatMoneyShort, formatMoneyWhole, formatWhole, humanize } from '../lib/format';
+import { formatMoneyShort, formatMoneyWhole, formatWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // Market (spec 10, 16): rival firms with their personality, money and stance labels and the

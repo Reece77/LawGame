@@ -9,7 +9,7 @@ import pytest
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OrgActionError, OrgRuleError
-from ptk.sim.org.actions import GiveRaise, Promote, raise_morale_change
+from ptk.sim.firmorg.actions import GiveRaise, Promote, raise_morale_change
 from ptk.sim.state import GameState
 from tests.org_support import act, founder, game, staff
 
@@ -97,7 +97,7 @@ def test_promotion_ladder(data: GameData, balance: Balance) -> None:
 def test_who_cannot_be_promoted(data: GameData, balance: Balance) -> None:
     state = game(data, balance)
     fid = founder(state)
-    partner = next(p.id for p in staff(state) if p.founding_partner)
+    partner = next(p.id for p in staff(state) if p.founding_member)
     paralegal = _person(state, "paralegal")
     with pytest.raises(OrgRuleError, match="as far as a promotion goes"):
         act(state, Promote(fid, partner), data, balance)
@@ -115,8 +115,9 @@ def test_promote_to_never_reaches_partnership(balance: Balance) -> None:
 
 def test_one_off_morale_reaches_current_morale(data: GameData, balance: Balance) -> None:
     """Phase 8: the org adds this turn's one-off changes to PT-M1b's current morale, once."""
-    from ptk.sim.hiring.models import PersonState
-    from ptk.sim.org.phase import clear_nudges
+    from simcore.hiring.models import PersonState
+
+    from ptk.sim.firmorg.phase import clear_nudges
     from ptk.sim.state import with_person_states
 
     state = game(data, balance)

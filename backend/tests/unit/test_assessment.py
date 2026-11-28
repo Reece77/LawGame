@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import MatterActionError
@@ -15,7 +16,6 @@ from ptk.sim.matters.assessment import half_width, merits_range, merits_words
 from ptk.sim.matters.intake import with_matter
 from ptk.sim.matters.models import Matter
 from ptk.sim.matters.staffing import fee_earners
-from ptk.sim.people.models import Person
 from ptk.sim.streams import RngFactory
 from tests.hiring_helpers import Game, start
 

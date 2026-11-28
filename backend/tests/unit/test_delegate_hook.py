@@ -24,7 +24,7 @@ def test_a_delegate_hires_through_the_hook(data: GameData, balance: Balance) -> 
     delegate = next(
         e.person_id
         for e in game.state.staff(1)
-        if not game.state.person(e.person_id).founding_partner
+        if not game.state.person(e.person_id).founding_member
     )
     rng = game.rng
     n = 0
@@ -108,7 +108,7 @@ def test_a_delegate_hires_through_the_hook(data: GameData, balance: Balance) -> 
 
 def test_manager_term_comes_from_the_supervising_partner(data: GameData, balance: Balance) -> None:
     """PT-M2 filled the body: W_mgr from the supervisor (TST 13.4); 0 for the founder."""
-    from ptk.sim.org.rules import supervisor_morale
+    from ptk.sim.firmorg.rules import supervisor_morale
 
     game = start(data, balance)
     founder = game.state.founder_of(1)

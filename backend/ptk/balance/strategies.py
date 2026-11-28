@@ -111,7 +111,8 @@ def _campus_split(g: Game, practices: list[str], total: int, delegated: bool) ->
 def _has_campus_plan(g: Game, practice: str) -> bool:
     unit = mv.unit_of(g, practice)
     return any(
-        pl.status == "active" and pl.unit_id == unit and pl.campus for pl in g.state.org.plans
+        pl.status == "active" and pl.unit_id == unit and (pl.channel == "campus")
+        for pl in g.state.org.plans
     )
 
 

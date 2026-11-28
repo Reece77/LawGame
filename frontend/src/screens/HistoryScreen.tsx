@@ -5,7 +5,7 @@ import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { useTableViews } from '../hooks/useTableViews';
 import { useHistory, type HistoryData } from '../lib/api';
-import { formatBpPercent, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // History (spec 16, PT-M7): the firm's years (revenue, PEP, revenue per lawyer, margin,

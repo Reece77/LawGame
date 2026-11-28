@@ -1,6 +1,6 @@
 """Rival key people (ADR PT-0008 3; ADR PT-0013): generation, real notables, lookups, moves.
 
-A key person is generated like any lawyer (`generate_person`, stream `rival_people`, key
+A key person is generated like any lawyer (`new_person`, stream `rival_people`, key
 `(*rival_key, n)` where n counts the rival's key people ever made), so they are scoutable and
 poachable with the engine's own rules. They are generated **on demand** from their `Member`
 record (`person_of`), which is a pure function of the seed and those keys, so the state holds
@@ -22,14 +22,15 @@ from collections.abc import Iterable
 
 import numpy as np
 from simcore.kernel.calendar import MONTHS_PER_YEAR, YearMonth, ym_to_turn
+from simcore.kernel.fastcopy import replace
+from simcore.people.formulas import current_ability
+from simcore.people.generator import _rescale_primaries
+from simcore.people.models import Person, Skills
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.fastcopy import replace
-from ptk.sim.people.formulas import current_ability
-from ptk.sim.people.generator import _rescale_primaries, generate_person
-from ptk.sim.people.models import Person, Skills
 from ptk.sim.rivals.data import NotableDef
 from ptk.sim.rivals.models import Member, MemberKind, RivalFirm, RivalsState
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -61,7 +62,7 @@ def make_person(
     start: YearMonth = (2005, 1),
 ) -> Person:
     gen = rival_people_stream(rng, turn, gen_key, n)
-    person = generate_person(
+    person = new_person(
         gen,
         data,
         balance,

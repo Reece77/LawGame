@@ -161,7 +161,7 @@ def test_the_card_reaches_the_top_only_near_the_top_of_the_market(
 
 
 def test_prestige_feeds_offer_scores(start: GameState, balance: Balance) -> None:
-    from ptk.sim.hiring.rules import prestige
+    from ptk.sim.recruitment.rules import prestige
 
     pid = start.player.id
     value = start.standing.reputation.prestige_of(pid)

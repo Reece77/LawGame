@@ -81,7 +81,7 @@ def _group(client: TestClient) -> None:
     """A practice group led by an equity partner, as the player would make one."""
     from ptk.config import get_settings
     from ptk.db.org_io import run_org_action
-    from ptk.sim.org.actions import CreateUnit, MovePerson, SetLeader
+    from ptk.sim.firmorg.actions import CreateUnit, MovePerson, SetLeader
 
     data, balance = load_game_data(DATA_DIR), load_balance(DATA_DIR)
     path = saves.open_save(get_settings().resolved_save_dir(), "pt-2008")

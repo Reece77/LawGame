@@ -558,7 +558,7 @@ class PartnershipRow(Base):
 
 
 # --- PT-M8: seats, authority, pitches (schema v13) ------------------------------------------
-# One JSON document (ptk.sim.org.seat_models.LeadershipState). A practice group leader's seat
+# One JSON document (ptk.sim.firmorg.seat_models.LeadershipState). A practice group leader's seat
 # is the unit's leader (org_unit.leader_id), so PT-M2's leaders are the holders already.
 
 

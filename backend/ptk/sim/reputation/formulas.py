@@ -73,7 +73,7 @@ def index(entries: tuple[Rep, ...]) -> dict[tuple[int, str, int], Rep]:
 def founders_practices(state: GameState, firm_id: int) -> frozenset[str]:
     """The practices of the firm's founding partners (their home practice, `role`)."""
     staff = set(state.staff_ids(firm_id))
-    return frozenset(p.role for p in state.people if p.founding_partner and p.id in staff)
+    return frozenset(p.role for p in state.people if p.founding_member and p.id in staff)
 
 
 def start_value(state: GameState, firm_id: int, practice: str, balance: Balance) -> float:

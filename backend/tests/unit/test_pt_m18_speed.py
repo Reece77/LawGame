@@ -17,12 +17,12 @@ import numpy as np
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from simcore.kernel.fastcopy import replace
+from simcore.people.models import Employment
 
 import ptk.sim
 from ptk.sim import state as state_mod
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.fastcopy import replace
-from ptk.sim.people.models import Employment
 from ptk.sim.state import GameState
 from ptk.sim.streams import STREAM_IDS, RngFactory
 from tests.matters_support import grown_firm
@@ -104,7 +104,7 @@ def test_memoised_lookups_match_the_scans(firm: GameState) -> None:
             assert state.employer_of(pid) == (
                 None
                 if _scan_employment(state, pid) is None
-                else _scan_employment(state, pid).firm_id  # type: ignore[union-attr]
+                else _scan_employment(state, pid).entity_id  # type: ignore[union-attr]
             )
             assert state.person_state(pid) == next(
                 (ps for ps in state.person_states if ps.person_id == pid),
@@ -116,7 +116,7 @@ def test_memoised_lookups_match_the_scans(firm: GameState) -> None:
                 with pytest.raises(KeyError):
                     state.person(pid)
             assert state.reveal(1, pid) == next(
-                (r for r in state.reveals if r.observer_firm_id == 1 and r.person_id == pid), None
+                (r for r in state.reveals if r.observer_id == 1 and r.person_id == pid), None
             )
 
 

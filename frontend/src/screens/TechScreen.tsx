@@ -15,7 +15,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RunBy } from '../components/RunBy';
-import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../lib/format';
+import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import {
   useInvestInEra,

@@ -9,7 +9,7 @@ from hypothesis import strategies as st
 
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.errors import SimError
-from ptk.sim.org.actions import (
+from ptk.sim.firmorg.actions import (
     CreateUnit,
     DissolveUnit,
     MovePerson,
@@ -18,7 +18,7 @@ from ptk.sim.org.actions import (
     SetLeader,
     apply_org_action,
 )
-from ptk.sim.org.rules import org_view
+from ptk.sim.firmorg.rules import org_view
 from tests.conftest import DATA_DIR
 from tests.org_support import FIRM, founder, game
 
@@ -65,16 +65,16 @@ def test_org_invariants(actions: list[OrgAction]) -> None:
         except SimError:
             continue  # a refused action changes nothing
     org = state.org
-    active = {u.id: u for u in org.firm_units(FIRM)}
+    active = {u.id: u for u in org.entity_units(FIRM)}
     for unit in active.values():
         if unit.leader_id is not None:
             assert org.unit_of(unit.leader_id) == unit.id
             assert sum(1 for u in active.values() if u.leader_id == unit.leader_id) == 1
         if unit.kind == "practice_group":
-            assert unit.parent_id is None and unit.practice is not None
+            assert unit.parent_id is None and unit.area is not None
         elif unit.parent_id is not None:
             assert active[unit.parent_id].kind == "practice_group"
-    practices = [u.practice for u in active.values() if u.kind == "practice_group"]
+    practices = [u.area for u in active.values() if u.kind == "practice_group"]
     assert len(practices) == len(set(practices))
     for m in org.members:
         assert m.unit_id in active and m.person_id != FID

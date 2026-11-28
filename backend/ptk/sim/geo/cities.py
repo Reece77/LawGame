@@ -11,11 +11,12 @@ The home office is implicit (`HOME_OFFICE_ID`), so a firm with no other office p
 
 from __future__ import annotations
 
+from simcore.people.models import Person
+
 from ptk.sim.data_models import GameData
 from ptk.sim.geo.data import CityDef, Region
 from ptk.sim.geo.models import HOME_OFFICE_ID, Office
 from ptk.sim.matters.models import Client, Matter
-from ptk.sim.people.models import Person
 from ptk.sim.state import GameState
 
 US: Region = "us"

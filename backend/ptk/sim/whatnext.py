@@ -147,8 +147,8 @@ def getting_started(state: GameState, data: GameData, balance: Balance) -> list[
         m.firm_id == firm and not m.auto_staff and m.client_id != PRO_BONO_CLIENT_ID
         for m in state.market.matters
     )
-    hired = any(o.firm_id == firm and o.status == "accepted" for o in state.offers) or any(
-        s.firm_id == firm and s.channel == "campus" for s in state.searches
+    hired = any(o.entity_id == firm and o.status == "accepted" for o in state.offers) or any(
+        s.entity_id == firm and s.channel == "campus" for s in state.searches
     )
     bd = any(r.pitch is not None for r in state.rivals.rfps) or any(
         r.firm_id == firm and r.intro_turns for r in state.market.relationships

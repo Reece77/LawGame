@@ -15,13 +15,13 @@ from dataclasses import dataclass
 
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.models import current_ability
 
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.events.data import EventsBalance
 from ptk.sim.events.formulas import above_strength, below_strength, clamp01
+from ptk.sim.firmorg.rules import org_view
 from ptk.sim.matters.models import Matter
-from ptk.sim.org.rules import org_view
-from ptk.sim.people.models import current_ability
 from ptk.sim.state import GameState
 
 MONTHS_PER_YEAR = 12  # tunable-exempt: calendar

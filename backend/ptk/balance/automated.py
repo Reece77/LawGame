@@ -34,7 +34,7 @@ def _limit(g: Game) -> int:
 def _class_size(g: Game) -> int:
     groups = sum(
         1
-        for u in g.state.org.firm_units(g.state.player.id)
+        for u in g.state.org.entity_units(g.state.player.id)
         if u.kind == "practice_group" and u.leader_id is not None
     )
     total = max(2, len(g.lawyers()) // CAMPUS_SHARE)

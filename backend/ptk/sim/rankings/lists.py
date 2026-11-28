@@ -30,9 +30,9 @@ from typing import Final
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
-from ptk.sim.hiring.pay import on_scale
 from ptk.sim.interfaces import RivalStandingView, rival_standing
 from ptk.sim.rankings.models import BandRow, LeagueRow, PersonBand, PlacesRow, TableRow
+from ptk.sim.recruitment.pay import on_scale
 from ptk.sim.reputation.formulas import reputation
 from ptk.sim.reputation.models import REGION_NEW_YORK
 from ptk.sim.state import GameState

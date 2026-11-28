@@ -16,10 +16,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass, fields
 from typing import Literal
 
+from simcore.kernel.fastcopy import replace
 from simcore.kernel.hidden import hidden_field
 
 from ptk.sim.data_models import AgreementTerms, CompSystem, VotingRule
-from ptk.sim.fastcopy import replace
 
 type PartnerClass = Literal["equity", "income"]
 type VoteKind = Literal[

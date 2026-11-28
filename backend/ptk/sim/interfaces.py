@@ -1,7 +1,7 @@
 """Small interfaces between lanes (PT-M1b and PT-M2 are built side by side).
 
 The delegate hook (TST formulas.md 13.10, ADR-0015) is how PT-M2's delegated hiring drives
-PT-M1b's hiring without reaching into `ptk.sim.hiring`. A delegate (a recruiting manager or a
+PT-M1b's hiring without reaching into `ptk.sim.recruitment`. A delegate (a recruiting manager or a
 practice group leader) acts in phase 2 by sending the same requests the player's actions
 send, as its own actor, with its own energy and its own random stream (`delegate`, keyed
 `(person_id, n)`, where n counts that delegate's actions this turn). Every rule the player
@@ -123,7 +123,7 @@ class SearchView:
 @dataclass(frozen=True, slots=True)
 class CandidateView:
     """An open candidate as the firm sees it. Rank candidates by the firm's revealed ranges
-    (`ptk.sim.people.reveal.revealed_range` on `state.reveal(firm_id, candidate_id)`)."""
+    (`simcore.people.reveal.revealed_range` on `state.reveal(firm_id, candidate_id)`)."""
 
     candidate_id: int  # person id
     search_id: int
@@ -202,7 +202,7 @@ class DelegateHiringHook(Protocol):
 
 def delegate_hiring() -> DelegateHiringHook:
     """PT-M1b's implementation of the hook."""
-    from ptk.sim.hiring.hook import HIRING_HOOK
+    from ptk.sim.recruitment.hook import HIRING_HOOK
 
     return HIRING_HOOK
 
@@ -214,8 +214,8 @@ def manager_morale_term(
     this for every person it updates. PT-M2: W_mgr from the person's supervising partner's
     true leadership, communication and mentoring and their span (0 for the founding partner
     and anyone not on a firm's books)."""
-    from ptk.sim.org.rules import supervisor_morale
-    from ptk.sim.org.seats import associate_morale
+    from ptk.sim.firmorg.rules import supervisor_morale
+    from ptk.sim.firmorg.seats import associate_morale
 
     # PT-M8: an associate's practice group leader and the CHRO (spec 9.1)
     return supervisor_morale(state, person_id, balance) + associate_morale(
@@ -705,7 +705,7 @@ def seat_effect(
     holder's true seat score, -0.5 for a seat vacant from its stage, 0 before its stage (and
     for rival firms). A practice group leader's needs the group's `unit_id`; the executive
     committee's is its members' mean. Engine-only: never sent to the API or a prompt."""
-    from ptk.sim.org.seats import effect
+    from ptk.sim.firmorg.seats import effect
 
     return effect(state, firm_id, seat_key, balance, data, slot=unit_id)
 
@@ -714,7 +714,7 @@ def practice_leader_effect(
     state: GameState, firm_id: int, practice: str, balance: Balance, data: GameData
 ) -> float:
     """The practice group leader's `e` for the group of a practice (0 without a group)."""
-    from ptk.sim.org.seats import group_effect
+    from ptk.sim.firmorg.seats import group_effect
 
     return group_effect(state, firm_id, practice, balance, data)
 
@@ -1355,7 +1355,7 @@ def founder_persona_source(
 # plans, the general counsel's waivers, the CFO's write-downs, the CMO's RFP pitches, the
 # CHRO's campus targets, the pricing director's January rise) runs that rule as it is, with
 # every action passed to the area's own `act` (which checks one-offs and money limits, then
-# applies the action or files a proposal). Nothing in `ptk.sim.org.authority` changes.
+# applies the action or files a proposal). Nothing in `ptk.sim.firmorg.authority` changes.
 
 type SeatAct = Callable[[GameState, object, str, bool], tuple[bool, GameState]]
 
@@ -1378,8 +1378,8 @@ def run_seat_rule(
     each action the rule would take. Returns the state after the rule."""
     from dataclasses import dataclass as _dc
 
-    from ptk.sim.org.authority import RULES, _Holder
-    from ptk.sim.org.seat_models import SeatAuthority
+    from ptk.sim.firmorg.authority import RULES, _Holder
+    from ptk.sim.firmorg.seat_models import SeatAuthority
 
     rule = RULES.get(seat_key)
     if rule is None:

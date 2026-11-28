@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from typing import Final
 
+from simcore.people.models import Person
+
 from ptk.sim.data_models import Balance
-from ptk.sim.people.models import Person
 
 # Words for merits in logit points (upper bounds). tunable-exempt: display words, not rules.
 MERITS_WORDS: Final = (

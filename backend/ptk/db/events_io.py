@@ -61,7 +61,7 @@ def text_title(state: Any, kind: str, turn: int, ref_id: int | None, data: GameD
     """A written text's inbox title; a seat report names its seat and holder (PT-M8)."""
     if kind == "seat_report" and ref_id is not None:
         from ptk.loader import balance as load_balance
-        from ptk.sim.org.reports import report_facts
+        from ptk.sim.firmorg.reports import report_facts
 
         return report_facts(state, turn, state.player.id, ref_id, data, load_balance())[0]
     return TEXT_TITLES.get(kind, kind)

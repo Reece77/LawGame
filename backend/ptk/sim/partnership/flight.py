@@ -18,6 +18,7 @@ from dataclasses import replace
 
 import numpy as np
 from simcore.kernel.money import Cents
+from simcore.people.models import EndReason
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import PartnershipError, UnknownApproachError
@@ -65,7 +66,6 @@ from ptk.sim.partnership.models import (
     with_sponsor,
     without_partner,
 )
-from ptk.sim.people.models import EndReason
 from ptk.sim.state import GameState, with_employment
 from ptk.sim.streams import RngFactory
 

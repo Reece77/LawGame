@@ -14,7 +14,7 @@ from ptk.db.models import DecisionLogRow
 from ptk.db.org_io import action_from_payload, run_org_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OrgRuleError, SimError
-from ptk.sim.org.actions import CreateUnit, MovePerson, Promote, SetLeader
+from ptk.sim.firmorg.actions import CreateUnit, MovePerson, Promote, SetLeader
 
 
 def _new(save_dir: Path, data: GameData, balance: Balance) -> Path:

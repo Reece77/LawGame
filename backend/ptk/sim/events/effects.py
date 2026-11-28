@@ -14,7 +14,9 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.models import PersonState
 from simcore.kernel.money import exact
+from simcore.people.formulas import clamp_strain
 
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
@@ -31,11 +33,9 @@ from ptk.sim.events.models import (
     with_storyline,
 )
 from ptk.sim.events.modifiers import start as start_modifier
-from ptk.sim.hiring.models import PersonState
 from ptk.sim.ledger import CASH, FEES, GENERAL_ADMIN, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import bump, with_matter
-from ptk.sim.people.formulas import clamp_strain
 from ptk.sim.state import (
     GameState,
     with_employment,
@@ -111,7 +111,7 @@ def _retain(state: GameState, person_id: int) -> tuple[GameState, list[LogItem]]
     person = state.person(person_id)
     log = inbox_item(
         state.turn,
-        employment.firm_id,
+        employment.entity_id,
         "retained",
         link_kind="person",
         link_id=person_id,

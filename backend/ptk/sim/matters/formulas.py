@@ -10,6 +10,8 @@ from functools import lru_cache
 from typing import Final
 
 from simcore.kernel import dmath
+from simcore.people.formulas import fam_factor
+from simcore.people.models import Person
 
 from ptk.sim.data_models import (
     BAND_TASK_LEVEL,
@@ -19,8 +21,6 @@ from ptk.sim.data_models import (
     OutcomesBalance,
     PracticeDef,
 )
-from ptk.sim.people.formulas import fam_factor
-from ptk.sim.people.models import Person
 
 TENTHS: Final = 10  # tunable-exempt: hours are integer tenths (ADR PT-0005)
 POISSON_CAP: Final = 60  # tunable-exempt: a month never brings more matters of one kind

@@ -39,7 +39,7 @@ def _hot(balance: Balance) -> Balance:
 def _flag_half(state: GameState) -> GameState:
     """Every other person (by id) apart from the founders is flagged real."""
     people = tuple(
-        replace(p, real=True) if p.id % 2 == 0 and not p.founding_partner else p
+        replace(p, real=True) if p.id % 2 == 0 and not p.founding_member else p
         for p in state.people
     )
     return replace(state, people=people)

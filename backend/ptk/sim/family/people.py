@@ -19,12 +19,12 @@ from typing import Final
 import numpy as np
 from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.scale import ABILITY_PER_ATTR, ATTR_MAX, ATTR_MIN
+from simcore.people.models import PA_KEY, Person, RevealRecord, Skills
+from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.family.models import FamilyMember
-from ptk.sim.people.generator import generate_person
-from ptk.sim.people.models import PA_KEY, Person, RevealRecord, Skills
-from ptk.sim.people.reveal import new_reveal_state
+from ptk.sim.staff import new_person
 from ptk.sim.state import GameState, with_person, with_reveals
 from ptk.sim.streams import RngFactory
 
@@ -60,7 +60,7 @@ def generate_partner(
     """A partner (TST 45.1): an adult near the head's age, with their own personality and
     interests; never on a firm's books."""
     role = data.role(PARTNER_ROLE)
-    person = generate_person(
+    person = new_person(
         gen,
         data,
         balance,
@@ -95,7 +95,7 @@ def generate_child(
     head = parents[0]
     lawyers = [r for r in data.roles if r.kind == "lawyer"]
     role = lawyers[int(gen.integers(0, len(lawyers)))]
-    base = generate_person(
+    base = new_person(
         gen,
         data,
         balance,
@@ -127,8 +127,8 @@ def generate_child(
         skills=skills,
         personality=base.personality.updated(traits),
         potential_ability=pa,
-        school_tier=None,
-        bar_admissions=(),
+        tier=None,
+        admissions=(),
         real=False,
     )
     lived = max(0, age - fb.develop_from) * MONTHS_PER_YEAR
@@ -181,7 +181,7 @@ def add_member_person(
     with family time, TST 45.3)."""
     state = with_person(state, person)
     reveal = new_reveal_state(
-        observer_firm_id=state.player.id,
+        observer_id=state.player.id,
         person=person,
         turn=state.turn,
         rng=rng,

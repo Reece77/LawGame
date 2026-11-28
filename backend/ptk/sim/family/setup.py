@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final
 
+from simcore.people.models import Person
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import FamilyError
 from ptk.sim.family.models import (
@@ -25,7 +27,6 @@ from ptk.sim.family.models import (
 )
 from ptk.sim.family.people import add_member_person, family_stream, generate_child, generate_partner
 from ptk.sim.founder.config import SETTINGS
-from ptk.sim.people.models import Person
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 

@@ -7,12 +7,12 @@ from collections.abc import Mapping
 from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotManagingPartnerError, PartnershipError
 from ptk.sim.ledger import CASH, AccountCode
 from ptk.sim.partnership.models import FirmPartnership, Partner, with_firm_partnership
-from ptk.sim.people.models import Person
 from ptk.sim.state import GameState
 
 LAWYER_KIND = "lawyer"

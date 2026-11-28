@@ -22,8 +22,8 @@ import pytest
 
 from ptk.balance.seeds import SEEDS as BALANCE_SEEDS
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.org.authority import _members
-from ptk.sim.org.seat_models import PGL
+from ptk.sim.firmorg.authority import _members
+from ptk.sim.firmorg.seat_models import PGL
 from ptk.sim.state import GameState
 from tests.seats_support import led_firm, run, steady, with_score
 
@@ -37,7 +37,7 @@ PITCHES = (2, 6)  # tunable-exempt: the brief's band, a quarter
 def _groups(state: GameState) -> list[int]:
     return [
         u.id
-        for u in state.org.firm_units(state.player.id)
+        for u in state.org.entity_units(state.player.id)
         if u.kind == "practice_group" and u.leader_id is not None
     ]
 

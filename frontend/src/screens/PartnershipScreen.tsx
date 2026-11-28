@@ -29,7 +29,7 @@ import {
   type Track,
   type VoteRow,
 } from '../lib/api';
-import { formatBpPercent, formatMoneyWhole, formatRatio, humanize } from '../lib/format';
+import { formatBpPercent, formatMoneyWhole, formatRatio, humanize } from '../core/lib/format';
 
 // The Partnership screen (spec 16; PT-M4): partners (points, comp, contribution, capital,
 // a market band and a confidence label), the agreement and its votes, the December round

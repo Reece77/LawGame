@@ -4,10 +4,7 @@ including TST 13.12's worked examples in Partner Track's units."""
 from __future__ import annotations
 
 import pytest
-
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.org.actions import CreateUnit, MovePerson, SetLeader
-from ptk.sim.org.formulas import (
+from simcore.org.formulas import (
     growth_multiplier,
     manager_label,
     manager_morale_term,
@@ -16,7 +13,10 @@ from ptk.sim.org.formulas import (
     span_factor,
     span_limit,
 )
-from ptk.sim.org.rules import lawyer_count, manager_terms, org_view, practice_groups_unlocked
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.firmorg.actions import CreateUnit, MovePerson, SetLeader
+from ptk.sim.firmorg.rules import lawyer_count, manager_terms, org_view, practice_groups_unlocked
 from ptk.sim.state import GameState
 from tests.org_support import FIRM, act, founder, game, hire, staff, with_skills, with_tags
 
@@ -126,7 +126,7 @@ def test_two_team_leads_remove_the_penalty(data: GameData, balance: Balance) -> 
     state = with_skills(state, lead_b, leadership=12, communication=11, mentoring=7)
     state = act(state, CreateUnit(fid, "team", "Team A"), data, balance)
     state = act(state, CreateUnit(fid, "team", "Team B"), data, balance)
-    team_a, team_b = (u.id for u in state.org.firm_units(FIRM))
+    team_a, team_b = (u.id for u in state.org.entity_units(FIRM))
     a_members = [lead_a, *people[2:8]]  # lead plus 6 reports
     b_members = [lead_b, *people[8:13]]  # lead plus 5 reports
     for pid in a_members:
@@ -159,9 +159,9 @@ def test_leaderless_unit_looks_up(data: GameData, balance: Balance) -> None:
     state = game(data, balance)
     fid = founder(state)
     state = act(state, CreateUnit(fid, "practice_group", practice="corporate_ma"), data, balance)
-    group = state.org.firm_units(FIRM)[0].id
+    group = state.org.entity_units(FIRM)[0].id
     state = act(state, CreateUnit(fid, "team", "Deals", parent_id=group), data, balance)
-    team = state.org.firm_units(FIRM)[1].id
+    team = state.org.entity_units(FIRM)[1].id
     a, b = (p.id for p in staff(state)[:2])
     state = act(state, MovePerson(fid, a, group), data, balance)
     state = act(state, MovePerson(fid, b, team), data, balance)
@@ -195,7 +195,7 @@ def test_morale_seams_for_pt_m1b(data: GameData, balance: Balance) -> None:
     assert interfaces.manager_morale_term(state, fid, balance, data) == 0.0
     assert interfaces.manager_morale_term(state, 9999, balance, data) == 0.0
     state = act(state, CreateUnit(fid, "team", "A"), data, balance)
-    team = state.org.firm_units(FIRM)[0].id
+    team = state.org.entity_units(FIRM)[0].id
     state = act(state, MovePerson(fid, some, team), data, balance)
     assert interfaces.org_morale_changes(state, some) == -2
     assert interfaces.org_morale_changes(state, fid) == 0

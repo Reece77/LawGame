@@ -134,7 +134,7 @@ def test_hiring_round_trips_and_replays(save_dir: Path, data: GameData, balance:
     the same state as the same actions and turns played in memory (ADR-0014 replay)."""
     from ptk.db.core import make_sessionmaker, shared_engine
     from ptk.db.models import DecisionLogRow, InboxItemRow
-    from ptk.sim.hiring.actions import Interview, MakeOffer, OpenSearch
+    from ptk.sim.recruitment.actions import Interview, MakeOffer, OpenSearch
     from tests.hiring_helpers import start
     from tests.matters_support import solvent
 

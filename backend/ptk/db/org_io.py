@@ -6,6 +6,15 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from simcore.org.models import (
+    HiringPlan,
+    Membership,
+    MoraleNudge,
+    OrgPerson,
+    OrgState,
+    OrgUnit,
+    PlanActivity,
+)
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
@@ -20,18 +29,9 @@ from ptk.db.models import (
 )
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import GameOverError
+from ptk.sim.firmorg.actions import ACTION_TYPES, OrgAction, OrgOutcome, apply_org_action
+from ptk.sim.firmorg.delegates import DelegateAction
 from ptk.sim.macro_seed import world_data
-from ptk.sim.org.actions import ACTION_TYPES, OrgAction, OrgOutcome, apply_org_action
-from ptk.sim.org.delegates import DelegateAction
-from ptk.sim.org.models import (
-    HiringPlan,
-    Membership,
-    MoraleNudge,
-    OrgPerson,
-    OrgState,
-    OrgUnit,
-    PlanActivity,
-)
 from ptk.sim.state import GameState
 
 
@@ -39,13 +39,13 @@ def load_org(session: Session) -> OrgState:
     units = tuple(
         OrgUnit(
             id=r.id,
-            firm_id=r.firm_id,
-            kind=r.kind,  # type: ignore[arg-type]
+            entity_id=r.firm_id,
+            kind=r.kind,
             name=r.name,
             parent_id=r.parent_id,
             leader_id=r.leader_id,
             created_turn=r.created_turn,
-            practice=r.practice,
+            area=r.practice,
             status=r.status,  # type: ignore[arg-type]
             dissolved_turn=r.dissolved_turn,
         )
@@ -83,12 +83,12 @@ def _plan(r: HiringPlanRow) -> HiringPlan:
     activity = json.loads(r.activity_json) if r.activity_json else None
     return HiringPlan(
         id=r.id,
-        firm_id=r.firm_id,
+        entity_id=r.firm_id,
         owner_id=r.owner_id,
         unit_id=r.unit_id,
         role=r.role,
         target=r.target,
-        channel=r.channel,  # type: ignore[arg-type]
+        channel=r.channel,
         ratio_bp=r.ratio_bp,
         created_turn=r.created_turn,
         status=r.status,  # type: ignore[arg-type]
@@ -108,12 +108,12 @@ def write_org(session: Session, state: GameState) -> None:
         session.merge(
             OrgUnitRow(
                 id=u.id,
-                firm_id=u.firm_id,
+                firm_id=u.entity_id,
                 kind=u.kind,
                 name=u.name,
                 parent_id=u.parent_id,
                 leader_id=u.leader_id,
-                practice=u.practice,
+                practice=u.area,
                 created_turn=u.created_turn,
                 status=u.status,
                 dissolved_turn=u.dissolved_turn,
@@ -126,7 +126,7 @@ def write_org(session: Session, state: GameState) -> None:
         session.merge(
             HiringPlanRow(
                 id=p.id,
-                firm_id=p.firm_id,
+                firm_id=p.entity_id,
                 owner_id=p.owner_id,
                 unit_id=p.unit_id,
                 role=p.role,

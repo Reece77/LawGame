@@ -14,6 +14,8 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel
+from simcore.org.formulas import manager_label
+from simcore.org.models import HiringPlan, PlanFocus
 
 from ptk import loader
 from ptk.config import get_settings
@@ -21,8 +23,7 @@ from ptk.db import saves
 from ptk.db.org_io import run_org_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
-from ptk.sim.interfaces import delegate_hiring
-from ptk.sim.org.actions import (
+from ptk.sim.firmorg.actions import (
     ClosePlan,
     CreatePlan,
     CreateUnit,
@@ -39,10 +40,10 @@ from ptk.sim.org.actions import (
     may_own_plan,
     promotion_target,
 )
-from ptk.sim.org.delegates import activity_text, available_hook
-from ptk.sim.org.formulas import manager_label
-from ptk.sim.org.models import HiringPlan, PlanChannel, PlanFocus
-from ptk.sim.org.rules import OrgView, lawyer_count, manager_terms, org_view
+from ptk.sim.firmorg.delegates import activity_text, available_hook
+from ptk.sim.firmorg.kinds import PlanChannel
+from ptk.sim.firmorg.rules import OrgView, lawyer_count, manager_terms, org_view
+from ptk.sim.interfaces import delegate_hiring
 from ptk.sim.state import GameState
 
 type SupervisorLabel = Literal["strong", "fine", "stretched"]
@@ -226,7 +227,7 @@ def _plan_out(state: GameState, plan: HiringPlan, data: GameData) -> PlanOut:
         level=plan.level,
         ratio_bp=plan.ratio_bp,
         status=plan.status,
-        campus=plan.campus,
+        campus=(plan.channel == "campus"),
         last_activity=(
             activity_text(activity, role.label.lower(), plan.focus)
             if activity and activity.acted
@@ -238,8 +239,8 @@ def _plan_out(state: GameState, plan: HiringPlan, data: GameData) -> PlanOut:
 def org_out(state: GameState, data: GameData, balance: Balance) -> OrgOut:
     firm = state.player
     view = org_view(state, firm.id)
-    units = state.org.firm_units(firm.id)
-    plans = state.org.firm_plans(firm.id)
+    units = state.org.entity_units(firm.id)
+    plans = state.org.entity_plans(firm.id)
     supervisors = []
     for sid, reports in sorted(view.reports.items()):
         terms = manager_terms(state, view, reports[0], balance)
@@ -251,7 +252,7 @@ def org_out(state: GameState, data: GameData, balance: Balance) -> OrgOut:
                 label=manager_label(terms.morale, balance.org),
             )
         )
-    taken = {u.practice for u in units if u.practice}
+    taken = {u.area for u in units if u.area}
     return OrgOut(
         firm_name=firm.name,
         founder=_ref(state, view.founder_id),
@@ -270,11 +271,11 @@ def org_out(state: GameState, data: GameData, balance: Balance) -> OrgOut:
                 kind=u.kind,
                 name=u.name,
                 parent_id=u.parent_id,
-                practice=u.practice,
+                practice=u.area,
                 leader=_ref(state, u.leader_id),
                 members=[_member(state, view, pid, data) for pid in view.members.get(u.id, ())],
                 campus_target=next(
-                    (p.target for p in plans if p.campus and p.unit_id == u.id), None
+                    (p.target for p in plans if (p.channel == "campus") and p.unit_id == u.id), None
                 ),
             )
             for u in units
@@ -317,7 +318,7 @@ def person_org(state: GameState, person_id: int, data: GameData, balance: Balanc
         accelerated_years=state.org.person(person_id).accelerated_years,
         promote_to=target,
         promotion_accelerated=target is not None and is_accelerated(person.level, target, balance),
-        plans_owned=sum(1 for p in state.org.firm_plans(firm) if p.owner_id == person_id),
+        plans_owned=sum(1 for p in state.org.entity_plans(firm) if p.owner_id == person_id),
     )
 
 

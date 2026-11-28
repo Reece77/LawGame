@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import { Link } from 'react-router';
 import { useLlmMeter, useLlmSettings, useSetLlmSettings } from '../lib/api';
-import { formatMoney } from '../lib/format';
+import { formatMoney } from '../core/lib/format';
 
 // The story-text settings (ADR-0005 sections 6-7; PT-M6): offline mode writes every event and
 // text from templates; otherwise Claude writes them within the monthly budget, then templates.

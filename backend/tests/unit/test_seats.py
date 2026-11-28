@@ -11,9 +11,8 @@ from hypothesis import strategies as st
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotManagingPartnerError, SeatRuleError
-from ptk.sim.interfaces import seat_effect
-from ptk.sim.org.seat_models import EXCO, PGL
-from ptk.sim.org.seats import (
+from ptk.sim.firmorg.seat_models import EXCO, PGL
+from ptk.sim.firmorg.seats import (
     AppointSeat,
     ProposeExcoTerm,
     apply_seat_action,
@@ -23,6 +22,7 @@ from ptk.sim.org.seats import (
     ineligible_reason,
     true_score,
 )
+from ptk.sim.interfaces import seat_effect
 from ptk.sim.state import with_firm
 from tests.seats_support import (
     add_bs,
@@ -196,8 +196,8 @@ def test_cfo_pricing_and_coo_effects(data: GameData, balance: Balance) -> None:
     """PT-M8 after PT-M7b: the CFO's days to pay, the pricing director's discounts and the
     COO's rent, each x e (spec 9.1); vacant from their stages counts -0.5."""
     from ptk.sim.billing.phase import _Run
-    from ptk.sim.hiring.formulas import rent_cents
-    from ptk.sim.hiring.phases import _office_rent
+    from ptk.sim.recruitment.costs import rent_cents
+    from ptk.sim.recruitment.phases import _office_rent
     from ptk.sim.streams import RngFactory
 
     state = staged(data, balance, stage=3)

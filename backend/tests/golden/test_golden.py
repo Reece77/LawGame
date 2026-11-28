@@ -48,7 +48,7 @@ def _fingerprint(path: Path, balance: Balance, data: GameData) -> dict[str, obje
             p.familiarity.items,
             p.tags,
             p.interests,
-            p.school_tier,
+            p.tier,
             p.strain,
             p.book_cents,
         ]

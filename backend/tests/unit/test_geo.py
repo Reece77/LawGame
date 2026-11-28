@@ -6,7 +6,6 @@ from dataclasses import replace
 
 import pytest
 
-from ptk.sim.actions import apply_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SimError
@@ -23,7 +22,6 @@ from ptk.sim.geo.offices import (
     renewed,
     signing_entries,
 )
-from ptk.sim.hiring.pay import london_pay_cents, market_pay_cents
 from ptk.sim.ledger import (
     CASH,
     DEPRECIATION,
@@ -34,6 +32,8 @@ from ptk.sim.ledger import (
     LedgerEntry,
     apply_entries,
 )
+from ptk.sim.player_actions import apply_action
+from ptk.sim.recruitment.pay import london_pay_cents, market_pay_cents
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 from tests.geo_support import london_game, open_london
@@ -109,7 +109,7 @@ def test_opening_an_office_by_team_lift(data: GameData, balance: Balance) -> Non
     assert office.city == "london" and office.seats == 10
     team = [p for p in state.people if p.city == "london" and p.id in state.staff_ids(1)]
     assert len(team) == 6
-    assert all("ew" in p.bar_admissions for p in team)  # local solicitors
+    assert all("ew" in p.admissions for p in team)  # local solicitors
     assert all(person_office_id(state, 1, p) == office.id for p in team)
     clients = [c for c in state.market.clients if c.city == "london"]
     assert clients and all(set(c.panel) <= {f.key for f in state.rivals.active} for c in clients)
@@ -141,7 +141,7 @@ def test_an_organic_start_moves_a_partner_who_registers(data: GameData, balance:
     out = london_game(data, balance, how="organic", seats=5)
     movers = [p for p in out.state.people if p.city == "london"]
     assert len(movers) == 1
-    assert "ew_rfl" in movers[0].bar_admissions  # a registered foreign lawyer
+    assert "ew_rfl" in movers[0].admissions  # a registered foreign lawyer
     london = {c.id for c in out.state.market.clients if c.city == "london"}
     rels = [r for r in out.state.market.relationships if r.client_id in london]
     assert len(rels) == balance.geo.organic_clients
@@ -240,7 +240,7 @@ def test_leads_must_be_admitted_where_the_matter_is(data: GameData, balance: Bal
     case = replace(deal, kind="case", court="ew_commercial")
     assert may_lead(state, lifted, deal, data) and may_lead(state, lifted, case, data)
     assert not may_lead(state, founder, deal, data)  # a New York lawyer is not a solicitor
-    rfl = replace(founder, bar_admissions=(*founder.bar_admissions, "ew_rfl"))
+    rfl = replace(founder, admissions=(*founder.admissions, "ew_rfl"))
     assert may_lead(state, rfl, deal, data)  # a registered foreign lawyer: non-contentious
     assert not may_lead(state, rfl, case, data)  # ... but not a case in the English courts
     ny_client = state.market.client(1)
@@ -303,7 +303,7 @@ def test_an_exam_result_is_seeded_and_a_motion_is_granted(data: GameData, balanc
 
     later = replace(out.state, turn=exam.result_turn)
     done, logs = exams_month(later, RngFactory(1), data)
-    assert "us_dc" in done.person(founder).bar_admissions and logs
+    assert "us_dc" in done.person(founder).admissions and logs
     assert not done.geo.exams
 
 
@@ -348,13 +348,13 @@ def test_training_contracts_bring_trainees_who_qualify(data: GameData, balance: 
     )
     trainees = [p for p in joined.people if p.level == "trainee"]
     assert len(trainees) == 3 and logs
-    assert all(not p.bar_admissions for p in trainees)
+    assert all(not p.admissions for p in trainees)
     t = joined.geo.trainees[0]
     mid, _ = trainees_month(replace(joined, turn=t.started_turn + 7), balance, data)
     assert mid.person(t.person_id).role == data.practice_role(t.seats[1]).key  # the second seat
     done, logs = trainees_month(replace(joined, turn=t.qualify_turn), balance, data)
     nq = done.person(t.person_id)
-    assert nq.level == "associate_1" and "ew" in nq.bar_admissions
+    assert nq.level == "associate_1" and "ew" in nq.admissions
     assert any(i.kind == "trainee_qualified" for i in logs)
     with pytest.raises(SimError):  # only once a year an office
         apply_action(

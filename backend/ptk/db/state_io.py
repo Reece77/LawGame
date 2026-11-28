@@ -6,7 +6,19 @@ import json
 from collections.abc import Mapping
 from dataclasses import replace
 
+from simcore.hiring.models import Candidate, Offer, PayPolicy, PersonState, Search
 from simcore.kernel.money import Cents
+from simcore.people.models import (
+    AttrSet,
+    Employment,
+    Familiarity,
+    HiddenTraits,
+    Person,
+    Personality,
+    RevealRecord,
+    RevealState,
+    Skills,
+)
 from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
@@ -43,20 +55,8 @@ from ptk.db.tech_io import load_tech, write_tech
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import InboxTemplate
 from ptk.sim.founder.models import PersonalEntry
-from ptk.sim.hiring.models import Candidate, Offer, PayPolicy, PersonState, Search
 from ptk.sim.ledger import LedgerEntry
 from ptk.sim.log import LogItem
-from ptk.sim.people.models import (
-    AttrSet,
-    Employment,
-    Familiarity,
-    HiddenTraits,
-    Person,
-    Personality,
-    RevealRecord,
-    RevealState,
-    Skills,
-)
 from ptk.sim.snapshot import TurnSnapshot
 from ptk.sim.state import FirmState, GameState, SaveMeta
 
@@ -171,11 +171,11 @@ def load_state(session: Session) -> GameState:
             Employment(
                 id=e.id,
                 person_id=e.person_id,
-                firm_id=e.firm_id,
+                entity_id=e.firm_id,
                 start_turn=e.start_turn,
                 end_turn=e.end_turn,
                 status=e.status,  # type: ignore[arg-type]
-                end_reason=e.end_reason,  # type: ignore[arg-type]
+                end_reason=e.end_reason,
                 salary_cents=e.salary_cents,
             )
             for e in session.scalars(select(EmploymentRow).order_by(EmploymentRow.id))
@@ -229,15 +229,15 @@ def load_state(session: Session) -> GameState:
 def _search(r: SearchRow) -> Search:
     return Search(
         id=r.id,
-        firm_id=r.firm_id,
+        entity_id=r.firm_id,
         role=r.role,
-        channel=r.channel,  # type: ignore[arg-type]
+        channel=r.channel,
         actor_id=r.actor_id,
         opened_turn=r.opened_turn,
         status=r.status,  # type: ignore[arg-type]
         closed_turn=r.closed_turn,
         level=r.level,
-        school_tiers=tuple(json.loads(r.school_tiers_json)),
+        tiers=tuple(json.loads(r.school_tiers_json)),
         plan_id=r.plan_id,
     )
 
@@ -245,9 +245,9 @@ def _search(r: SearchRow) -> Search:
 def _candidate(r: CandidateRow) -> Candidate:
     return Candidate(
         person_id=r.person_id,
-        firm_id=r.firm_id,
+        entity_id=r.firm_id,
         search_id=r.search_id,
-        channel=r.channel,  # type: ignore[arg-type]
+        channel=r.channel,
         ask_cents=r.ask_cents,
         created_turn=r.created_turn,
         expires_turn=r.expires_turn,
@@ -260,7 +260,7 @@ def _candidate(r: CandidateRow) -> Candidate:
 def _offer(r: OfferRow) -> Offer:
     return Offer(
         id=r.id,
-        firm_id=r.firm_id,
+        entity_id=r.firm_id,
         candidate_id=r.candidate_id,
         actor_id=r.actor_id,
         salary_cents=r.salary_cents,
@@ -279,7 +279,7 @@ def write_hiring(session: Session, state: GameState) -> None:
         session.merge(
             SearchRow(
                 id=s.id,
-                firm_id=s.firm_id,
+                firm_id=s.entity_id,
                 role=s.role,
                 channel=s.channel,
                 actor_id=s.actor_id,
@@ -287,7 +287,7 @@ def write_hiring(session: Session, state: GameState) -> None:
                 status=s.status,
                 closed_turn=s.closed_turn,
                 level=s.level,
-                school_tiers_json=json.dumps(list(s.school_tiers)),
+                school_tiers_json=json.dumps(list(s.tiers)),
                 plan_id=s.plan_id,
             )
         )
@@ -296,7 +296,7 @@ def write_hiring(session: Session, state: GameState) -> None:
         session.merge(
             CandidateRow(
                 person_id=c.person_id,
-                firm_id=c.firm_id,
+                firm_id=c.entity_id,
                 search_id=c.search_id,
                 channel=c.channel,
                 ask_cents=c.ask_cents,
@@ -311,7 +311,7 @@ def write_hiring(session: Session, state: GameState) -> None:
         session.merge(
             OfferRow(
                 id=o.id,
-                firm_id=o.firm_id,
+                firm_id=o.entity_id,
                 candidate_id=o.candidate_id,
                 actor_id=o.actor_id,
                 salary_cents=o.salary_cents,
@@ -362,8 +362,8 @@ def _person(r: PersonRow) -> Person:
         interests=tuple(json.loads(r.interests_json)),
         work_style=r.work_style,
         tags=tuple(json.loads(r.tags_json)),
-        school_tier=r.school_tier,
-        bar_admissions=tuple(json.loads(r.bar_admissions_json)),
+        tier=r.school_tier,
+        admissions=tuple(json.loads(r.bar_admissions_json)),
         city=r.city,
         strain=r.strain,
         burnout_since=r.burnout_since,
@@ -371,7 +371,7 @@ def _person(r: PersonRow) -> Person:
         book_cents=r.book_cents,
         portability_bp=r.portability_bp,
         is_founder=r.is_founder,
-        founding_partner=r.founding_partner,
+        founding_member=r.founding_partner,
         background=r.background,
         real=r.real,
     )
@@ -394,8 +394,8 @@ def _person_row(p: Person) -> PersonRow:
         interests_json=json.dumps(list(p.interests)),
         work_style=p.work_style,
         tags_json=json.dumps(list(p.tags)),
-        school_tier=p.school_tier,
-        bar_admissions_json=json.dumps(list(p.bar_admissions)),
+        school_tier=p.tier,
+        bar_admissions_json=json.dumps(list(p.admissions)),
         city=p.city,
         strain=p.strain,
         burnout_since=p.burnout_since,
@@ -403,7 +403,7 @@ def _person_row(p: Person) -> PersonRow:
         book_cents=p.book_cents,
         portability_bp=p.portability_bp,
         is_founder=p.is_founder,
-        founding_partner=p.founding_partner,
+        founding_partner=p.founding_member,
         background=p.background,
         real=p.real,
     )
@@ -411,7 +411,7 @@ def _person_row(p: Person) -> PersonRow:
 
 def _reveal(r: RevealRow) -> RevealState:
     return RevealState(
-        observer_firm_id=r.observer_firm_id,
+        observer_id=r.observer_firm_id,
         person_id=r.person_id,
         attributes=tuple(
             (str(k), RevealRecord(hw=float(hw), offset=float(o), last_updated_turn=int(t)))
@@ -432,7 +432,7 @@ def write_people(session: Session, state: GameState) -> None:
             EmploymentRow(
                 id=e.id,
                 person_id=e.person_id,
-                firm_id=e.firm_id,
+                firm_id=e.entity_id,
                 start_turn=e.start_turn,
                 end_turn=e.end_turn,
                 status=e.status,
@@ -443,7 +443,7 @@ def write_people(session: Session, state: GameState) -> None:
     for rv in state.reveals:
         session.merge(
             RevealRow(
-                observer_firm_id=rv.observer_firm_id,
+                observer_firm_id=rv.observer_id,
                 person_id=rv.person_id,
                 attributes_json=json.dumps(
                     [[k, r.hw, r.offset, r.last_updated_turn] for k, r in rv.attributes]

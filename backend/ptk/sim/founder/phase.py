@@ -259,11 +259,13 @@ def _sources(
     ):
         life = persona.leverage(life, turn, state.save_meta.start_ym, balance)
     staff = state.staff_ids(firm)
-    before = {e.person_id for e in start.employments if e.firm_id == firm and e.status == "active"}
+    before = {
+        e.person_id for e in start.employments if e.entity_id == firm and e.status == "active"
+    }
     fired = sum(
         1
         for e in state.employments
-        if e.firm_id == firm
+        if e.entity_id == firm
         and e.person_id in before
         and e.end_reason == "fired"
         and e.status != "active"
@@ -274,13 +276,10 @@ def _sources(
     if staff and raised >= pb.raise_share * len(staff):
         life = persona.apply_source(life, "raises", turn, balance)
     for u in state.org.units:
-        if u.firm_id != firm or u.created_turn != turn or u.practice is None:
+        if u.entity_id != firm or u.created_turn != turn or u.area is None:
             continue
         earlier = any(
-            x.practice == u.practice
-            and x.id != u.id
-            and x.created_turn < turn
-            and x.firm_id == firm
+            x.area == u.area and x.id != u.id and x.created_turn < turn and x.entity_id == firm
             for x in state.org.units
         )
         if not earlier:
@@ -294,7 +293,9 @@ def _sources(
 
 
 def _from_rival(state: GameState, person_id: int) -> bool:
-    return any(e.person_id == person_id and e.firm_id != state.player.id for e in state.employments)
+    return any(
+        e.person_id == person_id and e.entity_id != state.player.id for e in state.employments
+    )
 
 
 def _rival_arrivals(state: GameState, start: GameState, laterals: set[int]) -> int:

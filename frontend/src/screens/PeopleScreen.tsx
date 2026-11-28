@@ -2,11 +2,11 @@ import { Badge, Table, Text, Title } from '@mantine/core';
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
-import { AttributeRange } from '../components/AttributeRange';
-import { rangeText } from '../lib/attr';
+import { AttributeRange } from '../core/components/AttributeRange';
+import { rangeText } from '../core/lib/attr';
 import { StrainBar } from '../components/StrainBar';
 import { usePeople, type PersonRow } from '../lib/api';
-import { formatWhole, humanize } from '../lib/format';
+import { formatWhole, humanize } from '../core/lib/format';
 
 // The squad (spec 16): level, practice, ability and potential as the firm sees them, the
 // familiarity grid, strain and morale (PT-M1b). Hours and utilisation arrive with matters

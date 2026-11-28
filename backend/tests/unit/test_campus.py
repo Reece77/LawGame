@@ -7,8 +7,8 @@ from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import CampusSeasonError
-from ptk.sim.hiring.actions import Interview, MakeOffer, OpenSearch
-from ptk.sim.hiring.pay import firm_scale_cents
+from ptk.sim.recruitment.actions import Interview, MakeOffer, OpenSearch
+from ptk.sim.recruitment.pay import firm_scale_cents
 from tests.hiring_helpers import Game, start
 
 
@@ -27,7 +27,7 @@ def test_summer_associates_arrive_in_may_by_tier(data: GameData, balance: Balanc
     game = _summer(data, balance)
     summers = [c for c in game.state.candidates if c.channel == "campus"]
     assert len(summers) == sum(balance.campus.per_tier.values())
-    tiers = [game.state.person(c.person_id).school_tier for c in summers]
+    tiers = [game.state.person(c.person_id).tier for c in summers]
     for tier, n in balance.campus.per_tier.items():
         assert tiers.count(tier) == n
     assert all(game.state.person(c.person_id).level == "associate_1" for c in summers)
@@ -37,7 +37,7 @@ def test_summer_associates_arrive_in_may_by_tier(data: GameData, balance: Balanc
 
 def test_tier_filter_visits_only_those_schools(data: GameData, balance: Balance) -> None:
     game = _summer(data, balance, tiers=("t14",))
-    tiers = {game.state.person(c.person_id).school_tier for c in game.state.candidates}
+    tiers = {game.state.person(c.person_id).tier for c in game.state.candidates}
     assert tiers == {"t14"}
 
 

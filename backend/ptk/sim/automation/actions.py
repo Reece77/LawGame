@@ -3,8 +3,8 @@
 Ported from backend/tst/sim/automation/actions.py @ 80a38079 (Tech Startup Tycoon); changed:
 Partner Track's areas and owners; the managing partner gives and takes back areas
 (`automation.change_energy`); proposals are automation's own and approving one runs its action
-as the MP through `ptk.sim.actions.apply_action` (the player's own stream), so the MP's energy
-is spent as if they had acted. No subsidiaries.
+as the MP through `ptk.sim.player_actions.apply_action` (the player's own stream), so the MP's
+energy is spent as if they had acted. No subsidiaries.
 
 - `GiveArea`: an area (a practice group's staffing: its slot) to an eligible owner with a
   per-decision and a monthly limit (defaults: `default_limit_bp` of cash, and
@@ -23,6 +23,8 @@ import json
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from simcore.org.models import MoraleNudge
+
 from ptk.sim.automation import owners
 from ptk.sim.automation.models import AreaOwner, AutoProposal
 from ptk.sim.automation.run import with_automation
@@ -35,11 +37,10 @@ from ptk.sim.errors import (
     UnknownAreaError,
     UnknownProposalError,
 )
+from ptk.sim.firmorg.seat_models import SeatAuthority
+from ptk.sim.firmorg.seats import managing_partner, with_authority
 from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.org.models import MoraleNudge
-from ptk.sim.org.seat_models import SeatAuthority
-from ptk.sim.org.seats import managing_partner, with_authority
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
 
@@ -265,10 +266,10 @@ def answer_proposal(
 ) -> AutoOutcome:
     """Approve runs the proposed action as the MP (their energy spent, the player's `actions`
     stream); it is marked failed when a rule now refuses it. Decline closes it."""
-    from ptk.sim.actions import action_from_payload, apply_action
-    from ptk.sim.hiring.actions import Outcome
-    from ptk.sim.org.actions import ACTION_TYPES as ORG_ACTION_TYPES
-    from ptk.sim.org.actions import apply_org_action
+    from ptk.sim.firmorg.actions import ACTION_TYPES as ORG_ACTION_TYPES
+    from ptk.sim.firmorg.actions import apply_org_action
+    from ptk.sim.player_actions import action_from_payload, apply_action
+    from ptk.sim.recruitment.actions import Outcome
 
     firm = _firm(state, a.actor_id)
     p = state.automation.proposal(a.proposal_id)

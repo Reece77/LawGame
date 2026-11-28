@@ -6,11 +6,11 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from simcore.people.growth import grow_person
+from simcore.people.models import WorkMonth
+from simcore.people.strain import strain_month
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.people.growth import grow_person
-from ptk.sim.people.models import WorkMonth
-from ptk.sim.people.strain import strain_month
 from ptk.sim.streams import RngFactory
 from tests.conftest import DATA_DIR
 from tests.unit.test_people_generation import make
@@ -85,13 +85,14 @@ def test_growth_keeps_attributes_in_range(role: str, seed: int, draw: st.DataObj
 def test_org_terms_stay_in_bounds(
     leadership: float, communication: float, mentoring: float, reports: int, mentor: bool
 ) -> None:
-    from ptk.loader import load_balance
-    from ptk.sim.org.formulas import (
+    from simcore.org.formulas import (
         growth_multiplier,
         manager_morale_term,
         manager_quality,
         span_factor,
     )
+
+    from ptk.loader import load_balance
 
     org = load_balance(DATA_DIR).org
     s = span_factor(leadership, reports, org)

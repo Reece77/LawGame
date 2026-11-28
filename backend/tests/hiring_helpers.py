@@ -6,13 +6,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from simcore.kernel.money import Cents
+from simcore.people.models import WorkMonth
 
-from ptk.sim.actions import Action, apply_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.ledger import LedgerEntry, apply_entries
 from ptk.sim.log import LogItem
-from ptk.sim.people.models import WorkMonth
+from ptk.sim.player_actions import Action, apply_action
 from ptk.sim.setup import new_game
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory

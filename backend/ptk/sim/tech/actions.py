@@ -23,9 +23,9 @@ import numpy as np
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import TechActionError
-from ptk.sim.hiring.actions import Outcome, acting_firm
 from ptk.sim.ledger import CASH, LedgerEntry
 from ptk.sim.log import inbox_item
+from ptk.sim.recruitment.actions import Outcome, acting_firm
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.tech import efficiency as ef

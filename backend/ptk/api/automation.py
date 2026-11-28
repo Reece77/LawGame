@@ -25,16 +25,16 @@ from simcore.kernel.calendar import format_turn
 from ptk import loader
 from ptk.config import get_settings
 from ptk.db import saves
-from ptk.sim.actions import Action
 from ptk.sim.automation import owners
 from ptk.sim.automation.actions import AnswerProposal, GiveArea, SetAreaSettings, TakeOverArea
 from ptk.sim.automation.digest import area_months, kpis, owner_note
 from ptk.sim.automation.models import AreaDecision, AreaOwner, AutoProposal
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
+from ptk.sim.firmorg.seat_models import PGL
+from ptk.sim.firmorg.seats import FitBand, managing_partner
 from ptk.sim.ledger import CASH
-from ptk.sim.org.seat_models import PGL
-from ptk.sim.org.seats import FitBand, managing_partner
+from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
 SHOWN_KINDS = {"mistake": "decision"}  # a mistake is shown as the decision it was

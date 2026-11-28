@@ -23,7 +23,7 @@ From PT-M19a Partner Track depends on **sim-core** (`Reece77/sim-core`, read-onl
 
 ## sim-core 0.2 (PT-M19b, ADR PT-0020)
 
-From PT-M19b Partner Track pins **`v0.2.0`**. The lifted modules are imported from sim-core and PT's copies are deleted (`tests/unit/test_core_adoption.py::test_no_lifted_module_has_a_copy_in_ptk`); what stays PT's is renamed so no PT path shadows a sim-core package.
+From PT-M19b Partner Track pins **`v0.2.0`** (`4e005c8`). The lifted modules are imported from sim-core and PT's copies are deleted (`tests/unit/test_core_adoption.py::test_no_lifted_module_has_a_copy_in_ptk`); what stays PT's is renamed so no PT path shadows a sim-core package.
 
 | Was (PT) | Now |
 | --- | --- |

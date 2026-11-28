@@ -36,6 +36,9 @@ Any change to a result. TST's adoption (SC-3, a TST session after its v6 closes)
 7. **Tests changed** (none weakened): imports; the renamed fields (`entity_id`, `observer_id`, `tier`, `admissions`, `founding_member`, `area_tenths`, `tiers`, `area`, `entity_units`/`entity_plans`, `channel == "campus"` for `HiringPlan.campus`); `generate_person` → `new_person` and `initial_strain` → `starting_strain` (PT's bindings of sim-core's functions); `test_core_adoption.py`'s hidden-field table names `simcore.people.models.Person`. New: `test_core_cases.py`, the lifted-module and people tests in `test_core_adoption.py`, the alias-table test in `test_state_cache.py`.
 8. **Release order.** sim-core's CI gained a `downstream` job (plan guard 12): Partner Track at a fixed commit, its environment with the candidate installed in place of its pin, its golden snapshots, all nine state-cache runs and the core tests. `release` needs it. The `v0.2.0` release commit names this branch's lifted commit; PT then pins the tag.
 
+9. **T12 readings** (this container, `make check-timing`, median of five / gate minimum): two offices 162 / 150 ms (PT-M18's level, 162), the 2006 merger 194 / 168, the 2025 merger 229 / 227 (a reading; PT-M19a's 225), December 2025 139 / 133, December 2034 155 / 140. Every gate is within 250 ms. CI's readings are in the pull request.
+10. **Local exit-test runs on the candidate:** the whole suite with the golden seeds (`-m "not timing and not nightly"`), all nine 132-month state-cache runs (`tests/balance/test_state_cache.py`, nightly marker included) and `make e2e` (26 passed), before the tag; sim-core's `downstream` job repeats the golden and state-cache runs in CI.
+
 ## Cuts to 0.3 (also in sim-core's `docs/adoption.md`)
 
 1. Hiring's phases and actions (searches, campus, payroll, morale and departures, tag reveals, the delegate hook): ten PT domain imports and `GameState`; needs a recruiting-context provider.

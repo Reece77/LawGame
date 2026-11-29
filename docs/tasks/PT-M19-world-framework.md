@@ -45,7 +45,10 @@ From `pt-2008`, open London in 2009 and play to 2017; read the Finance screen's 
 9. **Partners abroad.** Profit shares and capital stay dollars; a partner in an office abroad is shown paid in its currency (`PartnerOut.pay_currency`, `drawn_ytd_local`); the cash itself is the central treasury's.
 10. **Presence types** on the frame; an office records how it was opened (`Office.presence`, `OpenOffice.presence`, default the widest the jurisdiction allows). **Local tax** (`6980_local_tax`) is a jurisdiction's rate on an office abroad's month's profit, posted at the turn's end (0 for the US and England and Wales).
 11. **The US-only check** (`ptk/balance/us_only.py`, `tests/balance/test_us_only.py`, nightly): the `steady` strategy on seeds 1-3 for 360 months, recorded on the build before this milestone (`tests/fixtures/us_only_values.json.gz`, never re-recorded); every month's cash, revenue, trailing revenue and profit, PEP and every firm's balance by account must match by value.
+12. **T19** (the product manager's decisions, 2026-11-29): London's share is taken over the same twelve months as the effect, at the pre-episode rate, and only London-heavy seeds (share at least 20%, at least 10 of them) are read. On seeds 1-40: 2008 passes (37 qualify, 97% negative, median ratio 0.92); 2016 passes (12 qualify, 100% negative, median ratio 0.99). No known miss. An earlier measure (share from the year before, every seed read, expected from the dossier's then the average fall) missed and was replaced by the product manager.
 
 ## Follow-ups
 
-(The session records follow-ups here.)
+1. **PT-M23: London's viability in the 2010s** (the product manager, 2026-11-29). In `london-lift`, the London office was loss-making in the year before the referendum on 14 of the 33 seeds read (T19's first reading); check whether a London office should pay its way in the 2010s, and why it does not.
+2. **Hedging** (ADR PT-0021 §9): forwards or natural hedges against an office abroad's currency; out of this milestone.
+3. **Local cash** (ADR PT-0021 §9): an office abroad holding its own cash and receivables in its currency, if a region needs it (the treasury is central until then).

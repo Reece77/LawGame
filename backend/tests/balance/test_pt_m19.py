@@ -1,9 +1,9 @@
-"""PT-M19's T19 (the product manager's decision, 2026-11-29; docs/balance-targets.md): currency
+"""PT-M19's T19 (the product manager's decisions, 2026-11-29; docs/balance-targets.md): currency
 risk is real. `london-lift` on seeds 1-40; for each of sterling's falls (from July 2008, from
-July 2016) the pound's effect on the firm's dollar profit over the next twelve months is
-negative on at least 90% of the seeds read, the median of effect / expected (London's share of
-profit before times the pound's average change over the same twelve months, fx_history.yaml)
-is 0.8-1.2, and London's median share of profit before the episode is at least 20%.
+July 2016), over the next twelve months, on the London-heavy seeds (London's share of the
+firm's dollar profit, at the pre-episode rate, at least 20%; at least 10 of them): the pound's
+effect on the firm's dollar profit is negative on at least 90%, and the median of effect /
+expected (share times the pound's average change, fx_history.yaml) is 0.8-1.2.
 Nightly: forty plays to June 2017 (`ptk.balance.fx_target`)."""
 
 from __future__ import annotations

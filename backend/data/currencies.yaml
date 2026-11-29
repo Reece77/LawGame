@@ -1,0 +1,77 @@
+# Currencies (PT-M19; ADR PT-0021; docs/research/world-framework.md). S sourced, D derived,
+# A assumed (basis in the dossier).
+#
+#   code: ISO 4217. minor_units: decimals (2; the yen has none). US dollars are the reporting
+#     currency and every rate is US dollars per unit.
+#   peg: a dollar peg: `rate` in units per US dollar (as the central bank states it) and the
+#     `band` (lo, hi) it may move in; a band of [rate, rate] holds the rate exactly; inside a
+#     wider band the rate moves with `vol` (annualised, as a float's) and is reflected at the
+#     band's edges. A pegged
+#     currency with no H.10 series has no fx_history.yaml rows: its history is the peg.
+#   float: after December 2025 (ADR PT-0015) log US dollars per unit follows an AR(1) around
+#     December 2025's level: `vol` the annualised volatility (dossier s1.2, 2005-2025),
+#     `half_life_months` its mean reversion [A dossier s2.2]; `recession` the log move over a
+#     seeded recession's fall months, as 2008's (July 2008 to March 2009, dossier s1.2) scaled
+#     by the recession's depth.
+#   The order is fixed: a currency's position is its fx_seed stream key (id 160). Append only.
+reporting: USD
+currencies:
+  - code: USD
+    label: US dollar
+    minor_units: 2
+    src: "the reporting currency"
+  - code: GBP
+    label: Pound sterling
+    minor_units: 2
+    float: { vol: 0.073, half_life_months: 36, recession: -0.288 }
+    src: "[S] FRED EXUSUK; [D] dossier s1.2"
+  - code: EUR
+    label: Euro
+    minor_units: 2
+    float: { vol: 0.071, half_life_months: 36, recession: -0.172 }
+    src: "[S] FRED EXUSEU; [D] dossier s1.2"
+  - code: CHF
+    label: Swiss franc
+    minor_units: 2
+    float: { vol: 0.075, half_life_months: 36, recession: -0.110 }
+    src: "[S] FRED EXSZUS; [D] dossier s1.2 (the franc fell against the dollar July 2008 to March 2009)"
+  - code: JPY
+    label: Japanese yen
+    minor_units: 0
+    float: { vol: 0.079, half_life_months: 36, recession: 0.092 }
+    src: "[S] FRED EXJPUS; [D] dossier s1.2 (the yen rose in 2008)"
+  - code: CNY
+    label: Chinese yuan
+    minor_units: 2
+    float: { vol: 0.031, half_life_months: 36, recession: 0.0 }
+    src: "[S] FRED EXCHUS; [D] dossier s1.2-1.3 (held at 6.83 through 2008-10; a managed float after 2025 [A])"
+  - code: HKD
+    label: Hong Kong dollar
+    minor_units: 2
+    peg: { rate: 7.80, band: [7.75, 7.85], vol: 0.005 }
+    src: "[S] FRED EXHKUS (every month 2005-2025 inside 7.7497-7.8498); the HKMA's convertibility undertakings, dossier s1.3"
+  - code: SGD
+    label: Singapore dollar
+    minor_units: 2
+    float: { vol: 0.041, half_life_months: 36, recession: -0.111 }
+    src: "[S] FRED EXSIUS; [D] dossier s1.2"
+  - code: AUD
+    label: Australian dollar
+    minor_units: 2
+    float: { vol: 0.092, half_life_months: 36, recession: -0.307 }
+    src: "[S] FRED EXUSAL; [D] dossier s1.2"
+  - code: AED
+    label: UAE dirham
+    minor_units: 2
+    peg: { rate: 3.6725, band: [3.6725, 3.6725] }
+    src: "[S] pegged at 3.6725 since 1997 (The National; the CBUAE's FX tables), dossier s1.3"
+  - code: SAR
+    label: Saudi riyal
+    minor_units: 2
+    peg: { rate: 3.75, band: [3.75, 3.75] }
+    src: "[A] pegged at 3.75 since 1986, dossier s1.3"
+  - code: QAR
+    label: Qatari riyal
+    minor_units: 2
+    peg: { rate: 3.64, band: [3.64, 3.64] }
+    src: "[A] pegged at 3.64 since 2001, dossier s1.3"

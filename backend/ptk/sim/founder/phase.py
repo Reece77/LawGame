@@ -17,11 +17,9 @@ changed: Partner Track's phases and systems (see each module).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from simcore.kernel.calendar import turn_to_ym
-from simcore.kernel.money import Cents
 
 from ptk.sim import interfaces as ix
 from ptk.sim.data_models import Balance, GameData
@@ -38,7 +36,7 @@ from ptk.sim.founder.models import (
     with_book,
     with_life,
 )
-from ptk.sim.ledger import CASH, LOBBYING, AccountCode, LedgerEntry, apply_entries
+from ptk.sim.ledger import CASH, LOBBYING, LedgerBalances, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState, with_person_states
 from ptk.sim.streams import RngFactory
@@ -82,7 +80,7 @@ def financing(
     state: GameState,
     before: GameState,
     rng: RngFactory,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
     balance: Balance,
     data: GameData,
 ) -> LifeMonth:
@@ -148,7 +146,7 @@ def month(
     state: GameState,
     start: GameState,
     rng: RngFactory,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
     balance: Balance,
     data: GameData,
 ) -> LifeMonth:
@@ -229,7 +227,7 @@ def _sources(
     life: FounderLife,
     state: GameState,
     start: GameState,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
     balance: Balance,
 ) -> FounderLife:
     """Spec 2.3's sources this month (only while the player is the MP: the firm's choices

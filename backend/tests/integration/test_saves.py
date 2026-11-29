@@ -57,7 +57,7 @@ def test_full_campaign_ends_in_december_2034(
     # still balance, every month's turn left the save whole, and cash is the capital plus
     # what was collected less what was paid.
     assert sum(balances.values()) == 0
-    assert balances[(1, FEES)] < 0 and balances[(1, RECEIVABLES)] >= 0
+    assert balances[(1, FEES, "USD")] < 0 and balances[(1, RECEIVABLES, "USD")] >= 0
     with make_sessionmaker(shared_engine(path))() as session:
         collected = paid = 0
         for (amount,) in session.execute(
@@ -67,7 +67,7 @@ def test_full_campaign_ends_in_december_2034(
                 collected += amount
             else:
                 paid -= amount
-    assert balances[(1, CASH)] == collected - paid
+    assert balances[(1, CASH, "USD")] == collected - paid
     assert collected > 60_000_000  # capital plus collections
     with pytest.raises(GameOverError):
         saves.run_turn(path, balance, data)

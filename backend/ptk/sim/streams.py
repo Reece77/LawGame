@@ -69,6 +69,8 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         # PT-M10 (lane A, ids 65-69): the seeded world after history (ptk.sim.macro_seed)
         "macro_seed": 65,  # (series_key,): an index's 2026-2034 path; (12,) recessions (PT-M12)
         "scale_seed": 66,  # (0,) the seeded rate rises; (1,) the salary scale's seeded steps
+        # PT-M19 (ids 160-169): the world framework (ptk.sim.geo.fx; ADR PT-0021)
+        "fx_seed": 160,  # (currency_index,): a currency's seeded path from 2026, at turn 0
         # PT-M14 (lane C, ids 110-119): legal technology and AI (ptk.sim.tech)
         "tech_seed": 110,  # (era_index, 0) its strength's 2026+ target; (era_index, 1) the market's
         "tech_vote": 111,  # (era_index,): a rollout vote on an era this month, each partner's noise

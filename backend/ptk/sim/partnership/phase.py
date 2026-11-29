@@ -10,13 +10,19 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import replace
 
 from ptk.sim.billing.kpis import receivables_cents, wip_cents
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.interfaces import month_hours
-from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, REVOLVER, AccountCode, LedgerEntry
+from ptk.sim.ledger import (
+    CASH,
+    PARTNERS_CAPITAL,
+    REVOLVER,
+    LedgerBalances,
+    LedgerEntry,
+    reported,
+)
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.books import MoneyMonth, drawn_cents, financing_month
@@ -50,7 +56,7 @@ def people_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], int],
+    balances: LedgerBalances,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     """Phase 8: approaches, decisions and departures; clients follow; associates told to
     move on leave; lateral books arrive."""
@@ -63,7 +69,7 @@ def people_month(
 def stage_checks(
     state: GameState,
     rng: RngFactory,
-    balances: Mapping[tuple[int, AccountCode], int],
+    balances: LedgerBalances,
     balance: Balance,
     data: GameData,
 ) -> tuple[GameState, tuple[LogItem, ...]]:
@@ -109,9 +115,7 @@ def partners_dissolve(state: GameState, balance: Balance) -> tuple[GameState, tu
     return state, tuple(logs)
 
 
-def with_kpis(
-    snap: FirmSnapshot, state: GameState, balances: Mapping[tuple[int, AccountCode], int]
-) -> FirmSnapshot:
+def with_kpis(snap: FirmSnapshot, state: GameState, balances: LedgerBalances) -> FirmSnapshot:
     """Phase 11: the partnership's KPIs on a firm's snapshot."""
     fp = state.partnership.of(snap.firm_id)
     if fp is None:
@@ -130,7 +134,7 @@ def with_kpis(
 
 def financing(
     state: GameState,
-    balances: Mapping[tuple[int, AccountCode], int],
+    balances: LedgerBalances,
     balance: Balance,
     data: GameData,
 ) -> MoneyMonth:
@@ -174,7 +178,7 @@ def cfo_forecast(
 
 
 def month_end(
-    state: GameState, balances: Mapping[tuple[int, AccountCode], int], balance: Balance
+    state: GameState, balances: LedgerBalances, balance: Balance
 ) -> tuple[GameState, tuple[LogItem, ...]]:
     """Phase 10 bookkeeping: working credit, the P&L point, the year's equity months, the
     firm's stage (spec 3: by lawyers, never back down), and dissolution."""
@@ -196,9 +200,9 @@ def month_end(
             costs,
             len(fp.equity_partners),
             n_law,
-            drawn_cents=-balances.get((fp.firm_id, REVOLVER), 0),  # PT-M7b: the forecast's
-            capital_cents=-balances.get((fp.firm_id, PARTNERS_CAPITAL), 0),
-            cash_cents=balances.get((fp.firm_id, CASH), 0),
+            drawn_cents=-reported(balances, fp.firm_id, REVOLVER),  # PT-M7b: the forecast's
+            capital_cents=-reported(balances, fp.firm_id, PARTNERS_CAPITAL),
+            cash_cents=reported(balances, fp.firm_id, CASH),
         )
         fp = replace(
             fp,

@@ -14,6 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from ptk.sim.geo.jurisdictions import PresenceType
+
 type OfficeStatus = Literal["open", "closed"]
 type OpenHow = Literal["organic", "lateral_group", "team_lift", "merger"]  # PT-M13: assumed
 type AdmissionHow = Literal["home", "exam", "motion", "qualified", "rfl", "hire"]
@@ -39,6 +41,7 @@ class Office:
     lease_start_turn: int  # the current term's first month (a renewal starts a new term)
     status: OfficeStatus = "open"
     closed_turn: int | None = None
+    presence: PresenceType = "full_practice"  # PT-M19 (ADR PT-0022 2): how the firm is there
 
     @property
     def is_open(self) -> bool:
@@ -123,6 +126,10 @@ class GeoState:
     search_cities: tuple[tuple[int, str], ...] = ()  # (search id, city) for local searches
     next_exam_id: int = 1
     next_contract_id: int = 1
+    # PT-M19 (ADR PT-0021 7): each firm's net assets held in each foreign currency at the last
+    # month end (native minor units) and their historical value in US cents: (firm, currency,
+    # native, historical), sorted by (firm, currency)
+    fx: tuple[tuple[int, str, int, int], ...] = ()
 
     def office(self, office_id: int) -> Office | None:
         return next((o for o in self.offices if o.id == office_id), None)

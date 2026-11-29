@@ -33,7 +33,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.firmorg.seat_models import PGL
 from ptk.sim.firmorg.seats import FitBand, managing_partner
-from ptk.sim.ledger import CASH
+from ptk.sim.ledger import CASH, reported
 from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
@@ -394,7 +394,7 @@ def _path(slug: str) -> Path:
 
 def _view(path: Path) -> AutomationOut:
     state, balances = saves.read_state(path)
-    cash = balances.get((state.player.id, CASH), 0)
+    cash = reported(balances, state.player.id, CASH)
     return automation_out(state, loader.game_data(), loader.balance(), cash)
 
 

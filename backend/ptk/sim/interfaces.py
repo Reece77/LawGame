@@ -38,12 +38,13 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Final, Literal, Protocol
 
+from ptk.sim.ledger import LedgerBalances, reported
+
 if TYPE_CHECKING:
     import numpy as np
-    from simcore.kernel.money import Cents
 
     from ptk.sim.data_models import Balance, GameData, KindDef
-    from ptk.sim.ledger import AccountCode, LedgerEntry
+    from ptk.sim.ledger import LedgerEntry
     from ptk.sim.log import LogItem
     from ptk.sim.matters.models import HoursRecord
     from ptk.sim.state import GameState
@@ -189,7 +190,7 @@ class DelegateHiringHook(Protocol):
         draws: Callable[[], np.random.Generator],
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         """Apply one request as `actor_id`, at once (ADR-0014). Raises a `SimError` and
         changes nothing if a rule forbids it. `draws` is called only if the request draws."""
@@ -631,7 +632,7 @@ class PartnerFlightHook(Protocol):
         draws: Callable[[], np.random.Generator],
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         """The partner decides: stays (any counter is honoured) or leaves (`depart`)."""
         ...
@@ -646,7 +647,7 @@ class PartnerFlightHook(Protocol):
         draws: Callable[[], np.random.Generator],
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         """A partner leaves now: employment ends, capital return scheduled, clients follow."""
         ...
@@ -659,7 +660,7 @@ class PartnerFlightHook(Protocol):
         draws: Callable[[], np.random.Generator],
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         """A lateral partner joins: employment, capital due, guarantee, book realised."""
         ...
@@ -955,7 +956,7 @@ def retire_partner(
     draws: Callable[[], np.random.Generator],
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> HookResult:
     """A partner retires (spec 2.5, 8.6): PT-M4's departure with reason "retired" and no
     suitor (their clients pass to a colleague; capital and current account repaid over
@@ -989,7 +990,7 @@ class PartnershipMonthView:
 
 
 def partnership_month(
-    state: GameState, firm_id: int, balances: Mapping[tuple[int, AccountCode], Cents]
+    state: GameState, firm_id: int, balances: LedgerBalances
 ) -> PartnershipMonthView | None:
     from ptk.sim.ledger import REVOLVER
 
@@ -1017,7 +1018,7 @@ def partnership_month(
             and a.resolved_turn == turn
         ),
         breach_started=fp.breach_months == 1 and fp.called_turn is None,
-        revolver_drawn_cents=-balances.get((firm_id, REVOLVER), 0),
+        revolver_drawn_cents=-reported(balances, firm_id, REVOLVER),
         facility_cents=fp.facility_cents,
         unhappy=sum(1 for p in fp.equity_partners if p.satisfaction < 0),
         equity_partners=len(fp.equity_partners),

@@ -75,6 +75,8 @@ from ptk.sim.firmorg.seat_data import (
 )
 from ptk.sim.founder.config import FamilyBalance, FounderLifeBalance, SuccessionBalance
 from ptk.sim.geo.data import GeoBalance, GeoData
+from ptk.sim.geo.fx import FxBalance, FxData
+from ptk.sim.geo.jurisdictions import JurisdictionsData
 from ptk.sim.macro_data import SERIES as MACRO_SERIES
 from ptk.sim.macro_data import MacroBalance, MacroData
 from ptk.sim.mergers.config import MergersBalance
@@ -1218,6 +1220,7 @@ class Balance(_Strict):
     automation: AutomationBalance  # PT-M9 (ptk.sim.automation.config)
     tech: TechBalance  # PT-M14 (ptk.sim.tech.config)
     geo: GeoBalance  # PT-M11 (ptk.sim.geo.data): offices and the UK path
+    fx: FxBalance = FxBalance(episode_scale=())  # PT-M19 (ptk.sim.geo.fx): seeded FX paths
     risk: RiskBalance  # PT-M15 (ptk.sim.risk.config)
     mergers: MergersBalance  # PT-M13 (ptk.sim.mergers.config): mergers and the verein
 
@@ -1686,6 +1689,25 @@ class GameData(_Strict):
     legal_eras: LegalEras  # PT-M14: legal_eras.yaml
     geo: GeoData = GeoData()  # PT-M11: cities.yaml and bar_rules.yaml
     insurance: InsuranceData = InsuranceData()  # PT-M15: insurance.yaml
+    # PT-M19 (ADR PT-0021, PT-0022): currencies.yaml with fx_history.yaml, and jurisdictions.yaml
+    fx: FxData = FxData()
+    world: JurisdictionsData = JurisdictionsData()
+
+    @model_validator(mode="after")
+    def _world(self) -> GameData:
+        """PT-M19: every jurisdiction's currency is known, and every city's bar is in one."""
+        if not self.world.jurisdictions:
+            return self
+        codes = {c.code for c in self.fx.currencies}
+        for j in self.world.jurisdictions:
+            if j.currency not in codes:
+                raise ValueError(f"jurisdiction {j.key}: unknown currency {j.currency}")
+            if bad := sorted(set(j.bar) - {r.key for r in self.geo.jurisdictions}):
+                raise ValueError(f"jurisdiction {j.key}: unknown bar rules {bad}")
+        for c in self.geo.cities:
+            if self.world.of_bar(c.jurisdiction) is None:
+                raise ValueError(f"city {c.key}: its bar {c.jurisdiction} is in no jurisdiction")
+        return self
 
     @model_validator(mode="after")
     def _unique(self) -> GameData:

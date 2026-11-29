@@ -55,7 +55,15 @@ from ptk.db.tech_io import load_tech, write_tech
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import InboxTemplate
 from ptk.sim.founder.models import PersonalEntry
-from ptk.sim.ledger import LedgerEntry
+from ptk.sim.ledger import (
+    FOREIGN,
+    REPORTING,
+    BalanceKey,
+    LedgerEntry,
+    line_office,
+    line_practice,
+    reporting_value,
+)
 from ptk.sim.log import LogItem
 from ptk.sim.snapshot import TurnSnapshot
 from ptk.sim.state import FirmState, GameState, SaveMeta
@@ -455,13 +463,27 @@ def write_people(session: Session, state: GameState) -> None:
     write_hiring(session, state)
 
 
-def ledger_balances(session: Session) -> dict[tuple[int, str], Cents]:
+def ledger_balances(session: Session) -> dict[BalanceKey, Cents]:
+    """(firm, account, currency) -> balance, and (firm, account, FOREIGN) -> the US-dollar
+    value of the account's lines in other currencies (ptk.sim.ledger, ADR PT-0021)."""
     stmt = (
-        select(LedgerEntryRow.firm_id, LedgerLineRow.account, func.sum(LedgerLineRow.amount_cents))
+        select(
+            LedgerEntryRow.firm_id,
+            LedgerLineRow.account,
+            LedgerLineRow.currency,
+            func.sum(LedgerLineRow.amount_cents),
+            func.sum(LedgerLineRow.reporting_cents),
+        )
         .join(LedgerEntryRow, LedgerLineRow.entry_id == LedgerEntryRow.id)
-        .group_by(LedgerEntryRow.firm_id, LedgerLineRow.account)
+        .group_by(LedgerEntryRow.firm_id, LedgerLineRow.account, LedgerLineRow.currency)
     )
-    return {(int(f), str(a)): int(total) for f, a, total in session.execute(stmt)}
+    out: dict[BalanceKey, Cents] = {}
+    for f, a, c, total, reported_total in session.execute(stmt):
+        out[(int(f), str(a), str(c))] = int(total)
+        if c != REPORTING:
+            key = (int(f), str(a), FOREIGN)
+            out[key] = out.get(key, 0) + int(reported_total or 0)
+    return out
 
 
 def write_entries(session: Session, entries: tuple[LedgerEntry, ...]) -> None:
@@ -477,8 +499,10 @@ def write_entries(session: Session, entries: tuple[LedgerEntry, ...]) -> None:
                 entry_id=row.id,
                 account=line.account,
                 amount_cents=line.amount,
-                practice=line.practice,
-                office_id=line.office_id,
+                practice=line_practice(line),
+                office_id=line_office(line),
+                currency=line.currency,
+                reporting_cents=None if line.currency == REPORTING else reporting_value(line),
             )
             for line in entry.lines
         )
@@ -505,8 +529,10 @@ def _bulk_entries(session: Session, entries: tuple[LedgerEntry, ...]) -> None:
                 "entry_id": first + i,
                 "account": line.account,
                 "amount_cents": line.amount,
-                "practice": line.practice,
-                "office_id": line.office_id,
+                "practice": line_practice(line),
+                "office_id": line_office(line),
+                "currency": line.currency,
+                "reporting_cents": (None if line.currency == REPORTING else reporting_value(line)),
             }
             for i, e in enumerate(entries)
             for line in e.lines

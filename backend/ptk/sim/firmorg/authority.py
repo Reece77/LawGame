@@ -34,13 +34,12 @@ spec 9.4 one-offs are never within authority: `act` refuses them (OneOffError).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from typing import Final
 
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
-from simcore.kernel.money import Cents
 from simcore.people.models import fam_key
 from simcore.people.reveal import revealed_range
 
@@ -57,7 +56,7 @@ from ptk.sim.firmorg.seats import (
     true_score,
     with_leadership,
 )
-from ptk.sim.ledger import AccountCode, LedgerEntry
+from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem
 from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy, apply_matter_action
 from ptk.sim.matters.intake import key_clients
@@ -459,7 +458,7 @@ def seats_act(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> SeatRun:
     """Phase 2: each holder with authority runs its seat's rule (the player's firm only)."""
     if state.ended or not state.firms:

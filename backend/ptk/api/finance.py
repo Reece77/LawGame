@@ -31,7 +31,8 @@ from ptk.sim.billing.kpis import DAYS_PER_MONTH
 from ptk.sim.billing.models import BillingState, Engagement
 from ptk.sim.data_models import GameData
 from ptk.sim.errors import NotFoundError
-from ptk.sim.ledger import UNDISTRIBUTED_PROFIT
+from ptk.sim.geo.consolidation import fx_line
+from ptk.sim.ledger import REPORTING, UNDISTRIBUTED_PROFIT, BalanceKey, LedgerEntry, reporting_value
 from ptk.sim.partnership.common import cumulative_pnl
 from ptk.sim.state import GameState
 
@@ -88,6 +89,24 @@ class MonthOut(BaseModel):
     lockup_days: int | None
 
 
+class FxRateOut(BaseModel):
+    currency: str
+    rate: float  # US dollars per unit, the last month's average
+    year_before: float  # the same month a year before
+    change_pct: float  # the rate's change over the year
+
+
+class FxOut(BaseModel):
+    """PT-M19 (ADR PT-0021 7): the FX line. Offices abroad keep books in their own currency;
+    the firm consolidates to US dollars each month."""
+
+    reserve_cents: int  # the translation reserve (positive: net assets abroad worth more now)
+    net_assets_cents: int  # the offices abroad's net assets at the closing rate
+    abroad_profit_12m_cents: int  # their profit over the last twelve months, in dollars
+    abroad_share_bp: int  # of the firm's profit over the last twelve months
+    rates: list[FxRateOut]
+
+
 class FinanceOut(BaseModel):
     date_label: str
     kpis: KpisOut
@@ -96,6 +115,7 @@ class FinanceOut(BaseModel):
     balance_sheet: list[BalanceLineOut]
     wip_ageing: list[AgeBucketOut]
     receivables_ageing: list[AgeBucketOut]
+    fx: FxOut | None = None  # PT-M19: only a firm with offices abroad
 
 
 class DisputeOut(BaseModel):
@@ -269,6 +289,7 @@ def finance_view(path: Path, state: GameState, data: GameData) -> FinanceOut:
         for t, k in snaps[-24:]
     ]
     return FinanceOut(
+        fx=_fx(state, balances, entries, data, firm, last),
         date_label=_label(state, state.turn),
         kpis=kpis,
         months=months,
@@ -276,6 +297,47 @@ def finance_view(path: Path, state: GameState, data: GameData) -> FinanceOut:
         balance_sheet=sheet,
         wip_ageing=_wip_ageing(billing, firm, state.turn),
         receivables_ageing=_ar_ageing(billing, firm, state.turn),
+    )
+
+
+def _fx(
+    state: GameState,
+    balances: dict[BalanceKey, int],
+    entries: list[LedgerEntry],
+    data: GameData,
+    firm: int,
+    last: int,
+) -> FxOut | None:
+    """The FX line (ADR PT-0021 7); None for a firm with nothing abroad."""
+    line = fx_line(state, balances, data, firm)
+    if line is None:
+        return None
+    types = {a.code: a.type for a in data.accounts}
+    abroad = total = 0
+    for e in entries:
+        if not last - 11 <= e.turn <= last:
+            continue
+        for ln in e.lines:
+            if types.get(ln.account) not in ("income", "expense"):
+                continue
+            value = -reporting_value(ln)
+            total += value
+            if ln.currency != REPORTING:
+                abroad += value
+    return FxOut(
+        reserve_cents=line.reserve_cents,
+        net_assets_cents=sum(line.net_assets_cents.values()),
+        abroad_profit_12m_cents=abroad,
+        abroad_share_bp=round(abroad * 10_000 / total) if total > 0 else 0,
+        rates=[
+            FxRateOut(
+                currency=c,
+                rate=round(now, 4),
+                year_before=round(before, 4),
+                change_pct=round((now / before - 1) * 100, 1) if before else 0.0,
+            )
+            for c, (now, before) in sorted(line.rates.items())
+        ],
     )
 
 

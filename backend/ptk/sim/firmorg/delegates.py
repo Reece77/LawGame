@@ -18,7 +18,7 @@ accepted requests this turn. Replay recomputes these actions from the plans in s
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field, replace
 from fractions import Fraction
 
@@ -44,7 +44,7 @@ from ptk.sim.interfaces import (
     OpenSearchRequest,
     ScoutRequest,
 )
-from ptk.sim.ledger import AccountCode, LedgerEntry, apply_entries
+from ptk.sim.ledger import BalanceKey, LedgerBalances, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -144,7 +144,7 @@ class _Run:
     """Accumulates one phase 2: the state, running balances, and everything to report."""
 
     state: GameState
-    balances: dict[tuple[int, AccountCode], Cents]
+    balances: dict[BalanceKey, Cents]
     rng: RngFactory
     balance: Balance
     data: GameData
@@ -334,7 +334,7 @@ def run_delegates(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
     hook: DelegateHiringHook | None,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...], tuple[DelegateAction, ...]]:
     """Phase 2 for every firm's delegates (ADR-0015). Plans act in id order. Without a

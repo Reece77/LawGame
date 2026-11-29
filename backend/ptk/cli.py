@@ -15,7 +15,7 @@ from ptk.sim.errors import SimError
 from ptk.sim.events.actions import ChooseEvent
 from ptk.sim.events.effects import critical_open
 from ptk.sim.founding import FounderSpec
-from ptk.sim.ledger import CASH
+from ptk.sim.ledger import CASH, reported
 from ptk.sim.matters.actions import (
     AssignToMatter,
     DefaultStaffing,
@@ -162,7 +162,7 @@ def inspect(save: str = typer.Option(...)) -> None:
     firm = state.player
     typer.echo(f"{firm.name} ({state.save_meta.scenario_id}, {state.save_meta.difficulty})")
     typer.echo(f"Date: {format_turn(state.turn, state.save_meta.start_ym)}")
-    typer.echo(f"Cash: {format_money(balances.get((firm.id, CASH), 0))}")
+    typer.echo(f"Cash: {format_money(reported(balances, firm.id, CASH))}")
     typer.echo(f"State: {state.save_meta.game_state}")
     from ptk.api.recruitment import payroll_view
 

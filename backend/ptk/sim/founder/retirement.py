@@ -17,11 +17,10 @@ A retiree with a personal book (a former player) receives it there.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR
-from simcore.kernel.money import BP_DENOMINATOR, Cents
+from simcore.kernel.money import BP_DENOMINATOR
 
 from ptk.sim import interfaces as ix
 from ptk.sim.data_models import Balance, GameData
@@ -39,9 +38,10 @@ from ptk.sim.ledger import (
     ANNUITIES,
     CASH,
     UNDISTRIBUTED_PROFIT,
-    AccountCode,
+    LedgerBalances,
     LedgerEntry,
     apply_entries,
+    reported,
 )
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState
@@ -70,7 +70,7 @@ def retire(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> Retired:
     firm = state.player.id
     account = ix.partner_account(state, firm, person_id)
@@ -135,7 +135,7 @@ def retirements(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> Retired:
     """Phase 7: partners at or past the retirement age retire (the player aside)."""
     firm = state.player.id
@@ -158,12 +158,12 @@ def retirements(
     return Retired(state, tuple(entries), (), tuple(logs))
 
 
-def pay_annuities(state: GameState, balances: Mapping[tuple[int, AccountCode], Cents]) -> Retired:
+def pay_annuities(state: GameState, balances: LedgerBalances) -> Retired:
     """Phase 7: each annuity due pays a month from cash (2600 down), as cash allows."""
     fl = state.founder_life
     entries: list[LedgerEntry] = []
     personal_entries: list[PersonalEntry] = []
-    cash = balances.get((state.player.id, CASH), 0)
+    cash = reported(balances, state.player.id, CASH)
     for ann in fl.annuities:
         if ann.start_turn > state.turn or ann.remaining_cents <= 0:
             continue

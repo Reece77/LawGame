@@ -5,10 +5,7 @@ calls these two functions only, so the seats touch the pipeline in two places.""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import dataclass, replace
-
-from simcore.kernel.money import Cents
 
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
@@ -18,7 +15,7 @@ from ptk.sim.firmorg.pitches import pitches_month
 from ptk.sim.firmorg.reports import december, partners_meeting, report_requests
 from ptk.sim.firmorg.seat_models import MP, SeatDecision
 from ptk.sim.firmorg.seats import effect
-from ptk.sim.ledger import AccountCode, LedgerEntry
+from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -38,7 +35,7 @@ def phase_two(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
     automated: frozenset[tuple[str, int]] = frozenset(),
 ) -> SeatsMonth:
     """`automated` (PT-M9): (seat, slot) whose monthly rule an automated area runs this month;

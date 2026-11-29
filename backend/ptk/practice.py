@@ -24,6 +24,7 @@ from typing import Final
 import numpy as np
 from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import ym_to_turn
+from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import AttrSet, Employment
 from simcore.people.reveal import new_reveal_state
@@ -41,7 +42,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SaveExistsError
 from ptk.sim.interfaces import LateralArrival, partner_flight
-from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, LedgerEntry, apply_entries
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, LedgerEntry, apply_entries, reported
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.models import Relationship
 from ptk.sim.recruitment.pay import firm_pay_cents
@@ -145,6 +146,18 @@ PRACTICE_SAVES: Final = {
         fees_per_lawyer_cents=80_000_000,  # tunable-exempt: as pt-2008
         risk_demo=True,
     ),
+    # PT-M19 (the e2e): open London a month before the referendum and watch sterling fall
+    "pt-2016": PracticeSave(
+        key="pt-2016",
+        label="May 2016: a 60-lawyer firm a month before the EU referendum",
+        seed=2022,  # tunable-exempt: a seed whose unmanaged firm is alive in May 2016
+        scenario="biglaw_spinout",
+        until_ym=(2016, 5),
+        capital_cents=2_500_000_000,  # tunable-exempt: the practice save's own setting, $25M
+        lateral_comp_cents=200_000_000,  # tunable-exempt: $2M
+        lateral_book_cents=350_000_000,  # tunable-exempt: $3.5M
+        fees_per_lawyer_cents=100_000_000,  # tunable-exempt: $1M
+    ),
     # PT-M14 (the brief's manual check): decide the firm's AI strategy a month after ChatGPT
     "pt-2022": PracticeSave(
         key="pt-2022",
@@ -186,7 +199,7 @@ def build(
         entries += result.ledger_entries
         balances = dict(apply_entries(balances, result.ledger_entries))
         state = write_pending_events(
-            result.new_state, balances.get((state.player.id, CASH), 0), writer, balance, data
+            result.new_state, reported(balances, state.player.id, CASH), writer, balance, data
         )
     state, more = _grow(state, spec, rng, data, balance, balances)
     entries += more
@@ -213,7 +226,7 @@ def _grow(
     rng: RngFactory,
     data: GameData,
     balance: Balance,
-    balances: dict[tuple[int, str], int],
+    balances: dict[BalanceKey, Cents],
 ) -> tuple[GameState, list[LedgerEntry]]:
     firm = state.player
     entries = [
@@ -427,7 +440,7 @@ def risk_demo(
     rng = RngFactory(spec.seed)
     firm = state.player.id
     balances = dict(apply_entries({}, entries))
-    books = Books(firm, state.turn, balances.get((firm, CASH), 0))
+    books = Books(firm, state.turn, reported(balances, firm, CASH))
     state = insurance.insurance_month(state, firm, books, balance, data)
     picked: dict[int, int] = {}  # client -> matter: two matters of two clients
     for m in state.market.open_matters(firm):

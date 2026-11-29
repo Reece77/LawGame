@@ -7,11 +7,10 @@ so energy, the interview rule (ADR-0016), campus months and the offer pitch all 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
-from simcore.kernel.money import Cents
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.interfaces import (
@@ -28,7 +27,7 @@ from ptk.sim.interfaces import (
     ScoutRequest,
     SearchView,
 )
-from ptk.sim.ledger import AccountCode
+from ptk.sim.ledger import LedgerBalances
 from ptk.sim.recruitment.actions import (
     CloseSearch,
     HiringAction,
@@ -150,7 +149,7 @@ class HiringHook:
         draws: Callable[[], np.random.Generator],
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         out = apply_hiring(state, to_action(request, actor_id), draws, balance, data, balances)
         return HookResult(state=out.state, entries=out.entries, log=out.log)

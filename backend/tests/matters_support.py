@@ -6,12 +6,13 @@ from dataclasses import replace
 
 from simcore.hiring.models import PersonState
 from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import apply_entries
+from ptk.sim.ledger import BalanceKey, apply_entries
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
 from ptk.sim.matters.models import Relationship
@@ -62,7 +63,7 @@ def play(
     seed: int = 1,
     *,
     write_events: bool = False,
-    ledger: dict[tuple[int, str], int] | None = None,
+    ledger: dict[BalanceKey, Cents] | None = None,
 ) -> tuple[GameState, list[TurnResult]]:
     """`write_events` (PT-M6): write each turn's events with the mock adapter, as a save does
     (round trips against a save); without it events stay unwritten and have no effect.

@@ -10,12 +10,11 @@ fake replays a game exactly.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
-from simcore.kernel.money import Cents
 from simcore.people.reveal import apply_knowledge_action, new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
@@ -33,7 +32,7 @@ from ptk.sim.interfaces import (
     ScoutRequest,
     SearchView,
 )
-from ptk.sim.ledger import AccountCode
+from ptk.sim.ledger import LedgerBalances
 from ptk.sim.staff import new_person
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -148,7 +147,7 @@ class FakeHiring:
         draws: Callable[[], np.random.Generator],
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         cost = self.energy_cost(request, balance)
         left = self.energy.get(actor_id)

@@ -4,6 +4,7 @@ admitted; the offices' P&Ls sum to the firm's."""
 from __future__ import annotations
 
 from dataclasses import replace
+from fractions import Fraction
 from functools import cache
 
 from hypothesis import given, settings
@@ -14,8 +15,22 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.geo.admissions import may_lead
 from ptk.sim.geo.models import Office
-from ptk.sim.geo.offices import closing_entries, month_entries, office_pnl, signing_entries
-from ptk.sim.ledger import LEASES, PPE, RIGHT_OF_USE, apply_entries
+from ptk.sim.geo.offices import (
+    LeaseMoney,
+    closing_entries,
+    month_entries,
+    office_pnl,
+    signing_entries,
+)
+from ptk.sim.ledger import (
+    HEAD_OFFICE,
+    LEASES,
+    PPE,
+    RIGHT_OF_USE,
+    apply_entries,
+    reported,
+    reporting_value,
+)
 from ptk.sim.matters.models import Matter
 from ptk.sim.matters.staffing import staff_matter
 from ptk.sim.state import GameState, with_people
@@ -43,22 +58,44 @@ def _london(seed: int) -> GameState:
     term=st.integers(1, 180),
     fit_out=st.integers(0, 50_000_000),
     close_after=st.integers(0, 200),
+    currency=st.sampled_from(["USD", "GBP", "JPY"]),
+    rates=st.lists(
+        st.fractions(Fraction(1, 200), Fraction(3)).map(lambda f: f.limit_denominator(10_000)),
+        min_size=2,
+        max_size=2,
+    ),
 )
-def test_a_lease_balances_and_clears(rent: int, term: int, fit_out: int, close_after: int) -> None:
+def test_a_lease_balances_and_clears(
+    rent: int,
+    term: int,
+    fit_out: int,
+    close_after: int,
+    currency: str,
+    rates: list[Fraction],
+) -> None:
+    """PT-M19: in any currency, at any rates, every entry balances in each currency and the
+    lease clears to nothing in its own currency."""
     _, balance = _loaded()
     office = Office(1, 1, "london", 10, 0, "team_lift", term, rent, fit_out, 0)
-    entries = list(signing_entries(office, 0))
+    one = Fraction(1)
+    money = (
+        LeaseMoney(currency, rent, fit_out, one, one)
+        if currency == "USD"
+        else LeaseMoney(currency, rent, fit_out, rates[0], rates[1])
+    )
+    entries = list(signing_entries(office, 0, money))
     months = min(close_after, term)
     for t in range(months):
-        entries += month_entries(office, t)
+        entries += month_entries(office, t, money)
     if months < term:
-        entries += closing_entries(office, months, balance)
+        entries += closing_entries(office, months, balance, money)
     for e in entries:
-        assert sum(ln.amount for ln in e.lines) == 0
+        for c in {ln.currency for ln in e.lines}:
+            assert sum(ln.amount for ln in e.lines if ln.currency == c) == 0
     b = dict(apply_entries({}, entries))
-    assert b.get((1, LEASES), 0) == 0
-    assert b.get((1, RIGHT_OF_USE), 0) == 0
-    assert b.get((1, PPE), 0) == 0
+    for account in (LEASES, RIGHT_OF_USE, PPE):
+        assert b.get((1, account, currency), 0) == 0
+    assert reported(b, 1, HEAD_OFFICE) == 0
 
 
 KINDS = (
@@ -134,8 +171,8 @@ def test_played_months_keep_leads_admitted_and_pnls_summed(seed: int) -> None:
                 assert may_lead(state, state.person(m.lead_id), m, data)
         entries = [e for e in result.ledger_entries if e.firm_id == 1]
         types = {a.code: a.type for a in data.accounts}
-        firm = -sum(
-            ln.amount
+        firm = -sum(  # PT-M19: in dollars, each line at the value it was posted at
+            reporting_value(ln)
             for e in entries
             for ln in e.lines
             if types[ln.account] in ("income", "expense")

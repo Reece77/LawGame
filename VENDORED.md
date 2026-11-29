@@ -19,7 +19,7 @@ From PT-M19a Partner Track depends on **sim-core** (`Reece77/sim-core`, read-onl
 | `ptk/db/session.py`, `backup.py`, `migrate.py` | `simcore_db` (TST's newest), bound to PT's suffix, sync variable and migrations in `ptk/db/core.py` |
 | purity, call-site and `--update-golden` plumbing in `backend/tests` | `simcore_testing` (`purity`, `call_sites`, `plugin`) |
 
-**The UI shell.** `frontend/src/core/` is sim-core's `ui/` at the pinned tag (`v0.2.0` from PT-M19b), unchanged, with its `MANIFEST.json`; `tools/check_vendored.py` pins the manifest's SHA-256 (taken from the tag) and checks every file against it. From 0.2 the shell carries PT's `formatHours` and `formatBpShort`, ranges as `{lo, hi}` and the strain band, so PT's own `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` are deleted and the screens import `src/core/` (PT-M19b).
+**The UI shell.** `frontend/src/core/` is sim-core's `ui/` at the pinned tag (`v0.3.0` from PT-M19; the shell is unchanged since `v0.2.0`), unchanged, with its `MANIFEST.json`; `tools/check_vendored.py` pins the manifest's SHA-256 (taken from the tag) and checks every file against it. From 0.2 the shell carries PT's `formatHours` and `formatBpShort`, ranges as `{lo, hi}` and the strain band, so PT's own `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` are deleted and the screens import `src/core/` (PT-M19b).
 
 ## sim-core 0.2 (PT-M19b, ADR PT-0020)
 
@@ -33,6 +33,10 @@ From PT-M19b Partner Track pins **`v0.2.0`** (`4e005c8`). The lifted modules are
 | `ptk/sim/org/models.py`, `org/formulas.py` | `simcore.org.models`, `simcore.org.formulas`; PT's unit kinds and plan constants in `ptk/sim/firmorg/kinds.py`; the rest of `org/` is `ptk/sim/firmorg/` |
 | the dispatcher of `ptk/sim/actions/__init__.py` | `simcore.actions.ActionRegistry`; PT's registrations in `ptk/sim/player_actions.py` |
 | `frontend/src/lib/format.ts`, `lib/attr.ts`, `components/AttributeRange.tsx` | `frontend/src/core/` (sim-core 0.2's `ui/`) |
+
+## sim-core 0.3 (PT-M19, ADR PT-0021)
+
+From PT-M19 Partner Track pins **`v0.3.0`** (`520374d`), adding `simcore.kernel.currency` (SC-0013). PT's `LedgerEntry` and `LedgerLine` (`ptk/sim/ledger.py`) are sim-core's types with PT's constructor words (PT-M19a's cuts 1-2: `entity_id` read as `firm_id`, practice and office as `dims`); balances are keyed by currency. No file is copied: nothing new is vendored.
 
 ## Tech Startup Tycoon
 

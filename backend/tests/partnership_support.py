@@ -13,7 +13,7 @@ from simcore.people.reveal import new_reveal_state
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.interfaces import LateralArrival, Suitor, partner_flight
-from ptk.sim.ledger import LedgerEntry, apply_entries
+from ptk.sim.ledger import BalanceKey, LedgerEntry, apply_entries, reported
 from ptk.sim.log import LogItem
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.models import Relationship
@@ -35,7 +35,7 @@ class Game:
     seed: int
     data: GameData
     balance: Balance
-    balances: dict[tuple[int, str], Cents] = field(default_factory=dict)
+    balances: dict[BalanceKey, Cents] = field(default_factory=dict)
     entries: list[LedgerEntry] = field(default_factory=list)
     log: list[LogItem] = field(default_factory=list)
     seq: int = 0
@@ -91,7 +91,7 @@ class Game:
         self.log += out.log
 
     def bal(self, account: str) -> Cents:
-        return self.balances.get((self.state.player.id, account), 0)
+        return reported(self.balances, self.state.player.id, account)
 
     def templates(self) -> list[str]:
         return [i.template or "" for i in self.log]

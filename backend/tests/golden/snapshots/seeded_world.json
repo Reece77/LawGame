@@ -1,5 +1,6 @@
 {
   "1": {
+    "fx": "54d8c63806fc55e372ebae7f70c0dc1beab564577ab563e4a85e79557598bb78",
     "indices": "2261f904baf644d62ea3f762a985c01e111d92362334bd5b3486b3d6cf606323",
     "rate_rise": [
       [
@@ -219,6 +220,7 @@
     ]
   },
   "2": {
+    "fx": "c098b0f4467879c3b192d4131b16153c0b254f2cf02dfdf76c4cf741f76866c9",
     "indices": "c1c936706e36f79ff3fc26436d87d2525b3e7cc553b8a09de894295417ad9b0c",
     "rate_rise": [
       [
@@ -438,6 +440,7 @@
     ]
   },
   "3": {
+    "fx": "3acce7281d27564d8bd1393285f5ee9c91f8154b291419963e2d818be014c734",
     "indices": "bb36fd58e593d8fd1d7d90704f2d8d8ec7ca055da60853b23eb4a13c71a3fcb5",
     "rate_rise": [
       [

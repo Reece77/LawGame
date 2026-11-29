@@ -58,7 +58,7 @@ from ptk.sim.automation import owners
 from ptk.sim.automation.run import AutoRun
 from ptk.sim.data_models import PARTNER_LEVELS
 from ptk.sim.firmorg.seats import managing_partner
-from ptk.sim.ledger import CASH, REVOLVER
+from ptk.sim.ledger import CASH, REVOLVER, reported
 from ptk.sim.partnership.models import FirmPartnership
 from ptk.sim.state import GameState
 
@@ -167,8 +167,8 @@ def billing(run: AutoRun) -> None:
     _seat_rule(run)
     fees = _month_value(run)
     cap = run.noisy(run.rail("revolver_months") * fees)
-    drawn = -run.balances.get((run.firm_id, REVOLVER), 0)
-    spare = run.balances.get((run.firm_id, CASH), 0) - fees
+    drawn = -reported(run.balances, run.firm_id, REVOLVER)
+    spare = reported(run.balances, run.firm_id, CASH) - fees
     mp = managing_partner(run.state, run.firm_id)
     if mp is not None and drawn > cap and spare > 0:
         amount = min(drawn - cap, spare)
@@ -382,7 +382,7 @@ def laterals(run: AutoRun) -> None:
     if fp is None or mp is None:
         return
     fees = _month_value(run)
-    if run.balances.get((run.firm_id, CASH), 0) <= run.rail("cash_months") * fees:
+    if reported(run.balances, run.firm_id, CASH) <= run.rail("cash_months") * fees:
         return  # the bank is not quiet enough
     lawyers = _lawyers(state, run.firm_id, run)
     held = _held(run)

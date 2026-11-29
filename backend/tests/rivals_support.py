@@ -6,11 +6,12 @@ import math
 from dataclasses import replace
 
 from simcore.kernel.calendar import ym_to_turn
+from simcore.kernel.money import Cents
 from simcore.people.models import Employment
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.ledger import apply_entries
+from ptk.sim.ledger import BalanceKey, apply_entries
 from ptk.sim.rivals import phase as rival_phase
 from ptk.sim.rivals.people import person_of, update_member
 from ptk.sim.setup import new_game
@@ -54,7 +55,7 @@ def play_until(
     state: GameState, data: GameData, balance: Balance, turn: int, seed: int
 ) -> tuple[GameState, list[TurnResult]]:
     """Play to `turn`: whole turns while the player's firm lives, then the rivals' months."""
-    balances: dict[tuple[int, str], int] = {}
+    balances: dict[BalanceKey, Cents] = {}
     results = []
     while state.turn < turn:
         if state.ended:

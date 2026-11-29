@@ -24,6 +24,7 @@ from simcore.people.reveal import new_reveal_state
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo.admissions import SOLICITOR, admit
+from ptk.sim.geo.jurisdictions import is_england_and_wales
 from ptk.sim.geo.models import Trainee, TrainingContract
 from ptk.sim.ledger import CASH, RECRUITING, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
@@ -47,7 +48,7 @@ SEATS = 4  # tunable-exempt: two years of six-month seats (spec 5.2)
 
 def is_uk_office(state: GameState, office_id: int, data: GameData) -> bool:
     office = state.geo.office(office_id)
-    return office is not None and office.is_open and data.geo.city(office.city).region == "uk"
+    return office is not None and office.is_open and is_england_and_wales(data, office.city)
 
 
 def offer_training_contracts(

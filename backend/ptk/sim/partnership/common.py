@@ -3,7 +3,6 @@ people, the ledger's running P&L, books and headcounts."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
@@ -11,7 +10,7 @@ from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotManagingPartnerError, PartnershipError
-from ptk.sim.ledger import CASH, AccountCode
+from ptk.sim.ledger import CASH, LedgerBalances, reported, reported_items
 from ptk.sim.partnership.models import FirmPartnership, Partner, with_firm_partnership
 from ptk.sim.state import GameState
 
@@ -42,17 +41,15 @@ def home_practice(person: Person, data: GameData) -> str:
     return role.practice or person.role
 
 
-def cash(balances: Mapping[tuple[int, AccountCode], int], firm_id: int) -> int:
-    return balances.get((firm_id, CASH), 0)
+def cash(balances: LedgerBalances, firm_id: int) -> int:
+    return reported(balances, firm_id, CASH)
 
 
-def cumulative_pnl(
-    balances: Mapping[tuple[int, AccountCode], int], firm_id: int
-) -> tuple[int, int]:
+def cumulative_pnl(balances: LedgerBalances, firm_id: int) -> tuple[int, int]:
     """(revenue, costs) to date: the ledger's income and cost balances (no year-end close;
     each December allocation remembers where the year began)."""
     revenue = costs = 0
-    for (f, account), amount in balances.items():
+    for (f, account), amount in reported_items(balances, firm_id).items():
         if f != firm_id:
             continue
         if account[0] == "4":

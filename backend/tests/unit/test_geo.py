@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from fractions import Fraction
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
@@ -16,6 +18,7 @@ from ptk.sim.geo.cities import client_office_id, person_office_id
 from ptk.sim.geo.markets import city_demand
 from ptk.sim.geo.models import Office
 from ptk.sim.geo.offices import (
+    LeaseMoney,
     closing_entries,
     month_entries,
     office_pnl,
@@ -29,8 +32,12 @@ from ptk.sim.ledger import (
     PPE,
     RENT,
     RIGHT_OF_USE,
+    BalanceKey,
     LedgerEntry,
     apply_entries,
+    line_office,
+    reported,
+    reporting_value,
 )
 from ptk.sim.player_actions import apply_action
 from ptk.sim.recruitment.pay import london_pay_cents, market_pay_cents
@@ -53,47 +60,51 @@ OFFICE = Office(
 )
 
 
-def _sum(entries: list[LedgerEntry]) -> dict[tuple[int, str], int]:
+# a lease in dollars (the lease before PT-M19, to the cent)
+USD_LEASE = LeaseMoney("USD", OFFICE.rent_cents, OFFICE.fit_out_cents, Fraction(1), Fraction(1))
+
+
+def _sum(entries: list[LedgerEntry]) -> dict[BalanceKey, Cents]:
     return dict(apply_entries({}, entries))
 
 
 def test_a_lease_posts_and_amortises_to_nothing_over_its_term() -> None:
-    entries = list(signing_entries(OFFICE, 24))
+    entries = list(signing_entries(OFFICE, 24, USD_LEASE))
     for t in range(24, 24 + OFFICE.term_months):
-        entries += month_entries(OFFICE, t)
+        entries += month_entries(OFFICE, t, USD_LEASE)
     b = _sum(entries)
-    assert b.get((1, LEASES), 0) == 0  # every month's rent paid the liability down
-    assert b.get((1, RIGHT_OF_USE), 0) == 0  # ... and expensed the asset
-    assert b.get((1, PPE), 0) == 0  # the fit-out is fully amortised
-    assert b[(1, RENT)] == OFFICE.rent_cents * OFFICE.term_months
-    assert b[(1, DEPRECIATION)] == OFFICE.fit_out_cents
-    assert b[(1, CASH)] == -(OFFICE.rent_cents * OFFICE.term_months + OFFICE.fit_out_cents)
-    assert all(line.office_id == 1 for e in entries for line in e.lines)
+    assert reported(b, 1, LEASES) == 0  # every month's rent paid the liability down
+    assert reported(b, 1, RIGHT_OF_USE) == 0  # ... and expensed the asset
+    assert reported(b, 1, PPE) == 0  # the fit-out is fully amortised
+    assert reported(b, 1, RENT) == OFFICE.rent_cents * OFFICE.term_months
+    assert reported(b, 1, DEPRECIATION) == OFFICE.fit_out_cents
+    assert reported(b, 1, CASH) == -(OFFICE.rent_cents * OFFICE.term_months + OFFICE.fit_out_cents)
+    assert all(line_office(line) == 1 for e in entries for line in e.lines)
 
 
 def test_signing_recognises_the_term_and_a_lease_renews_at_its_end() -> None:
-    b = _sum(list(signing_entries(OFFICE, 24)))
-    assert b[(1, LEASES)] == -OFFICE.rent_cents * 120
-    assert b[(1, RIGHT_OF_USE)] == OFFICE.rent_cents * 120
-    same, none = renewed(OFFICE, 24 + 119)
+    b = _sum(list(signing_entries(OFFICE, 24, USD_LEASE)))
+    assert reported(b, 1, LEASES) == -OFFICE.rent_cents * 120
+    assert reported(b, 1, RIGHT_OF_USE) == OFFICE.rent_cents * 120
+    same, none = renewed(OFFICE, 24 + 119, USD_LEASE)
     assert same is OFFICE and none == ()
-    new, renewal = renewed(OFFICE, 24 + 120)
+    new, renewal = renewed(OFFICE, 24 + 120, USD_LEASE)
     assert new.lease_start_turn == 144 and len(renewal) == 1
-    assert _sum(list(renewal))[(1, LEASES)] == -OFFICE.rent_cents * 120
+    assert reported(_sum(list(renewal)), 1, LEASES) == -OFFICE.rent_cents * 120
     # a renewed term has no fit-out of its own
-    assert not any(ln.account == DEPRECIATION for ln in month_entries(new, 150)[0].lines)
+    assert not any(ln.account == DEPRECIATION for ln in month_entries(new, 150, USD_LEASE)[0].lines)
 
 
 def test_closing_a_lease_clears_it_and_charges_the_penalty(balance: Balance) -> None:
-    entries = list(signing_entries(OFFICE, 24))
+    entries = list(signing_entries(OFFICE, 24, USD_LEASE))
     for t in range(24, 24 + 30):
-        entries += month_entries(OFFICE, t)
-    entries += closing_entries(OFFICE, 54, balance)
+        entries += month_entries(OFFICE, t, USD_LEASE)
+    entries += closing_entries(OFFICE, 54, balance, USD_LEASE)
     b = _sum(entries)
-    assert b.get((1, LEASES), 0) == 0 and b.get((1, RIGHT_OF_USE), 0) == 0
-    assert b.get((1, PPE), 0) == 0
+    assert reported(b, 1, LEASES) == 0 and reported(b, 1, RIGHT_OF_USE) == 0
+    assert reported(b, 1, PPE) == 0
     penalty = gf.close_penalty_cents(OFFICE.rent_cents, balance.geo)
-    assert b[(1, RENT)] == OFFICE.rent_cents * 30 + penalty
+    assert reported(b, 1, RENT) == OFFICE.rent_cents * 30 + penalty
 
 
 def test_straight_line_months_sum_exactly() -> None:
@@ -174,18 +185,18 @@ def test_the_office_pnls_sum_to_the_firms_each_month(data: GameData, balance: Ba
         result = advance_turn(state, Decisions(), RngFactory(1), bal, data, {})
         entries = [e for e in result.ledger_entries if e.firm_id == 1]
         pnl = office_pnl(entries, 1, data)
-        firm = -sum(
-            ln.amount
+        firm = -sum(  # PT-M19: in dollars, each line at the value it was posted at
+            reporting_value(ln)
             for e in entries
             for ln in e.lines
             if types[ln.account] in ("income", "expense")
         )
         assert sum(pnl.values()) == firm
-        london_lines += sum(1 for e in entries for ln in e.lines if ln.office_id == 1)
+        london_lines += sum(1 for e in entries for ln in e.lines if line_office(ln) == 1)
         state = result.new_state
     assert london_lines > 0
     # fees, salaries and the lease all reached London's P&L
-    accounts = {ln.account for e in result.ledger_entries for ln in e.lines if ln.office_id == 1}
+    accounts = {ln.account for e in result.ledger_entries for ln in e.lines if line_office(ln) == 1}
     assert {RENT, "5000_associate_salaries"} <= accounts
 
 

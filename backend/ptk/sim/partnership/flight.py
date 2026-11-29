@@ -13,11 +13,10 @@ due that month, then the clients' following draws if they leave.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
-from simcore.kernel.money import Cents
 from simcore.people.models import EndReason
 
 from ptk.sim.data_models import Balance, GameData
@@ -37,7 +36,7 @@ from ptk.sim.ledger import (
     PARTNER_CURRENT,
     PARTNERS_CAPITAL,
     UNDISTRIBUTED_PROFIT,
-    AccountCode,
+    LedgerBalances,
     LedgerEntry,
 )
 from ptk.sim.log import LinkKind, LogItem, inbox_item
@@ -248,7 +247,7 @@ class FlightHook:
         draws: Draws,
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         fp, a = _open_approach(state, approach_id)
         p = fp.partner(a.person_id)
@@ -310,7 +309,7 @@ class FlightHook:
         draws: Draws,
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         return depart_partner(state, person_id, suitor, reason, draws(), balance, data)
 
@@ -322,7 +321,7 @@ class FlightHook:
         draws: Draws,
         balance: Balance,
         data: GameData,
-        balances: Mapping[tuple[int, AccountCode], Cents],
+        balances: LedgerBalances,
     ) -> HookResult:
         from ptk.sim.partnership.laterals import arrive_partner
 
@@ -662,7 +661,7 @@ def flight_month(
     rng: RngFactory,
     balance: Balance,
     data: GameData,
-    balances: Mapping[tuple[int, AccountCode], Cents],
+    balances: LedgerBalances,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     cfg = balance.partnership.flight
     entries: list[LedgerEntry] = []

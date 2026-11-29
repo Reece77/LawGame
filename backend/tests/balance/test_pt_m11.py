@@ -19,6 +19,7 @@ import statistics
 from concurrent.futures import ProcessPoolExecutor
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.balance.offices import OfficeRun, office_run
 from ptk.balance.seeds import SEEDS as BALANCE_SEEDS
@@ -26,7 +27,7 @@ from ptk.balance.seeds import at_least
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.geo.cities import rival_region
-from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, apply_entries
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, apply_entries
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
@@ -138,11 +139,11 @@ def test_t12_turn_time_at_december_2025_with_two_offices(data: GameData, balance
     )
     assert lawyers == T12_LAWYERS
     assert len(state.geo.firm_offices(1)) == 2
-    balances: dict[tuple[int, str], int] = {
-        (1, CASH): T12_CAPITAL,
-        (1, PARTNERS_CAPITAL): -T12_CAPITAL,
+    balances: dict[BalanceKey, Cents] = {
+        (1, CASH, "USD"): T12_CAPITAL,
+        (1, PARTNERS_CAPITAL, "USD"): -T12_CAPITAL,
     }
-    turns: list[tuple[GameState, dict[tuple[int, str], int]]] = []
+    turns: list[tuple[GameState, dict[BalanceKey, Cents]]] = []
     end = turn_of(state, T12_YEAR + 1, 1)
     while state.turn < end and not state.ended:
         before = state

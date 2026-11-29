@@ -45,6 +45,7 @@ from ptk.sim.decisions import Decisions
 from ptk.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundError
 from ptk.sim.family.setup import FamilySpec
 from ptk.sim.founding import FounderSpec
+from ptk.sim.ledger import BalanceKey
 from ptk.sim.player_actions import Action, action_payload, apply_action
 from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.setup import new_game
@@ -120,7 +121,7 @@ def open_save(save_dir: Path, slug: str) -> Path:
     return path
 
 
-def read_state(path: Path) -> tuple[GameState, dict[tuple[int, str], int]]:
+def read_state(path: Path) -> tuple[GameState, dict[BalanceKey, int]]:
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session:
         return load_state(session), ledger_balances(session)

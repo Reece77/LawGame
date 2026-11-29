@@ -84,3 +84,13 @@ From 2026-11-25, sessions settle seed variance and inherited misses themselves u
 | [PT-M19-world-framework.md](PT-M19-world-framework.md) | The world framework: jurisdictions, currencies and FX; sim-core 0.3 | PT-M19b (runs alone) |
 
 RNG ids: PT-M19 160-169. ADRs reserved: PT-0020 (currencies), PT-0021 (jurisdictions).
+
+## v3, phase 1 (2026-11-29)
+
+| Brief | Milestone | Depends on |
+| --- | --- | --- |
+| [PT-M20-europe.md](PT-M20-europe.md) | Europe: Paris, Frankfurt, Brussels | PT-M19 |
+| [PT-M21-asia-pacific.md](PT-M21-asia-pacific.md) | Asia-Pacific: Hong Kong, Singapore, Tokyo, Beijing and Shanghai, Sydney | PT-M19 |
+| [PT-M22-the-gulf.md](PT-M22-the-gulf.md) | The Gulf: Dubai (DIFC), Abu Dhabi (ADGM), Riyadh, Doha (QFC) | PT-M19 |
+
+Lanes: PT-M20 A, PT-M21 B, PT-M22 C; each owns only its own region's rows, providers, rivals and new demand series. RNG ids: 170-179, 180-189, 190-199. ADRs reserved: PT-0023, PT-0024, PT-0025. PT-M23 (world balance) follows all three and runs alone.

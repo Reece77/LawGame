@@ -1,7 +1,6 @@
-"""PT-M19's T19 readings (proposed for the product manager's approval): sterling's falls in
-2008 and 2016 move a London firm's US-dollar PEP in the direction and rough size the dossier
-gives (docs/research/world-framework.md s3: about the London share of profit times the
-pound's fall).
+"""PT-M19's T19 readings (the product manager's decision, 2026-11-29; docs/balance-targets.md
+T19): sterling's falls in 2008 and 2016 move a London firm's US-dollar PEP by about London's
+share of profit times the pound's move (docs/research/world-framework.md s3).
 
 `fx_run(seed)` plays PT-M11's `london-lift` (steady, and a ten-lawyer London team lifted in
 January 2007) to June 2017 and keeps, each month, the firm's profit in US dollars, the London
@@ -14,8 +13,14 @@ For each episode (the pound's fall from July 2008, from July 2016):
   start: London's sterling profit at each month's rate less the same at the month before the
   episode's rate, over the firm's dollar profit in those months (the translation effect PEP
   takes, partners being unchanged);
-- `expected`: `share` times the dossier's fall (-28.8% in 2008, -15.1% in 2016);
+- `expected`: `share` times the pound's average change over the same twelve months against
+  the month before the episode (`fx_history.yaml`), so effect and expected compare like with
+  like;
 - `ratio`: `effect / expected`.
+
+The band (on seeds 1-40, each episode): the effect is negative on at least 90% of the seeds
+read; the median ratio is 0.8-1.2; London's median share of profit before the episode is
+printed and must be at least 20% (a London-heavy firm).
 
 `python -m ptk.balance.fx_target --seeds 1-40` prints every seed and the medians.
 """
@@ -38,7 +43,10 @@ from ptk.sim.ledger import LedgerEntry, line_office
 from ptk.sim.macro_seed import world_data
 
 UNTIL: Final = (2017, 6)
-EPISODES: Final = {"2008": ((2008, 7), -0.288), "2016": ((2016, 7), -0.151)}  # dossier s1.2
+EPISODES: Final = {"2008": (2008, 7), "2016": (2016, 7)}  # the pound's falls, dossier s1.2
+NEGATIVE_SHARE: Final = 0.90  # T19: the effect is negative on at least this share of seeds
+RATIO_BAND: Final = (0.8, 1.2)  # T19: the median of effect / expected
+HEAVY_SHARE: Final = 0.20  # T19: London's median share of profit before the episode
 WINDOW: Final = 12  # months before (the share) and from the start (the effect)
 CURRENCY: Final = "GBP"
 
@@ -103,9 +111,10 @@ def fx_run(seed: int) -> list[FxMonth]:
 def readings(seed: int, months: list[FxMonth]) -> list[Reading]:
     data, balance = loaded()
     fx = world_data(data, balance, seed).fx
+    history = data.fx  # fx_history.yaml's months (2008 and 2016 are history in every save)
     by = {m.ym: m for m in months}
     out: list[Reading] = []
-    for name, (start, fall) in EPISODES.items():
+    for name, start in EPISODES.items():
         s = start[0] * 12 + start[1] - 1
 
         def ym(k: int) -> tuple[int, int]:
@@ -124,7 +133,15 @@ def readings(seed: int, months: list[FxMonth]) -> list[Reading]:
         moved = sum(
             Fraction(m.london_local) * (fx.average(CURRENCY, m.ym) - pre) for m in after if m
         )
-        out.append(Reading(seed, name, share, float(moved) / firm_after, share * fall))
+        base = history.average(CURRENCY, ym(s - 1))
+        change = (
+            sum(
+                (history.average(CURRENCY, ym(k)) / base - 1 for k in range(s, s + WINDOW)),
+                Fraction(0),
+            )
+            / WINDOW
+        )
+        out.append(Reading(seed, name, share, float(moved) / firm_after, share * float(change)))
     return out
 
 
@@ -137,6 +154,57 @@ def run(seeds: Iterable[int], workers: int | None = None) -> list[Reading]:
         return [r for rs in pool.map(_one, list(seeds)) for r in rs]
 
 
+@dataclass(frozen=True, slots=True)
+class Verdict:
+    episode: str
+    seeds: int
+    negative: int
+    median_share: float
+    median_ratio: float
+    pound_change: float  # the pound's average change over the window
+
+    @property
+    def passes(self) -> bool:
+        lo, hi = RATIO_BAND
+        return (
+            self.seeds > 0
+            and self.negative >= NEGATIVE_SHARE * self.seeds
+            and lo <= self.median_ratio <= hi
+            and self.median_share >= HEAVY_SHARE
+        )
+
+
+def verdicts(rs: list[Reading]) -> list[Verdict]:
+    data, _ = loaded()
+    out: list[Verdict] = []
+    for name, start in EPISODES.items():
+        mine = [r for r in rs if r.episode == name]
+        ratios = [r.ratio for r in mine if r.ratio is not None]
+        s = start[0] * 12 + start[1] - 1
+        base = data.fx.average(CURRENCY, ((s - 1) // 12, (s - 1) % 12 + 1))
+        change = (
+            sum(
+                (
+                    data.fx.average(CURRENCY, (k // 12, k % 12 + 1)) / base - 1
+                    for k in range(s, s + WINDOW)
+                ),
+                Fraction(0),
+            )
+            / WINDOW
+        )
+        out.append(
+            Verdict(
+                name,
+                len(mine),
+                sum(1 for r in mine if r.effect < 0),
+                statistics.median(r.share for r in mine) if mine else 0.0,
+                statistics.median(ratios) if ratios else float("nan"),
+                float(change),
+            )
+        )
+    return out
+
+
 def report(rs: list[Reading]) -> str:
     lines = ["seed  episode  share   effect   expected  ratio"]
     for r in sorted(rs, key=lambda r: (r.episode, r.seed)):
@@ -145,17 +213,14 @@ def report(rs: list[Reading]) -> str:
             f"{r.seed:4d}  {r.episode:7s}  {r.share:6.1%}  {r.effect:7.2%}  {r.expected:7.2%}"
             f"  {ratio}"
         )
-    for name in EPISODES:
-        mine = [r for r in rs if r.episode == name]
-        ratios = [r.ratio for r in mine if r.ratio is not None]
-        if not mine:
-            continue
-        down = sum(1 for r in mine if r.effect < 0)
+    lo, hi = RATIO_BAND
+    for v in verdicts(rs):
         lines.append(
-            f"T19.{name}: seeds {len(mine)}, effect negative on {down}, median share "
-            f"{statistics.median(r.share for r in mine):.1%}, median effect "
-            f"{statistics.median(r.effect for r in mine):.2%}, median ratio "
-            f"{statistics.median(ratios) if ratios else float('nan'):.2f}"
+            f"T19.{v.episode}: pound {v.pound_change:+.1%} on average over the window; seeds "
+            f"{v.seeds}, effect negative on {v.negative} ({v.negative / max(v.seeds, 1):.0%}, "
+            f"band >= {NEGATIVE_SHARE:.0%}); median ratio {v.median_ratio:.2f} (band "
+            f"{lo}-{hi}); London's median share before {v.median_share:.1%} (>= "
+            f"{HEAVY_SHARE:.0%}): {'PASS' if v.passes else 'MISS'}"
         )
     return "\n".join(lines)
 

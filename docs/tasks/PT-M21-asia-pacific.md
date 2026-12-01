@@ -77,6 +77,34 @@ From `pt-2008`, open Hong Kong in 2009 and Beijing in 2011, and win capital-mark
 
    *Not a limit (checked):* `may_open` receives the city, so a provider can confine the PRC's association to Shanghai's free-trade zone from its date; jurisdictions, cities and currencies (HKD, SGD, JPY, CNY and AUD are in `currencies.yaml` and `fx_history.yaml`) are otherwise data.
 
+3. **What PT-M19c left open** (on `main` at `a4e6be6`, `pt-m19c-done`; Reece, 2026-12-01: build the data now, and a frame fix closes these for all three lanes). PT-M19c made regions data (ADR PT-0022 7-11) and closed every item of the list above except these four:
+   1. **No rules provider is asked when work comes in.** `practice_open` runs only when an office opens (`backend/ptk/sim/geo/actions.py:361`). `backend/ptk/sim/matters/intake.py` loops over a relationship's practices with no check, and `local_law_allowed` is still never called. So the PRC cannot refuse PRC-law work, and a Singapore licence cannot confine work to its permitted areas (acceptance criteria 1 and 2).
+   2. **Provider methods get no state, firm or office** (`backend/ptk/sim/geo/jurisdictions.py:129-158`). So Japan's rule cannot be written: Japanese-law work only with a bengoshi employed in the office.
+   3. **No provider can be registered.** `PROVIDERS` (`backend/ptk/sim/geo/jurisdictions.py:200`) holds only `data`, and nothing imports a region's provider module (`ptk/sim/geo/rules/`). A jurisdiction naming `prc`, `singapore` or `japan` raises KeyError when an office opens there.
+   4. **Regional demand series are not seeded after 2025.** `backend/ptk/sim/macro_seed.py` seeds only the home indices. `backend/ptk/sim/geo/markets.py` holds a region's last point flat to 2034, so sub-task 3's series cannot have their seeded paths.
+
+   Two further limits do not block this milestone's criteria, but shape it:
+   - A rival is present only in its headquarters' region (`backend/ptk/sim/geo/cities.py` `rival_region`), so the Magic Circle's and US firms' Asian offices never sit on an Asian client's panel (dossier s6.6).
+   - `PresenceRule.licence`, `local_partner_bp` and `foreign_cap` are still data only: no code charges a licence, waits its months, or checks a local share or cap. Singapore's licences, the PRC's three-year rule and Hong Kong's 1:1 rest on these.
+4. **Sub-task 2, the data** (built on `pt-m19c-done`, providers and courts excepted; every value from `docs/research/asia-pacific.md`, tagged in the YAML):
+   - **One region a country** (`regions.yaml`): `hk`, `cn`, `sg`, `jp` and `au`, so each can carry its own demand series (Hong Kong's listings, Sydney's resources) and its own real clients. Hubs: Hong Kong, Beijing, Singapore, Tokyo, Sydney. No macro series yet (sub-task 3). Campus searches visit US schools, as London's do.
+   - **Six cities** (`cities.yaml`). Size, mix, rate card, pay and rent are [A] on the dossier's s2.3, s2.4 and s3. A city's bar is its local bar (`hk`, `cn`, `sg`, `jp`, `au_nsw`).
+   - **Ten bars** (`bar_rules.yaml`, listed in `scenarios.yaml jurisdictions` as the loader requires): five local bars, each with `foreign_lead: true`, and five registration bars (`hk_rfl`, `cn_rep`, `sg_fl`, `jp_gaiben`, `au_rfl`, open to the US bars and England and Wales). A US partner who moves there registers and leads foreign-law (non-contentious) work, as in London. The PRC's bar offers no exam: its exam is not open to a foreign lawyer.
+   - **Five jurisdictions** (`jurisdictions.yaml`), all `provider: data` until item 3's fix, scale `new_york` (pay by each city's `pay_bp`) and the `us_associate` career path. Presence:
+
+     | Jurisdiction | Presence types (dated) |
+     | --- | --- |
+     | Hong Kong | association, licensed firm (foreign law only) or full practice |
+     | PRC | representative office (foreign-law practices only, no local law); association from December 2014, no local law (Shanghai only once a provider can say it) |
+     | Singapore | representative office for the foreign law practice (the frame's foreign-law-only tier); joint venture (the JLV); licensed firm from December 2008 (the QFLP: permitted areas, local law) |
+     | Japan | licensed firm (gaiben), local law closed to March 2005 and open from April 2005 (the provider will require bengoshi in the office) |
+     | Australia | full practice |
+
+     Tax: Hong Kong 15%, the PRC 25%, the others 0 (dossier s4).
+   - **Names pools and real clients:** a names pool for each region (common given and family names, drawn independently: no real person). Real clients under `clients.yaml regional_clients` for each region: 12-15 large companies of 2005 each, revenue [A].
+   - **Local courts and seats are deferred** to the providers' stage. Judges are generated at set-up for every court in `courts.yaml` (`ptk/sim/matters/setup.py`, stream `judge_gen`), so adding a court changes every game's state and re-records the goldens and the state cache. The data above changes no result (golden snapshots and the state cache unchanged, checked); the courts and their re-record come once, with the providers.
+   - **Not yet built:** the providers (`ptk/sim/geo/rules/asia_pacific.py`), demand (sub-task 3), rivals (sub-task 4), the strategy and readings (5) and screens (6). The PRC-law refusal, the licences and Japan's rule need item 3's fix; rivals and screens could proceed, but they wait with the rest (Reece, 2026-12-01: data now, stop before providers and demand).
+
 ## Follow-ups
 
 (The session records follow-ups here.)

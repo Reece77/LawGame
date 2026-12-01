@@ -38,7 +38,50 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+### 1. The full list of hard-coded sites (sub-task 1, on `main` at 1a19fd7)
+
+Searched `ptk/sim`, `ptk/api`, `ptk/loader.py`, `ptk/practice.py` and `frontend/src` for every region, country, city, scale, currency, jurisdiction, bar and court literal used as logic. The brief's table, confirmed, plus the rows marked **new**:
+
+| Where | Assumption | Made |
+| --- | --- | --- |
+| `geo/data.py` `Region = Literal["us", "uk"]`, `CityDef.region` | two regions | a region key checked against `regions.yaml` |
+| `geo/data.py` `JurisdictionRules.country: Literal["us", "gb"]` | two countries | an ISO 3166-1 alpha-2 code (lower case, as the data had it) that some region lists |
+| `data_models.py` `SchoolTier.country: Literal["us", "uk"]` | two school countries | `SchoolTier.region`, a region key |
+| `geo/jurisdictions.py` `Scale = Literal["new_york", "london"]` | two pay scales | a scale key: the home scale (`salary_scale.yaml key`) or a `bar_rules.yaml scales` table |
+| `geo/jurisdictions.py` `is_england_and_wales` (scale == "london", or region == "uk") | the UK path found by its scale | the jurisdiction's `career_path` (`trains_by_contract`) |
+| `geo/data.py` `london_scale`, `london_row`; `recruitment/pay.py` `london_pay_cents` (**new**: the function names) | one local scale | `scales` keyed by scale; `scale_row(scale, ym)`; `local_pay_cents` |
+| `geo/markets.py` `local_factor` (`city.region == "us"`) | the US has no regional multiplier | the region's `macro` series (none for the home region) |
+| `geo/markets.py` `UK_NAMES`, `data.names["us"]`, `uk_clients`, `country="uk" if ... else "us"` | London's names and clients are special | the region's `names` pool, `clients.yaml regional_clients[region]`, the client's country is its region |
+| `data_models.py` `ClientsData.uk_clients` | one foreign client list | `regional_clients` keyed by region |
+| `data_models.py` `RealClientDef.country = "us"`; `matters/setup.py` `country = "us"`, `data.names["us"]` (clients and judges) (**new**) | home clients are American | the home region's key and names pool |
+| `matters/setup.py` `HOME_CITY_LABEL = "New York"` (**new**) | the home city's label | the home region's hub city's label |
+| `data_models.py` `"us" not in self.names` (**new**) | the `us` pool must exist | every region's names pool must exist |
+| `matters/intake.py` `region == "uk"`, `LONDON_COURT`, `LONDON_ARBITRATION`, `region: str = "us"` | only London has local forums | the jurisdiction's `court` and `arbitration` seat |
+| `geo/cities.py` `US: Region = "us"` (**new**: the fallback region for an unmodelled city, e.g. a rival's hq "elsewhere") | the US is the default | the home region |
+| `mergers/actions.py` `not in ("us", "uk")` | targets only in the US and UK | regions the data defines |
+| `mergers/closing.py` `"us_ny"` fallback (**new**) | New York's bar | the scenario's home bar |
+| `rivals/boutiques.py` `== "us"` | spin-offs leave US firms | spin-offs leave home-region firms |
+| `rivals/setup.py` `hq="new_york"` | generated rivals sit in New York | the home region's hub city |
+| `rivals/people.py` `JURISDICTION = "us_ny"` (**new**) | rival lawyers are admitted in New York | the scenario's home bar |
+| `partnership/flight.py` `region == "us"` | the US is home | the home region |
+| `partnership/laterals.py` `"us_ny"` fallback (**new**) | New York's bar | the home bar |
+| `risk/arbitration.py` `"us_ny"` fallback (**new**) | New York's bar | the home bar |
+| `family/setup.py` `"ny"` fallback (**new**; not even a bar key) | New York | the home bar |
+| `recruitment/phases.py` `t.country == "us"` | US law schools only | the search city's region's `schools` (the campus route) |
+| `recruitment/phases.py` `apply_scale` London comment and call (**new**) | one local scale | `local_pay_cents` |
+| `staff.py` `NAME_POOL = "us"` (people, founders, rivals) (**new**) | one names pool | the person's city's region's pool (the home region's where the city is not modelled) |
+| `reputation/models.py` `REGIONS = ("new_york",)`, `REGION_NEW_YORK`; `rankings/lists.py`; `reputation/formulas.py`, `phase.py`; `matters/market.py` `REGION_NEW_YORK` | one reputation region | `HOME_REGION = 0`, the home region's index (it is listed first in `regions.yaml`); the unused `REGIONS` goes |
+| `interfaces.py` `_rival_standing` (`!= "us"`) (**new**) | the tables are the US's | the home region's |
+| `geo/admissions.py` `SOLICITOR = "ew"`, `FOREIGN = "ew_rfl"`, `startswith("us_")` (**new**) | London's registration of US lawyers | a bar's `registration_of` and `registration_from` (`bar_rules.yaml`) |
+| `geo/actions.py` organic move: `is_england_and_wales` then register as `FOREIGN` (**new**) | London registers foreign lawyers | the city's bar's registration bar, if any |
+| `geo/uk.py` `SOLICITOR` for trainees, `london_row`, `is_england_and_wales` (**new**) | the trainee is admitted in England and Wales | the office's city's bar; the jurisdiction's scale and career path |
+| `ledger.py` `REPORTING = "USD"`; `geo/fx.py` `reporting = "USD"` (**new**) | the reporting currency | stays: the ledger's constant is the reporting currency of ADR PT-0021 (one, by decision), and `currencies.yaml reporting` is checked equal to it at load; listed in the guard's allowlist |
+| `api/offices.py` `c.region == "us"`, `c.key == "new_york"` | the API's office view assumes the US | the home region and its hub |
+| `api/partnership.py` `pay_currency = "USD"` (**new**) | a response default | stays as a data default (allowlisted), the reporting currency |
+| `ptk/practice.py` `jurisdiction="us_ny"` (**new**) | New York's bar | the home bar |
+| `frontend/src/screens/OfficesScreen.tsx` `c.region === 'uk'` (**new**) | training contracts in UK cities | the API's `training_contracts` flag on each city |
+| `frontend/src/lib/currency.ts` `MINOR_UNITS = { JPY: 0 }` (**new**) | the yen alone has no decimals | left: a display table, not game logic (follow-up: send `minor_units` with each amount) |
+| `matters/models.py` `PRO_BONO_CLIENT.country = "us"` (**new**) | a sentinel's country | left and allowlisted: the sentinel's country is never read |
 
 ## Follow-ups
 

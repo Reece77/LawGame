@@ -2,7 +2,7 @@
 
 **Goal:** the firm can open in Dubai, Abu Dhabi, Riyadh and Doha. Each Gulf financial centre runs on English-style common law with its own courts: the DIFC from 2004, with its courts from 2006, Abu Dhabi's ADGM from 2015 and the QFC in Doha from 2005. Onshore, court work needs local advocates. Saudi Arabia long required a foreign firm to work through a Saudi-licensed partner or association, and its 2020s reforms changed that. The currencies are pegged to the US dollar. Demand follows the oil price, sovereign wealth funds, project finance and disputes in the centres' courts and arbitration.
 
-**Outline:** `docs/v3-outline.md` (phase 1) · **Spec:** §10.4, §18 · **ADRs:** PT-0008, PT-0010, PT-0013, PT-0014, PT-0015, PT-0021, PT-0022 · **Depends on:** PT-M19 (`pt-m19-done`) for the research dossier (sub-task 1); PT-M19c (`pt-m19c-done`, regions as data) for everything after it · **Lane:** C, beside PT-M20 (A) and PT-M21 (B)
+**Outline:** `docs/v3-outline.md` (phase 1) · **Spec:** §10.4, §18 · **ADRs:** PT-0008, PT-0010, PT-0013, PT-0014, PT-0015, PT-0021, PT-0022 · **Depends on:** PT-M19 (`pt-m19-done`) for the research dossier (sub-task 1); PT-M19c and PT-M19d (`pt-m19d-done`: regions as data, then the frame's rule hooks) for everything after it · **Lane:** C, beside PT-M20 (A) and PT-M21 (B)
 
 ## Lane
 

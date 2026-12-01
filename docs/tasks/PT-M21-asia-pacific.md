@@ -40,7 +40,41 @@ From `pt-2008`, open Hong Kong in 2009 and Beijing in 2011, and win capital-mark
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Paused for PT-M19c** (Reece, 2026-11-30). PT-M19's frame is not region-generic, so Asia-Pacific cannot be added as data and providers alone. The session wrote the dossier (sub-task 1), changed nothing else, and waits for `pt-m19c-done` before sub-task 2. It does not edit the frame or work around it.
+2. **Frame errors and limits found** (for PT-M19c; lines as on `main` at `3a12483`, `pt-m19-done`):
+
+   *Closed type lists (an Asian row cannot load):*
+   - `backend/ptk/sim/geo/data.py:23`: `Region = Literal["us", "uk"]`. A city's region can't be `hk`, `cn`, `sg`, `jp` or `au` (or any region key).
+   - `backend/ptk/sim/geo/data.py:83`: bar rules' `country: Literal["us", "gb"]`.
+   - `backend/ptk/sim/geo/jurisdictions.py:30`: `Scale = Literal["new_york", "london"]`. Only London can have a local pay scale; Tokyo, Singapore, Hong Kong, the PRC and Sydney can only take New York's scale times a city `pay_bp`.
+   - `backend/ptk/sim/data_models.py:1534`: `SchoolTier.country: Literal["us", "uk"]`.
+
+   *Rules the providers cannot enforce:*
+   - `backend/ptk/sim/geo/actions.py:358-362`: a provider is consulted only when an office opens (`may_open`, and `practice_open` for a team's practice). Nothing consults it when work comes in (`backend/ptk/sim/matters/intake.py:278-290` loops over `rel.practices` with no check), so a PRC office cannot refuse PRC-law work, and a Singapore licence cannot confine work to its permitted areas.
+   - `backend/ptk/sim/geo/jurisdictions.py:122-151`: `RulesProvider.practice_open` and `local_law_allowed` take no state, firm or office, so Japan's rule cannot be written through them. That rule is that Japanese-law work needs a bengoshi employed in the gaiben's office (from April 2005).
+   - `local_law_allowed` is never called anywhere in `backend/ptk/`. Neither is there any notion of a matter's governing law (local or foreign) in `backend/ptk/sim/matters/models.py`.
+   - `backend/ptk/sim/geo/jurisdictions.py:52-63`: `PresenceRule.licence`, `local_partner_bp` and `foreign_cap` are data only. No code charges the licence, waits its months, or checks the local-partner share or the cap on foreign lawyers. Singapore's licences, the PRC's rules for representatives and Hong Kong's 1:1 ratio rest on these.
+   - `backend/ptk/sim/geo/data.py:35`: a city has one bar `jurisdiction`, the one a lead must be admitted in. A city where foreign lawyers register for foreign-law work (gaiben, Hong Kong's registered foreign lawyers, the PRC's representatives) while local lawyers do local-law work needs two.
+
+   *London hard-coded outside the jurisdiction model:*
+   - `backend/ptk/sim/geo/admissions.py:35-36, 57-58`: `SOLICITOR = "ew"` and `FOREIGN = "ew_rfl"`. The rule that a registered foreign lawyer may lead non-contentious work exists only for England and Wales; it cannot be data for Hong Kong, Singapore or Japan.
+   - `backend/ptk/sim/geo/actions.py:452-453`: `_admit_where` registers a moving partner as a foreign lawyer only in England and Wales. Anywhere else it tries a motion, then the bar exam (a US partner would sit the bengoshi exam to open Tokyo).
+   - `backend/ptk/sim/geo/markets.py:41, 149-152, 210`: real local clients (`clients.yaml uk_clients`) and a local names pool exist only for `region == "uk"`, and every other city's clients get `country="us"`. `backend/ptk/sim/data_models.py:1489` has only `uk_clients`.
+   - `backend/ptk/sim/matters/intake.py:127`: only a London case's forum is local (`LONDON_COURT`, `LONDON_ARBITRATION`). A Hong Kong or Singapore case would be heard in a US court, and SIAC and HKIAC cannot be the forum.
+   - `backend/ptk/sim/matters/intake.py:112, 283`: the home market's region defaults to `"us"`.
+   - `backend/ptk/sim/geo/jurisdictions.py:229-233` and `backend/ptk/sim/recruitment/pay.py:63-75`: the local scale is keyed by `is_england_and_wales`. `backend/ptk/sim/geo/uk.py` (training contracts, `london_row`) is London's alone, and `backend/ptk/sim/geo/data.py:113, 165` has only `london_scale`.
+   - `backend/ptk/sim/mergers/actions.py:125`: a verein member must sit in `("us", "uk")`.
+   - `backend/ptk/sim/interfaces.py:1199`: only US rivals appear in the rival tables, reputation and press.
+   - `backend/ptk/sim/rivals/boutiques.py:56`: spin-offs leave only US firms.
+   - `backend/ptk/sim/recruitment/phases.py:978`: campus pools draw only US school tiers.
+   - `backend/ptk/sim/matters/setup.py:74, 104, 144` and `backend/ptk/sim/staff.py:28`: name pools and client countries are `"us"`.
+   - `backend/ptk/sim/partnership/flight.py:656`: `region == "us"` is the v1 rule (works for any key, but reads a fixed literal).
+
+   *Demand:*
+   - `backend/ptk/sim/macro_seed.py`: regional multipliers (`macro_history.yaml regions`) are not seeded after 2025. `backend/ptk/sim/geo/markets.py:52-69` holds a region's last point flat to 2034, so a new region's demand series cannot have seeded paths without a frame change.
+   - `backend/ptk/sim/geo/markets.py:72-79`: a city's regional multiplier is looked up by its `region` alone, so two cities in one region cannot follow different series (for example Hong Kong's listings and Sydney's resources) unless each is its own region.
+
+   *Not a limit (checked):* `may_open` receives the city, so a provider can confine the PRC's association to Shanghai's free-trade zone from its date; jurisdictions, cities and currencies (HKD, SGD, JPY, CNY and AUD are in `currencies.yaml` and `fx_history.yaml`) are otherwise data.
 
 ## Follow-ups
 

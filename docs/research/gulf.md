@@ -1,6 +1,6 @@
 # The Gulf: Dubai (DIFC), Abu Dhabi (ADGM), Riyadh, Doha (QFC), 2005-2034
 
-**Status:** first pass, compiled 2026-12-01 for PT-M22 sub-task 1 (spec §10.4, §18; ADRs PT-0008, PT-0010, PT-0013, PT-0014, PT-0015, PT-0021, PT-0022). Research only: no code or data YAML was changed.
+**Status:** second pass, 2026-12-01 (the first pass's gaps closed where a source was reachable; what is still [A] is listed in s10), for PT-M22 sub-task 1 (spec §10.4, §18; ADRs PT-0008, PT-0010, PT-0013, PT-0014, PT-0015, PT-0021, PT-0022). Research only: no code or data YAML was changed.
 
 **Tags:** **[S]** sourced (seen this session in the cited source; **[S·snip]** means seen only in a search excerpt, so weaker), **[D]** derived from [S] figures with the arithmetic shown, **[A]** assumed, with the basis given. "not found" means not found this session, never zero.
 
@@ -31,7 +31,22 @@
 | G15 | Clifford Chance and AS&H: a 50:50 joint venture, "AS&H Clifford Chance", effective 1 May 2023 (reported with G4). **[S·snip]** |
 | G16 | Global Legal Post, "Latham & Watkins launches MENA region headquarters in Saudi Arabia" (an RHQ licence, after Kirkland & Ellis, White & Case and Clyde & Co). **[S·snip]** |
 
-Sources recalled but **not read this session** (every fact taken from them is [A]): Federal Law No. 8 of 2004 and Dubai Law No. 9 of 2004 (the DIFC); Dubai Law No. 12 of 2004 (the DIFC Courts); Federal Decree No. 15 of 2013 and Abu Dhabi Law No. 4 of 2013 (the ADGM); UAE Federal Law No. 23 of 1991 (the advocacy profession); the Saudi Code of Law Practice (Royal Decree M/38, 1422H, 2001); Saudi Arabia's WTO accession (11 December 2005); UAE Federal Decree-Law No. 47 of 2022 (corporate tax); the EIA's Brent spot price annual averages.
+| G17 | US State Department, Saudi Arabia investment climate statements (2006, 2010, 2015): under its WTO accession commitments a consulting firm may open without a Saudi partner, but offices practising law (and accounting and auditing) must have a Saudi partner, the foreign partner's equity at most 75%. https://2001-2009.state.gov/e/eeb/ifd/2006/62029.htm · https://2009-2017.state.gov/e/eb/rls/othr/ics/2010/138142.htm **[S·snip]** |
+| G18 | IBA, *Global Cross Border Legal Services in the Middle East Report 2019*: Saudi Arabia scheduled full commitments in modes 1-3 for consultancy on home-country and international law; foreign firms practise only in association with Saudi firms. https://www.ibanet.org/document?id=ITILS-Middle-East-2019 **[S·snip]** |
+| G19 | The Code of Law Practice (Royal Decree M/38, 1422H), English text (University of Minnesota Human Rights Library; MISA): Saudi nationality required to be listed as a practising lawyer; a non-Saudi may practise "subject to the terms of agreements concluded between the Kingdom and other countries". https://hrlibrary.umn.edu/research/saudiarabia/code_of_law.html **[S·snip]**; the Law Society (G2): a royal decree of 16 February 2022 set out how foreign firms may practise, and existing arrangements had to be wound up **[S·snip]** |
+| G20 | DIFC-LCIA and Decree No. 34 of 2021: HFW, CMS, Bird & Bird and Cleary notes. The centre was created in 2008 with the LCIA; the decree, issued 14 September 2021 and in force 20 September 2021, abolished it with the Emirates Maritime Arbitration Centre and folded both into DIAC; existing DIFC-LCIA clauses read as DIAC's. https://www.twobirds.com/en/insights/2021/uae/decree-no-34-of-2021-another-step-forward-for-arbitration-in-dubai **[S·snip]** |
+| G21 | ADGM: Federal Decree No. 15 of 2013 (issued 11 February 2013; ADGM's site); "Abu Dhabi Global Market, world's newest financial centre, officially open for business", 21 October 2015 (Zawya), with registration of non-financial licences from 15 June 2015. https://assets.adgm.com/download/assets/Federal_Decree_No_15_of_2013.pdf/05b3edb462d811efbc34fa9ed1002e9c · https://zawya.com/en/press-release/abu-dhabi-global-market-worlds-newest-financial-centre-officially-open-for-business-uzk5yhda **[S·snip]** |
+| G22 | UAE Federal Law No. 23 of 1991 and its 2017-2018 amendments (Kluwer Arbitration Blog, "Amendments to the UAE Advocacy Law: run into the sand?", 30 January 2018; DWF, "Amendments to the UAE advocacy law"; Latham & Watkins pro bono survey, UAE): foreign firms operate as legal consultancies and generally cannot appear in court; in Dubai certain expatriate advocates may appear at all levels; Dubai-licensed consultants may represent clients before arbitral tribunals. **[S·snip]** |
+| G23 | UAE corporate tax: Deloitte *UAE tax highlights* 2023-2025; PwC tax summaries: 0% to AED 375,000 and 9% above, for financial years from 1 June 2023. https://taxsummaries.pwc.com/united-arab-emirates/corporate/taxes-on-corporate-income **[S·snip]**. Saudi and Qatari rates from GCC tax comparisons (Sovereign Group; Tally): Saudi Arabia 20% income tax on the foreign share and 2.5% zakat on the Saudi or GCC share (on adjusted net worth); Qatar 10% on the foreign partners' share. **[S·snip, secondary]** |
+| G24 | Dubai World: Al Jazeera, "Dubai debt triggers investor panic" (27 November 2009); Euromoney, "Dubai World shocks investors"; MEED, "Debt brings Dubai to a standstill": a six-month standstill asked on 25 November 2009 on about $25-26bn of debt (one report $22bn), with Nakheel's $3.52bn bond due 14 December 2009; Dubai property prices down about 50% from the 2008 peak (The National; Gulf News). **[S·snip]** |
+| G25 | The Lawyer, "Dubai: Middle East gateway for international law firms" (2017): Global 200 firms had 249 partners in Dubai and 82 in Abu Dhabi; Law Gazette, "Flying Emirates: legal market resurgent in UAE"; a 2025 recruiter's page (Sartori): 235 law firms registered with the DIFC Courts and 1,224 registered practitioners in 2025; more than 28 international firms had DIFC offices by 2015 (a directory's page, weak). https://www.thelawyer.com/law-firms-in-middle-east-2017/ **[S·snip]** |
+| G26 | DIFC Courts, Registrar's Direction No. 1 of 2023 (indicative hourly legal charges, for assessing costs): an average partner rate of AED 3,746 ($1,020) an hour. https://www.difccourts.ae/rules-decisions/registrars-directions/registrars-direction-no-1-2023-indicative-hourly-legal-charges **[S·snip]**; consumer and firm guides (2025-26): partners at international firms in Dubai AED 2,500-6,000 an hour, regional firms AED 1,000-3,500 **[S·snip, weak]** |
+| G27 | Al Tamimi & Company's history (its site; Meydan case study; Law.com, "Land of opportunity", 16 July 2008): founded January 1989 in Sharjah, Dubai in July 1989 with five lawyers; Doha in 2004; more than 330 staff in 2008 (Dubai, Abu Dhabi, Sharjah, Riyadh, Baghdad and an associate office in Doha); 16 offices in 9 countries with 330 lawyers by about 2013. **[S·snip]** |
+| G28 | Directory pages (Chambers, Legal 500, firm and ranking pages, 2025-26): Hadef & Partners more than 100 lawyers in Dubai and Abu Dhabi; Galadari more than 50 lawyers in three UAE offices; Afridi & Angell 20 (Chambers) to 34 (Legal 500) lawyers; Sultan Al-Abdulla & Partners founded in Doha in 1999, 4 partners and 16 lawyers (Chambers); Zamakhchary & Co a Riyadh firm (Legal 500; no size found). **[S·snip, weak]** |
+| G29 | Baker McKenzie and Habib Al Mulla: Law.com, "Bakers seals merger with top UAE law firm Habib Al Mulla" (17 April 2013): Habib Al Mulla & Company, founded 1984, joined as Baker & McKenzie Habib Al Mulla from 1 July 2013; Global Legal Post and Law.com (September and November 2022): the local association ended in September 2022 and Baker McKenzie opened its own UAE offices. **[S·snip]** (ADR PT-0013: the reasons reported for the 2022 split concern an individual and are not recorded here or in the game.) |
+| G30 | Law Middle East and Legal Business (July 2025): Clyde & Co's Middle East revenue up 11% in the year to April 2025 (firm-wide £854m; six regional offices; 56 partners and 168 lawyers on its regional page); Clifford Chance's Middle East revenue up 36% in the same year (firm-wide £2.4bn), with its Saudi joint venture a separate entity. **[S·snip]** |
+
+Still recalled, **not read this session** (facts from them stay [A]): Federal Law No. 8 of 2004 and Dubai Law No. 9 of 2004 (the DIFC); Dubai Law No. 12 of 2004 (the DIFC Courts); the date of the QFC court's first case; the EIA's Brent spot price annual averages.
 
 ---
 
@@ -47,21 +62,23 @@ Every Gulf state has two legal systems side by side. **Onshore**, civil-law cour
 | --- | --- | --- |
 | 2004 | The DIFC created (Federal Law No. 8 of 2004; Dubai Law No. 9 of 2004); the DIFC Courts created (Dubai Law No. 12 of 2004) | [A] recalled |
 | 2006 | The DIFC Courts begin hearing cases (the brief's date) | [A] brief |
-| 2008 | The DIFC-LCIA Arbitration Centre opens | [A] recalled |
-| 25 Nov 2009 | The Dubai World standstill; December 2009 decree sets up a special tribunal of DIFC Courts judges for the restructuring's disputes | [S G9, G10] |
+| 2008 | The DIFC-LCIA Arbitration Centre opens, with the LCIA | [S·snip G20] |
+| 25 Nov 2009 | The Dubai World standstill (a six-month freeze asked on about $25-26bn of debt; Nakheel's $3.52bn bond due 14 December); a December 2009 decree sets up a special tribunal of DIFC Courts judges for the restructuring's disputes | [S G9, G10; S·snip G24] |
 | 31 Oct 2011 | Dubai Law No. 16 of 2011: parties anywhere may opt in to the DIFC Courts | [S G9] |
-| Sep 2021 | The DIFC-LCIA centre abolished by decree; its work moves to the Dubai International Arbitration Centre (DIAC) in 2022 | [A] recalled |
+| 20 Sep 2021 | Decree No. 34 of 2021 (issued 14 September) abolishes the DIFC-LCIA centre; its cases and clauses pass to the Dubai International Arbitration Centre (DIAC) | [S·snip G20] |
+| 2015, 2025 | More than 28 international firms in the DIFC by 2015 (weak); 235 firms registered with the DIFC Courts and 1,224 registered practitioners in 2025 | [S·snip G25] |
 
 **Foreign firms.** A firm registers a DIFC branch with the DIFC Authority; its lawyers register with the DIFC Courts' register of practitioners to appear there. There is no local-partner or nationality condition, and DIFC registration gives rights of audience before the DIFC Courts only, never onshore [S·snip G11 summary; A for the registration detail]. Practice in the DIFC covers DIFC law, English law and other foreign law; **UAE (onshore) law** is advised on through the firm's onshore licence or local counsel [A].
 
-**For the game [A]:** the DIFC as its own jurisdiction (`ae_difc`, AED): `licensed_firm` from January 2006 (the courts' start; a firm could register from 2005, but the brief dates the centre's courts from 2006 and a centre without courts gives the game nothing to play), licence 3 months, cost about $30,000; no local-partner share; every practice; local law (DIFC law) yes. Courts: the DIFC Courts (`difc_courts`, kind state, pace 0.8 [A]: a small, fast docket) and DIFC-LCIA / DIAC arbitration.
+**For the game [A]:** the DIFC as its own jurisdiction (`ae_difc`, AED): `licensed_firm` from January 2006 (the courts' start; a firm could register from 2005, but the brief dates the centre's courts from 2006 and a centre without courts gives the game nothing to play), licence 3 months, cost about $30,000; no local-partner share; every practice; local law (DIFC law) yes. Courts: the DIFC Courts (`difc_courts`, kind state, pace 0.8 [A]: a small, fast docket) and DIFC-LCIA arbitration (from 2008), DIAC's from 20 September 2021.
 
 ### 2.3 Abu Dhabi: the ADGM (offshore)
 
 | Date | Change | Tag |
 | --- | --- | --- |
-| 2013 | The ADGM created (Federal Decree No. 15 of 2013; Abu Dhabi Law No. 4 of 2013) | [A] recalled |
-| Oct 2015 | The ADGM opens; the Application of English Law Regulations 2015 make English common law, equity included, directly applicable; the Courts Regulations 2015 | [S G7; A for the month] |
+| 11 Feb 2013 | The ADGM created (Federal Decree No. 15 of 2013; Abu Dhabi Law No. 4 of 2013) | [S·snip G21] |
+| 15 Jun 2015 | Commercial regulations published; the registrar reviews non-financial licence applications | [S·snip G21] |
+| 21 Oct 2015 | The ADGM officially open for business; the Application of English Law Regulations 2015 make English common law, equity included, directly applicable; the Courts Regulations 2015 | [S G7; S·snip G21] |
 | 30 May 2016 | The ADGM Court Conduct Rules in force; the Court of First Instance (civil, employment, small claims) and the Court of Appeal sit | [S G7] |
 
 **For the game [A]:** `ae_adgm` (AED): `licensed_firm` from October 2015, licence 3 months, cost about $25,000; every practice; local (ADGM, that is English) law yes. Courts: the ADGM Courts (`adgm_courts`) from June 2016. A firm opening in Abu Dhabi before October 2015 does so onshore only (§2.4).
@@ -70,21 +87,22 @@ Every Gulf state has two legal systems side by side. **Onshore**, civil-law cour
 
 | Date | Change | Tag |
 | --- | --- | --- |
-| 1991 | Federal Law No. 23 of 1991: only UAE nationals may be advocates with rights of audience before the onshore courts; foreign firms are licensed as legal consultancies (in Dubai by the Department of Economic Development and the Government Legal Affairs Department) | [A] recalled; the rights-of-audience rule [S·snip G11 summaries] |
-| 2 Jan 2023 | Federal Decree-Law No. 34 of 2022 replaces it: advocates and legal consultants as two tiers; tighter duties on foreign firms' onshore branches, including training UAE nationals; a 2022 Cabinet Resolution sets at least 20% UAE nationals among a foreign firm's lawyers and legal consultants | [S·snip G11]; the replacement of the 1991 law [A] |
-| 1 Jun 2023 | UAE corporate tax at 9% on profits over AED 375,000 (fiscal years from 1 June 2023); a "qualifying free zone person" pays 0% on qualifying income, which professional services to onshore clients mostly are not | [A] recalled |
+| 1991 | Federal Law No. 23 of 1991: advocates appear before the onshore courts; foreign firms operate as legal consultancies and generally cannot appear; in Dubai certain expatriate advocates may appear at all levels; Dubai-licensed consultants may represent clients before arbitral tribunals (a 2017 ministerial resolution did not take that away) | [S·snip G22] |
+| 2 Jan 2023 | Federal Decree-Law No. 34 of 2022 replaces it: advocates and legal consultants as two tiers; tighter duties on foreign firms' onshore branches, including training UAE nationals; a permit for lawyers outside the UAE who serve UAE clients; a 2022 Cabinet Resolution sets at least 20% UAE nationals among a foreign firm's lawyers and legal consultants | [S·snip G11, G22] |
+| 1 Jun 2023 | UAE corporate tax: 0% to AED 375,000 and 9% above, for financial years from 1 June 2023 [S·snip G23]; a "qualifying free zone person" pays 0% on qualifying income, which professional services to onshore clients mostly are not [A] | [S·snip G23; A] |
 
-**Foreign-qualified advocates.** A foreign lawyer may appear onshore only by a specific decision naming the chambers where they may appear, and the exception is narrow [S·snip, a law firm's note; treat as an exception the game ignores].
+**Foreign-qualified advocates.** Outside Dubai a foreign lawyer may appear onshore only by a specific decision naming the chambers where they may appear; in Dubai, certain expatriate advocates could appear under the 1991 law [S·snip G22]. Both routes are narrow and person-by-person; the game ignores them (a US firm's lawyers never appear onshore) [A].
 
-**For the game [A]:** onshore Dubai and onshore Abu Dhabi as one jurisdiction, `ae` (AED): `licensed_firm` (a legal consultancy) from 2005, licence 6 months, cost about $40,000; every practice; UAE-law advice yes; **no rights of audience**: a matter in an onshore court (`uae_courts`, kind state, pace 1.4 [A]: slower, in Arabic) is led by the firm but must instruct a **local advocate**, at a cost of about 15% of the matter's fees [A: regional practice, by analogy with London's counsel and the dossier's cost guidance], the local advocate's fee charged to the matter. From January 2023, at least 20% UAE nationals among the office's lawyers [S·snip G11]: the game reads it as a minimum local-lawyer share of 2000 bp from 2023 (§8 says the frame has no field for it yet).
+**For the game [A]:** onshore Dubai and onshore Abu Dhabi as one jurisdiction, `ae` (AED): `licensed_firm` (a legal consultancy) from 2005, licence 6 months, cost about $40,000; every practice; UAE-law advice yes; **no rights of audience**: a matter in an onshore court (`uae_courts`, kind state, pace 1.4 [A]: slower, in Arabic) is led by the firm but must instruct a **local advocate**, at a cost of about 15% of the matter's fees [A: no published figure; local advocates' fees set from G26's regional partner rates (AED 1,000-3,500 an hour) against international firms' (AED 2,500-6,000), for an advocate's share of the court hours, about a fifth to a quarter of a disputed matter's hours], the local advocate's fee charged to the matter. From January 2023, at least 20% UAE nationals among the office's lawyers [S·snip G11]: the game reads it as a minimum local-lawyer share of 2000 bp from 2023 (§8 says the frame has no field for it yet).
 
 ### 2.5 Saudi Arabia
 
 | Date | Change | Tag |
 | --- | --- | --- |
-| 2001 | The Code of Law Practice (Royal Decree M/38, 1422H): practising law, court appearances included, is reserved to Saudi-licensed lawyers; foreign firms work through an **association** with a Saudi-licensed firm, which holds the licence and appears in court | [A] recalled; that "most foreign firms had been acting in the Kingdom through associations" [S·snip G4] |
-| 11 Dec 2005 | Saudi Arabia joins the WTO; its legal-services commitments let a foreign firm practise in a **partnership with Saudi lawyers**, with a cap on the foreign share | [A] recalled; the cap's size and phasing **not found** (the game assumes a Saudi share of at least 25%, the 2022 regulation's joint-venture floor, from 2006) |
-| Dec 2021 | The RHQ programme announced (with MISA and the Royal Commission for Riyadh City) | [A] recalled |
+| 2001 | The Code of Law Practice (Royal Decree M/38, 1422H): Saudi nationality is required to be listed as a practising lawyer; a non-Saudi may practise only under agreements between the Kingdom and other countries. In practice foreign firms work through an **association** with a Saudi-licensed firm, which holds the licence and appears in court | [S·snip G19]; "most foreign firms had been acting in the Kingdom through associations" [S·snip G4, G18] |
+| 11 Dec 2005 | Saudi Arabia joins the WTO. Offices practising law must have a **Saudi partner**, the foreign partner's equity at most **75%**; consultancy on home-country and international law is committed in modes 1-3 | [S·snip G17, G18]; the date the first such partnerships were licensed **not found** (the game opens them from January 2006 [A]) |
+| Feb 2021, Dec 2022 | The RHQ programme announced with MISA and the Royal Commission for Riyadh City (February 2021 [A]); a Council of Ministers resolution of December 2022 sets the government-contracting rules | [A]; [S·snip G6] |
+| 16 Feb 2022 | A royal decree sets out how foreign law firms may practise; existing arrangements are to be wound up | [S·snip G19 via G2] |
 | 23 Aug 2022 | The Minister of Justice's implementing regulation for licensing foreign law firms (Resolution 186): a **branch** licence, or a **joint venture** with Saudi lawyers owning at least 25%; at least two of the firm's partners resident at least 180 days a year; at least 50% Saudi nationals among the lawyers; at most 30% of the office's legal consultations referred abroad; a five-year renewable licence | [S·snip G1, G2, G3]; a 70% Saudi-lawyer quota was proposed, not adopted [S·snip G2] |
 | Jun 2023 to Dec 2023 | The Code of Law Practice amendments published, then in force: firms must hold a Ministry of Justice licence rather than work through associations | [S·snip G3] |
 | 5 Mar 2023 | The first three foreign licences (Clifford Chance, Herbert Smith Freehills, Latham & Watkins); Dentons later that month | [S·snip G4, G5] |
@@ -92,11 +110,11 @@ Every Gulf state has two legal systems side by side. **Onshore**, civil-law cour
 | 1 Jan 2024 | The RHQ rule: a multinational contracting with Saudi government entities must have its regional headquarters in the Kingdom (exceptions below SAR 1m and others); Kirkland & Ellis, White & Case, Clyde & Co and Latham & Watkins take RHQ licences | [S·snip G6, G16] |
 | Jun 2024 | A consultation on letting foreign firms open fully non-Saudi-owned offices | [S·snip G5]; outcome **not found** |
 
-**Tax [A]:** income tax of 20% on the non-Saudi share of a company's or branch's profit, zakat of 2.5% on the Saudi share.
+**Tax:** income tax of 20% on the non-Saudi share of a company's or branch's profit, zakat of 2.5% on the Saudi share (on adjusted net worth, not profit) [S·snip G23, secondary].
 
 **For the game [A]:** `sa` (SAR), with a rules provider:
 - `association` from January 2005 to December 2023: the associated Saudi firm does every Saudi-law and court matter; the US firm's office advises on foreign law and on deals, sharing fees with its associate (a fee share of about 30% of the office's Saudi-law fees [A]). Local law: no (done by the associate, so a Saudi-law matter is staffed and billed but its court work needs the associate).
-- `joint_venture` from January 2006: a partnership with Saudi lawyers with a Saudi partner share of at least 2500 bp [A, from the 2022 floor, read back to the WTO commitment]; local law yes through its Saudi partners; court work by its Saudi lawyers only.
+- `joint_venture` from January 2006: a partnership with Saudi lawyers with a Saudi partner share of at least 2500 bp [D: G17's 75% cap on the foreign partner's equity, which is also the 2022 regulation's joint-venture floor]; local law yes through its Saudi partners; court work by its Saudi lawyers only.
 - `licensed_firm` from March 2023: the reformed branch licence (licence 9 months [A], about $60,000 [A]); at least 50% Saudi lawyers; two resident partners; at most 30% of consultations referred abroad; local law yes through its Saudi lawyers.
 - From January 2024, the RHQ rule: a firm without a Riyadh office loses Saudi government clients' new matters (a demand switch, §5).
 - Associations close at the end of 2023: an office held as an association must convert (to a joint venture or a licence) or close by then.
@@ -114,7 +132,7 @@ The provider is needed because the dated conversion, the share of Saudi lawyers 
 | Jun 2017 to Jan 2021 | The blockade of Qatar by Saudi Arabia, the UAE, Bahrain and Egypt (5 June 2017 to the Al-Ula declaration, 5 January 2021) | [A] recalled |
 | 2021 | The QICDRC's jurisdiction extended to disputes in Qatar's free zones | [S·snip G8] |
 
-**Onshore Qatar [A]:** advocacy before Qatari courts is reserved to Qatari-licensed lawyers; foreign firms practise through the QFC (most) or a tie to a Qatari firm. Tax: 10% on the QFC entity's profit (the QFC tax regime) and on the foreign share onshore [A].
+**Onshore Qatar:** advocacy before Qatari courts is reserved to Qatari-licensed lawyers; foreign firms practise through the QFC (most) or a tie to a Qatari firm [A]. Tax: 10% on the foreign partners' share of profit onshore [S·snip G23, secondary]; 10% on a QFC entity's profit [A].
 
 **For the game [A]:** `qa_qfc` (QAR): `licensed_firm` from January 2006 (the brief's QFC from 2005; the first licences went in 2006 [A]), licence 4 months, about $25,000; every practice; QFC law yes; tax 1000 bp. Courts: the QICDRC (`qicdrc`) from 2010. Onshore Qatari court work needs a local advocate, as onshore UAE (one row, `qa`, `association` from 2005, for completeness; the strategy and e2e use the QFC).
 
@@ -122,14 +140,20 @@ The provider is needed because the dated conversion, the share of Saudi lawyers 
 
 ## 3. Market size by practice and city, 2005
 
-No published figure for the Gulf's legal market was found this session. The game sizes each city against New York's large-firm demand (cities.yaml `demand`) [A]: the Gulf's international and regional firms in 2005 had a few hundred lawyers in Dubai and fewer elsewhere (Al Tamimi, the largest, about 150 [A], against New York's tens of thousands), and the market roughly doubled to the 2008 peak [A].
+No study of the Gulf's large-firm market was reachable. The sizes below are derived from the one sourced count, The Lawyer's 2017 partner census (G25), with the arithmetic shown, and scaled back to 2005 by the size path in s5.3.
 
-| City (jurisdictions) | `demand` 2005 [A] | Strong practices (mix > 1) [A] | Weak (mix < 1) [A] |
+**Derivation [D].** In 2017 the Global 200 firms had 249 partners in Dubai and 82 in Abu Dhabi (G25). At about 3 associates a partner (s4) and about $550,000 of revenue a lawyer in a Gulf office [A: international firms' Gulf offices bill at about 0.65 of New York's rates (s4), and New York's large firms took about $850,000 a lawyer in 2017, PT-M10's history], Dubai's Global 200 offices took 249 x 4 x $0.55m ~ **$0.55bn**, and Abu Dhabi's 82 x 4 x $0.55m ~ **$0.18bn**. Regional firms add about a fifth: Al Tamimi about $110m (s6.1), the others about $40m together, most of it in Dubai, so Dubai ~ **$0.68bn** and Abu Dhabi ~ **$0.21bn** in 2017. New York's large-firm demand in the game is $14.55bn a year at 2005's base (practices.yaml D0, summed); the game's indices put 2017 about 1.35 times 2005 [A, from macro_history.yaml's path], so ~$19.6bn. Dubai is then 0.68 / 19.6 ~ **0.035** of New York, Abu Dhabi ~ **0.011**. Riyadh and Doha had no census rows (G25 lists only the two UAE cities); Riyadh before its reforms ~ 0.7 of Abu Dhabi and Doha ~ 0.6 of it [A: the region's international partners were concentrated in the UAE, G25; Saudi work was done through associations, s2.5], so **0.008** and **0.007**.
+
+A city's `demand` is its 2017 share; the Gulf series (s5.3) carries a size path that is 0.55 in 2005, rising to 1.0 by 2008 and holding, so a 2005 office meets about half of 2017's market [A: more than 28 international firms had DIFC offices by 2015 (G25), most opened in 2006-2008 (s6.2); Al Tamimi grew from about 150 lawyers in 2005 to 330 staff in 2008 (G27)]. Riyadh's path adds the 2021-2025 surge (s5.3).
+
+| City (jurisdictions) | `demand` [D] | Strong practices (mix > 1) [A] | Weak (mix < 1) [A] |
 | --- | --- | --- | --- |
-| Dubai (DIFC; onshore UAE) | 0.06 | real estate 3.0, banking and finance 2.0, construction disputes as commercial litigation 1.5, international arbitration 2.5, energy 1.5, capital markets 1.2 | IP 0.3, white collar 0.3, mass torts 0.05, healthcare 0.4, private client 0.8 |
-| Abu Dhabi (ADGM; onshore UAE) | 0.04 | energy 3.0, banking and finance 1.8 (project finance), corporate M&A 1.5 (sovereign funds), international arbitration 2.0 | as Dubai; real estate 1.2 |
-| Riyadh (Saudi Arabia) | 0.04 | energy 3.0, banking and finance 1.8, corporate M&A 1.2, capital markets 1.0 (rising with Tadawul and Aramco), financial regulation 1.2 | as Dubai; international arbitration 1.0 |
-| Doha (QFC; onshore Qatar) | 0.025 | energy 3.0 (LNG), banking and finance 1.6, construction disputes 1.5 (the 2022 World Cup build) | as Dubai |
+| Dubai (DIFC; onshore UAE) | 0.035 | real estate 3.0, banking and finance 2.0, construction disputes as commercial litigation 1.5, international arbitration 2.5, energy 1.5, capital markets 1.2 | IP 0.3, white collar 0.3, mass torts 0.05, healthcare 0.4, private client 0.8 |
+| Abu Dhabi (ADGM; onshore UAE) | 0.011 | energy 3.0, banking and finance 1.8 (project finance), corporate M&A 1.5 (sovereign funds), international arbitration 2.0 | as Dubai; real estate 1.2 |
+| Riyadh (Saudi Arabia) | 0.008 | energy 3.0, banking and finance 1.8, corporate M&A 1.2, capital markets 1.0 (rising with Tadawul and Aramco), financial regulation 1.2 | as Dubai; international arbitration 1.0 |
+| Doha (QFC; onshore Qatar) | 0.007 | energy 3.0 (LNG), banking and finance 1.6, construction disputes 1.5 (the 2022 World Cup build) | as Dubai |
+
+The first pass's sizes (0.06, 0.04, 0.04, 0.025) were guesses about three times these; the census replaces them. A check against the whole legal market: a 2025 market report puts the region's legal services at about $32.8bn, 15.9% of it in the UAE (~$5.2bn) [S·snip, weak; it counts every lawyer, not large firms], so the UAE's large-firm demand in the game (~$0.9bn in 2017, ~$1.2bn by 2025 with the series) is about a fifth of the whole, in line with London's large-firm share of the UK market [A].
 
 Islamic finance shows as a share of banking and capital markets (sukuk), not as its own practice: the game has no Islamic-finance practice, and adding one would retune existing practices' keys, which this lane may not do [A].
 
@@ -139,13 +163,12 @@ Islamic finance shows as a share of banking and capital markets (sukuk), not as 
 
 | Item | Reading | Tag |
 | --- | --- | --- |
-| Salaries | Gross pay at or slightly above London's and untaxed; UK firms pay close to London gross, US firms New York salaries and bonuses | [S·snip G14] |
-| `pay_bp` | 9000 (associates; a blend of US firms at New York's scale and UK firms at London's, before housing and schooling allowances that the game folds in) | [A] from G14 |
-| Rates (`rate_bp`) | International firms bill Gulf clients at about London's rates, a little below New York's: 8500 in Dubai and Abu Dhabi, 8500 in Riyadh, 8000 in Doha; regional firms lower | [A] |
-| Leverage | Thinner than New York's: about 3 associates a partner in international firms' Gulf offices, against New York's 4-5 | [A] |
-| Rent (`rent_per_seat_cents`, 2005 dollars) | DIFC Gate Village and Abu Dhabi grade A about AED 200-300 a square foot a year at the 2008 peak, roughly halving by 2010; a seat of about 800 sq ft costs about $3,000 a month in Dubai, $2,800 Abu Dhabi, $2,200 Riyadh, $2,500 Doha | [A] |
-
----
+| Partner rates | The DIFC Courts' 2023 cost guide: an average partner rate of AED 3,746 ($1,020) an hour (G26); guides put international firms' Dubai partners at AED 2,500-6,000 ($680-1,630) and regional firms' at AED 1,000-3,500 ($270-950) | [S·snip G26] |
+| `rate_bp` | **7000** for Dubai and Abu Dhabi: an international firm's Gulf partner at about $1,150 (the guides' midpoint) against New York's elite partners at about $1,650 in 2023 [A, the PT-M10 history's rate path], 1,150 / 1,650 = 0.70. Riyadh **7000** [A: the same firms, the same rates]; Doha **6500** [A: a thinner market]. These are local prices at 2005's rate (ADR PT-0021 §6); the pegs hold them in dollars. | [D] from G26 |
+| Salaries | Gross pay at or slightly above London's and untaxed; UK firms pay close to London gross, US firms New York salaries and bonuses (G14) | [S·snip G14] |
+| `pay_bp` | **8500**: half the Gulf offices' associates on New York's scale (US firms, 10000) and half on London's (UK firms, about 7000 in the 2010s, bar_rules.yaml `scales.london`), (10000 + 7000) / 2 = 8500; housing and schooling allowances are folded into the pay band, not a separate line | [D] from G14 and the London scale |
+| Leverage | About 3 associates a partner in international firms' Gulf offices: Clyde & Co's regional page lists 56 partners and 168 lawyers in all, so 112 non-partners, 2.0 a partner (G30); international firms run richer, about 3 [A]; New York's large firms about 4 | [S·snip G30; A] |
+| Rent (`rent_per_seat_cents`, 2005 dollars) | DIFC Gate Village and Abu Dhabi grade A about AED 200-300 a square foot a year at the 2008 peak, roughly halving by 2010; a seat of about 800 sq ft costs about $3,000 a month in Dubai, $2,800 Abu Dhabi, $2,200 Riyadh, $2,500 Doha | [A]: no office-rent source was reached; the 2009 halving follows residential prices (G24) |
 
 ## 5. The drivers, 2005-2025
 
@@ -174,7 +197,7 @@ PT-M12's `energy` index is **read, never retuned**: the Gulf's own series below 
 
 ### 5.3 The proposed Gulf series (new, `macro_history.yaml` `regions`), 2005-2025 [A]
 
-Multipliers on the existing indices for Gulf cities, interpolated and held after the last point, then seeded after 2025 as the frame seeds regions (PT-0015). The rows give the shapes the "printed on seeds 1-40" check reads against: **the 2009 standstill** shows as restructuring (`credit`, `cycle`) up and real estate and lending down from Q4 2008 to 2011; **the 2014-16 oil crash** shows as M&A and lending down and restructuring and arbitration up from mid-2014 to 2017.
+Multipliers on the existing indices for Gulf cities (each value below times the size path of s3: 0.55 in January 2005, 0.80 in January 2007, 1.0 from July 2008; for Riyadh only, a further 1.0 to 1.8 between January 2021 and July 2025 for the reforms and the RHQ rule [A]), interpolated and held after the last point, then seeded after 2025 as the frame seeds regions (PT-0015). The rows give the shapes the "printed on seeds 1-40" check reads against: **the 2009 standstill** shows as restructuring (`credit`, `cycle`) up and real estate and lending down from Q4 2008 to 2011; **the 2014-16 oil crash** shows as M&A and lending down and restructuring and arbitration up from mid-2014 to 2017.
 
 | Point | ma | lending | real_estate | issuance | credit (restructuring) | arbitration | cycle | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -203,23 +226,25 @@ Sovereign wealth funds and state companies dominate: in 2005 the region's large 
 
 ### 6.1 Regional champions (new `firms.yaml` rows, pinned to history to 2025, ADR PT-0008)
 
-| Firm | Base | 2005 scale [A] | Later [S where marked] | Notes |
-| --- | --- | --- | --- | --- |
-| Al Tamimi & Company | Dubai (founded 1989) | about 150 lawyers, revenue about $40m | 378 lawyers in 15 offices (2023) [S·snip G12]; 450+ legal professionals, 17 offices in 10 countries [S·snip G13]; revenue about $125m (a third-party estimate [S·snip], so [A]) | the region's largest firm, almost three times its nearest rival (2023) [S·snip G12]; practises in Saudi Arabia and Qatar through associations [S·snip G13] |
-| Hadef & Partners | Abu Dhabi and Dubai | about 40 lawyers, $12m | about 60 lawyers [A] | UAE firm; highly commended as Middle East firm of the year (2015) [S·snip] |
-| Galadari Advocates & Legal Consultants | Dubai | about 50 lawyers, $12m | about 80 [A] | onshore litigation (Emirati advocates) |
-| Afridi & Angell | Dubai (founded 1975) | about 25 lawyers, $8m | about 30 [A] | corporate and banking |
-| Habib Al Mulla & Company | Dubai | about 30 lawyers, $10m | combined with Baker McKenzie in Dubai from 2013 [A recalled], so its history ends there as a combination event (Baker McKenzie is already in `firms.yaml`) | |
-| Sultan Al-Abdulla & Partners | Doha | about 20 lawyers, $6m | about 40 [A] | Qatari firm |
-| Zamakhchary & Co | Riyadh | about 20 lawyers, $6m | about 40 [A] | Saudi firm |
+No regional firm publishes revenue. Lawyer counts are sourced where shown; revenue is derived at **$250,000 a lawyer in 2005 rising to $300,000 by 2023** [A: regional firms bill at about half of international firms' Gulf rates (G26: AED 1,000-3,500 against 2,500-6,000), on similar hours; Al Tamimi's derived 2023 revenue ($113m) sits beside a third-party estimate of $125m (s1, G13 search; weak)].
 
-Every 2005 figure is [A]: no regional firm publishes revenue. T11's ±15% to 2025 is then a band around an assumed path, and PT-M23 should treat these pins as soft.
+| Firm | Base | Lawyers (tag) | Revenue [D] | History |
+| --- | --- | --- | --- | --- |
+| Al Tamimi & Company | Dubai (Sharjah, January 1989; Dubai July 1989) | 2005 about 150 [D: 5 lawyers in 1989, 10 by Abu Dhabi's opening, 330 staff in 2008 (G27), so about 200 lawyers in 2008, and fewer in 2005]; about 330 by 2013 (G27); 378 in 2023 (G12) | 2005 $38m; 2008 $52m; 2013 $90m; 2023 $113m | Doha office 2004 (G27); the region's largest, almost three times its nearest rival in 2023 (G12); practises in Saudi Arabia and Qatar through associations (G13) |
+| Hadef & Partners | Abu Dhabi and Dubai | more than 100 now (G28); 2005 about 40 [A] | 2005 $10m; 2025 $30m | |
+| Galadari Advocates & Legal Consultants | Dubai | more than 50 now, three UAE offices (G28); 2005 about 35 [A] | 2005 $9m; 2025 $16m | onshore litigation (Emirati advocates) |
+| Afridi & Angell | Dubai (1975) | 20-34 now (G28); 2005 about 25 [A] | 2005 $6m; 2025 $9m | corporate and banking |
+| Habib Al Mulla & Company | Dubai and Abu Dhabi (1984) | 2005 about 40 [A] | 2005 $10m; 2012 $14m | joined Baker McKenzie as Baker & McKenzie Habib Al Mulla from 1 July 2013; the association ended in September 2022, the firm again independent (G29). In the game: a combination event in July 2013 (Baker McKenzie is already in `firms.yaml`), and a new independent firm of about 40 lawyers from September 2022 [A] |
+| Sultan Al-Abdulla & Partners | Doha (1999) | 4 partners and 16 lawyers now (G28); 2005 about 10 [A] | 2005 $2.5m; 2025 $5m | |
+| Zamakhchary & Co | Riyadh | no size found (G28); 2005 about 15, 2025 about 30 [A] | 2005 $4m; 2025 $9m | |
+
+T11's ±15% to 2025 is then a band around a derived path; PT-M23 should read these pins as soft.
 
 ### 6.2 International firms' Gulf offices
 
 Already in `firms.yaml` (their history is pinned there; the Gulf adds offices, never retunes them): Clifford Chance, Allen & Overy (A&O Shearman from 2024), Linklaters, Freshfields, Herbert Smith (Herbert Smith Freehills from 2012), Norton Rose (Fulbright from 2013), Simmons & Simmons, Pinsent Masons, Eversheds, DLA Piper, Latham & Watkins, White & Case, Baker McKenzie, Kirkland & Ellis, Gibson Dunn, Hogan Lovells. All of them had a Dubai or Abu Dhabi office by 2010 except Kirkland and Gibson Dunn, which opened in the 2020s [A]. Saudi presence through associations to 2023, then licences or joint ventures: Clifford Chance (AS&H, a joint venture from May 2023 [S·snip G15]), Latham & Watkins (licensed March 2023 [S·snip G4]), Herbert Smith Freehills (licensed March 2023 [S·snip G4]), Dentons (licensed March 2023, working with a Saudi firm [S·snip G4, G5]), White & Case and Baker McKenzie (associations, then licences [A]); RHQ licences for Kirkland & Ellis, White & Case, Clyde & Co and Latham & Watkins [S·snip G16].
 
-Not in `firms.yaml`: **Clyde & Co** (UK; one of the region's two largest firms by lawyers in 2024 [S·snip G12], in Dubai since 1989 [A]). It is a UK firm with a large Gulf practice; adding it is a Gulf row (its Gulf share makes it the region's) [A].
+Not in `firms.yaml`: **Clyde & Co** (UK; one of the region's two largest firms by lawyers in 2024 [S·snip G12], the largest international firm in the region, six regional offices, 56 partners and 168 lawyers, Middle East revenue up 11% in the year to April 2025 [S·snip G30]; in Dubai since 1989 [A]). Clifford Chance's Middle East revenue rose 36% in the same year [S·snip G30]. It is a UK firm with a large Gulf practice; adding it is a Gulf row (its Gulf share makes it the region's) [A].
 
 ### 6.3 Chambers bands
 
@@ -227,7 +252,9 @@ Chambers Global's UAE, Saudi and Qatar tables were **not found** this session (b
 
 ---
 
-## 7. Tax on the region's offices (the frame's `tax_bp`) [A]
+## 7. Tax on the region's offices (the frame's `tax_bp`)
+
+Rates [S·snip G23]; how they apply to a law firm's office [A].
 
 | Jurisdiction | To | From | Basis |
 | --- | --- | --- | --- |
@@ -244,7 +271,7 @@ Dated rates need a provider: `DataRules.tax_bp` returns one undated rate (§8 no
 
 ## 8. What the frame cannot yet say (for PT-M19c)
 
-Every item below was found on `main` at `3a12483` (`pt-m19-done`). The brief's "Decisions made" lists the same items for the product manager.
+Every item below was found on `main` at `3a12483` (`pt-m19-done`). PT-M19c (`pt-m19c-done`) settled items 1-6, 9 and 13-19 (regions, countries, scales, forums, names, clients, registration bars and the home region as data); items 7, 8, 10, 11 and 12 (one jurisdiction per city, no local advocate, presence rules checked only at opening) go to PT-M19d with the other regions' gaps (the product manager, 2026-12-01). The brief's "Decisions made" keeps the list.
 
 1. **Regions are two literals.** `ptk/sim/geo/data.py:23` (`Region = Literal["us", "uk"]`); `ptk/sim/geo/cities.py:22` (`US` as every unknown city's region).
 2. **Bar rules' country** is `Literal["us", "gb"]` (`ptk/sim/geo/data.py:83`): no `ae`, `sa` or `qa`.
@@ -269,7 +296,7 @@ Every item below was found on `main` at `3a12483` (`pt-m19-done`). The brief's "
 
 ---
 
-## 9. Proposals for sub-tasks 2-5 (to settle once PT-M19c merges)
+## 9. Proposals for sub-tasks 2-5 (to settle on PT-M19d's hooks)
 
 - **Jurisdictions:** `ae` (onshore UAE), `ae_difc`, `ae_adgm`, `sa`, `qa_qfc` and `qa` (onshore Qatar), each with the presence rows in §2, AED, SAR or QAR (all three already PT-M19's), the tax rows in §7 through one provider module, `ptk/sim/geo/rules/gulf.py`.
 - **Cities:** Dubai, Abu Dhabi, Riyadh and Doha, with the demand, mix, rates, pay and rents in §3-§4. The financial centre as the office's jurisdiction where the frame allows a choice (§8, item 7).
@@ -281,9 +308,11 @@ Every item below was found on `main` at `3a12483` (`pt-m19-done`). The brief's "
 
 ## 10. Gaps
 
-- The Saudi rules from 2005 to 2022 (the WTO commitment's cap and phasing; the licensing of joint ventures): **not found**; every row is [A].
-- The QFC court's first case and the ADGM Courts' first judgment: **not found**.
-- Every market size, rate, rent and regional rival's revenue is [A]; no Gulf legal-market study was reachable.
-- Chambers' Gulf bands: **not found**.
-- The June 2024 Saudi consultation's outcome: **not found**.
-- The EIA Brent series, the UAE corporate tax and the Saudi tax rates are recalled, not read this session.
+Closed in the second pass: the Saudi WTO terms (a Saudi partner, foreign equity at most 75%, G17-G18); the Code of Law Practice's text (G19) and the 2022 royal decree; the DIFC-LCIA's dates (G20); the ADGM's dates (G21); the 1991 UAE law (G22); the tax rates (G23); the standstill's figures (G24); market sizes, now derived from the 2017 partner census (G25, s3); rates from the DIFC Courts' cost guide (G26, s4); pay from the London scale (s4); the champions' lawyer counts and Al Tamimi's history (G27-G28); the Baker McKenzie Habib Al Mulla combination and its end (G29); Clyde & Co's and Clifford Chance's regional figures (G30).
+
+Still open:
+- The QFC court's first case (the game opens the QICDRC in 2010 [A]); the date the first Saudi WTO partnerships were licensed (2006 [A]); the June 2024 Saudi consultation's outcome; the DIFC's 2004 laws and the DIFC Courts' first case (the brief's dates are used).
+- Every regional firm's revenue is derived from lawyer counts at an assumed revenue a lawyer; 2005 lawyer counts other than Al Tamimi's are [A]; Zamakhchary & Co's size was not found.
+- Office rents (no commercial-rent source reached); leverage beyond Clyde & Co's page; the size path's 2005 level (0.55) and Riyadh's surge (1.8) are [A].
+- Chambers' Gulf bands (behind the site); the EIA Brent series (recalled).
+- Most rule sources are [S·snip]: summaries by law firms and the legal press, not the statutes read in full.

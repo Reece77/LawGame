@@ -59,6 +59,16 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
    19. `ptk/sim/matters/setup.py:74`, `:104`, `:144`, `ptk/sim/staff.py:28`, `ptk/sim/recruitment/phases.py:978`: names and school tiers come from the US pools.
    20. `ptk/sim/geo/jurisdictions.py:189`: `DataRules.tax_bp` is undated. This is by design (a provider dates it), so it is a note, not an error.
 3. **Sub-task 1's own choices** (dossier s2, s7 and s9; to confirm in sub-task 2): each financial centre is its own jurisdiction (`ae_difc`, `ae_adgm`, `qa_qfc`), beside onshore `ae`, `sa` and `qa`; the DIFC opens in January 2006 and the ADGM in October 2015; Saudi Arabia runs association (2005 to December 2023), joint venture with at least 25% Saudi partners (from 2006, [A]), then the reformed licence (from March 2023) and the RHQ demand switch (from January 2024); a local advocate costs about 15% of an onshore court matter's fees [A]; the UAE's 9% corporate tax applies from June 2023.
+4. **After PT-M19c (2026-12-01).** PT-M19c settled items 1-6, 9 and 13-19 above. Items 7, 8, 10, 11 and 12 remain: one jurisdiction per city, no local-advocate path, presence conditions unenforced and checked only when an office opens. The product manager chose a further frame milestone, PT-M19d, run alone, which adds the hooks the three regions share: rules checked on open offices, governing law on matters, more than one jurisdiction per city, admissions beyond England and Wales's shape, a local advocate, and regional demand after 2025. This lane edits no frame file, waits for `pt-m19d-done`, then continues from sub-task 2 on its hooks. Any need still without a hook stops the lane and is listed here.
+5. **Dossier, second pass (2026-12-01).** The research gaps were closed where a source could be reached (dossier s1 G17-G30 and s10). Values that change from the first pass:
+   - city `demand` is now derived from The Lawyer's 2017 partner census: Dubai 0.035, Abu Dhabi 0.011, Riyadh 0.008 and Doha 0.007, replacing guesses about three times larger;
+   - a Gulf size path of 0.55 in 2005 rising to 1.0 by mid-2008, with Riyadh rising to 1.8 in 2021-2025;
+   - `rate_bp` is 7000 (Doha 6500), from the DIFC Courts' 2023 cost guide;
+   - `pay_bp` is 8500, the midpoint of the New York and London scales;
+   - the Saudi joint venture's 25% Saudi share is now sourced (the WTO's 75% cap on foreign equity);
+   - Baker McKenzie Habib Al Mulla runs July 2013 to September 2022.
+
+   The reasons reported for that split concern an individual and are not recorded (ADR PT-0013).
 
 ## Follow-ups
 

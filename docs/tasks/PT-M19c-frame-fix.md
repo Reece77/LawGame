@@ -112,6 +112,15 @@ Searched `ptk/sim`, `ptk/api`, `ptk/loader.py`, `ptk/practice.py` and `frontend/
 
 - `tests/unit/test_frame_literals.py` parses every module in `ptk/sim` and `ptk/api` and fails on any string constant (docstrings excepted) that equals a region, country, macro series, city or alias, bar, jurisdiction, scale, currency or court key **read from the data**, so a region milestone's keys are guarded as soon as it adds them. On `main` before this milestone it finds 45 literals; on the branch none outside its six-entry allowlist, each with a reason. A planted literal is found; an allowlist entry whose literal has gone fails (the list only shrinks).
 
+### 6. A flaky smoke test (decision rule 5, by analogy)
+
+- The PR's first `e2e` run failed in `e2e/m1b.spec.ts` (the campus cycle): after the last month played, a critical event's modal covered the menu and the click on People waited until the 120 s limit. A game founded in the UI has a random seed (`saves.py`: `secrets.randbelow`), so any month may bring a blocking event; `continueMonth` answers one only before it clicks Continue. The same test passed locally on the branch (44.5 s; `main`'s CI runs take 34-45 s), and the engine's results are unchanged (the A/B digests below), so this was the flake, not the refactor. The fix waits on state, not time: `answerDialog` (e2e/helpers.ts, which `continueMonth` now calls) answers a waiting event with choice A, and the test calls it once more before using the menu. No retry, no longer timeout.
+
+### 7. Verification beyond the suite
+
+- **A/B of London and merger play:** `ptk.balance.state_cache.run_hashes` for london-lift, london-organic, merger and verein, seeds 1 and 2, 96 months: every month's full-state digest is identical on `main` (1a19fd7) and the branch (the golden seeds and the state cache cover the US-only firm; this covers London's offices, trainees, registration, local forums, regional clients and the verein).
+- **T12 alone:** December 2025, 150 lawyers: median of five 162 ms, gate (minimum) 154 ms on the branch; `main` 166 and 150 ms on the same machine. The other cases are as fast or faster than `main`.
+
 ## Follow-ups
 
 - **Rival lawyers abroad:** every modelled rival lawyer is admitted in the home hub's bar (v1's rule, kept here to keep results). A balance milestone could admit them in their headquarters' bar (merger and lift people in London would then be solicitors).

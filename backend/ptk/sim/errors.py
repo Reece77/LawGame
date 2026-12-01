@@ -4,11 +4,24 @@ Ported from tst/sim/errors.py @ 02fba2aa; changed: generic errors only (TST's do
 dropped); Partner Track's own errors are appended by the milestone that needs them. PT-M19a
 (ADR PT-0019): the base class and the kernel's own errors are sim-core's
 (`simcore.kernel.errors`, the same `code` strings), re-exported here so PT's errors subclass
-them and a sim-core error is caught as PT's.
+them and a sim-core error is caught as PT's. PT-M19e: the three event errors are sim-core's
+(SC-0014, the same codes).
 """
 
 from __future__ import annotations
 
+from simcore.kernel.errors import (
+    CriticalEventOpenError as CriticalEventOpenError,
+)
+from simcore.kernel.errors import (
+    EventActionError as EventActionError,
+)
+from simcore.kernel.errors import (
+    InsufficientEnergyError as InsufficientEnergyError,
+)
+from simcore.kernel.errors import (
+    InterviewRequiredError as InterviewRequiredError,
+)
 from simcore.kernel.errors import (
     InvalidActionError as InvalidActionError,
 )
@@ -31,16 +44,55 @@ from simcore.kernel.errors import (
     NotFoundError as NotFoundError,
 )
 from simcore.kernel.errors import (
+    OfferExistsError as OfferExistsError,
+)
+from simcore.kernel.errors import (
+    OneOffError as OneOffError,
+)
+from simcore.kernel.errors import (
+    OrgRuleError as OrgRuleError,
+)
+from simcore.kernel.errors import (
+    SeatRuleError as SeatRuleError,
+)
+from simcore.kernel.errors import (
     SimError as SimError,
 )
 from simcore.kernel.errors import (
     UnbalancedEntryError as UnbalancedEntryError,
 )
 from simcore.kernel.errors import (
+    UnknownCandidateError as UnknownCandidateError,
+)
+from simcore.kernel.errors import (
+    UnknownEventError as UnknownEventError,
+)
+from simcore.kernel.errors import (
     UnknownKnowledgeActionError as UnknownKnowledgeActionError,
 )
 from simcore.kernel.errors import (
+    UnknownOfferError as UnknownOfferError,
+)
+from simcore.kernel.errors import (
+    UnknownPersonError as UnknownPersonError,
+)
+from simcore.kernel.errors import (
+    UnknownPitchError as UnknownPitchError,
+)
+from simcore.kernel.errors import (
+    UnknownPlanError as UnknownPlanError,
+)
+from simcore.kernel.errors import (
+    UnknownSearchError as UnknownSearchError,
+)
+from simcore.kernel.errors import (
+    UnknownSeatError as UnknownSeatError,
+)
+from simcore.kernel.errors import (
     UnknownStreamError as UnknownStreamError,
+)
+from simcore.kernel.errors import (
+    UnknownUnitError as UnknownUnitError,
 )
 
 
@@ -80,25 +132,12 @@ class InvalidFounderError(SimError):
     code = "invalid_founder"
 
 
-# --- Hiring and actions (PT-M1b; TST's names) ---------------------------------------------
-
-
-class InsufficientEnergyError(SimError):
-    code = "insufficient_energy"
+# --- Hiring and actions (PT-M1b; TST's names). PT-M19e (sim-core 0.4, SC-0015): the errors
+# hiring's lifted actions raise are sim-core's, re-exported above (the same codes).
 
 
 class InsufficientCashError(SimError):
     code = "insufficient_cash"
-
-
-class InterviewRequiredError(SimError):
-    """An offer needs an interview first (ADR-0016)."""
-
-    code = "interview_required"
-
-
-class OfferExistsError(SimError):
-    code = "offer_exists"
 
 
 class CampusSeasonError(SimError):
@@ -107,41 +146,15 @@ class CampusSeasonError(SimError):
     code = "campus_season"
 
 
-class UnknownPersonError(NotFoundError):
-    code = "unknown_person"
-
-
 class UnknownRoleError(SimError):
     code = "unknown_role"
-
-
-class UnknownSearchError(NotFoundError):
-    code = "unknown_search"
-
-
-class UnknownCandidateError(NotFoundError):
-    code = "unknown_candidate"
-
-
-class UnknownOfferError(NotFoundError):
-    code = "unknown_offer"
 
 
 # --- Org (PT-M2) -------------------------------------------------------------------------------
 
 
-class OrgRuleError(SimError):
-    """An org action would break a rule of TST formulas.md 13.1 (or 13.7-13.10)."""
-
-    code = "org_rule"
-
-
-class UnknownUnitError(NotFoundError):
-    code = "unknown_unit"
-
-
-class UnknownPlanError(NotFoundError):
-    code = "unknown_plan"
+# sim-core 0.4 (SC-0017): the org rule and unknown unit/plan errors are sim-core's, re-exported
+# above.
 
 
 class OrgActionError(SimError):
@@ -191,29 +204,6 @@ class MatterActionError(SimError):
     code = "invalid_matter_action"
 
 
-# --- Events (PT-M6) -------------------------------------------------------------------------
-
-
-class UnknownEventError(NotFoundError):
-    code = "unknown_event"
-
-
-class EventActionError(SimError):
-    """An event cannot be answered that way (already answered, no such choice)."""
-
-    code = "invalid_event_action"
-
-
-class CriticalEventOpenError(SimError):
-    """Continue is refused while a critical event waits for the player (spec 15)."""
-
-    code = "critical_event_open"
-
-    def __init__(self, message: str, event_id: int) -> None:
-        super().__init__(message)
-        self.event_id = event_id
-
-
 # --- PT-M3b: billing -----------------------------------------------------------------------
 
 
@@ -252,24 +242,7 @@ class UnknownApproachError(NotFoundError):
 # --- PT-M8: seats, authority and pitches ----------------------------------------------------
 
 
-class SeatRuleError(SimError):
-    """A seat rule forbids the action (stage, eligibility, one seat each, guardrails)."""
-
-    code = "seat_rule"
-
-
-class UnknownSeatError(NotFoundError):
-    code = "unknown_seat"
-
-
-class UnknownPitchError(NotFoundError):
-    code = "unknown_pitch"
-
-
-class OneOffError(SimError):
-    """Spec 9.4's one-offs are always the player's proposals, never within authority."""
-
-    code = "one_off"
+# sim-core 0.4 (SC-0017): the seat errors are sim-core's, re-exported above.
 
 
 # --- PT-M9: automation ------------------------------------------------------------------------

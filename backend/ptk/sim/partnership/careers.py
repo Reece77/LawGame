@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.records import with_employment
+
 from ptk.sim.data_models import SCALE_LEVELS, Balance, GameData
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.partnership.common import firm_partnership, home_practice, name, put, ym
@@ -25,7 +27,7 @@ from ptk.sim.partnership.models import (
     with_moving_on,
     with_sponsor,
 )
-from ptk.sim.state import GameState, with_employment
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 SENIOR = "senior_associate"

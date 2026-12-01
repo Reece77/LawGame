@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from simcore.hiring.records import with_person_states
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim import interfaces as ix
@@ -38,7 +39,7 @@ from ptk.sim.founder.models import (
 )
 from ptk.sim.ledger import CASH, LOBBYING, LedgerBalances, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 DECEMBER = 12  # tunable-exempt: the firm's year ends in December (ADR PT-0002)

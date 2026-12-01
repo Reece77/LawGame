@@ -28,6 +28,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.hiring.records import with_person_states
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.money import BP_DENOMINATOR
 
@@ -39,7 +40,7 @@ from ptk.sim.press import moments
 from ptk.sim.press.config import CLAIM_KINDS, REMINDER, TIMED
 from ptk.sim.press.models import Claim, PressState
 from ptk.sim.recruitment.pay import EQUITY_PARTNER
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 MORALE_MAX: Final = 100.0  # tunable-exempt: the morale scale

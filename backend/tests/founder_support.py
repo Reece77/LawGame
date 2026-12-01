@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
+from simcore.hiring.records import with_people
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.family.setup import FamilySpec
@@ -12,7 +14,7 @@ from ptk.sim.founder.models import PersonalEntry
 from ptk.sim.founding import FounderSpec
 from ptk.sim.interfaces import PartnerAccountView, partner_account
 from ptk.sim.setup import new_game
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from ptk.sim.turn import TurnResult, advance_turn
 from tests.partnership_support import Game
 

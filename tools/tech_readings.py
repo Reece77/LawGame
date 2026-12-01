@@ -62,7 +62,7 @@ def _play(game, script, until: tuple[int, int], tally: dict[str, int]) -> None: 
         game.turn()
         if game.ym[0] >= 2023:
             for item in game.logs:
-                if item.firm_id == 1 and item.kind in ("rfp_won", "rfp_lost"):
+                if item.entity_id == 1 and item.kind in ("rfp_won", "rfp_lost"):
                     tally[item.kind] = tally.get(item.kind, 0) + 1
 
 
@@ -174,7 +174,7 @@ def run_c3(seed: int) -> tuple[int, Branch, Branch]:
         g.turn()
         if g.ym[0] >= 2023:
             for item in g.logs:
-                if item.firm_id == 1 and item.kind in ("rfp_won", "rfp_lost"):
+                if item.entity_id == 1 and item.kind in ("rfp_won", "rfp_lost"):
                     t[item.kind] = t.get(item.kind, 0) + 1
     g.notes.update(t)
     h = _branch("ai-hourly", g)

@@ -26,6 +26,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.events.director import queue_event
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.matters.models import Matter
 from ptk.sim.risk import draws as dr
@@ -230,16 +232,16 @@ def _notice(
         "claim_notice", claim.id, demand_cents=claim.demand_cents, limit_cents=claim.limit_cents
     )
     if claim.demand_cents > claim.limit_cents and claim.firm_id == state.player.id:
-        from ptk.sim.events.director import queue_engine_event
-
-        state = queue_engine_event(
-            state,
+        es = queue_event(
+            state.events,
+            state.player.id,
             "malpractice_claim",
             books.turn + 1,
-            client_id=claim.client_id,
-            matter_id=claim.matter_id,
-            practice=claim.practice,
+            party_id=claim.client_id,
+            project_id=claim.matter_id,
+            area=claim.practice,
         )
+        state = replace(state, events=es)
     return state, claim
 
 

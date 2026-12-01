@@ -17,6 +17,13 @@ from dataclasses import replace
 
 import numpy as np
 from simcore.hiring.models import Search
+from simcore.hiring.records import (
+    with_employment,
+    with_people,
+    with_person_states,
+    with_reveals,
+    with_search,
+)
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment
@@ -43,14 +50,7 @@ from ptk.sim.partnership.models import (
 )
 from ptk.sim.recruitment.pay import band_cents
 from ptk.sim.staff import new_person
-from ptk.sim.state import (
-    GameState,
-    with_employment,
-    with_people,
-    with_person_states,
-    with_reveals,
-    with_search,
-)
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 EQUITY = "equity_partner"
@@ -186,7 +186,7 @@ def search(
     return state, ((entry,) if cfg.search_cost_cents else ()), (log,)
 
 
-def open_candidate(state: GameState, firm_id: int, person_id: int) -> LateralCandidate:
+def open_lateral(state: GameState, firm_id: int, person_id: int) -> LateralCandidate:
     cand = firm_partnership(state, firm_id).lateral(person_id)
     if cand is None or cand.status != "open":
         raise PartnershipError(f"no open lateral candidate {person_id}")
@@ -197,7 +197,7 @@ def diligence(
     state: GameState, firm_id: int, person_id: int, gen: np.random.Generator, balance: Balance
 ) -> tuple[GameState, tuple[LedgerEntry, ...]]:
     cfg = balance.partnership.lateral
-    cand = open_candidate(state, firm_id, person_id)
+    cand = open_lateral(state, firm_id, person_id)
     if cand.diligence:
         raise PartnershipError("diligence is already done")
     book = state.person(person_id).book_cents
@@ -219,7 +219,7 @@ def offer(
     state: GameState, firm_id: int, person_id: int, comp: int, years: int, equity: bool
 ) -> GameState:
     fp = firm_partnership(state, firm_id)
-    cand = open_candidate(state, firm_id, person_id)
+    cand = open_lateral(state, firm_id, person_id)
     if not equity and not fp.agreement.two_tier:
         raise PartnershipError("the agreement has no income partners (two-tier is off)")
     if comp <= 0 or not 0 <= years <= 3:  # tunable-exempt: spec 5.7's guarantees of 1-3 years
@@ -245,7 +245,7 @@ def accept_probability(cand: LateralCandidate, balance: Balance) -> float:
     return 1 / (1 + math.exp(-x))
 
 
-def resolve_offers(
+def resolve_lateral_offers(
     state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     """Phase 1: offered candidates accept or decline; open ones past their shelf expire."""

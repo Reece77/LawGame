@@ -5,8 +5,9 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from simcore.hiring.formulas import monthly_salary_cents
+from simcore.hiring.formulas import monthly_salary_cents, prorated
 from simcore.hiring.models import PayPolicy
+from simcore.hiring.phases import apply_scale, monthly_cost_lines
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
@@ -19,9 +20,8 @@ from ptk.sim.recruitment.pay import (
     firm_scale_cents,
     market_bonus_cents,
     market_scale_cents,
-    prorated,
 )
-from ptk.sim.recruitment.phases import apply_scale, monthly_cost_lines
+from ptk.sim.recruitment.phases import PTRecruiting
 from tests.hiring_helpers import start
 
 
@@ -87,14 +87,14 @@ def test_scale_never_cuts(data: GameData, balance: Balance) -> None:
         replace(e, salary_cents=e.salary_cents * 2) if e.salary_cents else e
         for e in state.employments
     )
-    state = apply_scale(replace(state, employments=high), data)
+    state = apply_scale(replace(state, employments=high), PTRecruiting(balance, data).scale_pay)
     assert [e.salary_cents for e in state.employments] == [e.salary_cents for e in high]
 
 
 def test_payroll_lines_and_accounts(data: GameData, balance: Balance) -> None:
     """A month's costs: 5000 salaries, 5200 benefits at 25%, 6000 rent per head."""
     game = start(data, balance)
-    lines = {c.label: c for c in monthly_cost_lines(game.state, 1, balance, data)}
+    lines = {c.label: c for c in monthly_cost_lines(game.state, PTRecruiting(balance, data), 1)}
     salaries = [e.salary_cents for e in game.state.staff(1) if e.salary_cents]
     monthly = sum(monthly_salary_cents(s) for s in salaries)
     assert lines["Associate and counsel salaries"].account == "5000_associate_salaries"
@@ -115,7 +115,7 @@ def test_payroll_lines_and_accounts(data: GameData, balance: Balance) -> None:
 
 def test_solo_scenario_pays_a_paralegal_as_staff(data: GameData, balance: Balance) -> None:
     game = start(data, balance, scenario="solo_founder")
-    lines = {c.label: c for c in monthly_cost_lines(game.state, 1, balance, data)}
+    lines = {c.label: c for c in monthly_cost_lines(game.state, PTRecruiting(balance, data), 1)}
     assert lines["Staff salaries"].account == "5100_staff_salaries"
     assert lines["Staff salaries"].amount == monthly_salary_cents(6_000_000)
     assert lines["Associate and counsel salaries"].amount == 0

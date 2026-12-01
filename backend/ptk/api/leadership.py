@@ -21,6 +21,8 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
+from simcore.org.seat_models import Pitch
+from simcore.org.seats import FitBand
 from simcore.people.reveal import revealed_range
 
 from ptk import loader
@@ -28,11 +30,10 @@ from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
-from ptk.sim.firmorg.pitches import CASE_UNIT, MODIFIABLE, AnswerPitch, record
-from ptk.sim.firmorg.seat_models import EXCO, PGL, Pitch
+from ptk.sim.firmorg.pitches import CASE_UNIT, MODIFIABLE, AnswerPitch, pitch_kind, record
+from ptk.sim.firmorg.seat_models import EXCO, PGL
 from ptk.sim.firmorg.seats import (
     AppointSeat,
-    FitBand,
     ProposeExcoTerm,
     SetAuthority,
     candidates,
@@ -235,7 +236,7 @@ def pitch_out(state: GameState, p: Pitch, data: GameData) -> SeatPitchOut:
         why=p.why,
         made_label=format_turn(p.made_turn, state.save_meta.start_ym),
         cost_cents=p.cost_cents,
-        case_unit=CASE_UNIT[p.kind],
+        case_unit=CASE_UNIT[pitch_kind(p)],
         low=p.low,
         central=p.central,
         high=p.high,
@@ -287,7 +288,7 @@ def leadership_out(state: GameState, data: GameData, b: Balance) -> LeadershipOu
                     text=d.text,
                 )
                 for d in reversed(state.leadership.decisions)
-                if d.firm_id == firm and d.seat == seat.key and d.slot == slot
+                if d.entity_id == firm and d.seat == seat.key and d.slot == slot
             ]
             slots_out.append(
                 SeatSlotOut(
@@ -316,14 +317,14 @@ def leadership_out(state: GameState, data: GameData, b: Balance) -> LeadershipOu
             )
         )
     pitches = sorted(
-        (p for p in state.leadership.pitches if p.firm_id == firm),
+        (p for p in state.leadership.pitches if p.entity_id == firm),
         key=lambda p: (p.status != "pending", -p.id),
     )[:RECENT_PITCHES]
-    record_ = state.leadership.firm(firm)
+    record_ = state.leadership.entity(firm)
     return LeadershipOut(
         stage=state.player.stage,
         exco_mode="elected" if exco_elected(state, firm, b, data) else "appointed",
-        exco_proposed=record_.exco_proposed,
+        exco_proposed=record_.committee_proposed,
         seats=seats_out,
         pitches=[pitch_out(state, p, data) for p in pitches],
     )

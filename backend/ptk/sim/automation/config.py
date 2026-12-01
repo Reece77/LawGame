@@ -13,8 +13,7 @@ from __future__ import annotations
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-from ptk.sim.firmorg.seat_data import Guardrail
+from simcore.org.seats import Guardrail
 
 type AreaRule = Literal[
     "staffing",

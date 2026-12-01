@@ -2,7 +2,7 @@
 
 **Goal:** the firm can open in Hong Kong, Singapore, Tokyo, Beijing and Shanghai, and Sydney, each under rules that differ more than anywhere else in the game. China never lets a foreign firm practise PRC law: it may hold representative offices, and from 2014 an association with a Chinese firm in Shanghai's free-trade zone. Singapore licenses qualifying foreign firms to practise some Singapore law. Japan admits foreign lawyers as gaikokuho-jimu-bengoshi, who may employ Japanese lawyers. Hong Kong is open, with its dollar pegged to the US dollar. Australia is open, and its large firms combined with international firms in 2010-2012. The capital-markets cycle in Hong Kong and China drives much of the region's demand.
 
-**Outline:** `docs/v3-outline.md` (phase 1) · **Spec:** §10.4, §18 · **ADRs:** PT-0008, PT-0010, PT-0013, PT-0014, PT-0015, PT-0021, PT-0022 · **Depends on:** PT-M19 (`pt-m19-done`) for the research dossier (sub-task 1); PT-M19c (`pt-m19c-done`, regions as data) for everything after it · **Lane:** B, beside PT-M20 (A) and PT-M22 (C)
+**Outline:** `docs/v3-outline.md` (phase 1) · **Spec:** §10.4, §18 · **ADRs:** PT-0008, PT-0010, PT-0013, PT-0014, PT-0015, PT-0021, PT-0022 · **Depends on:** PT-M19 (`pt-m19-done`) for the research dossier (sub-task 1); PT-M19c and PT-M19d (`pt-m19d-done`: regions as data, then the frame's rule hooks) for everything after it · **Lane:** B, beside PT-M20 (A) and PT-M22 (C)
 
 ## Lane
 

@@ -188,11 +188,11 @@ def _hire_all(
     data: GameData,
     balance: Balance,
 ) -> GameState:
+    from simcore.hiring.records import with_people, with_person_states, with_reveals
     from simcore.people.reveal import new_reveal_state
 
     from ptk.sim.partnership.laterals import income_partner_salary
     from ptk.sim.recruitment.pay import firm_pay_cents
-    from ptk.sim.state import with_people, with_person_states, with_reveals
 
     firm = state.player
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)

@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 import numpy as np
+from simcore.hiring.records import with_employment, with_people, with_person_states
 from simcore.kernel.money import BP_DENOMINATOR
 from simcore.people.models import Employment
 
@@ -40,7 +41,7 @@ from ptk.sim.founder.phase import ensure_player
 from ptk.sim.founder.retirement import terms as annuity_terms
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.recruitment.actions import Outcome
-from ptk.sim.state import GameState, with_employment, with_people, with_person_states
+from ptk.sim.state import GameState
 
 type Draws = Any  # Callable[[], np.random.Generator]
 CENTS_A_DOLLAR = 100  # tunable-exempt: cents in a dollar

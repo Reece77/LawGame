@@ -21,6 +21,7 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
+from simcore.org.seats import FitBand
 
 from ptk import loader
 from ptk.config import get_settings
@@ -32,7 +33,7 @@ from ptk.sim.automation.models import AreaDecision, AreaOwner, AutoProposal
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.firmorg.seat_models import PGL
-from ptk.sim.firmorg.seats import FitBand, managing_partner
+from ptk.sim.firmorg.seats import managing_partner
 from ptk.sim.ledger import CASH, reported
 from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState

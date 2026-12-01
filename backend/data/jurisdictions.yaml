@@ -46,3 +46,45 @@ jurisdictions:
     tax_bp: 0
     provider: data
     src: "[S] PT-M11 dossier part A s6 (foreign firms practise through solicitors and RFLs); dossier s4-s5"
+  - key: fr
+    label: France
+    currency: EUR
+    bar: [fr]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s7: a US firm practises through locally qualified partners" }
+    scale: paris
+    career_path: us_associate
+    court: fr_commercial
+    arbitration: icc
+    rate_bp: 8000
+    tax_bp: 0
+    provider: data
+    src: "[S] europe.md part A s1, s7; tax 0: a US LLP's Paris office is transparent [A] part B s6"
+  - key: de
+    label: Germany
+    currency: EUR
+    bar: [de, de_206]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s7: a US firm practises through locally qualified partners" }
+    scale: frankfurt
+    career_path: us_associate
+    court: de_commercial
+    arbitration: dis
+    rate_bp: 8500
+    tax_bp: 0
+    provider: data
+    src: "[S] europe.md part A s2, s7; tax 0: a lawyers' partnership is transparent and owes no trade tax [A] part B s6"
+  - key: be
+    label: Belgium
+    currency: EUR
+    bar: [be, be_blist]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s7: a US firm practises through locally qualified partners" }
+    scale: brussels
+    career_path: us_associate
+    court: be_enterprise
+    arbitration: cepani
+    rate_bp: 8000
+    tax_bp: 0
+    provider: data
+    src: "[S] europe.md part A s3, s7; tax 0 [A] part B s6 (a branch's classification not verified; a follow-up)"

@@ -31,3 +31,12 @@ regions:
     names: us # no UK pool yet: London's generated names are the US pool, as since PT-M11
     schools: us
     src: "[S] PT-M11 dossier (docs/research/london-and-us-cities.md)"
+  # PT-M20 (docs/research/europe.md): Paris, Frankfurt and Brussels, one market for panels,
+  # macro and names. Ireland is listed for the Irish roll (bar_rules.yaml `ie`, sub-task 3).
+  - key: eu
+    label: Continental Europe
+    countries: [fr, de, be, ie]
+    hub: paris
+    names: eu
+    schools: us # campus searches hire into the home office only (PT-M19c follow-up)
+    src: "[A] europe.md part B s1.3 (Paris the largest of the three markets)"

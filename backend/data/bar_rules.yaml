@@ -99,6 +99,59 @@ jurisdictions:
     registration_of: ew
     registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de] # the US bars
     src: "[A] dossier s6: registration, not admission; it lets a US lawyer be a partner in London and lead non-contentious work"
+  # PT-M20: France, Germany and Belgium (docs/research/europe.md part A; s7 the closing table).
+  # Money in 2005-dollar cents (EUR at 2005's 1.2441). A US lawyer in Paris sits the Art. 100
+  # exam; in Frankfurt registers under s206 BRAO (home-country and international law only: no
+  # German-law lead); in Brussels registers on the B-list (advice on any law, no pleading).
+  - key: fr
+    label: France (avocat)
+    country: fr
+    regulator: Conseil national des barreaux; Ordre des avocats de Paris
+    admission: { exam: true, exam_months: [6], results_months: 3, exam_cost_cents: 250000, study_hours: 30, pass_bp: 6000 }
+    foreign_lawyers: "A single profession of avocat since 1 January 1992 (Loi 90-1259). A non-EU lawyer is admitted by the Art. 100 aptitude test (reciprocity; two written and two oral papers, at least 10/20); an EU lawyer registers under the home title (Directive 98/5/EC) and takes the French title after three years."
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only, src: "[S] part A R14 (the profession); [A] N2 (SEL capital held by practising avocats)" }
+      - { from_ym: [2016, 4], rule: limited_non_lawyer, src: "[A] part A N3: SPE with other regulated professions; no outside investors" }
+    src: "[S] part A s1 (R14, R12); exam fee, sitting month and pass rate not published: [A] part A s7 (6-9 months to admission)"
+  - key: de
+    label: Germany (Rechtsanwalt)
+    country: de
+    regulator: Rechtsanwaltskammer Frankfurt am Main
+    admission: { exam: false, exam_months: [8], results_months: 4 }
+    foreign_lawyers: "Rechtsanwalt by the two state examinations; a WTO-state lawyer registers under s206 BRAO for home-country and international law only; an EU lawyer practises under the home title (EuRAG) and integrates after three years or an aptitude test."
+    ownership:
+      - { from_ym: [2005, 1], rule: limited_non_lawyer, src: "[A] part A s6: partners from the sozietaetsfaehige professions only (patent attorneys, tax advisers, auditors)" }
+      - { from_ym: [2022, 8], rule: limited_non_lawyer, src: "[S] part A R22: the BRAO reform of 1 August 2022 (any free profession; investors excluded; foreign firms admitted, s207a)" }
+    src: "[S] part A s2 (R18-R24); no exam route for a US lawyer [S]"
+  - key: de_206
+    label: Registered foreign lawyer (Germany, s206 BRAO)
+    country: de
+    regulator: Rechtsanwaltskammer Frankfurt am Main
+    admission: { exam: false, exam_months: [1], results_months: 2 }
+    foreign_lawyers: "Home-country and public international law only: no German or EU law."
+    registration_of: de
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de]
+    src: "[S] part A s2.2: s206 BRAO; EUR 250-500 to register plus EUR 200-300 a year; foreign_lead false (no German-law lead)"
+  - key: be
+    label: Belgium (avocat / advocaat, Brussels)
+    country: be
+    regulator: Ordre francais des avocats du barreau de Bruxelles; Nederlandse Orde van Advocaten te Brussel
+    admission: { exam: false, exam_months: [9], results_months: 3 }
+    foreign_lawyers: "The Tableau needs a Belgian degree (or its equivalence) and the stage. A non-EU lawyer registers on the B-list (advice on any law, Belgian and EU included; no pleading); an EU lawyer on the E-list (home title)."
+    foreign_lead: true # a B-list lawyer (be_blist) may lead advisory work, not plead
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only, src: "[A] part A N7; [S] R27 (multidisciplinary associations banned)" }
+    src: "[S] part A s3 (R25-R30; the bars split in 1984)"
+  - key: be_blist
+    label: B-list foreign lawyer (Brussels)
+    country: be
+    regulator: Ordre francais des avocats du barreau de Bruxelles
+    admission: { exam: false, exam_months: [1], results_months: 2 }
+    foreign_lawyers: "A non-EU lawyer on the B-list may advise on any law, Belgian and EU included, but may not plead (ABA agreement of 6 August 1994: register within six months)."
+    foreign_lead: true
+    registration_of: be
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de]
+    src: "[S] part A s3: registration EUR 300, dues EUR 1,325 a year (2016)"
 
 # Where each court sits (courts.yaml keys); arbitration needs no admission.
 courts:
@@ -114,6 +167,11 @@ courts:
   icc: null
   ew_commercial: ew
   lcia: null
+  fr_commercial: fr
+  de_commercial: de
+  be_enterprise: be
+  dis: null
+  cepani: null
 
 # Local pay scales by key (PT-M19c: jurisdictions.yaml `scale`; the home scale is
 # salary_scale.yaml's own). london: the London trainee and associate scale (spec 5.2, 5.4;
@@ -134,3 +192,23 @@ scales:
     - { from_ym: [2021, 5], trainee_cents: [6490000, 7180000], associate_bp: 7300, src: "[A] GBP 47,000 / 52,000; NQ GBP 107,500 at 1.38" }
     - { from_ym: [2022, 5], trainee_cents: [6200000, 6820000], associate_bp: 7200, src: "[A] GBP 50,000 / 55,000; NQ GBP 125,000 at 1.24" }
     - { from_ym: [2024, 5], trainee_cents: [7170000, 7810000], associate_bp: 8500, src: "[A] GBP 56,000 / 61,000; NQ GBP 150,000 at 1.28" }
+  # PT-M20: Paris, Frankfurt and Brussels associates as bp of the New York scale's class year
+  # (docs/research/europe.md part B s3.1, "As bp of NY"). Rows change with the market's steps.
+  # trainee_cents is unused there (career_path us_associate): an eleve-avocat's or a
+  # Referendar's stipend [A], kept for the row's shape.
+  paris:
+    - { from_ym: [2005, 1], trainee_cents: [1490000, 1490000], associate_bp: 5600, src: "[A] US/UK firms EUR 60-70k (EUR 65k at 1.2441 / $125k), part B s3.1" }
+    - { from_ym: [2007, 1], trainee_cents: [1490000, 1490000], associate_bp: 5500, src: "[A] part B s3.1 (NY $160k)" }
+    - { from_ym: [2018, 6], trainee_cents: [1490000, 1490000], associate_bp: 5000, src: "[A] part B s3.1 (NY $190k)" }
+    - { from_ym: [2023, 1], trainee_cents: [1490000, 1490000], associate_bp: 4800, src: "[D] EUR 100k x 1.08 / $225k, part B s3.1 (Paris input [A])" }
+  frankfurt:
+    - { from_ym: [2005, 1], trainee_cents: [1500000, 1500000], associate_bp: 8800, src: "[A] US firms EUR 85-90k, part B s3.1" }
+    - { from_ym: [2007, 1], trainee_cents: [1500000, 1500000], associate_bp: 7800, src: "[D] EUR 100k (Milbank, 2006 [S] M15) x 1.256 / $160k" }
+    - { from_ym: [2016, 6], trainee_cents: [1500000, 1500000], associate_bp: 8600, src: "[D] EUR 140k (Milbank, 2016 [S] M16) x 1.11 / $180k" }
+    - { from_ym: [2018, 6], trainee_cents: [1500000, 1500000], associate_bp: 8000, src: "[A] part B s3.1 (NY $190k)" }
+    - { from_ym: [2023, 1], trainee_cents: [1500000, 1500000], associate_bp: 8600, src: "[D] EUR 180k (Skadden, 2026 [S] M17) x 1.08 / $225k" }
+  brussels:
+    - { from_ym: [2005, 1], trainee_cents: [1490000, 1490000], associate_bp: 5600, src: "[A] US/UK firms EUR 60-70k, part B s3.1" }
+    - { from_ym: [2007, 1], trainee_cents: [1490000, 1490000], associate_bp: 5500, src: "[A] part B s3.1" }
+    - { from_ym: [2016, 6], trainee_cents: [1490000, 1490000], associate_bp: 6000, src: "[A] part B s3.1" }
+    - { from_ym: [2023, 1], trainee_cents: [1490000, 1490000], associate_bp: 5500, src: "[D] EUR 115k x 1.08 / $225k, part B s3.1 (input [A])" }

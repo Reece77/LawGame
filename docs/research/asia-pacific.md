@@ -1,6 +1,6 @@
 # Asia-Pacific: research dossier (PT-M21 sub-task 1)
 
-**Status:** compiled 2026-12-01 for PT-M21 (Hong Kong, Singapore, Tokyo, Beijing and Shanghai, Sydney). Research only. The data files PT-M21 adds (`jurisdictions.yaml`, `cities.yaml`, `bar_rules.yaml` rows, the rules providers in `ptk/sim/geo/rules/asia_pacific.py`, the region's rivals in `firms.yaml` and its series in `macro_history.yaml`) will cite this file's sections, for example "s1.3" or "s5.1".
+**Status:** compiled 2026-12-01 for PT-M21; a second pass the same day closed most gaps (s8, which wins where it differs from s1-s6) (Hong Kong, Singapore, Tokyo, Beijing and Shanghai, Sydney). Research only. The data files PT-M21 adds (`jurisdictions.yaml`, `cities.yaml`, `bar_rules.yaml` rows, the rules providers in `ptk/sim/geo/rules/asia_pacific.py`, the region's rivals in `firms.yaml` and its series in `macro_history.yaml`) will cite this file's sections, for example "s1.3" or "s5.1".
 
 **Tags:**
 - **[S]** seen in the cited source this session.
@@ -867,22 +867,315 @@ Sources: AU-DEALS [S].
 
 ---
 
-## 8. Gaps
+## 8. Second pass: gaps closed (2026-12-01)
 
-**Not found this session:**
-- 2005 market size for Hong Kong, Singapore and Japan, and New York's city-level market.
-- Billing rates for Singapore and Sydney, and any reliable Hong Kong or Tokyo series for 2005.
-- Local firms' revenue in Hong Kong, Singapore and Japan.
-- 2005 headcounts for most Hong Kong, Singapore and Japanese firms.
-- The AFR Partnership survey and the China 40's per-firm figures (paywalled).
-- A-share IPOs for 2005; Japan's outbound M&A for 2005-2012 and 2020 on one basis; SIAC cases for 2005-2007; China's outbound M&A for 2005-2007 and 2025; Australia's M&A totals; an Asia-Pacific M&A series.
-- Counts of Singapore's foreign law practices and registered foreign lawyers by year; the FPE's first sitting; Japan's gaiben after 2019; Hong Kong's counts for 2015 and the fate of the 2:1 proposal; Australian registered foreign lawyers.
-- Beijing and Shanghai office rents.
-- Any rule change scheduled to 2034 in the five jurisdictions.
+A second research pass on 1 December 2026 closed most of the first pass's gaps. Where it confirms or corrects s1-s6, this section wins; the data files cite it as "s8.x".
 
-**Worth a targeted search at data time:**
-- The High Court guide rates (1997 and 2018).
-- The MOJ's annual 律师工作统计分析 for 2005 and 2010.
-- The JFBA white papers (弁護士白書) for revenue.
-- Hong Kong C&SD's 2005 survey of legal services receipts.
-- CBRE's 2005 global occupancy-cost tables for Singapore, Beijing and Shanghai.
+### 8.1 New sources
+
+- **SG-RIR-2015:** Legal Profession (Regulated Individuals) Rules 2015, r 4, Singapore Statutes Online (AGC), sso.agc.gov.sg/SL/LPA1966-S701-2015, version current at 2 Dec 2026.
+- **LBO-2025:** Legal Business Online, "SG to simplify foreign law firm licensing, tighten local practice rules", 22 Oct 2025.
+- **ITA-SG:** US International Trade Administration, *Singapore Country Commercial Guide: Licensing Requirements for Professional Services*, trade.gov, 22 Aug 2025.
+- **PRC-MOJ-73:** MOJ Order No. 73 (司法部关于执行《外国律师事务所驻华代表机构管理条例》的规定), fadada.com law database (secondary).
+- **GUOHAN-2026:** State Council, 国函〔2026〕38号, 27 Apr 2026 (published 8 May 2026), gov.cn.
+- **SH-GAZ-2014:** Shanghai Municipal Government Gazette 2014 No. 24 (沪府办发〔2014〕63号), shanghai.gov.cn.
+- **SAT-2010-18:** State Administration of Taxation, 国税发〔2010〕18号, fgk.chinatax.gov.cn; KPMG China Tax Weekly, May 2016 (snippet).
+- **HKLS-2026:** Law Society of Hong Kong, *Information for Registration as a Foreign Lawyer* and *… as a Foreign Law Firm* (03/2026); the OLQE FAQ.
+- **HKYB-2010, HKYB-2015:** Hong Kong Yearbooks 2010 and 2015, ch. 2, yearbook.gov.hk.
+- **ROBERTSONS-2018:** Robertsons, "Are Foreign Lawyers No Longer Welcome in Hong Kong?", 3 Dec 2018.
+- **JFBA-WP:** JFBA, 弁護士白書 基礎的な統計情報, table 1-4-1, editions 2020-2025, nichibenren.or.jp.
+- **MOJ-JP-2025:** MOJ, 外国法事務弁護士 承認申請 提出書類一覧表, March 2025, moj.go.jp/content/001435815.pdf.
+- **WA-LPUL:** Legal Profession Uniform Law Application Act 2022 (WA), legislation.wa.gov.au (snippet).
+- **FRED-A:** Federal Reserve annual averages on FRED (AEXJPUS, AEXCHUS, AEXSIUS, AEXHKUS, AEXUSAL), fetched 1 Dec 2026. These replace the first pass's [A] annual rates.
+- **EC-2007/2017/2022:** US Census Bureau Economic Census, sector 54, geographic area series (EC0754A1, EC1754BASIC, EC2254BASIC), census.gov.
+- **SAS-2008:** US Census Bureau Service Annual Survey 2008, NAICS 54, census.gov.
+- **AMLAW-2006:** Adam Smith, Esq., "The 2006 AmLaw 100", April 2006; Law Society Gazette on the Am Law 100's 2005 revenue.
+- **DOJ-HK-2008:** Department of Justice, Hong Kong, *Consultancy Study on the Demand for and Supply of Legal and Related Services*, Supply Study (2008; data for 2005), doj.gov.hk.
+- **CSD-645:** Hong Kong C&SD Table 645-75002 (Annual Survey of Economic Activities, legal activities), via the C&SD API; C&SD Statistical Digest of the Services Sector, 2018 and 2021 editions.
+- **LEGCO-2026:** Secretary for Justice's written reply, 15 Jul 2026, info.gov.hk.
+- **SINGSTAT-M601481:** SingStat Table Builder M601481, SSIC 6910 Legal Services (data as at March 2026).
+- **JFBA-INC:** JFBA 弁護士実勢調査 average gross receipts, quoted on career sites (secondary); MOJ 法曹三者の人口の推移.
+- **CN-FEES:** 中国律师年鉴 figures as quoted in papers (snippets); the All China Lawyers Association via lawyers.org.cn; NBS yearbook 2010 table 22-6.
+- **NLJ:** National Law Journal billing surveys: 2005 (snippet), 2008 (LawFuel summary, 6 Dec 2008), 2013 (ALM press release, snippet); ABA Journal, 11 Dec 2007.
+- **HK-SHR:** Conventus Law, "HK solicitors' hourly rates for party-and-party taxation", 12 Dec 2017; OLN Law, 13 Dec 2017.
+- **SICC-2023:** [2023] SGHC(I) 17, elitigation.sg.
+- **CN-GUIDE-2006:** 粤价〔2006〕298号 (Guangdong, under 发改价格〔2006〕611号), gz.gov.cn.
+- **CBLJ:** China Business Law Journal billing surveys, law.asia: 2017 (snippet), 29 Nov 2019, 28 Apr 2021, 2022 (snippet); "Chinese law firms revenue struggles" (2024 data).
+- **DOYLES-2016:** Doyle's Guide pricing reports, Sydney 2016 (construction; employment).
+- **TL-CE:** The Lawyer's China Elite 2015 (via Legally India, 29 Sep 2015) and 2016 (via Australasian Lawyer, 26 Sep 2016).
+- **LAWCOM-CN:** Law.com China 40 / China 45 (2017-2019, snippets) and Asia 50 (2019, snippet).
+- **LW-2007:** Lawyers Weekly, "Deacons, Corrs and Blakes top revenue growth" (FY2006-07).
+- **POINTBLANK-2025:** Point Blank, "firmrevenue", 8 Oct 2025, from the 2025 Global 200.
+- **AL-2024:** Australasian Lawyer, 10 Mar 2024, citing the 2023 Global 200.
+- **ALB-2024:** Asian Legal Business, Nov 2024 (Singapore firms' lawyers and partners).
+
+### 8.2 Rules, confirmed and corrected
+
+**Singapore** [S unless marked]
+- **Permitted areas** (SG-RIR-2015 r 4(1), in force 18 Nov 2015, unamended at 2 Dec 2026). All areas are permitted except:
+  - constitutional and administrative law;
+  - conveyancing;
+  - criminal law;
+  - family law;
+  - succession (wills, intestacy, probate and administration);
+  - trusts where the settlor is an individual;
+  - appearing or pleading in any Singapore court, representing a client in court proceedings, or advising mainly on the conduct of such proceedings;
+  - appearing before quasi-judicial or regulatory tribunals.
+
+  The last two hold unless a written law permits otherwise, as the SICC's registration does.
+- **Business exceptions** (r 4(2)). Advice on constitutional, administrative or criminal law is brought back where its main purpose is advising a business on commercial and corporate law. Securitisation and land-law advice on commercial deals are not "conveyancing".
+- **So a QFLP may not litigate** in Singapore's courts, except under a statutory route such as SICC registration (151 foreign lawyers on the SICC register, snippet). s1.2's practice mapping holds: commercial litigation, white collar, real estate (conveyancing) and private client (succession and trusts) are closed; employment and mass torts are closed as court work [D].
+- **The FPE's legal basis:** the Foreign Practitioner Examinations Rules came into force on 29 Sep 2011 (snippet). The first sitting is [A] 2012, from that date and an annual cycle. SILE says the FPE is under review after the 2025 sitting.
+- **Counts:**
+  - Foreign law practices: 74 (2020; snippet, and it sits oddly against ITA-SG's "about 130"); 141 (January 2026, snippet).
+  - Registered foreign lawyers: 1,316 (May 2023), 1,374 (Dec 2024) and 1,418 (Jan 2026), from Law Society data (snippets).
+  - QFLPs: nine, with 550+ lawyers in Singapore (LBO-2025).
+- **The October 2025 review** (LBO-2025; consultation to 14 Jan 2026, snippet). Ten recommendations:
+  - one collaboration framework to replace the JLV, FLA and QFLP;
+  - a local partner firm must be independent and substantive (at least 5 Singapore lawyers and 3 equity partners, each for 3 years);
+  - the QFLP cap on Singapore-qualified lawyers cut from 80% to 50%;
+  - a review of the permitted areas.
+
+  The nine QFLP licences are renewed for two years, to the end of 2027. **No enactment found by 2 Dec 2026.**
+- **Licence fees and processing times:** not found.
+
+**For the game [A]:**
+- The QFLP licence's practices stay as in `jurisdictions.yaml`.
+- The QFLP cap on Singapore-qualified lawyers (80%, perhaps 50%) is a `foreign_cap`-like rule of the opposite sense (a cap on local lawyers), which the frame cannot say. It is recorded for PT-M19d.
+- The licences' end in 2027 and a possible new framework are a dated possibility, not a scheduled change.
+
+**PRC** [S unless marked]
+- **MOJ Order No. 73:** adopted 25 Jun 2002, issued 4 Jul 2002, **in force 1 Sep 2002**, amended by an MOJ decision of **2 Sep 2004**, no later amendment found (PRC-MOJ-73, a secondary database). This confirms s1.1's [A] date.
+- **Shanghai joint operation** (SH-GAZ-2014):
+  - The Justice Bureau's measures are dated 4 Nov 2014 and were forwarded on 18 Nov 2014.
+  - The Chinese firm must be a partnership at least 3 years old with at least 20 full-time lawyers. The foreign firm must have had a PRC representative office for at least 3 years with no penalty.
+  - Each firm may have one joint operation only, for a term of at least 2 years.
+  - **Art. 9:** the joint operation may take instructions in its own name for PRC and foreign matters within each firm's licensed scope, **but the foreign firm, its office, its representatives and staff may not handle PRC legal affairs.** It litigates in the PRC only through the Chinese firm's lawyers [D].
+
+  This settles the game's reading in s1.1: an association opens no PRC-law work to the foreign firm.
+- **The first joint operation** was licensed in **April 2015** (15 Apr 2015 reported) (Law.com, snippet).
+- **New, 2026:** the State Council approved a **temporary adjustment, in Shanghai, of the RO Regulations' provisions**, effective from issue and with no end date (GUOHAN-2026). The articles changed are in an annex not read. This is the only post-2025 change found. The game should treat it as a dated event whose content is unknown, and keep the closure of PRC law [A].
+- **RO taxation** (SAT-2010-18, in force 1 Jan 2010):
+  - Where an office's books are unreliable, it is taxed on **deemed profit of at least 15%**. On the expense basis, taxable income = expenditure ÷ (1 − rate) × rate.
+  - At 25% EIT that is about **4.41% of expenditure** [D: 0.15 / 0.85 × 0.25]. Before May 2016 the formula also deducted business tax: 0.15 / 0.80 × 0.25 = 4.69% [D, with the 5% business tax A].
+  - From May 2016, 6% VAT on service revenue [A, the standard rate].
+
+  **For the game [A]:** a PRC office's tax is better read as about 4.4-4.7% of its costs than as 25% of its profit. That needs a provider's `tax_bp` on another base, which the frame cannot say (it taxes profit). Recorded for PT-M19d; the data keeps 25% of profit until then.
+
+**Hong Kong** [S unless marked]
+- **Registration:** the Foreign Lawyers Registration Rules (Cap 159S) were implemented on **9 Sep 1994**, and every foreign law firm must register (LPO ss 39A, 39B, 50B). The amending ordinance was enacted in July 1994 (snippet) (HKLS-2026).
+- **OLQE:** first held in **1995** (secondary only).
+- **Counts:**
+
+  | Year | Foreign law firms | Registered foreign lawyers | Registered associations | Solicitors | Source |
+  | --- | --- | --- | --- | --- | --- |
+  | 2010 | 72 | 1,266 | 30 | 6,782 | HKYB-2010 |
+  | 2015 (31 Dec) | 77 | 1,299 | — | 8,647 | HKYB-2015 |
+
+  2010 → 2015: +33 lawyers (+2.6%), +5 firms [D]. The 2005 Yearbook's "about 37 foreign firms" (s1.4) stands as reported but is low against 72 in 2010.
+- **The 1:1 ratio holds.** The 2018 proposal of 2:1 (local solicitors to foreign lawyers), with two years to comply, was consulted on to 31 Dec 2018 and **not adopted**. The Law Society's 03/2026 pack still states 1:1 (ROBERTSONS-2018; HKLS-2026).
+- **Fees and time** (HKLS-2026):
+  - A foreign lawyer's first registration costs HK$9,000 (HK$4,500 or HK$13,500 by the month applied), and it is renewed yearly at HK$9,000. The certificate is issued **about 4 weeks** after the papers are complete.
+  - A foreign firm pays HK$35,000 to register (HK$17,500 or HK$29,500), renewed at HK$12,000, and must open its Hong Kong office within 2 months.
+  - The OLQE costs HK$6,600.
+
+  **For the game:** `hk_rfl` registration 1 month [S], replacing the 3 months [A] in `bar_rules.yaml`. The licensed firm's 3 months may stay [A], within the 2-month rule plus papers.
+
+**Japan** [S]
+- **Registered gaiben** (JFBA-WP, at 1 April): 2020 436; 2021 448; 2022 456; 2023 458; 2024 495; 2025 530 (+21.6% over 2020-2025 [D]). Earlier points from the same chart: 1988 31, 2008 267, 2013 360, 2018 412.
+- **Joint corporations:** none existed at 1 April 2025, although allowed from November 2022.
+- **MOJ approval:** the fee is ¥27,500 in revenue stamps (MOJ-JP-2025). The standard processing time was not found; the game keeps 4 months [A].
+
+**Australia** [S unless marked]
+- **NSW Legal Profession Act 2004:** Part 2.7 ("Legal practice by foreign lawyers"). The Act commenced on **1 Oct 2005**, with the Regulation 2005 the same day (snippet).
+- **Western Australia** joined the Uniform Law on **1 Jul 2022** (WA-LPUL, snippet).
+- **NSW registered foreign lawyers:** not found. The Law Society's reports list registration only as an activity.
+
+**Nothing dated 2034** was found in any of the five jurisdictions. The nearest scheduled items are Singapore's QFLP licences to the end of 2027 and Shanghai's 2026 adjustment (no end date).
+
+### 8.3 Market size
+
+**Exchange rates** (FRED-A, annual averages; currency per US$, the Australian dollar as US$ per A$) [S]:
+
+| Year | HK$ | S$ | CNY | JPY | US$/A$ |
+| --- | --- | --- | --- | --- | --- |
+| 2004 | 7.7891 | 1.6902 | 8.2768 | 108.15 | 0.7365 |
+| 2005 | 7.7775 | 1.6639 | 8.1936 | 110.11 | 0.7627 |
+| 2006 | 7.7681 | 1.5882 | 7.9723 | 116.31 | 0.7535 |
+| 2007 | 7.8016 | 1.5065 | 7.6058 | 117.76 | 0.8391 |
+| 2008 | 7.7862 | 1.4140 | 6.9477 | 103.39 | 0.8537 |
+| 2010 | 7.7687 | 1.3629 | 6.7696 | 87.78 | 0.9200 |
+| 2015 | 7.7524 | 1.3746 | 6.2827 | 121.05 | 0.7522 |
+| 2020 | 7.7559 | 1.3800 | 6.9042 | 106.78 | 0.6899 |
+| 2024 | 7.8030 | 1.3363 | 7.1957 | 151.46 | 0.6597 |
+
+**New York, the benchmark** [S]. NAICS 5411, employer firms:
+
+| Geography | Year | Establishments | Receipts | Employees | Source |
+| --- | --- | --- | --- | --- | --- |
+| New York State | 2007 | 14,575 | $37.94bn | 129,554 | EC-2007 |
+| New York City | 2007 | 5,939 | $30.75bn | 83,583 | EC-2007 |
+| Manhattan | 2007 | 4,028 | $29.60bn | 75,902 | EC-2007 |
+| United States | 2007 | 191,102 | $239.40bn | 1,203,763 | EC-2007 |
+| New York State | 2017 | 13,876 | $47.51bn | 128,077 | EC-2017 |
+| New York City | 2017 | 5,998 | $38.83bn | 82,036 | EC-2017 |
+| United States | 2017 | 186,453 | $297.70bn | 1,174,350 | EC-2017 |
+| New York State | 2022 | 12,849 | $59.41bn | 170,285 | EC-2022 |
+| New York City | 2022 | 5,615 | $49.95bn | 126,295 | EC-2022 |
+| United States | 2022 | 182,081 | $374.57bn | 1,395,948 | EC-2022 |
+
+- **US total, 2005:** $221.856bn (SAS-2008) [S].
+- **New York, 2005** [D, with the shares held from 2007 A]: New York State's 2007 share was 15.85% (37.94 / 239.40), New York City's 12.84%. Applied to 2005, New York State is about **$35.2bn** and New York City about **$28.5bn**.
+- **Large firms:** the Am Law 100's fiscal-2005 revenue was $56.7bn (+11.4%). Twelve New York-headquartered firms' 2005 revenue sums to $8.2bn (AMLAW-2006), a lower bound that omits several elite New York firms [D].
+
+**Each market, against New York State in 2005 ($35.2bn):**
+
+| Market | Measure | Figure | US$ [D, FRED-A] | Share of NY State 2005 [D] | Source |
+| --- | --- | --- | --- | --- | --- |
+| Hong Kong | legal sector revenue, 2004 (13,610 people) | HK$10.1bn | 1.30bn | 3.7% | DOJ-HK-2008 [S] |
+| Hong Kong | legal activities' receipts, 2019 / 2021 / 2024 | HK$32.6bn / 35.0bn / 33.5bn (2024: 2,782 companies, 22,821 people) | 4.16bn / 4.51bn / 4.30bn | 2024: 7.2% of NY State 2022 | CSD-645 [S] |
+| Singapore | legal services' operating revenue, 2010 / 2015 / 2020 / 2024 | S$2,120m / 2,823m / 3,626m / 4,399m (781 → 1,255 establishments) | 1.56bn / 2.05bn / 2.63bn / 3.29bn | 2010: 4.1% of NY State 2007; 2024: 5.5% of NY State 2022 | SINGSTAT-M601481 [S] |
+| Japan | lawyers' gross receipts, 2006 / 2010 (upper bounds: an average of respondents' receipts × JFBA members; employed lawyers' pay is counted twice) | ≈¥798bn / ≈¥952bn | ≈6.9bn / ≈10.8bn | ≤19.5% (2006) | JFBA-INC [S, secondary]; [D] 22,056 × ¥36.2m; 28,828 × ¥33.04m |
+| PRC | lawyers' fees, 2004 / 2005 / 2007 / 2009 / 2015 | RMB13.3bn / ≈16.1bn [D: geometric interpolation 2004-2007] / 23.6bn / 32.4bn / 67.9bn (2008: 28.4bn yearbook, 30.9bn MOJ) | 1.60bn / ≈1.96bn / 3.10bn / 4.74bn / 10.8bn | 2005: 5.6%; 2015: 23% of NY State 2017 | CN-FEES [S, secondary] |
+| Australia | legal services' income, 2007-08 (solicitor practices A$15.2bn; capital cities 87.6% of fee income) | A$18bn | 15.2bn [D: × 0.8464, the 2007-08 average] | 40% of NY State 2007 | ABS-8667 [S] |
+| Australia | legal services, 2025 (IBISWorld) | A$35.8bn | ≈23.6bn [D: × 0.6597] | — | IBISWorld [S] |
+
+Notes:
+- **Hong Kong's largest firms:** the 31 largest establishments averaged nearly HK$170m in 2004 (US$21.8m) [S], about HK$5.3bn together [D: 31 × 170m], half the sector. Establishments rendering legal services (with barristers' chambers): 1,786 (2007), 2,038 (2010), 2,470 (2015), 2,853 (2020) [S, CSD-645 digests].
+- **Hong Kong's share of GDP:** legal activities' value added was about 0.74% of GDP in 2024 [D: HK$23.2bn over an implied GDP of HK$3,155bn, from LEGCO-2026's 1.1% for legal, accounting and auditing together].
+- **The PRC's national fee total** stopped appearing in the MOJ's annual analysis from about 2016 [S].
+- **The game's city sizes** (s2.3) are the international firms' markets, not these totals. These totals are the ceiling.
+  - Hong Kong's whole market was about 3.7% of New York State's in 2004, and the large firms about half of it [D]. A `demand` of 0.25 against New York's large-firm D0 is high unless Hong Kong's booked work includes the region's offshore capital markets work done there. It does, which is why the dossier kept it [A].
+  - PT-M21's data review (sub-task 2, after PT-M19d) should test 0.15-0.25 against T-targets. The same applies to Singapore (whole market about 4% of New York's: 0.12 is within reach [D]), the PRC (foreign-law work is a small share of a market about 5.6% of New York's: 0.07-0.08 [A]) and Sydney (a whole market about 40% of New York's, large firms about a third of it: 0.20 [D: 0.40 × 0.38 (s2.1's large-firm share) ≈ 0.15, plus international work A]).
+
+### 8.4 Billing rates
+
+**The New York baseline** (NLJ) [S]:
+- 2005: the first $1,000 top partner rate in an NLJ survey (snippet).
+- 2006 and 2007: firmwide averages $321 and $348 (ABA Journal).
+- 2008: partners $451, associates $282.
+- 2009: firmwide average $372 (snippet).
+- 2013, firms whose largest office is in New York: **partners $882, associates $520** (snippet), so associates are 0.59 of the partner rate [D].
+- 2018: the partner average about $805, nationally (snippet).
+
+| City | Year | Rate (local) | US$ [D] | Against New York [D] | Source |
+| --- | --- | --- | --- | --- | --- |
+| Hong Kong | 2005 (fieldwork 2006) | average solicitor rate, all firm sizes: civil litigation for corporations HK$2,932; non-litigation HK$2,833; most solicitors HK$2,001-3,000. The top end "generally as high as London's, possibly higher" | 377 / 364 | 11,740 bp of the 2006 US big-firm firmwide average ($321); all Hong Kong firms against big US firms, so not like-for-like | DOJ-HK-2008 [S] |
+| Hong Kong | court guide rates (recovery, not market): 1997-2017 over 10 years HK$3,200-4,000; from 1 Jan 2018 over 15 years HK$5,800, 9-15 years HK$5,200, newly admitted HK$2,600, trainee HK$1,700 | — | 2018 top band 740 | 9,190 bp of 2018's US partner average | HK-SHR [S] |
+| Singapore | 2023: lead counsel S$800, partner S$500, senior associate S$400, associate S$300 (rates accepted by the court) | 596 / 372 / 298 / 223 | not derivable (no 2023 New York figure) | SICC-2023 [S] |
+| Tokyo | about 2026: international firms' partners ¥80,000-150,000, associates ¥35,000-70,000; leading domestic firms' partners ¥50,000-120,000 | 533-1,000 (partners) | — | globallawexperts.com [S, weak]; no historical series found; Japan has no fee scale |
+| PRC | 2006: Guangdong's guide ceiling RMB200-3,000. 2017: PRC firms' average RMB2,788. 2019: senior partners RMB2,500-5,000. 2020: average of 30 firms RMB2,909 (juniors about 1,200, top partners up to 10,000). 2021: RMB3,010 | 2006 25-376; 2020 average 445 | 5,045 bp of New York's 2013 partner rate (cross-year, a blend against a partner rate: indicative) | CN-GUIDE-2006; CBLJ [S] |
+| Sydney | 2016: construction, top bands A$750-900; employment, highly ranked A$800+, top A$950+ | 632-670 (construction top) | 7,381 bp of New York's 2013 partner rate (cross-year: indicative) | DOYLES-2016 [S]; 2009: rates held flat for the first time in over a decade (snippet) |
+
+**For the game [A, revised]:**
+- **Hong Kong 9000:** big-firm rates near London's. The all-firm average already above the US big-firm firmwide average in 2005 supports it.
+- **Singapore 8500:** 2023's partner S$500 is well under New York's, but international firms in Singapore charge global rates to international clients; 8500 stays [A].
+- **Tokyo 9000** [A, unchanged].
+- **Beijing and Shanghai 7500:** PRC firms at about half New York's; foreign firms' China offices charge their global rates to overseas clients (CBLJ: top PRC firms are "very close" to international firms).
+- **Sydney 6500 → 7000:** 2016's top Sydney rates at about 0.74 of New York's 2013 partner rate.
+
+### 8.5 Local firms' revenue
+
+**PRC** [S unless marked; US$ as published, or [D] at FRED-A]:
+
+| Firm | FY2014 | FY2015 | FY2016-2019 | FY2023 | FY2025 (s6.2) |
+| --- | --- | --- | --- | --- | --- |
+| Dacheng | US$350m (RMB2.25bn); 3,112 lawyers, 1,156 partners | RMB2.9bn (≈US$462m [D]) | — | — | US$974m / 9,279 |
+| KWM (China) | ≈US$280m; 1,104 lawyers | RMB2.1bn ≈ US$334m [D]; 1,217 lawyers | KWM (verein) 2017 US$1.07bn; 2018 US$1.13bn; 2019 US$1.079bn (≈3,260 lawyers, snippet) | ≈US$1.2bn (snippet) | US$1,345m / 2,940 |
+| Zhong Lun | US$230m | RMB2.0bn ≈ US$318m [D] | 2016 US$373m (+18.4%, snippet); 2017 US$444m; 2018 US$527m (snippet); 2019 ≈US$535m (snippet) | US$622-654m (sources conflict, snippet) | US$556m / 1,683 |
+| Jun He | ≈US$157m | RMB1.3bn ≈ US$207m [D]; ≈382 lawyers (RPL RMB3.4m) | — | ≈US$323m (794 lawyers, snippet) | US$326m / 781 |
+| Fangda | — | — | 2018 US$219.4m (snippet) | — | US$301m / 800 |
+
+- **Totals:** the top 30 PRC firms earned US$2.5bn in 2014 (RMB15.8bn) and RMB20.16bn in 2015 (snippet). The China 40 earned US$6.1bn in 2016 and the China 45 US$8.7bn in 2018 (+17.1%) (TL-CE; LAWCOM-CN).
+- **The 2024 market** (111 firms; CBLJ): median firm revenue RMB250m (2019), 223m (2021), 158.6m (2023) and 133.2m (2024). The 2024 average was RMB516m. Revenue per lawyer averaged about RMB962k (median 633k; highest RMB4.5m). The "red circle" firms fell 4-10% in 2024.
+- **Revenue per lawyer, 2015:** Jun He RMB3.4m; KWM China RMB1.7m.
+- **The s6.2 Jun He check is settled:** at FRED-A's 2015 rate (6.2827), RMB1.3bn is US$207m [D]. The first pass's US$256m is the source's own conversion and is not used.
+- **The 2025 column** is labelled "2025" on Wikipedia but cites the 2026 Global 200, which normally covers FY2025 [A].
+
+**Australia** (A$ unless shown) [S]:
+
+| Firm | FY2005-06 | FY2006-07 | FY2008-09 / FY2009-10 | FY2011-12 | 2019-2022 (US$, Global 200) | FY2024 (RPL; lawyers [D]) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mallesons / KWM Australia | 475m | 495-500m | 552.6m / 494.4m | 424m | — | (verein A$1,893m; not Australia alone) |
+| Freehills / HSF | 465m | 482m (pre-audit) | 491.7m / — | 565m | — | (HSF global A$2,629m) |
+| Minter Ellison | 410m | 434m | 493m / 503m | 419.2m | 2019 US$400.2m (snippet); 2022 US$423.4m | 672.7m (A$498.3k; ≈1,350) |
+| Clayton Utz | 391m | 431m | 490.2m / — | 455.4m | 2019 US$376.8m; 2020 384.3m; 2021 423.3m (snippets); 2022 US$389.1m (about 200 partners) | 585.4m (A$499.9k; ≈1,171) |
+| Allens | 370m | — | — | 440m | 2019 US$320.9m (snippet); 2022 US$316.1m | 533.0m (A$472.6k; ≈1,128) |
+| Blake Dawson / Ashurst Australia | 305m | 337m | 370m / — | 398m | — | (Ashurst global A$2,002m) |
+| Corrs | 208m | 232m | — | — | — | 524.6m (A$755.9k; ≈694) |
+
+Sources: FY2005-07 LW-2007 and AU-REV; FY2009-10 LAWCOM 2010; FY2011-12 BRW; 2019-2022 AL-2024 and Law.com snippets; FY2024 POINTBLANK-2025. The first pass's unreliable "2022 revenue" row (s6.1) is now sourced as US$ Global 200 figures (AL-2024). Gilbert + Tobin: not found.
+
+**Hong Kong** [S]
+- **JSM / Mayer Brown JSM (Asia), about 2007:** turnover US$160m (£80.5m), "more than 260 lawyers", 41 equity partners (Law.com, 21 Dec 2007). The figure is for the combined Asian practice. That is about US$615k a lawyer [D: 160m / 260].
+- **Deacons:** 57 partners and 249 registered lawyers (undated). No revenue.
+- **The other Hong Kong firms:** no revenue found.
+
+**Singapore** (ALB-2024) [S]:
+- Lawyers / partners, November 2024: Allen & Gledhill 466 / 151; Drew & Napier 390 / 120; WongPartnership 362 / 126; Rajah & Tann 359 / 168.
+- About 2014 (snippet): Allen & Gledhill had 357 fee-earners; Rajah & Tann 341 in Singapore and 428 across Asia. Rajah & Tann earns 40-50% of its revenue outside Singapore (snippet).
+- **Revenue:** not found for any firm. The aggregators' estimates are unsourced and not used.
+
+**Japan** [S]
+- Lawyers, 2019 (Law.com Asia 50, snippet): Nishimura & Asahi 615; Anderson Mori & Tomotsune 491; Mori Hamada & Matsumoto 487; Nagashima Ohno & Tsunematsu 442.
+- The firms state sales as undisclosed (recruiting profiles, snippets). **Revenue: not found** from any credible source.
+
+**For the game [A]:** revenue for the firms without published revenue (Hong Kong, Singapore, Japan) is their lawyers × a revenue per lawyer.
+
+| Market | Revenue per lawyer [A] | Basis | Example [D] |
+| --- | --- | --- | --- |
+| Hong Kong | US$450k (2005) | JSM's US$615k in 2007, less the boom | Deacons, about 200 lawyers × US$450k ≈ US$90m |
+| Singapore | US$300k (2005), rising to US$400k (2025) | The elite PRC and Australian band, US$330-500k; Singapore's rates (s8.4) under Hong Kong's | Allen & Gledhill, 2024: 466 × US$400k ≈ US$186m |
+| Japan | US$350k (2008), US$400k (2025) | The same band | Nishimura & Asahi: 2008, 407 × 350k ≈ US$142m; 2023, 655 × 400k ≈ US$262m |
+
+The rivals' history pins (sub-task 4) then carry these as [A] with this basis. Revenue per lawyer at the published firms [D]:
+- PRC, FY2025: Jun He US$417k, Fangda US$377k, Zhong Lun US$330k, Tian Yuan US$173k, Global Law Office US$197k, Haiwen US$133k, Commerce & Finance US$130k, Dacheng US$105k.
+- Australia, FY2024: A$473-756k ≈ US$312-499k at FRED-A's 2024 rate.
+
+## 9. Gaps
+
+After the second pass (s8), these remain **not found**:
+
+- **Rules:**
+  - Singapore: the FPE's first sitting; an official year-by-year count of foreign law practices and registered foreign lawyers; licence fees and processing times; the review committee's recommendation on permitted areas in full.
+  - PRC: the contents of the 2 Sep 2004 amendment; the articles changed by Shanghai's 2026 adjustment.
+  - Hong Kong: the gazette commencement notice for Part IIIA; a primary source for the first OLQE.
+  - Japan: the MOJ's processing time for a gaiben's approval.
+  - Australia: any count of NSW registered foreign lawyers.
+- **Market size:**
+  - Hong Kong's legal receipts for 2005-2018 (C&SD's series starts in 2019; 2004 is the DOJ study's).
+  - Japan's Economic Census sales for law offices.
+  - Singapore before 2010, and its legal employment.
+  - The PRC's fee totals for 2006, 2010-2014 and after 2015.
+  - Australia after 2008 (ABS) and NSW's share.
+  - New York's 2005 figure is derived from 2007's share.
+- **Rates:**
+  - Tokyo before 2026.
+  - Singapore before 2023.
+  - Sydney before 2014.
+  - Foreign firms' China offices.
+  - New York's own averages for 2005-2010 (NLJ national figures used).
+  - The paywalled Asia-Pacific rate reports.
+- **Local firms' revenue:**
+  - Singapore's and Japan's firms (none published) and Hong Kong's beyond JSM's 2007 figure.
+  - King & Wood's before 2012.
+  - Fangda, Haiwen, Global Law Office, Commerce & Finance and Tian Yuan before 2018.
+  - Gilbert + Tobin.
+  - Corrs before FY2024 except FY2005-07.
+  - FY2015 for the Australian firms.
+  - The Australian practices of HSF, KWM and Ashurst after FY2012.
+- **Demand** (unchanged from the first pass):
+  - A-share IPOs for 2005.
+  - Japan's outbound M&A for 2005-2012 and 2020 on one basis.
+  - SIAC for 2005-2007.
+  - China's outbound M&A for 2005-2007 and 2025.
+  - Australia's M&A totals.
+  - An Asia-Pacific M&A series.
+- **Office rents** in Beijing and Shanghai.
+
+**The game's figures stay [A] where these are missing, with the basis given in s2-s8.** The [A] values the second pass changes are:
+- Sydney's `rate_bp` 6500 → 7000 (s8.4);
+- `hk_rfl`'s registration time 3 → 1 month (s8.2);
+- a PRC office's tax, better read on its costs (s8.2), which needs the frame (PT-M19d).
+
+These are applied to the data when sub-task 2 resumes on PT-M19d's hooks.

@@ -49,7 +49,7 @@ from simcore.people.models import HiddenTraits, Person, Personality, Skills, rol
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidFounderError
-from ptk.sim.staff import NAME_POOL, draw_school_tier
+from ptk.sim.staff import draw_school_tier
 from ptk.sim.streams import RngFactory
 
 NAME_MAX = 40  # tunable-exempt: column width of person names
@@ -200,7 +200,7 @@ def build_founder(
     if named:
         first, last = (spec.first_name or "").strip(), (spec.last_name or "").strip()
     else:
-        first, last = draw_name(gen, data, NAME_POOL)
+        first, last = draw_name(gen, data, data.regions.home.names)  # PT-M19c
     listed = (founder.familiar_range.lo, founder.familiar_range.hi)
     other = (balance.people.other_familiarity.lo, balance.people.other_familiarity.hi)
     familiarity = draw_familiarity(

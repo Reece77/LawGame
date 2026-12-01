@@ -1195,8 +1195,9 @@ def _rival_standing(state: GameState, data: GameData) -> tuple[RivalStandingView
     turn = state.turn
     out = []
     defs = {d.key: d for d in data.rivals.firms.firms}  # T12: once, not per firm
+    home = data.regions.home.key  # PT-M19c
     for f in state.rivals.active:
-        if rival_region(data, f.hq) != "us":  # PT-M11: the US tables, reputation and press
+        if rival_region(data, f.hq) != home:  # PT-M11: the home tables, reputation and press
             continue
         out.append(
             RivalStandingView(

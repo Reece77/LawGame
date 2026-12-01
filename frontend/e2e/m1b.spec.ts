@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { continueMonth } from './helpers.js';
+import { answerDialog, continueMonth } from './helpers.js';
 
 // PT-M1b: hire a first-year class through the campus cycle (spec 5.7). Register in January,
 // the summer associates arrive in May, offers go out in August, the class starts the
@@ -77,6 +77,7 @@ test('hire a first-year class through the campus cycle', async ({ page }) => {
     await expect(date).toHaveText(label);
   }
   await expect(page.getByText(/starts today/).first()).toBeVisible();
+  await answerDialog(page); // a critical event in October 2006 would cover the menu
   await page.getByRole('link', { name: 'People' }).click();
   const people = page.getByTestId('people-table');
   // The class is on the books as first-years (one may have resigned already: the market).

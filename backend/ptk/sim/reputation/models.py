@@ -11,11 +11,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from ptk.sim.geo.regions import HOME_REGION as _HOME_REGION
 from ptk.sim.press.models import EMPTY_PRESS, PressState
 from ptk.sim.rankings.models import EMPTY_RANKINGS, RankingsState
 
-REGION_NEW_YORK: Final = 0  # v1's one region (matters.market's REGION_NEW_YORK)
-REGIONS: Final = ("new_york",)  # region index -> key (offices beyond New York: PT-M11)
+# PT-M19c: reputation and rankings are the home region's (regions.yaml lists it first)
+HOME_REGION: Final = _HOME_REGION
 
 
 @dataclass(frozen=True, slots=True)

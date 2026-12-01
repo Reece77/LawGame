@@ -2,14 +2,16 @@
 
 A city other than the home city has its own legal market: each month its demand by practice is
 the home market's base (practices.yaml D0, seasonality and the macro's `demand_factor`) x the
-city's size (cities.yaml `demand`) x its practice mix, times the region's own series for a city
-outside the US (macro_history.yaml `regions`, London's 2008, 2016 and 2023), with noise from
+city's size (cities.yaml `demand`) x its practice mix, times its region's own series where the
+region names one (regions.yaml `macro`, macro_history.yaml `regions`: London's 2008, 2016 and
+2023; the home region has none), with noise from
 stream `city_demand` (103, keyed (city index, practice index)). Its clients split it by wallet,
 as New York's clients split New York's (`ptk.sim.matters.market.wallets` per city).
 
 A city's clients are made when the player's firm first opens an office there (a pure function of
-the seed: stream `city_clients`, 100, keyed (city index, n)): London's real clients
-(clients.yaml `uk_clients`, FTSE 100 names) then `cities.yaml clients` generated ones, each
+the seed: stream `city_clients`, 100, keyed (city index, n)): its region's real clients
+(clients.yaml `regional_clients`, London's FTSE 100 names) then `cities.yaml clients` generated
+ones (names from the region's pool, regions.yaml `names`), each
 with a panel of the rivals present in the city's region. Until then nobody serves that market,
 so a firm that never opens an office plays exactly as v1. Demand is drawn only for cities where
 the player has an office.
@@ -30,6 +32,7 @@ from simcore.people.models import Personality
 from ptk.sim.data_models import Balance, GameData, PracticeDef
 from ptk.sim.geo.cities import city_def, region_of_city, rival_region
 from ptk.sim.geo.data import CityDef
+from ptk.sim.geo.regions import city_region
 from ptk.sim.macro import demand_factor
 from ptk.sim.macro_data import MacroData
 from ptk.sim.matters.models import Client, GeneralCounsel, SizeClass
@@ -38,7 +41,6 @@ from ptk.sim.streams import RngFactory
 
 TRAIT_MEAN: Final = 10.0  # tunable-exempt: the 1-20 scale's centre (as matters.setup)
 TRAIT_SD: Final = 3.5  # tunable-exempt: generated traits' spread (as matters.setup)
-UK_NAMES: Final = "uk"  # names.yaml pool for London's generated clients, if present
 
 
 def city_index(data: GameData, city: str) -> int:
@@ -72,11 +74,13 @@ def region_multiplier(macro: MacroData, region: str, series: str, ym: tuple[int,
 def local_factor(
     practice: PracticeDef, city: CityDef, ym: tuple[int, int], data: GameData
 ) -> float:
-    """The city's size, mix and (outside the US) its region's multiplier on the practice's index."""
+    """The city's size, mix and its region's multiplier on the practice's index (regions.yaml
+    `macro`; none for the home region)."""
     size = city.demand * city.mix.get(practice.key, 1.0)
-    if city.region == "us":
+    series = data.regions.get(city.region).macro
+    if series is None:
         return size
-    return size * region_multiplier(data.macro, city.region, practice.index, ym)
+    return size * region_multiplier(data.macro, series, practice.index, ym)
 
 
 def city_demand(
@@ -146,10 +150,10 @@ def make_city_clients(
     cfg = balance.clients
     ci = city_index(data, cdef.key)
     pool = region_panel(state, city, data)
-    names = data.names.get(UK_NAMES) if cdef.region == "uk" else None
-    names = names or data.names["us"]
+    region = city_region(data, cdef.key)
+    names = data.names[region.names]
     taken = {c.name for c in state.market.clients}
-    reals = data.clients.uk_clients if cdef.region == "uk" else ()
+    reals = data.clients.regional_clients.get(region.key, ())
     lo_rev, hi_rev = balance.geo.local_client_revenue_bn
     next_id = max((c.id for c in state.market.clients), default=0) + 1
     out: list[Client] = []
@@ -207,7 +211,7 @@ def make_city_clients(
                 id=next_id + n,
                 name=name,
                 sector=sector,
-                country="uk" if cdef.region == "uk" else "us",
+                country=region.key,
                 real=is_real,
                 revenue_bn=revenue,
                 size_class=size_class,

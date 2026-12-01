@@ -75,6 +75,7 @@ def load_game_data(data_dir: Path) -> GameData:
             insurance=_read(data_dir / "insurance.yaml"),  # PT-M15
             fx=load_fx(_read(data_dir / "currencies.yaml"), _read(data_dir / "fx_history.yaml")),
             world=_read(data_dir / "jurisdictions.yaml"),  # PT-M19
+            regions=_read(data_dir / "regions.yaml"),  # PT-M19c
         )
     except (ValidationError, KeyError, FileNotFoundError) as exc:
         raise InvalidDataError(f"invalid seed data: {exc}") from exc

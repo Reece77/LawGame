@@ -62,8 +62,9 @@ def check_spec(spec: FamilySpec, founder_age: int, balance: Balance) -> None:
 
 
 def jurisdiction(state: GameState, data: GameData) -> str:
-    scenario = data.scenario(state.save_meta.scenario_id)
-    return scenario.home_jurisdiction if scenario is not None else "ny"
+    from ptk.sim.geo.regions import home_bar
+
+    return home_bar(data, state.save_meta.scenario_id)  # PT-M19c
 
 
 def start_family(

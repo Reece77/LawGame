@@ -11,6 +11,11 @@
 #   scale: the local salary scale (`new_york` the US scale with cities' pay_bp; `london` the
 #     London scale in bar_rules.yaml). rate_bp: the jurisdiction's default local rate card (a
 #     city's own rate_bp wins). mix: demand by practice (a city's own mix wins).
+#   career_path (PT-M19c): how lawyers start there: us_associate (a campus class of associates)
+#     or uk_training_contract (an office offers training contracts; trainees qualify into the
+#     jurisdiction's home bar). court, arbitration (PT-M19c): the local court and arbitral seat
+#     (courts.yaml keys) a case for a client of one of its cities is heard in; omitted: the
+#     forum the matter kind draws.
 #   tax_bp: firm-level tax on its offices' monthly profit (0: a transparent partnership whose
 #     partners' own tax is outside the books, dossier s5). rivals: firms.yaml keys based there.
 #   provider: the rules provider (ptk.sim.geo.jurisdictions.PROVIDERS); `data` reads this file.
@@ -22,6 +27,7 @@ jurisdictions:
     presence:
       - { type: full_practice, from_ym: [2005, 1] }
     scale: new_york
+    career_path: us_associate
     rate_bp: 10000
     tax_bp: 0
     provider: data
@@ -33,6 +39,9 @@ jurisdictions:
     presence:
       - { type: full_practice, from_ym: [2005, 1] }
     scale: london
+    career_path: uk_training_contract
+    court: ew_commercial
+    arbitration: lcia
     rate_bp: 10000
     tax_bp: 0
     provider: data

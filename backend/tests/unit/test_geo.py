@@ -40,7 +40,7 @@ from ptk.sim.ledger import (
     reporting_value,
 )
 from ptk.sim.player_actions import apply_action
-from ptk.sim.recruitment.pay import london_pay_cents, market_pay_cents
+from ptk.sim.recruitment.pay import local_pay_cents, market_pay_cents
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 from tests.geo_support import london_game, open_london
@@ -213,8 +213,8 @@ def test_london_pays_the_london_scale(data: GameData, balance: Balance) -> None:
     ny = market_pay_cents(data, balance, "associate_1", (2006, 1), "new_york")
     ldn = market_pay_cents(data, balance, "associate_1", (2006, 1), "london")
     assert ldn < ny  # an NQ in London earns less than a New York first-year in 2006
-    assert london_pay_cents(data, "trainee", (2006, 1), "london") is not None
-    assert london_pay_cents(data, "associate_1", (2006, 1), "chicago") is None
+    assert local_pay_cents(data, "trainee", (2006, 1), "london") is not None
+    assert local_pay_cents(data, "associate_1", (2006, 1), "chicago") is None
 
 
 def test_city_demand_is_seeded_and_sized(data: GameData, balance: Balance) -> None:

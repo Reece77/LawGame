@@ -29,9 +29,9 @@ from ptk.sim.streams import RngFactory
 
 
 def home_rules(state: GameState, data: GameData):  # type: ignore[no-untyped-def]
-    scenario = data.scenario(state.save_meta.scenario_id)
-    key = scenario.home_jurisdiction if scenario is not None else "us_ny"
-    return data.geo.rules(key)
+    from ptk.sim.geo.regions import home_bar
+
+    return data.geo.rules(home_bar(data, state.save_meta.scenario_id))  # PT-M19c
 
 
 def after_hold(

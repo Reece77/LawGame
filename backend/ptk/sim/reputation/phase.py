@@ -13,7 +13,7 @@ from simcore.kernel.fastcopy import replace
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.reputation import formulas as fx
 from ptk.sim.reputation.models import (
-    REGION_NEW_YORK,
+    HOME_REGION,
     PublicOutcome,
     Rep,
     RepCause,
@@ -33,7 +33,7 @@ def seed(state: GameState, data: GameData, balance: Balance) -> GameState:
     entries = []
     for (firm_id, practice), mean in sorted(means.items()):
         value = fx.start_value(state, firm_id, practice, balance) if firm_id == player else mean
-        entries.append(Rep(firm_id, practice, REGION_NEW_YORK, fx.clamp_rep(value), mean))
+        entries.append(Rep(firm_id, practice, HOME_REGION, fx.clamp_rep(value), mean))
     rep = replace(state.standing.reputation, entries=tuple(entries))
     state = fx.with_reputation(state, rep)
     return _prestige(state, data, balance, funds)
@@ -135,13 +135,13 @@ def month(state: GameState, data: GameData, balance: Balance) -> GameState:
     table = fx.index(rep.entries)
     entries = []
     for (firm_id, practice), mean in sorted(means.items()):
-        old = table.get((firm_id, practice, REGION_NEW_YORK))
+        old = table.get((firm_id, practice, HOME_REGION))
         if old is None:  # a firm that appeared this month (a boutique, a successor)
             value = fx.start_value(state, firm_id, practice, balance) if firm_id == player else mean
         else:
             value = old.value + rb.speed * (mean - old.value)
         value += pulses.get((firm_id, practice), 0.0)
-        entries.append(Rep(firm_id, practice, REGION_NEW_YORK, fx.clamp_rep(value), mean))
+        entries.append(Rep(firm_id, practice, HOME_REGION, fx.clamp_rep(value), mean))
     rep = replace(rep, entries=tuple(entries))
     for c in causes:
         rep = fx.remember(rep, c, balance)

@@ -3126,6 +3126,11 @@ export interface components {
             presence: string[];
             /** Fx Index Pct */
             fx_index_pct: number;
+            /**
+             * Training Contracts
+             * @default false
+             */
+            training_contracts?: boolean;
         };
         /** CityRivalOut */
         CityRivalOut: {

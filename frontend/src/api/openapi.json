@@ -13640,6 +13640,11 @@
           "fx_index_pct": {
             "type": "integer",
             "title": "Fx Index Pct"
+          },
+          "training_contracts": {
+            "type": "boolean",
+            "title": "Training Contracts",
+            "default": false
           }
         },
         "type": "object",

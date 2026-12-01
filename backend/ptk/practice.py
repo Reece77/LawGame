@@ -41,6 +41,7 @@ from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import SaveExistsError
+from ptk.sim.geo.regions import home_bar
 from ptk.sim.interfaces import LateralArrival, partner_flight
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, LedgerEntry, apply_entries, reported
 from ptk.sim.matters.intake import with_relationship
@@ -255,7 +256,7 @@ def _grow(
             level,
             person_id=pid,
             city=firm.home_city,
-            jurisdiction="us_ny",
+            jurisdiction=home_bar(data, state.save_meta.scenario_id),
         )
 
     def observe(st: GameState, p) -> GameState:

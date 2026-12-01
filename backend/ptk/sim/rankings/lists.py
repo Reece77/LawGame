@@ -34,7 +34,7 @@ from ptk.sim.interfaces import RivalStandingView, rival_standing
 from ptk.sim.rankings.models import BandRow, LeagueRow, PersonBand, PlacesRow, TableRow
 from ptk.sim.recruitment.pay import on_scale
 from ptk.sim.reputation.formulas import reputation
-from ptk.sim.reputation.models import REGION_NEW_YORK
+from ptk.sim.reputation.models import HOME_REGION
 from ptk.sim.state import GameState
 
 QUARTER: Final = 3  # tunable-exempt: calendar
@@ -142,7 +142,7 @@ def league(
         for i, (fid, name, deals, value) in enumerate(ordered):
             if i < lb.places or fid == pid:
                 rows.append(
-                    LeagueRow(state.turn, practice, REGION_NEW_YORK, i + 1, fid, name, deals, value)
+                    LeagueRow(state.turn, practice, HOME_REGION, i + 1, fid, name, deals, value)
                 )
     return tuple(rows)
 
@@ -201,7 +201,7 @@ def bands(
                 scored.append((band, fid, score))
         for band, fid, score in sorted(scored):
             rows.append(
-                BandRow(year, practice, REGION_NEW_YORK, fid, names[fid], band, round(score, 2))
+                BandRow(year, practice, HOME_REGION, fid, names[fid], band, round(score, 2))
             )
     return tuple(rows)
 

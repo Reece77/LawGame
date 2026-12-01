@@ -1,13 +1,14 @@
 """The UK path (PT-M11; spec 5.2, 5.7): training contracts, trainee seats and qualification.
 
-An office in England and Wales offers training contracts two years ahead
+An office in a jurisdiction whose career path is the training contract (England and Wales;
+PT-M19c: jurisdictions.yaml `career_path`) offers training contracts two years ahead
 (`geo.contract_lead_years`): `count` trainees join it in September of that year, each with four
 six-month seats in practices drawn at their making (stream `trainees`, 104, keyed (contract id,
 n); a trainee's home practice is their current seat's, so their work and familiarity rotate).
-Trainees are paid the London scale (bar_rules.yaml `london_scale`: the first year's salary,
-then the second year's) and are not admitted. Each September a trainee whose two years are up
-qualifies: a newly qualified solicitor (class 1, admitted in England and Wales) in the practice
-of their last seat, on the London scale.
+Trainees are paid the jurisdiction's local scale (bar_rules.yaml `scales`, London's: the first
+year's salary, then the second year's) and are not admitted. Each September a trainee whose two
+years are up qualifies: a newly qualified solicitor (class 1, admitted in the office city's bar,
+England and Wales for London) in the practice of their last seat, on the local scale.
 
 The fees (the course and a grant) are paid when contracts are offered (6200, the office's).
 """
@@ -23,13 +24,13 @@ from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.geo.admissions import SOLICITOR, admit
-from ptk.sim.geo.jurisdictions import is_england_and_wales
+from ptk.sim.geo.admissions import admit
+from ptk.sim.geo.jurisdictions import local_scale, trains_by_contract
 from ptk.sim.geo.models import Trainee, TrainingContract
 from ptk.sim.ledger import CASH, RECRUITING, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
-from ptk.sim.recruitment.pay import firm_pay_cents, london_pay_cents
+from ptk.sim.recruitment.pay import firm_pay_cents, local_pay_cents
 from ptk.sim.staff import new_person
 from ptk.sim.state import (
     GameState,
@@ -46,9 +47,16 @@ NQ = "associate_1"
 SEATS = 4  # tunable-exempt: two years of six-month seats (spec 5.2)
 
 
+def _contract_bar(state: GameState, t: Trainee, data: GameData) -> str:
+    """The bar a trainee qualifies into: their training contract office's city's."""
+    office = state.geo.office(t.office_id)
+    city = office.city if office is not None else state.person(t.person_id).city
+    return data.geo.city(city).jurisdiction
+
+
 def is_uk_office(state: GameState, office_id: int, data: GameData) -> bool:
     office = state.geo.office(office_id)
-    return office is not None and office.is_open and is_england_and_wales(data, office.city)
+    return office is not None and office.is_open and trains_by_contract(data, office.city)
 
 
 def offer_training_contracts(
@@ -61,7 +69,7 @@ def offer_training_contracts(
     gb = balance.geo
     office = state.geo.office(a.office_id)
     if office is None or office.firm_id != firm_id or not is_uk_office(state, a.office_id, data):
-        raise InvalidActionError("training contracts are offered by an office in England and Wales")
+        raise InvalidActionError("training contracts are offered where lawyers train by contract")
     if not 1 <= a.count <= gb.max_contracts:
         raise InvalidActionError(f"offer 1-{gb.max_contracts} training contracts")
     year = turn_to_ym(state.turn, state.save_meta.start_ym)[0]
@@ -145,7 +153,7 @@ def trainees_join(
                 TRAINEE,
                 person_id=pid,
                 city=city,
-                jurisdiction=SOLICITOR,
+                jurisdiction=data.geo.city(city).jurisdiction,  # not admitted until qualified
             )
             state = with_people(state, [person])
             state = with_reveals(
@@ -215,7 +223,7 @@ def trainees_month(
             practice = t.seat(state.turn - 1, gb.trainee_seat_months)
             person = replace(person, level=NQ, role=data.practice_role(practice).key)
             state = with_person(state, person)
-            state = admit(state, person.id, SOLICITOR, "qualified")
+            state = admit(state, person.id, _contract_bar(state, t, data), "qualified")
             pay = firm_pay_cents(data, balance, NQ, ym, person.city, firm.pay_policy)
             state = with_employment(state, replace(e, salary_cents=max(pay, e.salary_cents)))
             logs.append(
@@ -236,8 +244,9 @@ def trainees_month(
             state = with_person(state, replace(person, role=role))
         months = state.turn - t.started_turn
         if months == MONTHS_PER_YEAR:  # the second year's salary
-            row = data.geo.london_row(ym)
-            if row is not None and london_pay_cents(data, TRAINEE, ym, person.city) is not None:
+            scale = local_scale(data, person.city)
+            row = data.geo.scale_row(scale, ym) if scale is not None else None
+            if row is not None and local_pay_cents(data, TRAINEE, ym, person.city) is not None:
                 state = with_employment(
                     state, replace(e, salary_cents=max(e.salary_cents, row.trainee_cents[1]))
                 )

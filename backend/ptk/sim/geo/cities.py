@@ -16,10 +16,9 @@ from simcore.people.models import Person
 from ptk.sim.data_models import GameData
 from ptk.sim.geo.data import CityDef, Region
 from ptk.sim.geo.models import HOME_OFFICE_ID, Office
+from ptk.sim.geo.regions import city_region
 from ptk.sim.matters.models import Client, Matter
 from ptk.sim.state import GameState
-
-US: Region = "us"
 
 
 def offices(state: GameState, firm_id: int) -> tuple[Office, ...]:
@@ -91,8 +90,9 @@ def office_jurisdiction(state: GameState, firm_id: int, office_id: int, data: Ga
 
 
 def region_of_city(data: GameData, city: str) -> Region:
-    c = city_def(data, city)
-    return c.region if c is not None else US
+    """A city's region key; the home region's for a city the data does not model (a rival's
+    headquarters outside the modelled cities)."""
+    return city_region(data, city).key
 
 
 def rival_region(data: GameData, hq: str) -> Region:

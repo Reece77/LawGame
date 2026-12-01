@@ -69,6 +69,7 @@ class CityOut(BaseModel):
     market: str  # the jurisdiction's label (United States, England and Wales)
     presence: list[str]  # the presence types a foreign firm may take now, by reach
     fx_index_pct: int  # local prices' dollar value now as % of 2005's (100 in dollars)
+    training_contracts: bool = False  # PT-M19c: its offices offer training contracts
 
 
 class PnlOut(BaseModel):
@@ -298,6 +299,7 @@ def offices_out(
     fid = firm.id
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
     labels = {j.key: j.label for j in data.jurisdictions}
+    home = data.regions.home  # PT-M19c
     open_cities = {o.city for o in state.geo.firm_offices(fid)}
     cities = []
     for c in data.geo.cities:
@@ -309,11 +311,11 @@ def offices_out(
             ),
             key=lambda f: (-f.revenue_12m, f.id),
         )
-        if c.region == "us":
+        if c.region == home.key:  # the home region's firms, by their city (or the hub office)
             present = [
                 f
                 for f in present
-                if data.geo.city_key(f.hq) == c.key or (f.ny_office and c.key == "new_york")
+                if data.geo.city_key(f.hq) == c.key or (f.ny_office and c.key == home.hub)
             ]
         cities.append(
             CityOut(
@@ -335,6 +337,7 @@ def offices_out(
                 if data.world.jurisdictions
                 else ["full_practice"],
                 fx_index_pct=round(city_rate_index(data, c.key, ym) * 100),
+                training_contracts=gj.trains_by_contract(data, c.key),
             )
         )
     pnl = _pnl(path, fid, state.turn, data)

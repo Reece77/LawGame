@@ -35,7 +35,29 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **The frame blocks the region (2026-12-01).** PT-M19's frame is not region-generic, so no Gulf city can load without changing it. Reece chose a separate frame fix first (PT-M19c, a pure refactor), and the product manager (2026-11-30) told this lane to finish its dossier, edit no frame file and work around nothing, then wait for `pt-m19c-done` before sub-task 2. Sub-task 1 is done (`docs/research/gulf.md`).
+2. **Frame errors and limits found** (on `main` at `3a12483`, `pt-m19-done`; the dossier's s8 has the detail):
+   1. `ptk/sim/geo/data.py:23`: `Region = Literal["us", "uk"]`; `ptk/sim/geo/cities.py:22`: `US` is every unknown city's region.
+   2. `ptk/sim/geo/data.py:83`: bar rules' `country: Literal["us", "gb"]`.
+   3. `ptk/sim/data_models.py:1534`: `Client.country: Literal["us", "uk"]` (default `"us"` at `:1473`); `:1489`: `uk_clients` is the only regional real-client list.
+   4. `ptk/sim/matters/intake.py:42-44`, `:127`: only London's cases are routed to London's court and arbitration; `:112`, `:283`: `"us"` defaults. A Gulf case can't reach the DIFC Courts, the ADGM Courts, the QICDRC or DIAC.
+   5. `ptk/sim/geo/markets.py:41`, `:149-152`, `:210`: city clients' names, real clients and country come from the UK or the US only.
+   6. `ptk/sim/geo/markets.py:77`: region series are keyed by a city's region, so per-country Gulf series (Doha's blockade, Riyadh's surge) need a region per country (blocked by item 1).
+   7. `ptk/sim/geo/data.py:35` and `ptk/sim/geo/jurisdictions.py:206`: a city has one jurisdiction, but Dubai, Abu Dhabi and Doha each hold a financial centre and onshore law. Without an office-level choice, each centre needs a second city key with a double-counted market.
+   8. `ptk/sim/geo/admissions.py:43-50` (`court_ok`): a court with no pro hac vice bars the lead outright. There is no "a local advocate appears, at a cost" path for onshore UAE, Saudi and Qatari courts.
+   9. `ptk/sim/geo/admissions.py:35-36`, `:55-60`: foreign-lawyer registration (`ew`, `ew_rfl`) is England and Wales's only, so the DIFC's, the ADGM's and the QFC's registered practitioners can't use it.
+   10. `ptk/sim/geo/jurisdictions.py:59-60`, `:147`, `:183`: `local_partner_bp`, `foreign_cap` and `local_law_allowed` are declared but never enforced; `practice_open` is checked only when an office opens (`ptk/sim/geo/actions.py:361`).
+   11. Providers have only `may_open`: nothing re-checks an open office each month, so dated changes can't reach an office already open. Saudi associations end in 2023, and the UAE's 20% nationals rule and Saudi Arabia's 50% Saudi lawyers and 30% referral cap start in 2022-2023.
+   12. `ptk/sim/geo/jurisdictions.py:52-64` (`PresenceRule`): no field for a minimum share of local lawyers, a referral cap or resident partners.
+   13. `ptk/sim/geo/jurisdictions.py:30`: `Scale = Literal["new_york", "london"]`. This is a limit, not a block: the Gulf can use `new_york` with `pay_bp`.
+   14. `ptk/sim/geo/jurisdictions.py:229-233`: England and Wales's fallback reads `region == "uk"`.
+   15. `ptk/sim/mergers/actions.py:125`: verein members must be `us` or `uk`.
+   16. `ptk/sim/interfaces.py:1199`, `ptk/sim/reputation/models.py:18`, `ptk/sim/rivals/boutiques.py:56`: rival standing, reputation regions and boutiques are US-only.
+   17. `ptk/sim/partnership/flight.py:656`: only `"us"` is home (generic, but it returns the limited region strings).
+   18. `ptk/api/offices.py:312`: the Offices screen branches on `c.region == "us"`.
+   19. `ptk/sim/matters/setup.py:74`, `:104`, `:144`, `ptk/sim/staff.py:28`, `ptk/sim/recruitment/phases.py:978`: names and school tiers come from the US pools.
+   20. `ptk/sim/geo/jurisdictions.py:189`: `DataRules.tax_bp` is undated. This is by design (a provider dates it), so it is a note, not an error.
+3. **Sub-task 1's own choices** (dossier s2, s7 and s9; to confirm in sub-task 2): each financial centre is its own jurisdiction (`ae_difc`, `ae_adgm`, `qa_qfc`), beside onshore `ae`, `sa` and `qa`; the DIFC opens in January 2006 and the ADGM in October 2015; Saudi Arabia runs association (2005 to December 2023), joint venture with at least 25% Saudi partners (from 2006, [A]), then the reformed licence (from March 2023) and the RHQ demand switch (from January 2024); a local advocate costs about 15% of an onshore court matter's fees [A]; the UAE's 9% corporate tax applies from June 2023.
 
 ## Follow-ups
 

@@ -12,6 +12,11 @@ and campus plans are a practice group's campus target. Divisions, policies, seat
 founder energy are not ported (founder energy arrives with PT-M1b's actions; org actions cost
 none until then). One-off morale changes are recorded as `MoraleNudge`s (interfaces.py).
 
+sim-core 0.4 (SC-0017): the state changes and the general rules (units, plans, members,
+nudges, names, a dissolution, a change of leader, the raise's morale, pausing plans) are
+sim-core's (`simcore.org.actions`); Partner Track keeps its action types, its unit kinds and
+where they sit, who may own a plan, promotions and the dispatcher.
+
 Every rule an action could break raises a `SimError`, changing nothing.
 """
 
@@ -20,11 +25,9 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
-from simcore.org.formulas import is_raise_bonus
+from simcore.org import actions as core
 from simcore.org.models import (
     HiringPlan,
-    Membership,
-    MoraleNudge,
     OrgPerson,
     OrgState,
     OrgUnit,
@@ -34,13 +37,7 @@ from simcore.org.models import (
 
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import (
-    NotFoundError,
-    OrgActionError,
-    OrgRuleError,
-    UnknownPlanError,
-    UnknownUnitError,
-)
+from ptk.sim.errors import NotFoundError, OrgActionError, OrgRuleError
 from ptk.sim.firmorg.kinds import (
     CAMPUS_LEVEL,
     PLAN_CHANNELS,
@@ -52,9 +49,6 @@ from ptk.sim.firmorg.kinds import (
 from ptk.sim.firmorg.rules import practice_groups_unlocked
 from ptk.sim.log import LogItem
 from ptk.sim.state import GameState
-
-UNIT_NAME_MAX: Final = 64  # tunable-exempt: org_unit.name column width
-
 
 # --- Action types ---------------------------------------------------------------------------
 
@@ -208,37 +202,36 @@ def with_org(state: GameState, org: OrgState) -> GameState:
 
 
 def with_unit(state: GameState, unit: OrgUnit) -> GameState:
-    units = (*tuple(u for u in state.org.units if u.id != unit.id), unit)
-    return with_org(state, replace(state.org, units=tuple(sorted(units, key=lambda u: u.id))))
+    return with_org(state, core.put_unit(state.org, unit))
 
 
 def with_plan(state: GameState, plan: HiringPlan) -> GameState:
-    plans = (*tuple(p for p in state.org.plans if p.id != plan.id), plan)
-    return with_org(state, replace(state.org, plans=tuple(sorted(plans, key=lambda p: p.id))))
+    return with_org(state, core.put_plan(state.org, plan))
 
 
 def with_org_person(state: GameState, person: OrgPerson) -> GameState:
-    people = (*tuple(p for p in state.org.people if p.person_id != person.person_id), person)
-    people = tuple(sorted(people, key=lambda p: p.person_id))
-    return with_org(state, replace(state.org, people=people))
+    return with_org(state, core.put_org_person(state.org, person))
 
 
 def place(state: GameState, person_id: int, unit_id: int | None) -> GameState:
     """Put a person in a unit (None: the firm root)."""
-    members = tuple(m for m in state.org.members if m.person_id != person_id)
-    if unit_id is not None:
-        members = tuple(
-            sorted((*members, Membership(person_id, unit_id)), key=lambda m: m.person_id)
-        )
-    return with_org(state, replace(state.org, members=members))
+    return with_org(state, core.place_member(state.org, person_id, unit_id))
 
 
 def nudge(state: GameState, person_id: int, points: float, reason: str) -> GameState:
     """Record a one-off morale change for an employee; the founding partner has none."""
-    if points == 0 or state.person(person_id).is_founder:
-        return state
-    item = MoraleNudge(person_id=person_id, turn=state.turn, points=points, reason=reason)
-    return with_org(state, replace(state.org, nudges=(*state.org.nudges, item)))
+    return with_org(state, _nudge_org(state)(state.org, person_id, points, reason))
+
+
+def _nudge_org(state: GameState) -> core.Nudge:
+    """sim-core's nudge on an org, skipping founding partners (who have no morale)."""
+
+    def add(org: OrgState, person_id: int, points: float, reason: str) -> OrgState:
+        if points == 0 or state.person(person_id).is_founder:
+            return org
+        return core.add_nudge(org, person_id, state.turn, points, reason)
+
+    return add
 
 
 def acting_firm(state: GameState, actor_id: int) -> int:
@@ -249,10 +242,7 @@ def acting_firm(state: GameState, actor_id: int) -> int:
 
 
 def active_unit(state: GameState, firm_id: int, unit_id: int) -> OrgUnit:
-    unit = state.org.unit(unit_id)
-    if unit is None or unit.entity_id != firm_id or unit.status != "active":
-        raise UnknownUnitError(f"no unit {unit_id}")
-    return unit
+    return core.find_active_unit(state.org, firm_id, unit_id)
 
 
 def employee(state: GameState, firm_id: int, person_id: int, what: str) -> None:
@@ -265,23 +255,7 @@ def employee(state: GameState, firm_id: int, person_id: int, what: str) -> None:
 
 def unit_members(state: GameState, unit_id: int) -> tuple[int, ...]:
     """Staff in the unit, ascending."""
-    return tuple(
-        m.person_id
-        for m in state.org.members
-        if m.unit_id == unit_id and state.employer_of(m.person_id) is not None
-    )
-
-
-def _clean_name(state: GameState, firm_id: int, name: str, keep: int | None = None) -> str:
-    cleaned = " ".join(name.split())
-    if not cleaned:
-        raise OrgRuleError("a unit needs a name")
-    if len(cleaned) > UNIT_NAME_MAX:
-        raise OrgRuleError(f"a unit name may have at most {UNIT_NAME_MAX} characters")
-    taken = {u.name.casefold() for u in state.org.entity_units(firm_id) if u.id != keep}
-    if cleaned.casefold() in taken:
-        raise OrgRuleError(f"there is already a unit named {cleaned!r}")
-    return cleaned
+    return core.members_of(state.org, unit_id, lambda pid: state.employer_of(pid) is not None)
 
 
 # --- Units ----------------------------------------------------------------------------------
@@ -305,7 +279,7 @@ def create_unit(
         if any(u.area == action.practice for u in state.org.entity_units(firm)):
             raise OrgRuleError("the firm already has a group for that practice")
         default = next(p.label for p in data.practices if p.key == action.practice)
-        name = _clean_name(state, firm, action.name if action.name is not None else default)
+        name = core.clean_name(state.org, firm, action.name if action.name is not None else default)
     else:
         if action.practice is not None:
             raise OrgRuleError("only a practice group has a practice")
@@ -313,7 +287,7 @@ def create_unit(
             parent = active_unit(state, firm, action.parent_id)
             if parent.kind == "team":
                 raise OrgRuleError("a team sits under the firm or a practice group")
-        name = _clean_name(state, firm, action.name or "")
+        name = core.clean_name(state.org, firm, action.name or "")
     unit = OrgUnit(
         id=state.org.next_unit_id,
         entity_id=firm,
@@ -324,32 +298,28 @@ def create_unit(
         created_turn=state.turn,
         area=action.practice,
     )
-    state = with_org(state, replace(state.org, next_unit_id=unit.id + 1))
-    return OrgOutcome(with_unit(state, unit), unit_id=unit.id)
+    return OrgOutcome(with_org(state, core.new_unit(state.org, unit)), unit_id=unit.id)
 
 
 def dissolve_unit(state: GameState, action: DissolveUnit, balance: Balance) -> OrgOutcome:
     """Members and child teams move to the parent; each member loses morale (13.7)."""
     firm = acting_firm(state, action.actor_id)
     unit = active_unit(state, firm, action.unit_id)
-    parent = unit.parent_id
-    for pid in unit_members(state, unit.id):
-        state = place(state, pid, parent)
-        state = nudge(state, pid, balance.org.reorg.dissolve_members, "unit dissolved")
-    for child in state.org.entity_units(firm):
-        if child.parent_id == unit.id:
-            state = with_unit(state, replace(child, parent_id=parent))
-    for plan in state.org.entity_plans(firm):
-        if plan.unit_id == unit.id:
-            state = with_plan(state, replace(plan, unit_id=parent))
-    dissolved = replace(unit, status="dissolved", dissolved_turn=state.turn, leader_id=None)
-    return OrgOutcome(with_unit(state, dissolved))
+    org = core.dissolved_org(
+        state.org,
+        unit,
+        state.turn,
+        unit_members(state, unit.id),
+        balance.org.reorg,
+        _nudge_org(state),
+    )
+    return OrgOutcome(with_org(state, org))
 
 
 def rename_unit(state: GameState, action: RenameUnit) -> OrgOutcome:
     firm = acting_firm(state, action.actor_id)
     unit = active_unit(state, firm, action.unit_id)
-    name = _clean_name(state, firm, action.name, keep=unit.id)
+    name = core.clean_name(state.org, firm, action.name, keep=unit.id)
     if name == unit.name:
         raise OrgRuleError(f"the unit is already named {name!r}")
     return OrgOutcome(with_unit(state, replace(unit, name=name)))
@@ -375,27 +345,14 @@ def set_leader(state: GameState, action: SetLeader, balance: Balance) -> OrgOutc
     A plan owner who stops leading any unit (and is no recruiting manager) pauses their plans."""
     firm = acting_firm(state, action.actor_id)
     unit = active_unit(state, firm, action.unit_id)
-    old, new = unit.leader_id, action.person_id
-    if new is None:
-        if old is None:
-            raise OrgRuleError(f"{unit.name} has no leader to remove")
-    else:
+    new = action.person_id
+    if new is not None:
         employee(state, firm, new, "lead a unit")
-        if new == old:
-            raise OrgRuleError("they already lead this unit")
-        if state.org.unit_of(new) != unit.id:
-            raise OrgRuleError(f"a leader must be a member of the unit; move them to {unit.name}")
-        if state.org.led_unit(new) is not None:
-            raise OrgRuleError("a person leads at most one unit")
-    reorg = balance.org.reorg
-    for pid in unit_members(state, unit.id):
-        if pid == new:
-            continue
-        if pid == old:
-            state = nudge(state, pid, reorg.replaced_leader, "replaced as leader")
-        else:
-            state = nudge(state, pid, reorg.new_leader_members, "new leader")
-    state = with_unit(state, replace(unit, leader_id=new))
+    core.leader_rules(state.org, unit, new)
+    org = core.change_leader(
+        state.org, unit, new, unit_members(state, unit.id), balance.org.reorg, _nudge_org(state)
+    )
+    state = with_org(state, org)
     return OrgOutcome(pause_unqualified_plans(state, balance))
 
 
@@ -420,13 +377,7 @@ def raise_morale_change(
     old_cents: int, new_cents: int, last_raise_turn: int | None, turn: int, balance: Balance
 ) -> float:
     """+3 for a raise of at least 5% (once per 12 turns), -10 for any cut, else 0 (13.8)."""
-    org = balance.org
-    if new_cents < old_cents:
-        return org.pay_cut_morale
-    cooled = last_raise_turn is None or turn - last_raise_turn >= org.raise_cooldown_turns
-    if cooled and is_raise_bonus(old_cents, new_cents, org):
-        return org.raise_morale
-    return 0.0
+    return core.raise_morale_points(old_cents, new_cents, last_raise_turn, turn, balance.org)
 
 
 def give_raise(state: GameState, action: GiveRaise, balance: Balance) -> OrgOutcome:
@@ -562,15 +513,11 @@ def create_plan(
         focus=action.focus,
         level=level,
     )
-    state = with_org(state, replace(state.org, next_plan_id=plan.id + 1))
-    return OrgOutcome(with_plan(state, plan), plan_id=plan.id)
+    return OrgOutcome(with_org(state, core.new_plan(state.org, plan)), plan_id=plan.id)
 
 
 def live_plan(state: GameState, firm_id: int, plan_id: int) -> HiringPlan:
-    plan = state.org.plan(plan_id)
-    if plan is None or plan.entity_id != firm_id or plan.status == "closed":
-        raise UnknownPlanError(f"no hiring plan {plan_id}")
-    return plan
+    return core.find_live_plan(state.org, firm_id, plan_id)
 
 
 def update_plan(
@@ -604,18 +551,18 @@ def close_plan(state: GameState, action: ClosePlan) -> OrgOutcome:
     phase 2 (TST 13.10)."""
     firm = acting_firm(state, action.actor_id)
     plan = live_plan(state, firm, action.plan_id)
-    return OrgOutcome(with_plan(state, replace(plan, status="closed", closed_turn=state.turn)))
+    return OrgOutcome(with_org(state, core.close(state.org, plan, state.turn)))
 
 
 def pause_unqualified_plans(state: GameState, balance: Balance) -> GameState:
     """Plans whose owner left the firm or may no longer own a plan pause (ADR-0015)."""
-    for plan in state.org.plans:
-        if plan.status not in ("active", "filled"):
-            continue
+
+    def qualified(plan: HiringPlan) -> bool:
         on_staff = state.employer_of(plan.owner_id) == plan.entity_id
-        if not on_staff or not may_own_plan(state, plan.owner_id, balance):
-            state = with_plan(state, replace(plan, status="paused"))
-    return state
+        return on_staff and may_own_plan(state, plan.owner_id, balance)
+
+    org = core.pause_plans_where(state.org, qualified)
+    return state if org is state.org else with_org(state, org)
 
 
 # --- Dispatch -------------------------------------------------------------------------------

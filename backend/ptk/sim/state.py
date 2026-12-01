@@ -15,6 +15,7 @@ from simcore.hiring.models import Candidate, Offer, PayPolicy, PersonState, Sear
 from simcore.kernel.calendar import YearMonth
 from simcore.kernel.fastcopy import replace
 from simcore.org.models import OrgState
+from simcore.org.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from simcore.people.models import Employment, Person, RevealState
 from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 
@@ -23,7 +24,6 @@ from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.events.models import EMPTY_EVENTS, EventsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.firmorg.kinds import EMPTY_ORG
-from ptk.sim.firmorg.seat_models import EMPTY_LEADERSHIP, LeadershipState
 from ptk.sim.founder.models import EMPTY_FOUNDER_LIFE, FounderLifeState
 from ptk.sim.geo.models import EMPTY_GEO, GeoState
 from ptk.sim.matters.models import EMPTY_MARKET, MarketState

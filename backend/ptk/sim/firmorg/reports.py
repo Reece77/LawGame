@@ -13,6 +13,11 @@ exco_elected term's vote and, when the committee is elected, its election.
 Facts a report gives: what the holder did under authority this quarter (their decisions'
 texts), what they are pitching and their record, one concern tied to a number, and their
 function's numbers. No seat score, true skill, quality draw or pitch probability.
+
+sim-core 0.4 (SC-0017): the voice, the openers, the quarter's decisions, the reporting
+holders, the meeting's mood, the term vote and the committee's seating are sim-core's
+(`simcore.org.reports`); Partner Track keeps which seats report, the facts, the text requests
+and the inbox items.
 """
 
 from __future__ import annotations
@@ -22,7 +27,19 @@ from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import format_money
-from simcore.people.reveal import revealed_range
+from simcore.org.reports import (
+    OPENERS,
+    Voice,
+    mood,
+    quarter_decisions,
+    quarter_end,
+    reporting_holders,
+    seat_committee,
+    settle_term,
+    term_passes,
+    voice_of,
+)
+from simcore.org.seats import shown_midpoint
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.models import TextRequest
@@ -35,22 +52,18 @@ from ptk.sim.firmorg.seats import (
     managing_partner,
     seat_def,
     seated_holder,
-    set_holder,
     slots,
     with_firm_leadership,
+    with_leadership,
 )
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.state import GameState
 
-QUARTER: Final = 3  # tunable-exempt: calendar
 DECEMBER: Final = 12  # tunable-exempt: calendar
-NEUTRAL: Final = 10.0  # tunable-exempt: the attribute scale's midpoint
-VOICE_HIGH: Final = 13.0  # tunable-exempt: a displayed trait this high colours the voice
-VOICE_LOW: Final = 8.0  # tunable-exempt: and this low
 
 
 def is_quarter_end(state: GameState) -> bool:
-    return turn_to_ym(state.turn, state.save_meta.start_ym)[1] % QUARTER == 0
+    return quarter_end(turn_to_ym(state.turn, state.save_meta.start_ym)[1])
 
 
 def _name(state: GameState, pid: int) -> str:
@@ -62,37 +75,12 @@ def _name(state: GameState, pid: int) -> str:
 
 
 def shown_trait(state: GameState, firm_id: int, pid: int, key: str) -> float:
-    reveal = state.reveal(firm_id, pid)
-    if reveal is None:
-        return NEUTRAL
-    lo, hi = revealed_range(state.person(pid), reveal, key)
-    return (lo + hi) / 2
+    return shown_midpoint(state.person(pid), state.reveal(firm_id, pid), key)
 
 
-def voice(state: GameState, firm_id: int, pid: int) -> str:
+def voice(state: GameState, firm_id: int, pid: int) -> Voice:
     """A voice from what the firm has seen: blunt, driven, cautious, warm or measured."""
-    ambition = shown_trait(state, firm_id, pid, "ambition")
-    temperament = shown_trait(state, firm_id, pid, "temperament")
-    sociability = shown_trait(state, firm_id, pid, "sociability")
-    risk = shown_trait(state, firm_id, pid, "risk_appetite")
-    if ambition >= VOICE_HIGH and temperament <= VOICE_LOW:
-        return "blunt"
-    if ambition >= VOICE_HIGH:
-        return "driven"
-    if risk <= VOICE_LOW:
-        return "cautious"
-    if sociability >= VOICE_HIGH:
-        return "warm"
-    return "measured"
-
-
-OPENERS: Final = {
-    "blunt": "I'll keep this short.",
-    "driven": "We can do more, and here is how.",
-    "cautious": "A careful quarter, and I would keep it that way.",
-    "warm": "Thank you all for the quarter's work.",
-    "measured": "Here is where things stand.",
-}
+    return voice_of(lambda key: shown_trait(state, firm_id, pid, key))
 
 
 def revealed_tags(state: GameState, firm_id: int, pid: int) -> tuple[str, ...]:
@@ -159,8 +147,7 @@ def report_facts(
     seat_key = seats[0].seat if seats else "coo"
     seat = seat_def(data, seat_key)
     title = f"{seat.short} quarterly report: {_name(state, pid)}"
-    since = turn - QUARTER + 1
-    did = [d.text for d in state.leadership.decisions if d.person_id == pid and d.turn >= since]
+    did = quarter_decisions(state.leadership, pid, turn)
     facts = [f"Seat: {seat.label}. Voice: {voice(state, firm_id, pid)}."]
     tags = revealed_tags(state, firm_id, pid)
     if tags:
@@ -198,14 +185,13 @@ def report_requests(state: GameState, b: Balance, data: GameData) -> tuple[TextR
     if state.ended or not state.firms or not is_quarter_end(state):
         return ()
     firm = state.player.id
-    out = []
-    for key in sorted(REPORTING_SEATS):
-        seat = seat_def(data, key)
-        if not in_play(state, firm, seat):
-            continue
-        pid = seated_holder(state, firm, seat, 0, b)
-        if pid is not None:
-            out.append(TextRequest("seat_report", firm, state.turn, pid))
+    holders = reporting_holders(
+        REPORTING_SEATS,
+        seat=lambda key: seat_def(data, key),
+        in_play=lambda seat: in_play(state, firm, seat),
+        seated=lambda seat: seated_holder(state, firm, seat, 0, b),
+    )
+    out = [TextRequest("seat_report", firm, state.turn, pid) for _, pid in holders]
     return tuple(sorted(out, key=lambda r: r.ref_id or 0))
 
 
@@ -240,27 +226,26 @@ def partners_meeting(
     who = members(state, firm, b, data)
     values = _confidences(state, firm, who)
     cfg = b.seats.exco
-    if not values:
-        mood, detail = (
-            "missing",
-            "The executive committee has no members: appoint them on the Org screen.",
-        )
-    else:
-        mean = sum(values) / len(values)
-        if mean >= cfg.uneasy_confidence:
-            mood, detail = "behind you", "The committee backs the firm's direction."
-        elif mean >= cfg.warn_confidence:
-            mood, detail = "uneasy", "The committee has doubts; results this quarter matter."
-        else:
-            mood, detail = (
-                "restless",
-                "Warning: the committee's confidence is low. Partners talk of a change at the top.",
-            )
-    record = state.leadership.firm(firm)
+    feeling = mood(values, cfg.uneasy_confidence, cfg.warn_confidence)
+    record = state.leadership.entity(firm)
     state = with_firm_leadership(state, replace(record, last_meeting_turn=state.turn))
-    return state, [
-        inbox_item(state.turn, firm, "partners_meeting", link_kind="org", mood=mood, detail=detail)
-    ]
+    item = inbox_item(
+        state.turn,
+        firm,
+        "partners_meeting",
+        link_kind="org",
+        mood=feeling,
+        detail=MEETING_DETAIL[feeling],
+    )
+    return state, [item]
+
+
+MEETING_DETAIL: Final = {
+    "missing": "The executive committee has no members: appoint them on the Org screen.",
+    "behind you": "The committee backs the firm's direction.",
+    "uneasy": "The committee has doubts; results this quarter matter.",
+    "restless": "Warning: the committee's confidence is low. Partners talk of a change at the top.",
+}
 
 
 def december(state: GameState, b: Balance, data: GameData) -> tuple[GameState, list[LogItem]]:
@@ -271,18 +256,13 @@ def december(state: GameState, b: Balance, data: GameData) -> tuple[GameState, l
     if turn_to_ym(state.turn, state.save_meta.start_ym)[1] != DECEMBER:
         return state, logs
     firm = state.player.id
-    record = state.leadership.firm(firm)
+    record = state.leadership.entity(firm)
     fp = state.partnership.of(firm)
-    if record.exco_proposed is not None:
+    if record.committee_proposed is not None:
         equity = [p.confidence for p in fp.equity_partners if p.person_id != fp.mp_id] if fp else []
-        mean = sum(equity) / len(equity) if equity else 100.0
-        passed = mean >= b.seats.exco.term_pass_confidence
-        mode = "elected" if record.exco_proposed else "appointed by the MP"
-        record = replace(
-            record,
-            exco_elected=record.exco_proposed if passed else record.exco_elected,
-            exco_proposed=None,
-        )
+        passed = term_passes(equity, b.seats.exco.term_pass_confidence)
+        mode = "elected" if record.committee_proposed else "appointed by the MP"
+        record = settle_term(record, passed)
         state = with_firm_leadership(state, record)
         logs.append(
             inbox_item(
@@ -306,14 +286,12 @@ def december(state: GameState, b: Balance, data: GameData) -> tuple[GameState, l
         ),
         key=lambda p: (-p.points, -state.person(p.person_id).book_cents, p.person_id),
     )
-    chosen = [p.person_id for p in ranked[: exco_max(state, firm, b)]]
-    for s in range(1, max(seat_slot_count(state), exco_max(state, firm, b)) + 1):
-        state = set_holder(state, firm, EXCO, s, chosen[s - 1] if s <= len(chosen) else None)
+    size = exco_max(state, firm, b)
+    chosen = [p.person_id for p in ranked[:size]]
+    state = with_leadership(
+        state, seat_committee(state.leadership, firm, EXCO, chosen, size, state.turn)
+    )
     if chosen:
         names = ", ".join(_name(state, pid) for pid in chosen)
         logs.append(inbox_item(state.turn, firm, "exco_elected", link_kind="org", names=names))
     return state, logs
-
-
-def seat_slot_count(state: GameState) -> int:
-    return max((h.slot for h in state.leadership.holders if h.seat == EXCO), default=0)

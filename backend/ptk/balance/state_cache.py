@@ -63,12 +63,12 @@ _FIELDS: dict[type, tuple[str, ...]] = {}
 # change to any of its values or fields still does. One class to one recorded name; a test
 # checks each side is unique, each class exists and no live ptk class has a recorded name.
 LIFTED: Final[Mapping[str, str]] = {
-    "ptk.sim.firmorg.seat_models.FirmLeadership": "ptk.sim.org.seat_models.FirmLeadership",
-    "ptk.sim.firmorg.seat_models.LeadershipState": "ptk.sim.org.seat_models.LeadershipState",
-    "ptk.sim.firmorg.seat_models.Pitch": "ptk.sim.org.seat_models.Pitch",
-    "ptk.sim.firmorg.seat_models.SeatAuthority": "ptk.sim.org.seat_models.SeatAuthority",
-    "ptk.sim.firmorg.seat_models.SeatDecision": "ptk.sim.org.seat_models.SeatDecision",
-    "ptk.sim.firmorg.seat_models.SeatHolder": "ptk.sim.org.seat_models.SeatHolder",
+    "simcore.org.seat_models.EntityLeadership": "ptk.sim.org.seat_models.FirmLeadership",
+    "simcore.org.seat_models.LeadershipState": "ptk.sim.org.seat_models.LeadershipState",
+    "simcore.org.seat_models.Pitch": "ptk.sim.org.seat_models.Pitch",
+    "simcore.org.seat_models.SeatAuthority": "ptk.sim.org.seat_models.SeatAuthority",
+    "simcore.org.seat_models.SeatDecision": "ptk.sim.org.seat_models.SeatDecision",
+    "simcore.org.seat_models.SeatHolder": "ptk.sim.org.seat_models.SeatHolder",
     "simcore.org.models.HiringPlan": "ptk.sim.org.models.HiringPlan",
     "simcore.org.models.Membership": "ptk.sim.org.models.Membership",
     "simcore.org.models.MoraleNudge": "ptk.sim.org.models.MoraleNudge",

@@ -176,7 +176,7 @@ def test_exco_term_default_and_proposal(data: GameData, balance: Balance) -> Non
     big = staged(data, balance, lawyers=110)
     assert exco_elected(big, big.player.id, balance, data)
     state = apply_seat_action(state, ProposeExcoTerm(mp(state), True), balance, data).state
-    assert state.leadership.firm(firm).exco_proposed is True
+    assert state.leadership.entity(firm).committee_proposed is True
 
 
 @settings(max_examples=60, deadline=None)

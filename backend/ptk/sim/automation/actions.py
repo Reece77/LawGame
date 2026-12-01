@@ -24,6 +24,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 from simcore.org.models import MoraleNudge
+from simcore.org.seat_models import SeatAuthority
 
 from ptk.sim.automation import owners
 from ptk.sim.automation.models import AreaOwner, AutoProposal
@@ -37,7 +38,6 @@ from ptk.sim.errors import (
     UnknownAreaError,
     UnknownProposalError,
 )
-from ptk.sim.firmorg.seat_models import SeatAuthority
 from ptk.sim.firmorg.seats import managing_partner, with_authority
 from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, reported
 from ptk.sim.log import LogItem, inbox_item

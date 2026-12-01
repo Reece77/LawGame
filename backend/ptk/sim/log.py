@@ -1,6 +1,7 @@
 """Log items produced by turns and actions. The player firm's templated items become inbox
 items when persisted.
 
+Ported from tst/sim/log.py @ 02fba2aa; changed: link kinds.
 PT-M19d (sim-core 0.4, SC-0016; PT-M19a's cut 4): the log item and `inbox_item` are
 sim-core's (`entity_id` for the firm); PT keeps its `LinkKind` literal, which the persist step
 checks where it writes inbox rows (`ptk.db.inbox`)."""

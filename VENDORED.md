@@ -40,12 +40,14 @@ From PT-M19 Partner Track pins **`v0.3.0`** (`520374d`), adding `simcore.kernel.
 
 ## sim-core 0.4 (PT-M19d)
 
-From PT-M19d Partner Track pins **`v0.4.0`**. The events framework is sim-core's (`simcore.events`, SC-0014), and PT's copies are deleted; what stays PT's is renamed so no PT path shadows sim-core's `events`.
+From PT-M19d Partner Track pins **`v0.4.0`** (ADR PT-0023). The events framework (`simcore.events`, SC-0014), org with seats, authority and pitches (`simcore.org`, SC-0017) and hiring's phases and actions (`simcore.hiring`, SC-0015) are sim-core's, and PT's copies are deleted; what stays PT's events package is renamed so no PT path shadows sim-core's `events`. No file is copied.
 
 | Was (PT) | Now |
 | --- | --- |
 | `ptk/sim/events/models.py`, `formulas.py`; the machinery of `director.py`, `effects.py`, `modifiers.py`, `colleagues.py`, `render.py`, `describe.py`; the schema and checks of `data.py` | `simcore.events.*` (subject slots named generally: `entity_id`, `party_id`, `project_id`, `area`); PT's vocabulary, balance and `LawTemplate` in `ptk/sim/firmevents/data.py`, its world, triggers, effect handlers, placeholder names, effect words and text requests in the rest of `ptk/sim/firmevents/`, ADR PT-0013's rules in `firmevents/content.py` |
 | `ptk/events/validator.py`, `ptk/events/drafts.py` | `simcore.events.validate` (`validate_draft`, `template_draft`), held to PT's catalog by `ptk.events.service.draft_rules` |
+| The machinery of `ptk/sim/firmorg/seat_models.py`, `seats.py`, `authority.py`, `pitches.py`, `reports.py`, `rules.py`, `phase.py`, `actions.py`, `delegates.py`; `seat_data.py`'s `Guardrail` and `AuthorityDef` | `simcore.org.*` (`FirmLeadership` an alias of `EntityLeadership`); PT's seats' eligibility, slots and rule bodies, pitch kinds and execution, report facts, action dataclasses and `PTDelegation` stay in `ptk/sim/firmorg/` |
+| The steps of `ptk/sim/recruitment/phases.py`, the functions of `actions.py`, `rules.py`'s offer preview, `pay.py`'s `policy_pay_cents` and `prorated`; `state.py`'s people and hiring upserts; `interfaces.py`'s hook views | `simcore.hiring.phases`, `actions`, `rules`, `formulas`, `records`, `hook`, called with `PTRecruiting` (`ptk/sim/recruitment/phases.py`, PT's recruiting context) |
 
 ## Tech Startup Tycoon
 
@@ -113,7 +115,6 @@ From PT-M19d Partner Track pins **`v0.4.0`**. The events framework is sim-core's
 | `backend/ptk/sim/partnership/governance.py` | `backend/tst/sim/finance/board.py` | ported | — |
 | `backend/ptk/sim/partnership/formulas.py` | `backend/tst/sim/finance/formulas.py` | ported | — |
 | `backend/ptk/sim/firmorg/seats.py` | `backend/tst/sim/org/executives.py` | ported | — |
-| `backend/ptk/sim/firmorg/seat_models.py` | `backend/tst/sim/org/models.py` | ported | — |
 | `backend/ptk/sim/firmorg/authority.py` | `backend/tst/sim/org/authority.py` | ported | — |
 | `backend/ptk/sim/firmorg/pitches.py` | `backend/tst/sim/org/pitches.py` | ported | — |
 | `backend/ptk/sim/firmorg/reports.py` | `backend/tst/sim/org/reports.py` | ported | — |
@@ -204,7 +205,6 @@ PT-M7 (balance and v1 close) ported TST's balance runner framework from upstream
 
 PT-M8 (seats, authority and pitches) ported TST's executives from upstream commit **`121d318aa2aa413ea21b90871482ce8cb1f4032b`** (2026-11-19, TST at M44), not the commit above: each file's header names it and what changed.
 - `backend/ptk/sim/firmorg/seats.py` (from `org/executives.py` and the seat functions of `org/formulas.py`): seats from `seats.yaml` with a stage each; partner and business-services eligibility; the MP's seat is the partnership's MP and a practice group leader's is PT-M2's unit leader; the executive committee's slots and mean effect; appointing moves a partner holder's confidence by ambition (no exec salary); appoint, authority and exco-term actions.
-- `backend/ptk/sim/firmorg/seat_models.py` (the seat, authority, decision and pitch records of `org/models.py`): slots; Partner Track's pitch kinds with integer cases; the firm's committee mode; one `LeadershipState`.
 - `backend/ptk/sim/firmorg/authority.py` (from `org/authority.py`): Partner Track's seat rules through the player's actions; its own energy budget; stream `seat_act` (45) keyed (seat index, firm, slot); spec 9.4's one-offs refused.
 - `backend/ptk/sim/firmorg/pitches.py` (from `org/pitches.py`): Partner Track's kinds; stream `pitch` (46) keyed (firm, person); the committee's effect on quality; no Holiday auto-approval; follow-through against the central case.
 - `backend/ptk/sim/firmorg/reports.py` (from `org/reports.py` and `org/voices.py`): reports through PT-M6's read-only texts; the voice from revealed traits and tags; the partners' meeting and the committee's December.

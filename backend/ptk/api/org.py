@@ -14,8 +14,10 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel
+from simcore.org.delegates import activity_text
 from simcore.org.formulas import manager_label
 from simcore.org.models import HiringPlan, PlanFocus
+from simcore.org.rules import OrgView
 
 from ptk import loader
 from ptk.config import get_settings
@@ -40,9 +42,9 @@ from ptk.sim.firmorg.actions import (
     may_own_plan,
     promotion_target,
 )
-from ptk.sim.firmorg.delegates import activity_text, available_hook
+from ptk.sim.firmorg.delegates import available_hook
 from ptk.sim.firmorg.kinds import PlanChannel
-from ptk.sim.firmorg.rules import OrgView, lawyer_count, manager_terms, org_view
+from ptk.sim.firmorg.rules import lawyer_count, manager_terms, org_view
 from ptk.sim.interfaces import delegate_hiring
 from ptk.sim.state import GameState
 
@@ -255,7 +257,7 @@ def org_out(state: GameState, data: GameData, balance: Balance) -> OrgOut:
     taken = {u.area for u in units if u.area}
     return OrgOut(
         firm_name=firm.name,
-        founder=_ref(state, view.founder_id),
+        founder=_ref(state, view.root_leader_id),
         practice_groups_unlocked=lawyer_count(state, firm.id, data)
         >= balance.org.practice_group_unlock_lawyers,
         lawyers=lawyer_count(state, firm.id, data),
@@ -263,7 +265,7 @@ def org_out(state: GameState, data: GameData, balance: Balance) -> OrgOut:
         root_members=[
             _member(state, view, pid, data)
             for pid in view.members.get(None, ())
-            if pid != view.founder_id
+            if pid != view.root_leader_id
         ],
         units=[
             OrgUnitOut(
@@ -289,7 +291,7 @@ def org_out(state: GameState, data: GameData, balance: Balance) -> OrgOut:
         plan_owners=[
             PersonRefOut(id=pid, name=_name(state, pid))
             for pid in state.staff_ids(firm.id)
-            if pid != view.founder_id and may_own_plan(state, pid, balance)
+            if pid != view.root_leader_id and may_own_plan(state, pid, balance)
         ],
         delegates_ready=available_hook(delegate_hiring) is not None,
     )

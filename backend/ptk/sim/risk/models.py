@@ -8,10 +8,10 @@ cause and outcome.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from typing import Literal
 
-from simcore.kernel.hidden import HIDDEN_KEY
+from simcore.kernel.hidden import hidden_field
 
 type ClaimSource = Literal["error", "grievance"]
 type ClaimStage = Literal[
@@ -52,8 +52,8 @@ class Claim:
     created_turn: int  # the error (or the lost case) behind it
     surfaces_turn: int  # the notice arrives this month
     # hidden: the claimant's true chance at trial, 0-1
-    merit: float = field(metadata={HIDDEN_KEY: True})
-    size_cents: int = field(metadata={HIDDEN_KEY: True})  # hidden: the damages a court would award
+    merit: float = hidden_field()
+    size_cents: int = hidden_field()  # hidden: the damages a court would award
     demand_cents: int  # what the claimant asks (shown from notice)
     blamed_id: int | None = None  # the lawyer blamed (never a person flagged real)
     stage: ClaimStage = "latent"
@@ -128,7 +128,7 @@ class DisciplinaryCase:
     cause: CaseCause
     jurisdiction: str  # bar_rules.yaml key
     opened_turn: int
-    culpability: float = field(metadata={HIDDEN_KEY: True})  # hidden, 0-1
+    culpability: float = hidden_field()  # hidden, 0-1
     stage: CaseStage = "complaint"
     stage_until: int | None = None
     choice: CaseChoice | None = None

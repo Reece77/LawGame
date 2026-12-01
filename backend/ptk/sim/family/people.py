@@ -17,6 +17,7 @@ from dataclasses import replace
 from typing import Final
 
 import numpy as np
+from simcore.hiring.records import with_reveals
 from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.scale import ABILITY_PER_ATTR, ATTR_MAX, ATTR_MIN
 from simcore.people.models import PA_KEY, Person, RevealRecord, Skills
@@ -25,7 +26,7 @@ from simcore.people.reveal import new_reveal_state
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.family.models import FamilyMember
 from ptk.sim.staff import new_person
-from ptk.sim.state import GameState, with_person, with_reveals
+from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
 DEV_KEY: Final = 1  # stream family's (person_id, 1): a child's development noise

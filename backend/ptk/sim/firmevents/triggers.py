@@ -5,21 +5,22 @@ a hit names only who and what an event is about, not why.
 Ported from backend/tst/sim/events/triggers.py @ 02fba2aa (Tech Startup Tycoon); changed:
 Partner Track's triggers (people, clients, matters, partnership, market, regulatory,
 technology) and crises (a key person's exit, a key client walking, a key matter's trial)
-replace TST's product, funding, executive and research ones.
+replace TST's product, funding, executive and research ones. PT-M19e: a hit is sim-core's
+`TriggerHit` (a client is its `party_id`, a matter its `project_id`, a practice its `area`).
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
 import numpy as np
+from simcore.events.director import TriggerHit
+from simcore.events.formulas import above_strength, below_strength, clamp01
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.models import current_ability
 
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
-from ptk.sim.events.data import EventsBalance
-from ptk.sim.events.formulas import above_strength, below_strength, clamp01
+from ptk.sim.firmevents.data import EventsBalance
 from ptk.sim.firmorg.rules import org_view
 from ptk.sim.matters.models import Matter
 from ptk.sim.state import GameState
@@ -31,20 +32,6 @@ WON = ("won", "closed")
 LOST = ("lost", "collapsed")
 EXIT_REASONS = ("resigned",)
 JUNIOR_FIRST = ("junior", "paralegal", "senior", "lead")  # who an error is pinned on, in order
-
-
-@dataclass(frozen=True, slots=True)
-class TriggerHit:
-    trigger: str
-    strength: float
-    person_ids: tuple[int, ...] = ()
-    unit_id: int | None = None
-    client_id: int | None = None
-    matter_id: int | None = None
-    practice: str | None = None
-    months: int | None = None
-    amount_cents: int | None = None
-    critical_ok: bool = False
 
 
 def is_associate(level: str) -> bool:
@@ -152,9 +139,7 @@ def triggers(
         s = below_strength(r.score, t["client_cooling"])
         if s is not None:
             hits.append(
-                TriggerHit(
-                    "client_cooling", s, _who(r.partner_id, staff_all), client_id=r.client_id
-                )
+                TriggerHit("client_cooling", s, _who(r.partner_id, staff_all), party_id=r.client_id)
             )
     big = t["big_instruction"]
     for m in open_now:
@@ -166,17 +151,15 @@ def triggers(
                     "big_instruction",
                     ev.fixed("big_instruction"),
                     _matter_people_ids(m, staff_all),
-                    client_id=m.client_id,
-                    matter_id=m.id,
-                    practice=m.practice,
+                    party_id=m.client_id,
+                    project_id=m.id,
+                    area=m.practice,
                 )
             )
     if rels:
         top_rel = max(rels, key=lambda r: (r.fees_12m, -r.client_id))
         who = _who(top_rel.partner_id, staff_all)
-        hits.append(
-            TriggerHit("gc_demand", ev.fixed("gc_demand"), who, client_id=top_rel.client_id)
-        )
+        hits.append(TriggerHit("gc_demand", ev.fixed("gc_demand"), who, party_id=top_rel.client_id))
     review = t["panel_review"]
     every = review.months or MONTHS_PER_YEAR
     for r in rels:
@@ -187,7 +170,7 @@ def triggers(
                     "panel_review",
                     ev.fixed("panel_review"),
                     _who(r.partner_id, staff_all),
-                    client_id=r.client_id,
+                    party_id=r.client_id,
                     months=every,
                 )
             )
@@ -268,7 +251,7 @@ def triggers(
             if size >= shift.ratio:
                 s = clamp01((size - shift.ratio) / float(shift.span or 1))
                 practice = data.practices[index].key
-                hits.append(TriggerHit("demand_shift", s, practice=practice))
+                hits.append(TriggerHit("demand_shift", s, area=practice))
 
     # --- regulatory -----------------------------------------------------------------------
     for m in closed:
@@ -303,9 +286,9 @@ def _matter_hit(trigger: str, strength: float, m: Matter, staff: set[int]) -> Tr
         trigger,
         strength,
         _matter_people_ids(m, staff),
-        client_id=m.client_id,
-        matter_id=m.id,
-        practice=m.practice,
+        party_id=m.client_id,
+        project_id=m.id,
+        area=m.practice,
     )
 
 
@@ -335,7 +318,7 @@ def _client_of(state: GameState, matter_id: int | None) -> int | None:
 
 
 def _pair_matters(state: GameState, firm_id: int) -> dict[tuple[int, int], int]:
-    from ptk.sim.events.colleagues import team_pairs
+    from ptk.sim.firmevents.colleagues import team_pairs
 
     return team_pairs(state, firm_id)
 
@@ -409,10 +392,10 @@ def crisis_hits(state: GameState, balance: Balance, data: GameData) -> list[Trig
         if r.score < cfg.crisis.walkout_below:
             who = _who(r.partner_id, staff)
             hits.append(
-                TriggerHit("client_walkout", 1.0, who, client_id=r.client_id, critical_ok=True)
+                TriggerHit("client_walkout", 1.0, who, party_id=r.client_id, critical_ok=True)
             )
     recent = {
-        e.matter_id
+        e.project_id
         for e in state.events.events
         if e.trigger == "verdict_due" and e.turn > state.turn + 1 - cfg.crisis.verdict_months
     }
@@ -427,9 +410,9 @@ def crisis_hits(state: GameState, balance: Balance, data: GameData) -> list[Trig
                     hit.trigger,
                     hit.strength,
                     hit.person_ids,
-                    client_id=hit.client_id,
-                    matter_id=hit.matter_id,
-                    practice=hit.practice,
+                    party_id=hit.party_id,
+                    project_id=hit.project_id,
+                    area=hit.area,
                     critical_ok=True,
                 )
             )

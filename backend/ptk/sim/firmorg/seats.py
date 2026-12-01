@@ -15,6 +15,11 @@ trait), and `e = clamp((s - 10) / 8, -0.5, 1)`; a seat vacant from its stage has
 `e = -0.5`; before its stage a seat has no effect (e = 0). Only the engine reads `s` and `e`:
 the API shows the holder's revealed ranges and a fit band from the DISPLAYED score (the
 revealed midpoints), never `s` (TST 18.8, 24.4).
+
+sim-core 0.4 (SC-0017): the leadership records and their put helpers, the seat score, the
+displayed score, fit bands, the effect, the committee's mean and the guardrails' merge are
+sim-core's (`simcore.org.seat_models`, `simcore.org.seats`); Partner Track keeps who may sit,
+its slots, the MP's and group leaders' seats and its seat actions.
 """
 
 from __future__ import annotations
@@ -22,35 +27,36 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
-from simcore.people.models import Person
-from simcore.people.reveal import revealed_range
-
-from ptk.sim.data_models import BUSINESS_SERVICES_LEVELS, PARTNER_LEVELS, Balance, GameData
-from ptk.sim.errors import (
-    InvalidActionError,
-    NotManagingPartnerError,
-    SeatRuleError,
-    UnknownSeatError,
-)
-from ptk.sim.firmorg import actions as org_actions
-from ptk.sim.firmorg.seat_data import SeatDef
-from ptk.sim.firmorg.seat_models import (
-    EXCO,
-    MP,
-    PGL,
-    FirmLeadership,
+from simcore.hiring.actions import spend_energy
+from simcore.org.seat_models import (
+    SINGLE_SLOT,
+    EntityLeadership,
     LeadershipState,
     SeatAuthority,
-    SeatHolder,
+    put_authority,
+    put_entity_record,
+    put_holder,
 )
+from simcore.org.seats import (
+    FitBand,
+    committee_effect,
+    find_seat,
+    fit_band_of,
+    merged_guardrails,
+    score_effect,
+    seat_position,
+    shown_score,
+    weighted_score,
+)
+from simcore.people.models import Person
+
+from ptk.sim.data_models import BUSINESS_SERVICES_LEVELS, PARTNER_LEVELS, Balance, GameData
+from ptk.sim.errors import NotManagingPartnerError, SeatRuleError
+from ptk.sim.firmorg import actions as org_actions
+from ptk.sim.firmorg.seat_data import SeatDef
+from ptk.sim.firmorg.seat_models import EXCO, MP, PGL
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.recruitment.actions import spend_energy
 from ptk.sim.state import GameState
-
-type FitBand = Literal["weak", "fair", "good", "strong", "unknown"]
-FIT_BANDS: Final[tuple[FitBand, ...]] = ("weak", "fair", "good", "strong")
-SINGLE_SLOT: Final = 0
-
 
 # --- State helpers ----------------------------------------------------------------------------
 
@@ -59,35 +65,20 @@ def with_leadership(state: GameState, leadership: LeadershipState) -> GameState:
     return replace(state, leadership=leadership)
 
 
-def _sorted_holders(holders: list[SeatHolder]) -> tuple[SeatHolder, ...]:
-    return tuple(sorted(holders, key=lambda h: (h.firm_id, h.seat, h.slot)))
-
-
 def set_holder(
     state: GameState, firm_id: int, seat: str, slot: int, person_id: int | None
 ) -> GameState:
-    ls = state.leadership
-    rest = [
-        h for h in ls.holders if not (h.firm_id == firm_id and h.seat == seat and h.slot == slot)
-    ]
-    if person_id is not None:
-        rest.append(SeatHolder(firm_id, seat, slot, person_id, state.turn))
-    return with_leadership(state, replace(ls, holders=_sorted_holders(rest)))
+    return with_leadership(
+        state, put_holder(state.leadership, firm_id, seat, slot, person_id, state.turn)
+    )
 
 
 def with_authority(state: GameState, authority: SeatAuthority) -> GameState:
-    ls = state.leadership
-    key = (authority.firm_id, authority.seat, authority.slot)
-    rest = [a for a in ls.authorities if (a.firm_id, a.seat, a.slot) != key]
-    merged = sorted([*rest, authority], key=lambda a: (a.firm_id, a.seat, a.slot))
-    return with_leadership(state, replace(ls, authorities=tuple(merged)))
+    return with_leadership(state, put_authority(state.leadership, authority))
 
 
-def with_firm_leadership(state: GameState, record: FirmLeadership) -> GameState:
-    ls = state.leadership
-    rest = [f for f in ls.firms if f.firm_id != record.firm_id]
-    merged = sorted([*rest, record], key=lambda f: f.firm_id)
-    return with_leadership(state, replace(ls, firms=tuple(merged)))
+def with_firm_leadership(state: GameState, record: EntityLeadership) -> GameState:
+    return with_leadership(state, put_entity_record(state.leadership, record))
 
 
 # --- Who sits ---------------------------------------------------------------------------------
@@ -95,17 +86,11 @@ def with_firm_leadership(state: GameState, record: FirmLeadership) -> GameState:
 
 def seat_index(data: GameData, seat: str) -> int:
     """The seat's position in seats.yaml (the `seat_act` stream's key)."""
-    for i, s in enumerate(data.seats.seats):
-        if s.key == seat:
-            return i
-    raise UnknownSeatError(f"no seat {seat!r}")
+    return seat_position(data.seats.seats, seat)
 
 
 def seat_def(data: GameData, seat: str) -> SeatDef:
-    try:
-        return data.seat(seat)
-    except KeyError as exc:
-        raise UnknownSeatError(f"no seat {seat!r}") from exc
+    return find_seat(data.seats.seats, seat)
 
 
 def lawyer_count(state: GameState, firm_id: int, data: GameData) -> int:
@@ -203,13 +188,9 @@ def seated_holder(
 # --- Scores and effects -------------------------------------------------------------------------
 
 
-def _attr(person: Person, key: str) -> float:
-    return person.skills[key] if key in person.skills else person.personality[key]
-
-
 def true_score(person: Person, seat: SeatDef) -> float:
     """s from TRUE skills (and integrity): engine-only, never shown (TST 18.8)."""
-    return sum(w * _attr(person, k) for k, w in seat.weights.items())
+    return weighted_score(person, seat.weights)
 
 
 def displayed_score(
@@ -217,29 +198,17 @@ def displayed_score(
 ) -> float:
     """s from the firm's displayed ranges' midpoints: what the player can judge."""
     reveal = state.reveal(firm_id, person_id)
-    if reveal is None:
-        return balance.seats.score_mid
     person = state.person(person_id)
-    total = 0.0
-    for key, w in seat.weights.items():
-        lo, hi = revealed_range(person, reveal, key)
-        total += w * (lo + hi) / 2
-    return total
+    return shown_score(person, reveal, seat.weights, balance.seats.score_mid)
 
 
 def fit_band(score: float, balance: Balance) -> FitBand:
-    band: FitBand = "weak"
-    for edge, name in zip(balance.seats.fit_bands, FIT_BANDS[1:], strict=True):
-        if score >= edge:
-            band = name
-    return band
+    return fit_band_of(score, balance.seats.fit_bands)
 
 
 def effect_of_score(score: float, balance: Balance) -> float:
     """e = clamp((s - 10) / 8, -0.5, 1) (TST 18.3)."""
-    sb = balance.seats
-    lo, hi = sb.effect_range
-    return min(hi, max(lo, (score - sb.score_mid) / sb.score_span))
+    return score_effect(score, balance.seats)
 
 
 def holder_effect(
@@ -272,9 +241,7 @@ def effect(
             for s in slots(state, firm_id, seat, balance)
             if (pid := seated_holder(state, firm_id, seat, s, balance)) is not None
         ]
-        missing = max(0, balance.seats.exco.min_members - len(values))
-        values += [balance.seats.vacant_effect] * missing
-        return sum(values) / len(values) if values else 0.0
+        return committee_effect(values, balance.seats.exco.min_members, balance.seats.vacant_effect)
     if seat.slots == "per_group":
         if slot is None or slot not in slots(state, firm_id, seat, balance):
             return 0.0
@@ -376,7 +343,7 @@ def _confidence(
 def exco_elected(state: GameState, firm_id: int, balance: Balance, data: GameData) -> bool:
     """The committee is elected at the December vote (spec 9.2): the voted term, else from
     seats.exco.appointed_below_lawyers lawyers."""
-    voted = state.leadership.firm(firm_id).exco_elected
+    voted = state.leadership.entity(firm_id).committee_elected
     if voted is not None:
         return voted
     return lawyer_count(state, firm_id, data) >= balance.seats.exco.appointed_below_lawyers
@@ -412,7 +379,9 @@ def appoint(state: GameState, action: AppointSeat, balance: Balance, data: GameD
                 raise SeatRuleError("a person holds at most one seat besides the committee")
         elif any(h.seat == EXCO for h in state.leadership.seats_of(new)):
             raise SeatRuleError("they already sit on the executive committee")
-    state = spend_energy(state, action.actor_id, "appoint_seat", balance)
+    state = spend_energy(
+        state, action.actor_id, "appoint_seat", balance.energy.cost["appoint_seat"]
+    )
     if seat.key == PGL:
         state = _set_group_leader(state, action.actor_id, action.slot, new, balance, data)
     else:
@@ -463,22 +432,14 @@ def set_authority(
     if not seat.has_authority:
         raise SeatRuleError(f"the {seat.label} seat has no authority to give")
     _check_slot(state, firm, seat, action.slot, balance)
-    rails: dict[str, int] = {}
-    for key, value in action.guardrails:
-        try:
-            g = seat.guardrail(key)
-        except KeyError as exc:
-            raise InvalidActionError(str(exc)) from exc
-        if not g.min <= value <= g.max:
-            raise InvalidActionError(f"{g.label} must be {g.min} to {g.max}")
-        rails[key] = value
     current = state.leadership.authority(firm, seat.key, action.slot)
-    if current is not None:
-        rails = {**dict(current.guardrails), **rails}
-    state = spend_energy(state, action.actor_id, "seat_authority", balance)
-    record = SeatAuthority(
-        firm, seat.key, action.slot, action.enabled, tuple(sorted(rails.items()))
+    rails = merged_guardrails(
+        seat, current.guardrails if current is not None else None, action.guardrails
     )
+    state = spend_energy(
+        state, action.actor_id, "seat_authority", balance.energy.cost["seat_authority"]
+    )
+    record = SeatAuthority(firm, seat.key, action.slot, action.enabled, rails)
     return SeatOutcome(with_authority(state, record))
 
 
@@ -486,11 +447,15 @@ def propose_exco_term(
     state: GameState, action: ProposeExcoTerm, balance: Balance, data: GameData
 ) -> SeatOutcome:
     firm = _mp_firm(state, action.actor_id)
-    current = state.leadership.firm(firm)
-    if exco_elected(state, firm, balance, data) == action.elected and current.exco_proposed is None:
+    current = state.leadership.entity(firm)
+    if (
+        exco_elected(state, firm, balance, data) == action.elected
+        and current.committee_proposed is None
+    ):
         raise SeatRuleError("the agreement already says so")
-    state = spend_energy(state, action.actor_id, "exco_term", balance)
-    return SeatOutcome(with_firm_leadership(state, replace(current, exco_proposed=action.elected)))
+    state = spend_energy(state, action.actor_id, "exco_term", balance.energy.cost["exco_term"])
+    record = replace(current, committee_proposed=action.elected)
+    return SeatOutcome(with_firm_leadership(state, record))
 
 
 type SeatAction = AppointSeat | SetAuthority | ProposeExcoTerm

@@ -13,12 +13,15 @@ from simcore.hiring.formulas import (
     prospects_term,
     resignation_bp,
 )
+from simcore.hiring.phases import morale_and_departures
 from simcore.people.models import WorkMonth
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.recruitment.phases import month_multiplier, morale_and_departures
+from ptk.sim.recruitment.phases import PTRecruiting, month_multiplier
 from ptk.sim.streams import RngFactory
 from tests.hiring_helpers import Game, start
+
+STREAMS = {"morale_stream": "morale", "resign_stream": "resign"}  # PT's streams
 
 
 def test_tst_resignation_table(balance: Balance) -> None:
@@ -88,11 +91,12 @@ def test_morale_follows_pay_and_hours(data: GameData, balance: Balance) -> None:
         for e in state.employments
     )
     rng = RngFactory(4)
-    fair, _ = morale_and_departures(state, rng, balance, data, {})
-    low, _ = morale_and_departures(replace(state, employments=underpaid), rng, balance, data, {})
+    ctx = PTRecruiting(balance, data)
+    fair, _ = morale_and_departures(state, rng, ctx, {}, **STREAMS)
+    low, _ = morale_and_departures(replace(state, employments=underpaid), rng, ctx, {}, **STREAMS)
     assert low.person_state(pid).morale < fair.person_state(pid).morale  # type: ignore[operator]
     grind = {pid: WorkMonth(pid, area_tenths=(("corporate_ma", 2600),))}  # 3,120 h a year
-    tired, _ = morale_and_departures(state, rng, balance, data, grind)
+    tired, _ = morale_and_departures(state, rng, ctx, grind, **STREAMS)
     assert tired.person_state(pid).morale < fair.person_state(pid).morale  # type: ignore[operator]
 
 

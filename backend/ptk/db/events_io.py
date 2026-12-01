@@ -16,6 +16,17 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
+from simcore.events.models import (
+    ColleaguePair,
+    Effect,
+    EventChoice,
+    EventsState,
+    GameEvent,
+    Modifier,
+    QueuedEvent,
+    Storyline,
+    TextRequest,
+)
 from simcore_llm.base import LLMAdapter
 from simcore_llm.settings import active_adapter, add_spend, load_settings, month_spend
 from sqlalchemy import delete, insert, select
@@ -36,17 +47,6 @@ from ptk.db.models import (
 )
 from ptk.events.service import TEXT_TITLES, Writer, kpis_of, write_event, write_text
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.models import (
-    ColleaguePair,
-    Effect,
-    EventChoice,
-    EventsState,
-    GameEvent,
-    Modifier,
-    QueuedEvent,
-    Storyline,
-    TextRequest,
-)
 from ptk.sim.ledger import CASH, reported
 
 COUNTERS_ID: Final = 1
@@ -73,6 +73,16 @@ NOT_IN_INBOX: Final = ("headlines",)  # shown on the Overview, not as inbox item
 # --- (De)serialising ----------------------------------------------------------------------------
 
 
+# PT-M19e: sim-core's records name the subject slots generally (SC-0014); the save keeps
+# Partner Track's column names and JSON keys, so no migration is needed.
+TO_KEYS: Final = {"party_id": "client_id", "project_id": "matter_id", "area": "practice"}
+FROM_KEYS: Final = {v: k for k, v in TO_KEYS.items()}
+
+
+def _keys(data: dict[str, Any], names: dict[str, str]) -> dict[str, Any]:
+    return {names.get(k, k): v for k, v in data.items()}
+
+
 def _choice(raw: dict[str, Any]) -> EventChoice:
     return EventChoice(
         key=raw["key"],
@@ -84,18 +94,27 @@ def _choice(raw: dict[str, Any]) -> EventChoice:
 
 def _event_data(e: GameEvent) -> str:
     data = asdict(e)
-    for key in ("id", "firm_id", "turn", "template_id", "category", "severity", "status", "title"):
+    for key in (
+        "id",
+        "entity_id",
+        "turn",
+        "template_id",
+        "category",
+        "severity",
+        "status",
+        "title",
+    ):
         data.pop(key)
-    return json.dumps(data, sort_keys=True)
+    return json.dumps(_keys(data, TO_KEYS), sort_keys=True)
 
 
 def _event(row: GameEventRow) -> GameEvent:
-    data = json.loads(row.data_json)
+    data = _keys(json.loads(row.data_json), FROM_KEYS)
     data["person_ids"] = tuple(data["person_ids"])
     data["choices"] = tuple(_choice(c) for c in data["choices"])
     return GameEvent(
         id=row.id,
-        firm_id=row.firm_id,
+        entity_id=row.firm_id,
         turn=row.turn,
         template_id=row.template_id,
         category=row.category,
@@ -110,7 +129,7 @@ def _rest(obj: object, *keys: str) -> str:
     data = asdict(obj)  # type: ignore[call-overload]
     for key in keys:
         data.pop(key)
-    return json.dumps(data, sort_keys=True)
+    return json.dumps(_keys(data, TO_KEYS), sort_keys=True)
 
 
 def load_events(session: Session) -> EventsState:
@@ -119,19 +138,19 @@ def load_events(session: Session) -> EventsState:
     )
     storylines = []
     for r in session.scalars(select(StorylineRow).order_by(StorylineRow.id)):
-        data = json.loads(r.data_json)
+        data = _keys(json.loads(r.data_json), FROM_KEYS)
         data["person_ids"] = tuple(data["person_ids"])
         storylines.append(
-            Storyline(id=r.id, firm_id=r.firm_id, key=r.key, status=r.status, **data)  # type: ignore[arg-type]
+            Storyline(id=r.id, entity_id=r.firm_id, key=r.key, status=r.status, **data)  # type: ignore[arg-type]
         )
     queued = []
     for q in session.scalars(select(QueuedEventRow).order_by(QueuedEventRow.id)):
-        data = json.loads(q.data_json)
+        data = _keys(json.loads(q.data_json), FROM_KEYS)
         data["person_ids"] = tuple(data["person_ids"])
         queued.append(
             QueuedEvent(
                 id=q.id,
-                firm_id=q.firm_id,
+                entity_id=q.firm_id,
                 template_id=q.template_id,
                 due_turn=q.due_turn,
                 done=q.done,
@@ -141,7 +160,7 @@ def load_events(session: Session) -> EventsState:
     modifiers = tuple(
         Modifier(
             id=r.id,
-            firm_id=r.firm_id,
+            entity_id=r.firm_id,
             event_id=r.event_id,
             target=r.target,
             stat=r.stat,
@@ -188,7 +207,7 @@ def write_events(session: Session, es: EventsState) -> None:
             [
                 {
                     "id": e.id,
-                    "firm_id": e.firm_id,
+                    "firm_id": e.entity_id,
                     "turn": e.turn,
                     "template_id": e.template_id,
                     "category": e.category,
@@ -206,10 +225,10 @@ def write_events(session: Session, es: EventsState) -> None:
             [
                 {
                     "id": s.id,
-                    "firm_id": s.firm_id,
+                    "firm_id": s.entity_id,
                     "key": s.key,
                     "status": s.status,
-                    "data_json": _rest(s, "id", "firm_id", "key", "status"),
+                    "data_json": _rest(s, "id", "entity_id", "key", "status"),
                 }
                 for s in es.storylines
             ],
@@ -220,17 +239,20 @@ def write_events(session: Session, es: EventsState) -> None:
             [
                 {
                     "id": q.id,
-                    "firm_id": q.firm_id,
+                    "firm_id": q.entity_id,
                     "template_id": q.template_id,
                     "due_turn": q.due_turn,
                     "done": q.done,
-                    "data_json": _rest(q, "id", "firm_id", "template_id", "due_turn", "done"),
+                    "data_json": _rest(q, "id", "entity_id", "template_id", "due_turn", "done"),
                 }
                 for q in es.queued
             ],
         )
     if es.modifiers:
-        session.execute(insert(EventModifierRow), [asdict(m) for m in es.modifiers])
+        session.execute(
+            insert(EventModifierRow),
+            [_keys(asdict(m), {"entity_id": "firm_id"}) for m in es.modifiers],
+        )
     if es.colleagues:
         session.execute(insert(ColleaguePairRow), [asdict(p) for p in es.colleagues])
     session.add(
@@ -248,7 +270,7 @@ def add_text_requests(session: Session, requests: tuple[TextRequest, ...]) -> No
     session.add_all(
         LLMTextRow(
             turn=r.turn,
-            firm_id=r.firm_id,
+            firm_id=r.entity_id,
             kind=r.kind,
             ref_id=r.ref_id,
             status="pending",
@@ -274,7 +296,7 @@ def event_inbox_row(event: GameEvent) -> InboxItemRow:
     teaser = " ".join(words[:TEASER_WORDS]) + ("…" if len(words) > TEASER_WORDS else "")
     return InboxItemRow(
         turn=event.turn,
-        firm_id=event.firm_id,
+        firm_id=event.entity_id,
         template=EVENT_KINDS.get(event.severity, "event"),
         title=event.title,
         body=teaser,

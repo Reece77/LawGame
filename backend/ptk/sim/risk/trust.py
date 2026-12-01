@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.events.director import queue_event
+
 from ptk.sim.billing.models import ClientBookEntry, ClientBookLine
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import CLIENT_BANK
@@ -118,9 +120,10 @@ def reconcile(
     )
     books.inbox("trust_shortfall_found", None, amount_cents=amount, cause=cause)
     if books.firm_id == state.player.id:
-        from ptk.sim.events.director import queue_engine_event
-
-        state = queue_engine_event(state, "trust_shortfall", books.turn + 1, client_id=client)
+        es = queue_event(
+            state.events, state.player.id, "trust_shortfall", books.turn + 1, party_id=client
+        )
+        state = replace(state, events=es)
     return _keep(state, rec), book, rec
 
 

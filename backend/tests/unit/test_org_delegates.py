@@ -6,17 +6,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.org.delegates import activity_text, plan_offer_salary
 from simcore.org.models import PlanActivity
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OrgRuleError
 from ptk.sim.firmorg.actions import ClosePlan, CreatePlan, CreateUnit, MovePerson, SetLeader
-from ptk.sim.firmorg.delegates import (
-    activity_text,
-    available_hook,
-    plan_offer_salary,
-    run_delegates,
-)
+from ptk.sim.firmorg.delegates import available_hook, run_delegates
 from ptk.sim.interfaces import InterviewRequest, OfferRequest, OpenSearchRequest, ScoutRequest
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory

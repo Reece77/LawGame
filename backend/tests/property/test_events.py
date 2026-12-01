@@ -15,17 +15,18 @@ from typing import Any
 
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
+from simcore.events.formulas import effect_cap
+from simcore.events.models import GameEvent, with_event
+from simcore.events.validate import ValidatedEvent, validate_draft
 
-from ptk.events.validator import ValidatedEvent, validate_event
+from ptk.events.service import draft_rules
 from ptk.loader import load_balance, load_game_data
-from ptk.sim.events.data import EFFECT_TYPES, VALUELESS
-from ptk.sim.events.director import eligible_targets
-from ptk.sim.events.effects import apply_choice
-from ptk.sim.events.formulas import effect_cap
-from ptk.sim.events.models import GameEvent, with_event
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.data import CATALOG, EFFECT_TYPES, VALUELESS
+from ptk.sim.firmevents.effects import resolver
 from ptk.sim.state import GameState
 from tests.conftest import DATA_DIR
-from tests.events_support import played
+from tests.events_support import played, targets_of
 
 DATA = load_game_data(DATA_DIR)
 BALANCE = load_balance(DATA_DIR)
@@ -49,7 +50,7 @@ def _event(state: GameState, template_id: str, severity: str, base: int) -> Game
     matter = state.market.open_matters(state.player.id)[0]
     return GameEvent(
         id=state.events.next_event_id,
-        firm_id=state.player.id,
+        entity_id=state.player.id,
         turn=state.turn,
         template_id=template_id,
         category="client",
@@ -57,8 +58,8 @@ def _event(state: GameState, template_id: str, severity: str, base: int) -> Game
         trigger="gc_demand",
         strength=0.5,
         person_ids=tuple(staff[:2]),
-        client_id=matter.client_id,
-        matter_id=matter.id,
+        party_id=matter.client_id,
+        project_id=matter.id,
         cash_base_cents=base,
         status="open",
     )
@@ -93,7 +94,7 @@ def test_validated_drafts_stay_in_bounds(
     state = _base()
     template = DATA.event_templates[template_index]
     event = _event(state, template.id, severity, base)
-    targets = list(eligible_targets(state, event))
+    targets = list(targets_of(state, event))
     choices = data.draw(
         st.lists(
             st.fixed_dictionaries(
@@ -106,13 +107,13 @@ def test_validated_drafts_stay_in_bounds(
         )
     )
     draft = {"title": "T", "body": "B", "choices": choices}
-    result = validate_event(
+    result = validate_draft(
         draft,
         template=template,
         severity=severity,  # type: ignore[arg-type]
         targets=tuple(targets),
         cash_base_cents=base,
-        events=BALANCE.events,
+        rules=draft_rules(BALANCE),
     )
     if not isinstance(result, ValidatedEvent):
         return
@@ -122,7 +123,14 @@ def test_validated_drafts_stay_in_bounds(
             assert effect.target in targets or effect.target == ""
             if effect.type in VALUELESS:
                 continue
-            cap = effect_cap(effect.type, severity, BALANCE.events, base, gain=effect.value > 0)  # type: ignore[arg-type]
+            cap = effect_cap(
+                CATALOG,
+                effect.type,
+                severity,  # type: ignore[arg-type]
+                BALANCE.events,
+                base,
+                gain=effect.value > 0,
+            )
             assert abs(effect.value) <= cap + 1e-6
             if effect.type == "cash_delta":
                 assert effect.value == round(effect.value)
@@ -130,8 +138,13 @@ def test_validated_drafts_stay_in_bounds(
     # Applying the first choice keeps every invariant.
     written = replace(event, choices=result.choices, title="T")
     applied = replace(state, events=with_event(state.events, written))
-    new, entries, _ = apply_choice(
-        applied, written, result.choices[0].key, BALANCE, DATA, auto=False
+    new, entries, _ = resolver(BALANCE, DATA).apply_choice(
+        applied,
+        written,
+        result.choices[0].key,
+        applied.turn,
+        auto=False,
+        content=CONTENT.bind(applied),
     )
     for entry in entries:
         assert sum(line.amount for line in entry.lines) == 0

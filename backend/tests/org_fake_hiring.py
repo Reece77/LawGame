@@ -14,15 +14,14 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 import numpy as np
+from simcore.hiring.hook import CandidateView, HireView, SearchView
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.reveal import apply_knowledge_action, new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
 from ptk.sim.interfaces import (
-    CandidateView,
     CloseSearchRequest,
-    HireView,
     HiringRequest,
     HookResult,
     InterviewRequest,
@@ -30,7 +29,6 @@ from ptk.sim.interfaces import (
     OpenSearchRequest,
     ReferenceCheckRequest,
     ScoutRequest,
-    SearchView,
 )
 from ptk.sim.ledger import LedgerBalances
 from ptk.sim.staff import new_person
@@ -92,7 +90,7 @@ class FakeHiring:
         return state
 
     def searches(self, state: GameState, firm_id: int) -> tuple[SearchView, ...]:
-        return tuple(s for _, s in sorted(self.searches_.items()) if s.firm_id == firm_id)
+        return tuple(s for _, s in sorted(self.searches_.items()) if s.entity_id == firm_id)
 
     def _pending(self, candidate_id: int) -> _Offer | None:
         for offer in self.offers.values():
@@ -108,7 +106,7 @@ class FakeHiring:
         for cid, (sid, level, channel) in sorted(self.pool.items()):
             search = self.searches_.get(sid)
             person = state.person(cid)
-            if search is None or search.firm_id != firm_id or (role and person.role != role):
+            if search is None or search.entity_id != firm_id or (role and person.role != role):
                 continue
             offer = self._pending(cid)
             if offer is not None and offer.turn < state.turn:
@@ -119,7 +117,7 @@ class FakeHiring:
                     search_id=sid,
                     role=person.role,
                     level=level,
-                    channel=channel,  # type: ignore[arg-type]
+                    channel=channel,
                     ask_cents=10_000_000 + 1_000 * cid,
                     interviewed=cid in self.interviewed,
                     pending_offer_id=offer.offer_id if offer else None,

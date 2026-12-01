@@ -23,6 +23,7 @@ from typing import Final
 
 import numpy as np
 from simcore.hiring.models import PersonState
+from simcore.hiring.records import with_people, with_person_states, with_reveals
 from simcore.kernel.calendar import ym_to_turn
 from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
@@ -49,7 +50,7 @@ from ptk.sim.matters.models import Relationship
 from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.setup import new_game
 from ptk.sim.staff import new_person
-from ptk.sim.state import GameState, with_people, with_person_states, with_reveals
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 

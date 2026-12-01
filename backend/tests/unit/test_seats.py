@@ -122,7 +122,7 @@ def test_appoint_spends_energy_and_moves_confidence(data: GameData, balance: Bal
 
 
 def with_people_ambition(state, pid, value):  # type: ignore[no-untyped-def]
-    from ptk.sim.state import with_people
+    from simcore.hiring.records import with_people
 
     p = state.person(pid)
     return with_people(state, [replace(p, personality=p.personality.updated({"ambition": value}))])
@@ -176,7 +176,7 @@ def test_exco_term_default_and_proposal(data: GameData, balance: Balance) -> Non
     big = staged(data, balance, lawyers=110)
     assert exco_elected(big, big.player.id, balance, data)
     state = apply_seat_action(state, ProposeExcoTerm(mp(state), True), balance, data).state
-    assert state.leadership.firm(firm).exco_proposed is True
+    assert state.leadership.entity(firm).committee_proposed is True
 
 
 @settings(max_examples=60, deadline=None)

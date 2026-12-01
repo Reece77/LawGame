@@ -12,10 +12,10 @@ section 10). The API shows bands and labels built from them by explicit view fun
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
-from simcore.kernel.hidden import HIDDEN_KEY, hidden_field
+from simcore.kernel.hidden import hidden_field
 from simcore.people.models import AttrSet, Personality
 
 type SizeClass = Literal["large", "mid"]
@@ -43,7 +43,7 @@ class GeneralCounsel:
     first_name: str
     last_name: str
     birth_turn: int
-    personality: Personality = field(metadata={HIDDEN_KEY: True})  # hidden from the API
+    personality: Personality = hidden_field()  # hidden from the API
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,7 +213,7 @@ class Judge:
     court: str
     first_name: str
     last_name: str
-    traits: JudgeTraits = field(metadata={HIDDEN_KEY: True})  # hidden: procedural only
+    traits: JudgeTraits = hidden_field()  # hidden: procedural only
     real: bool = False  # real judges arrive with PT-M5 (ADR PT-0013)
     from_turn: int = 0  # PT-M5: first turn on the bench
     until_turn: int | None = None  # PT-M5: first turn off it (None: never leaves)

@@ -28,6 +28,8 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
+from simcore.hiring.records import with_employment, with_people, with_person_states, with_reveals
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
 from simcore.people.models import Employment, Person
 from simcore.people.reveal import new_reveal_state
@@ -48,17 +50,10 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import client_weight
 from ptk.sim.matters.models import Relationship
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.staff import new_person
-from ptk.sim.state import (
-    GameState,
-    with_employment,
-    with_people,
-    with_person,
-    with_person_states,
-    with_reveals,
-)
+from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
 type Draws = Callable[[], np.random.Generator]
@@ -338,7 +333,7 @@ def build_team(
 def open_office(
     state: GameState, a: OpenOffice, rng: RngFactory, balance: Balance, data: GameData
 ) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     firm = state.firm(firm_id)
     if not data.geo.has_city(a.city):
         raise _err(f"unknown city {a.city!r}")
@@ -382,7 +377,7 @@ def open_office(
             raise _err(f"no active rival {a.rival_key!r}")
         if rival_region(data, rival.hq) != cdef.region:
             raise _err(f"{rival.name} has no team to lift in {cdef.label}")
-    state = spend_energy(state, a.actor_id, "open_office", balance)
+    state = spend_energy(state, a.actor_id, "open_office", balance.energy.cost["open_office"])
     oid = state.geo.next_office_id
     rent = gf.lease_rent_cents(a.seats, cdef)
     office = Office(
@@ -493,11 +488,11 @@ def _introductions(
 
 
 def close_office(state: GameState, a: CloseOffice, balance: Balance, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     office = state.geo.office(a.office_id)
     if office is None or office.firm_id != firm_id or not office.is_open:
         raise _err(f"no open office {a.office_id}")
-    state = spend_energy(state, a.actor_id, "close_office", balance)
+    state = spend_energy(state, a.actor_id, "close_office", balance.energy.cost["close_office"])
     entries = closing_entries(office, state.turn, balance, lease_money(state, data, office))
     home = state.firm(firm_id).home_city
     for pid in state.staff_ids(firm_id):
@@ -518,7 +513,7 @@ def close_office(state: GameState, a: CloseOffice, balance: Balance, data: GameD
 
 
 def move_lawyer(state: GameState, a: MoveLawyer, balance: Balance, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     if a.person_id not in state.staff_ids(firm_id):
         raise _err(f"person {a.person_id} is not on the firm's books")
     if a.office_id == HOME_OFFICE_ID:
@@ -532,12 +527,12 @@ def move_lawyer(state: GameState, a: MoveLawyer, balance: Balance, data: GameDat
 
 
 def seek_admission(state: GameState, a: SeekAdmission, balance: Balance, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     if a.person_id not in state.staff_ids(firm_id):
         raise _err(f"person {a.person_id} is not on the firm's books")
     if data.role(state.person(a.person_id).role).kind != "lawyer":
         raise _err("only lawyers are admitted")
-    state = spend_energy(state, a.actor_id, "bar_admission", balance)
+    state = spend_energy(state, a.actor_id, "bar_admission", balance.energy.cost["bar_admission"])
     rules = data.geo.rules(a.jurisdiction)
     route = "register" if rules is not None and rules.registration_of is not None else a.route
     try:

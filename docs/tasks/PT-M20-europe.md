@@ -2,7 +2,7 @@
 
 **Goal:** the firm can open in Paris, Frankfurt and Brussels under each country's rules, in euros, and compete there with Europe's own champions and the Magic Circle. Brussels is where EU competition work is done; Paris is a centre for arbitration; Frankfurt is Germany's finance market. The euro crisis, EU merger control and Brexit each show in European demand and in who may practise where.
 
-**Outline:** `docs/v3-outline.md` (phase 1) · **Spec:** §10.4 (offices), §18 · **ADRs:** PT-0008 (rivals pinned to history), PT-0010, PT-0013 (real people), PT-0014, PT-0015, PT-0021 (currencies), PT-0022 (jurisdictions and local rules) · **Depends on:** PT-M19 (`pt-m19-done`) · **Lane:** A, beside PT-M21 (B) and PT-M22 (C)
+**Outline:** `docs/v3-outline.md` (phase 1) · **Spec:** §10.4 (offices), §18 · **ADRs:** PT-0008 (rivals pinned to history), PT-0010, PT-0013 (real people), PT-0014, PT-0015, PT-0021 (currencies), PT-0022 (jurisdictions and local rules) · **Depends on:** PT-M19 (`pt-m19-done`) for the research dossier (sub-task 1); PT-M19c (`pt-m19c-done`, regions as data) for everything after it · **Lane:** A, beside PT-M21 (B) and PT-M22 (C)
 
 ## Lane
 

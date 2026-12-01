@@ -9,7 +9,7 @@ Ported from backend/tst/sim/events/director.py @ 02fba2aa (Tech Startup Tycoon);
 targets are people, a practice group, a client, a matter and a practice; matter and client
 cooldowns beside TST's template and person cooldowns; a restricted template never names a
 person flagged real (ADR PT-0013); engine-queued events for later milestones; read-only text
-requests (spec 15's kinds); no press, persona or public names. PT-M19d: the machinery is
+requests (spec 15's kinds); no press, persona or public names. PT-M19e: the machinery is
 sim-core's; PT keeps its world (`LawWorld`: triggers, crises, matter draws, how a matter names
 its client, practice and court, placeholder names), the cash base and the text requests.
 """

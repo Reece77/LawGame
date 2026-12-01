@@ -73,7 +73,7 @@ NOT_IN_INBOX: Final = ("headlines",)  # shown on the Overview, not as inbox item
 # --- (De)serialising ----------------------------------------------------------------------------
 
 
-# PT-M19d: sim-core's records name the subject slots generally (SC-0014); the save keeps
+# PT-M19e: sim-core's records name the subject slots generally (SC-0014); the save keeps
 # Partner Track's column names and JSON keys, so no migration is needed.
 TO_KEYS: Final = {"party_id": "client_id", "project_id": "matter_id", "area": "practice"}
 FROM_KEYS: Final = {v: k for k, v in TO_KEYS.items()}

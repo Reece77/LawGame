@@ -276,7 +276,7 @@ class GameState(RootState):
 # PT-M19a (ADR PT-0019; SC-0003): GameState's sub-states, registered with sim-core. Each is a
 # frozen dataclass with an empty value, encodable by sim-core's canonical codec (its save
 # contract); tests/unit/test_core_adoption.py checks the registry against GameState's fields and
-# round-trips a played state. PT-M19d (sim-core 0.4, SC-0016; PT-M19a's cut 3): GameState is a
+# round-trips a played state. PT-M19e (sim-core 0.4, SC-0016; PT-M19a's cut 3): GameState is a
 # sim-core state root (`RootState`) declaring them as `__substates__`; the mixin adds no field
 # or slot, so the class, its fields and their order (what the state cache hashes) are PT's.
 SUB_STATES: Final = SubStateRegistry(
@@ -318,7 +318,7 @@ def _person_state_key(ps: PersonState) -> int:
     return ps.person_id
 
 
-# --- Upserts (return new states; tuples stay sorted). PT-M19d (sim-core 0.4, SC-0015): the
+# --- Upserts (return new states; tuples stay sorted). PT-M19e (sim-core 0.4, SC-0015): the
 # hiring tuples' upserts are sim-core's (`simcore.hiring.records`); the firm's and a single
 # person's stay here.
 

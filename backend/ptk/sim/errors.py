@@ -4,7 +4,7 @@ Ported from tst/sim/errors.py @ 02fba2aa; changed: generic errors only (TST's do
 dropped); Partner Track's own errors are appended by the milestone that needs them. PT-M19a
 (ADR PT-0019): the base class and the kernel's own errors are sim-core's
 (`simcore.kernel.errors`, the same `code` strings), re-exported here so PT's errors subclass
-them and a sim-core error is caught as PT's. PT-M19d: the three event errors are sim-core's
+them and a sim-core error is caught as PT's. PT-M19e: the three event errors are sim-core's
 (SC-0014, the same codes).
 """
 
@@ -132,7 +132,7 @@ class InvalidFounderError(SimError):
     code = "invalid_founder"
 
 
-# --- Hiring and actions (PT-M1b; TST's names). PT-M19d (sim-core 0.4, SC-0015): the errors
+# --- Hiring and actions (PT-M1b; TST's names). PT-M19e (sim-core 0.4, SC-0015): the errors
 # hiring's lifted actions raise are sim-core's, re-exported above (the same codes).
 
 

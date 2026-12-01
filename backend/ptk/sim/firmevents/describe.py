@@ -4,7 +4,7 @@ are what the choice applies; caps and trigger strengths are never shown, and a c
 are described only in words (hidden value, CLAUDE.md section 10).
 
 Ported from backend/tst/sim/events/describe.py @ 02fba2aa (Tech Startup Tycoon); changed: law
-effects; no loan, press or industry step texts. PT-M19d: the number words, the possessive, a
+effects; no loan, press or industry step texts. PT-M19e: the number words, the possessive, a
 modifier's sentence and a choice's lines are sim-core's (`simcore.events.describe`); PT keeps
 each effect's words (`effect_text`, given to `choice_texts`).
 """

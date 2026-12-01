@@ -1,4 +1,4 @@
-"""PT-M19d: ADR PT-0013's rules registered as sim-core content rules (`ptk.sim.firmevents.content`):
+"""PT-M19e: ADR PT-0013's rules registered as sim-core content rules (`ptk.sim.firmevents.content`):
 a restricted template is never about a person flagged real, and `resign` and `reveal_tag` never
 land on one; every other subject and effect passes."""
 

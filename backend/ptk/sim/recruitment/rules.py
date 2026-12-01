@@ -3,7 +3,7 @@
 Ported from backend/tst/sim/hiring/rules.py @ 02fba2aa (Tech Startup Tycoon); changed: no
 option pool, equity or mission; the fit term counts interests the candidate's home practice
 favours; the firm's prestige term (PT-M16); the campus calendar; the offer
-dialog's hint reads the firm's revealed ranges only. PT-M19d (sim-core 0.4, SC-0015): the
+dialog's hint reads the firm's revealed ranges only. PT-M19e (sim-core 0.4, SC-0015): the
 fit count, the offer pitch, the floor and the offer dialog's hint are sim-core's
 (`simcore.hiring.rules`, read through `PTRecruiting`); what stays is Partner Track's: the
 firm's standing in offer scores and the campus calendar.

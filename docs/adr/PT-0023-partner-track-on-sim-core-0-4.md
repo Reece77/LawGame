@@ -1,7 +1,7 @@
 # ADR PT-0023: Partner Track on sim-core 0.4
 
-- **Status:** Accepted (PT-M19d, 2026-12-01)
-- **Context:** sim-core's `docs/adoption.md` ("0.4", Partner Track), sim-core ADRs SC-0014 (events: subjects and targets), SC-0015 (the recruiting context), SC-0016 (state roots, the log item and the inbox), SC-0017 (org, seats, authority and pitches) and SC-0018 (a release gates on results; each consumer enforces its own no-copy guard). Follows ADRs PT-0019 (0.1) and PT-0020 (0.2). Reece asked for this record as PT-0021; that number was taken by PT-M19's currencies ADR, and he chose PT-0023 (2026-12-01).
+- **Status:** Accepted (PT-M19e, 2026-12-01)
+- **Context:** sim-core's `docs/adoption.md` ("0.4", Partner Track), sim-core ADRs SC-0014 (events: subjects and targets), SC-0015 (the recruiting context), SC-0016 (state roots, the log item and the inbox), SC-0017 (org, seats, authority and pitches) and SC-0018 (a release gates on results; each consumer enforces its own no-copy guard). Follows ADRs PT-0019 (0.1) and PT-0020 (0.2). Reece asked for this record as PT-0021; that number was taken by PT-M19's currencies ADR, and he chose PT-0023 (2026-12-01). Reece named the milestone PT-M19d; PT-M19d's brief on `main` (frame rules) took that id while it ran, and he renamed this one PT-M19e (2026-12-01).
 - **Exit test:** golden snapshots and `tests/fixtures/state_hashes.json` byte-identical and never re-recorded; every existing test passes unweakened; `make check`, `make e2e` and T12's timing gate within budget.
 
 ## Decision

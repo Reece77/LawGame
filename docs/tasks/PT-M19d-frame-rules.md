@@ -2,7 +2,7 @@
 
 **Goal:** PT-M19c made regions data. The three region dossiers (PT-M20 to PT-M22, "Decisions made" in each brief) then found rules the frame still **cannot express**: it checks local rules only when an office opens, it has no notion of a matter's governing law, it gives each city one jurisdiction, and it has no way to lead a case through a local advocate. This milestone adds those hooks once, generically, so that each region lane writes only data and its own rules provider. With every hook at its default, the US and London behave exactly as now.
 
-**Sources:** PT-M20's frame list (F9-F11, F13, F17, F21, F22), PT-M21's ("Rules the providers cannot enforce" and "Demand"), PT-M22's decision 2 · **ADRs:** PT-0022 (amend) · **Depends on:** `pt-m19c-done` · **Lane:** runs alone. PT-M20 to PT-M22 close their dossiers' gaps meanwhile and resume from sub-task 2 at `pt-m19d-done`. Does not write to `Reece77/sim-core` (a Tech Startup Tycoon session is adopting it; Partner Track stays pinned at v0.3.0).
+**Sources:** PT-M20's frame list (F9-F11, F13, F17, F21, F22), PT-M21's ("Rules the providers cannot enforce" and "Demand"), PT-M22's decision 2 · **ADRs:** PT-0022 (amend) · **Depends on:** `pt-m19c-done` · **Lane:** runs alone. PT-M20 to PT-M22 close their dossiers' gaps meanwhile and resume from sub-task 2 at `pt-m19d-done`. Does not write to `Reece77/sim-core` (a Tech Startup Tycoon session is adopting it). Partner Track pins v0.4.0 from PT-M19e (ADR PT-0023), which merged first: events are `ptk/sim/firmevents/` on `simcore.events`, and hiring and org run on `simcore.hiring` and `simcore.org`.
 
 ## The hooks
 

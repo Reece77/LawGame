@@ -91,6 +91,7 @@ RNG ids: PT-M19 160-169. ADRs reserved: PT-0020 (currencies), PT-0021 (jurisdict
 | --- | --- | --- |
 | [PT-M19c-frame-fix.md](PT-M19c-frame-fix.md) | Frame fix: regions as data (pure refactor; runs alone) | PT-M19 |
 | [PT-M19d-frame-rules.md](PT-M19d-frame-rules.md) | Frame rules: running-office checks, governing law, two-jurisdiction cities, local advocates, regional demand (runs alone) | PT-M19c |
+| [PT-M19e-sim-core-0-4.md](PT-M19e-sim-core-0-4.md) | sim-core 0.4: events, org with seats, authority and pitches, and hiring's phases and actions are sim-core's (ADR PT-0023) | PT-M19c |
 | [PT-M20-europe.md](PT-M20-europe.md) | Europe: Paris, Frankfurt, Brussels | PT-M19d (research may start after PT-M19) |
 | [PT-M21-asia-pacific.md](PT-M21-asia-pacific.md) | Asia-Pacific: Hong Kong, Singapore, Tokyo, Beijing and Shanghai, Sydney | PT-M19d (research may start after PT-M19) |
 | [PT-M22-the-gulf.md](PT-M22-the-gulf.md) | The Gulf: Dubai (DIFC), Abu Dhabi (ADGM), Riyadh, Doha (QFC) | PT-M19d (research may start after PT-M19) |

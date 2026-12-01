@@ -4,7 +4,7 @@ practice group or the whole firm.
 
 Ported from backend/tst/sim/events/modifiers.py @ 02fba2aa (Tech Startup Tycoon); changed:
 targets are people, units and the firm; the stats are Partner Track's, read by
-`person_factor`. PT-M19d: starting, running and expiring modifiers are sim-core's
+`person_factor`. PT-M19e: starting, running and expiring modifiers are sim-core's
 (`simcore.events.modifiers`); PT keeps which targets reach a person.
 """
 

@@ -4,7 +4,7 @@ matter's name, a practice's and a court's labels, a sum and a count of months.
 
 Ported from backend/tst/sim/events/render.py @ 02fba2aa (Tech Startup Tycoon); changed: law
 placeholders (client, gc, matter, practice, court) replace product, segment, rival and loan.
-PT-M19d: `render` and `full_name` are sim-core's (`simcore.events.render`); PT keeps the names.
+PT-M19e: `render` and `full_name` are sim-core's (`simcore.events.render`); PT keeps the names.
 """
 
 from __future__ import annotations

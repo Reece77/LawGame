@@ -4,7 +4,7 @@ Associates (class years 1-8, senior associates as class 8) are paid on the marke
 `salary_scale.yaml` for the month, times the firm's pay policy. Counsel, income partners,
 paralegals and business services are paid from a band, times the city's multiplier. Equity
 partners take a share of profit (PT-M4) and have no salary. Pure; money in integer cents.
-PT-M19d (sim-core 0.4): the policy's share and a part-year's proration are sim-core's
+PT-M19e (sim-core 0.4): the policy's share and a part-year's proration are sim-core's
 (`simcore.hiring.formulas.policy_pay_cents`, `prorated`).
 """
 

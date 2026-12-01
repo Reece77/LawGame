@@ -7,7 +7,7 @@ anything whose target is gone (someone left, a pair ended, a matter closed) is s
 Ported from backend/tst/sim/events/effects.py @ 02fba2aa (Tech Startup Tycoon); changed: law
 effects (client relationships, colleague pairs, strain, a matter's hours and merits, WIP
 write-downs, reputation and confidence through interfaces' hooks) replace product, board,
-loan and industry steps; Continue is blocked by critical events only (spec 15). PT-M19d: the
+loan and industry steps; Continue is blocked by critical events only (spec 15). PT-M19e: the
 resolution, auto-resolution, choosing and Continue's check are sim-core's; `resolver` builds
 PT's.
 """

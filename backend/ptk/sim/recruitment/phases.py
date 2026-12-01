@@ -2,7 +2,7 @@
 (`simcore.hiring.phases`, `simcore.hiring.actions`) read of Partner Track (spec 4.1, 5.3-5.7).
 
 Ported from backend/tst/sim/hiring/phases.py @ 02fba2aa (Tech Startup Tycoon), as Partner
-Track's turn-phase steps (PT-M1b to PT-M19c). PT-M19d (sim-core 0.4): the turn-phase steps
+Track's turn-phase steps (PT-M1b to PT-M19c). PT-M19e (sim-core 0.4): the turn-phase steps
 for hiring, pay, payroll, morale and departures are sim-core's, lifted from this module;
 `PTRecruiting` is Partner Track's
 `RecruitingContext[GameState, LedgerEntry, LogItem]`, holding what is law's: the associate
@@ -103,7 +103,7 @@ LATERAL_PARTNER_LEVELS: Final = frozenset({INCOME_PARTNER, EQUITY_PARTNER})  # P
 STAFF_KINDS: Final = frozenset({"paralegal", "business_services"})
 CAMPUS: Final = "campus"
 
-# Partner Track's words for sim-core's hiring (every string as before PT-M19d)
+# Partner Track's words for sim-core's hiring (every string as before PT-M19e)
 TEXT: Final = HiringText(
     entity="firm",
     employee_left="employee_left",

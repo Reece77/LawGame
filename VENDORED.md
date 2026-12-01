@@ -19,7 +19,7 @@ From PT-M19a Partner Track depends on **sim-core** (`Reece77/sim-core`, read-onl
 | `ptk/db/session.py`, `backup.py`, `migrate.py` | `simcore_db` (TST's newest), bound to PT's suffix, sync variable and migrations in `ptk/db/core.py` |
 | purity, call-site and `--update-golden` plumbing in `backend/tests` | `simcore_testing` (`purity`, `call_sites`, `plugin`) |
 
-**The UI shell.** `frontend/src/core/` is sim-core's `ui/` at the pinned tag (`v0.4.0` from PT-M19d, whose only change is `toSaveSlug(name)`'s parameter name), unchanged, with its `MANIFEST.json`; `tools/check_vendored.py` pins the manifest's SHA-256 (taken from the tag) and checks every file against it. From 0.2 the shell carries PT's `formatHours` and `formatBpShort`, ranges as `{lo, hi}` and the strain band, so PT's own `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` are deleted and the screens import `src/core/` (PT-M19b).
+**The UI shell.** `frontend/src/core/` is sim-core's `ui/` at the pinned tag (`v0.4.0` from PT-M19e, whose only change is `toSaveSlug(name)`'s parameter name), unchanged, with its `MANIFEST.json`; `tools/check_vendored.py` pins the manifest's SHA-256 (taken from the tag) and checks every file against it. From 0.2 the shell carries PT's `formatHours` and `formatBpShort`, ranges as `{lo, hi}` and the strain band, so PT's own `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` are deleted and the screens import `src/core/` (PT-M19b).
 
 ## sim-core 0.2 (PT-M19b, ADR PT-0020)
 
@@ -38,9 +38,9 @@ From PT-M19b Partner Track pins **`v0.2.0`** (`4e005c8`). The lifted modules are
 
 From PT-M19 Partner Track pins **`v0.3.0`** (`520374d`), adding `simcore.kernel.currency` (SC-0013). PT's `LedgerEntry` and `LedgerLine` (`ptk/sim/ledger.py`) are sim-core's types with PT's constructor words (PT-M19a's cuts 1-2: `entity_id` read as `firm_id`, practice and office as `dims`); balances are keyed by currency. No file is copied: nothing new is vendored.
 
-## sim-core 0.4 (PT-M19d)
+## sim-core 0.4 (PT-M19e)
 
-From PT-M19d Partner Track pins **`v0.4.0`** (ADR PT-0023). The events framework (`simcore.events`, SC-0014), org with seats, authority and pitches (`simcore.org`, SC-0017) and hiring's phases and actions (`simcore.hiring`, SC-0015) are sim-core's, and PT's copies are deleted; what stays PT's events package is renamed so no PT path shadows sim-core's `events`. No file is copied.
+From PT-M19e Partner Track pins **`v0.4.0`** (ADR PT-0023). The events framework (`simcore.events`, SC-0014), org with seats, authority and pitches (`simcore.org`, SC-0017) and hiring's phases and actions (`simcore.hiring`, SC-0015) are sim-core's, and PT's copies are deleted; what stays PT's events package is renamed so no PT path shadows sim-core's `events`. No file is copied.
 
 | Was (PT) | Now |
 | --- | --- |
@@ -152,7 +152,7 @@ Changes in ported files:
 - `backend/ptk/sim/errors.py`: generic errors only; from PT-M19a the base and kernel errors are sim-core's, re-exported.
 - `backend/migrations/env.py` (PT-M19a): the engine from `ptk.db.core` (sim-core's `simcore_db`).
 - `backend/ptk/sim/ledger.py`: PT chart; practice and office dimensions; client book apart.
-- `backend/ptk/sim/log.py`: link kinds; firm_id. PT-M19d: only `LinkKind` stays; `LogItem` and `inbox_item` are sim-core's (`simcore.kernel.log`, `entity_id`).
+- `backend/ptk/sim/log.py`: link kinds; firm_id. PT-M19e: only `LinkKind` stays; `LogItem` and `inbox_item` are sim-core's (`simcore.kernel.log`, `entity_id`).
 - `backend/ptk/sim/snapshot.py`: PT KPIs.
 - `backend/tests/unit/test_sim_purity.py`: package rename; from PT-M19a the scanner is `simcore_testing.purity`.
 - `backend/tests/unit/test_rng_call_sites.py`: known names a parameter; from PT-M19a the scanner is `simcore_testing.call_sites`.
@@ -161,11 +161,11 @@ Changes in ported files:
 - `backend/data/tags.yaml` (PT-M1a): PT's seven new tags appended; the `negative` flag (ADR PT-0013).
 - `backend/data/names.yaml` (PT-M1a): one `us` pool (TST's north_america list); rival names dropped.
 - `backend/data/backgrounds.yaml` (PT-M1a): PT's five founding-partner backgrounds; TST's presets as is.
-- `backend/ptk/sim/recruitment/rules.py` (PT-M1b): no option pool or mission; the campus calendar; the hint from revealed ranges with prestige. PT-M19d: the fit count, pitch, floor and hint are sim-core's `simcore.hiring.rules`; the prestige term and the campus calendar stay.
-- `backend/ptk/sim/recruitment/phases.py` (PT-M1b): campus pools, summer months and a September start; payroll to PT's accounts with December bonuses; the scale raises associates in phase 9; PT's morale terms and bonus timing; no rivals, options, offices, divisions, free agents, relocation or retirement. PT-M19d (sim-core 0.4, SC-0015): the steps are sim-core's `simcore.hiring.phases`; the file keeps `PTRecruiting`, Partner Track's recruiting context (scales, offices, overheads, summer pay, the COO's rent, the campus calendar, its accounts and words).
-- `backend/ptk/sim/recruitment/actions.py` (PT-M1b): PT's channels and campus months; scouting and the pay policy as actions; no firing, equity, poach, exec, interest or city searches. PT-M19d: the bodies are sim-core's `simcore.hiring.actions`; the action types and the dispatcher stay.
+- `backend/ptk/sim/recruitment/rules.py` (PT-M1b): no option pool or mission; the campus calendar; the hint from revealed ranges with prestige. PT-M19e: the fit count, pitch, floor and hint are sim-core's `simcore.hiring.rules`; the prestige term and the campus calendar stay.
+- `backend/ptk/sim/recruitment/phases.py` (PT-M1b): campus pools, summer months and a September start; payroll to PT's accounts with December bonuses; the scale raises associates in phase 9; PT's morale terms and bonus timing; no rivals, options, offices, divisions, free agents, relocation or retirement. PT-M19e (sim-core 0.4, SC-0015): the steps are sim-core's `simcore.hiring.phases`; the file keeps `PTRecruiting`, Partner Track's recruiting context (scales, offices, overheads, summer pay, the COO's rent, the campus calendar, its accounts and words).
+- `backend/ptk/sim/recruitment/actions.py` (PT-M1b): PT's channels and campus months; scouting and the pay policy as actions; no firing, equity, poach, exec, interest or city searches. PT-M19e: the bodies are sim-core's `simcore.hiring.actions`; the action types and the dispatcher stay.
 - `backend/ptk/sim/player_actions.py` (PT-M1b, from `actions/__init__.py`): PT's action kinds; decision_log payloads. From PT-M19b the dispatcher is sim-core's `ActionRegistry`, with PT's handlers registered.
-- `backend/ptk/db/inbox.py` (PT-M1b): firms; no archive, bookmarks, digest or event links. PT-M19d: rendering is `simcore_db.inbox`'s (`render`, `render_items`); rows and queries stay PT's.
+- `backend/ptk/db/inbox.py` (PT-M1b): firms; no archive, bookmarks, digest or event links. PT-M19e: rendering is `simcore_db.inbox`'s (`render`, `render_items`); rows and queries stay PT's.
 - `backend/data/inbox_templates.yaml` (PT-M1b): PT's hiring templates only.
 - `backend/ptk/sim/firmorg/rules.py` (PT-M2): units and membership from `GameState.org`; the root's leader is the player's founding partner; no teammate-tag morale, work policy or memo cache; growth multipliers and the practice-group gate added.
 - `backend/ptk/sim/firmorg/actions.py` (PT-M2, from `actions/org.py`): practice groups (one per practice, from 10 lawyers) and teams; co-founding partners may lead; ADR PT-0006 promotions (accelerated class years, no partnership); raises through `interfaces.salary_cents`/`set_salary`; plan owners lead a unit or are recruiting managers; campus targets per group; no founder energy, divisions or policies; one-off morale as nudges.

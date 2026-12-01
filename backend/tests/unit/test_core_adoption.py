@@ -235,7 +235,7 @@ def test_pts_calendar_keeps_its_2005_default() -> None:
     assert dates.format_turn(359) == calendar.format_turn(359, (2005, 1)) == "Dec 2034"
 
 
-# --- PT-M19b: sim-core 0.2's lifted modules; PT-M19d: version-aware (SC-0018) ---------------
+# --- PT-M19b: sim-core 0.2's lifted modules; PT-M19e: version-aware (SC-0018) ---------------
 
 # Packages sim-core lifted from PT: no ptk/sim package or module may take one of their names.
 LIFTED: typing.Final = ("people", "hiring", "org", "actions", "events")

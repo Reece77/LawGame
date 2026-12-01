@@ -111,7 +111,7 @@ type HiringRequest = (
 
 
 # --- What a delegate can see: sim-core's views (`simcore.hiring.hook`, SC-0015) --------------
-# `SearchView`, `CandidateView` and `HireView` carry the firm as `entity_id` (PT-M19d).
+# `SearchView`, `CandidateView` and `HireView` carry the firm as `entity_id` (PT-M19e).
 
 
 @dataclass(frozen=True, slots=True)

@@ -9,7 +9,7 @@ TST's `Fire` as `LayOff`: the person works a notice month (ended by phase 1, as 
 is) and takes `pay.severance_months` of salary at once; everyone remaining loses
 `morale.layoff_penalty`. Partners leave through the partnership's own actions, never this one.
 
-PT-M19d (sim-core 0.4, SC-0015): the action bodies are sim-core's (`simcore.hiring.actions`,
+PT-M19e (sim-core 0.4, SC-0015): the action bodies are sim-core's (`simcore.hiring.actions`,
 lifted from this module), run with Partner Track's recruiting context (`PTRecruiting`, which
 holds the checks that are law's: channels, tiers, the campus season, offices, who may be laid
 off). The action types and the dispatcher stay Partner Track's: they are its decision log's

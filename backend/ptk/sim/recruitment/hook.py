@@ -2,7 +2,7 @@
 
 Each request becomes the same hiring action the player takes, with the delegate as actor,
 so energy, the interview rule (ADR-0016), campus months and the offer pitch all apply
-(ADR-0015). Views carry what the firm can see only. PT-M19d (sim-core 0.4, SC-0015): the
+(ADR-0015). Views carry what the firm can see only. PT-M19e (sim-core 0.4, SC-0015): the
 views and their reads are sim-core's (`simcore.hiring.hook`); the requests, their actions and
 the energy keys stay Partner Track's.
 """

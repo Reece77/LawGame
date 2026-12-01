@@ -5,7 +5,7 @@ Ported from backend/tst/sim/events/data.py @ 02fba2aa (Tech Startup Tycoon); cha
 Track's categories (spec 15), triggers, effect types and placeholders replace TST's tech and
 industry ones; templates carry a `restricted` flag (ADR PT-0013: never about a real person);
 the events balance lives here (TST keeps it in data_models) so the catalog and its caps are
-checked together. PT-M19d: the vocabulary is one `EventCatalog` (`CATALOG`) and the target
+checked together. PT-M19e: the vocabulary is one `EventCatalog` (`CATALOG`) and the target
 words one `TargetScheme` (`SCHEME`: `firm`, `client`, `matter` and the extra `partnership`);
 `LawTemplate` binds the catalog to sim-core's `EventTemplate`, and `template_problems` is
 sim-core's, called with `CATALOG`.

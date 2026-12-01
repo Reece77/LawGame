@@ -3,7 +3,7 @@
 Ported from backend/tst/db/inbox.py @ 02fba2aa (Tech Startup Tycoon); changed: firms; no
 archive, bookmarks, digest or event links (later milestones); reading is UI state (no
 energy, no game effect, not in decision_log).
-PT-M19d (sim-core 0.4, SC-0016; PT-M19a's cut 5): rendering is `simcore_db.inbox`'s
+PT-M19e (sim-core 0.4, SC-0016; PT-M19a's cut 5): rendering is `simcore_db.inbox`'s
 (`render`, `render_items`); the rows, queries and read state stay PT's, and a row's link kind
 is checked against PT's `LinkKind` here.
 """

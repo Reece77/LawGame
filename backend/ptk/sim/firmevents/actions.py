@@ -2,7 +2,7 @@
 
 Ported from the choose_event action of backend/tst/sim/actions/events.py @ 02fba2aa (Tech
 Startup Tycoon); changed: Partner Track's effects (ptk.sim.firmevents.effects), answered by
-sim-core's resolver (PT-M19d)."""
+sim-core's resolver (PT-M19e)."""
 
 from __future__ import annotations
 

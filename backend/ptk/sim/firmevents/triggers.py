@@ -5,7 +5,7 @@ a hit names only who and what an event is about, not why.
 Ported from backend/tst/sim/events/triggers.py @ 02fba2aa (Tech Startup Tycoon); changed:
 Partner Track's triggers (people, clients, matters, partnership, market, regulatory,
 technology) and crises (a key person's exit, a key client walking, a key matter's trial)
-replace TST's product, funding, executive and research ones. PT-M19d: a hit is sim-core's
+replace TST's product, funding, executive and research ones. PT-M19e: a hit is sim-core's
 `TriggerHit` (a client is its `party_id`, a matter its `project_id`, a practice its `area`).
 """
 

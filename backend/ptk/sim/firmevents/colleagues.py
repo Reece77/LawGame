@@ -6,7 +6,7 @@ behaviour tags push it each month. Events read pairs (team_clash, team_bond) and
 Ported from backend/tst/sim/people/relationships.py @ 02fba2aa (Tech Startup Tycoon) and the
 monthly step of tst/sim/org/relationships.py; changed: pairs form on matter teams, not units;
 no W_rel morale term yet (a follow-up); a pair is dropped when either person leaves the firm.
-PT-M19d: the relationship machinery is sim-core's (`simcore.events.colleagues`); PT keeps who
+PT-M19e: the relationship machinery is sim-core's (`simcore.events.colleagues`); PT keeps who
 works together (`team_pairs`) and the month's step with PT's people (`month`).
 """
 

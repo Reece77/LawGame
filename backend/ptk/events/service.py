@@ -7,7 +7,7 @@ results are what a replay copies, so a replay never calls an adapter.
 Ported from backend/tst/events/service.py @ 02fba2aa (Tech Startup Tycoon); changed: Partner
 Track's KPIs and text kinds (spec 15: headlines, matter briefings, pitch letters, partner
 memos, the year-end letter); the real-person rule passed to the validator (ADR PT-0013); no
-lender, public or press special cases. PT-M19d: a template's own draft and the draft check are
+lender, public or press special cases. PT-M19e: a template's own draft and the draft check are
 sim-core's (`simcore.events.validate`), held to Partner Track's catalog, target words and caps
 (`draft_rules`) and its real-people rules (`ptk.sim.firmevents.content`).
 """

@@ -27,7 +27,11 @@ _KEY = r"^[a-z][a-z0-9_]*$"
 type PresenceType = Literal[
     "representative_office", "association", "joint_venture", "licensed_firm", "full_practice"
 ]
-type Scale = Literal["new_york", "london"]
+type Scale = str  # salary_scale.yaml `key` (the home scale) or a bar_rules.yaml `scales` key
+# PT-M19c: how lawyers start in a jurisdiction (ADR PT-0022 8): a campus class of associates, or
+# training contracts an office offers, whose trainees qualify into the home bar
+type CareerPath = Literal["us_associate", "uk_training_contract"]
+TRAINING_CONTRACT: Final[CareerPath] = "uk_training_contract"
 
 # In order of reach (ADR PT-0022 2): a firm that may take one may not claim a later one.
 PRESENCE_TYPES: Final[tuple[PresenceType, ...]] = (
@@ -72,7 +76,10 @@ class JurisdictionDef(_Strict):
     currency: str = Field(pattern=r"^[A-Z]{3}$")
     bar: tuple[str, ...] = Field(min_length=1)  # bar_rules.yaml keys; the first is home
     presence: tuple[PresenceRule, ...] = Field(min_length=1)
-    scale: Scale = "new_york"
+    scale: Scale = Field(default="new_york", pattern=_KEY)  # data default: the home scale's key
+    career_path: CareerPath = "us_associate"
+    court: str | None = None  # PT-M19c: courts.yaml key, its cities' clients' local court
+    arbitration: str | None = None  # and its arbitral seat; None: the matter kind's forum
     rate_bp: int = Field(default=BP, gt=0)  # the default local card (a city's own wins)
     mix: dict[str, float] = Field(default_factory=dict)  # demand by practice (a city's wins)
     tax_bp: int = Field(default=0, ge=0, le=BP)  # on its offices' monthly profit
@@ -226,8 +233,25 @@ def office_currency(data: GameData, office: Office | None) -> str:
     return city_currency(data, office.city)
 
 
-def is_england_and_wales(data: GameData, city: str) -> bool:
-    """London's rules on the frame (ADR PT-0022 6): the UK path reads the jurisdiction."""
-    if not data.world.jurisdictions:  # data without jurisdictions.yaml: PT-M11's test
-        return data.geo.city(city).region == "uk"
-    return of_city(data, city).scale == "london"
+def trains_by_contract(data: GameData, city: str) -> bool:
+    """The jurisdiction's lawyers start on training contracts (ADR PT-0022 6, 8: London's path,
+    read from the jurisdiction's `career_path`); False without jurisdictions data."""
+    if not data.world.jurisdictions or not data.geo.has_city(city):
+        return False
+    return of_city(data, city).career_path == TRAINING_CONTRACT
+
+
+def local_scale(data: GameData, city: str) -> str | None:
+    """The city's local pay scale key, if its jurisdiction has one (None: the home scale)."""
+    if not data.world.jurisdictions or not data.geo.has_city(city):
+        return None
+    scale = of_city(data, city).scale
+    return scale if scale in data.geo.scales else None
+
+
+def local_forums(data: GameData, city: str) -> tuple[str | None, str | None]:
+    """The city's jurisdiction's local court and arbitral seat (None: the kind's forum)."""
+    if not data.world.jurisdictions or not data.geo.has_city(city):
+        return None, None
+    j = of_city(data, city)
+    return j.court, j.arbitration

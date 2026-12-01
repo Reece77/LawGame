@@ -362,3 +362,17 @@ Balances are read as `(firm, account, currency)` sums; `(firm, account, "*")` is
 `geo.data_json` gains `fx`: `[firm_id, currency, native_net_assets, historical_cents]` per firm and foreign currency, the net assets held in that currency at the last month end (asset and liability balances, native minor units) and their historical value in US cents (each month's change at that month's average rate); empty in saves from before PT-M19 and for a US-only firm. An office row (`offices[]`) gains `presence` (`representative_office`, `association`, `joint_venture`, `licensed_firm`, `full_practice`; `full_practice` in older saves).
 
 Seed data: `currencies.yaml` (codes, minor units, pegs and floats), `fx_history.yaml` (H.10 monthly averages January 2005 to December 2025) and `jurisdictions.yaml` (currency, bar rules covered, presence types and their dated conditions, scale, rate card, tax, rivals, rules provider). `decision_log`'s `open_office` gains an optional `presence`.
+
+## PT-M19c: regions as data (no schema change; ADR PT-0022 7-11)
+
+No table or column changes, and no saved value changes: a generated client's `country` (in `client.data_json`) is its region's key, `us` or `uk` as before.
+
+Seed data:
+
+- `regions.yaml` (new): each region's `key`, `label`, `countries` (ISO 3166-1 alpha-2, lower case), `home` (exactly one: the reporting region, listed first), `hub` (a cities.yaml key in the region), `macro` (a `macro_history.yaml regions` key; omitted for the home region), `names` (a `names.yaml` pool) and `schools` (the region whose school tiers its campus visits; omitted: its own).
+- `cities.yaml`: `region` is a regions.yaml key (checked at load).
+- `bar_rules.yaml`: `country` is an ISO alpha-2 code some region lists; a bar may be a registration (`registration_of`, the bar it registers lawyers in; `registration_from`, the bars whose lawyers may register: `ew_rfl`); `london_scale` becomes `scales: {london: [...]}`, local scales by key.
+- `jurisdictions.yaml`: `scale` is the home scale's key (`salary_scale.yaml key`, `new_york`) or a `bar_rules.yaml scales` key; new `career_path` (`us_associate` or `uk_training_contract`), `court` and `arbitration` (courts.yaml keys: the local court and arbitral seat; omitted, the matter kind's forum).
+- `salary_scale.yaml`: new `key` (`new_york`), the home scale's key.
+- `clients.yaml`: `uk_clients` becomes `regional_clients: {uk: [...]}`, real clients by region key; a real client's `country` may be omitted (its list's region).
+- `schools.yaml`: a tier's `country` becomes `region` (a regions.yaml key).

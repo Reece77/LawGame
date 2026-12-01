@@ -24,7 +24,7 @@ from ptk.sim.matters.models import Client, Relationship
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
-REGION_NEW_YORK: Final = 0  # v1's one region (stream `demand` key)
+HOME_MARKET: Final = 0  # the home market (stream `demand` key; other cities: `city_demand`)
 MONTHS: Final = 12  # tunable-exempt: months in a year
 
 
@@ -36,7 +36,7 @@ def monthly_demand(
     ym = turn_to_ym(turn, state.save_meta.start_ym)
     out = []
     for index, practice in enumerate(data.practices):
-        z = float(rng.stream(turn, "demand", REGION_NEW_YORK, index).standard_normal())
+        z = float(rng.stream(turn, "demand", HOME_MARKET, index).standard_normal())
         eps = dmath.exp(practice.sigma * z)
         base = practice.demand_cents / MONTHS * practice.seasonality[ym[1] - 1]
         out.append(round(base * demand_factor(practice, ym, data, balance) * eps))

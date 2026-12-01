@@ -28,13 +28,13 @@ from simcore.people.generator import _rescale_primaries
 from simcore.people.models import Person, Skills
 
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo.regions import hub_bar
 from ptk.sim.rivals.data import NotableDef
 from ptk.sim.rivals.models import Member, MemberKind, RivalFirm, RivalsState
 from ptk.sim.staff import new_person
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
-JURISDICTION = "us_ny"  # tunable-exempt: v1's one bar (every modelled lawyer is admitted in NY)
 ASSOCIATE_LEVELS = ("associate_5", "associate_6", "associate_7", "senior_associate")
 STANDING_ORDER = {"elite": 0, "leading": 1, "strong": 2}  # tunable-exempt: sort order
 
@@ -71,7 +71,7 @@ def make_person(
         level,
         person_id=person_id,
         city=hq,
-        jurisdiction=JURISDICTION,
+        jurisdiction=hub_bar(data),  # PT-M19c: every modelled lawyer is admitted at home
     )
     if notable is None:
         return person

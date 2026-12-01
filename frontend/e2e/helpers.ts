@@ -3,13 +3,19 @@ import { expect, type Page } from '@playwright/test';
 // PT-M6: a critical event blocks Continue until it is answered (spec 15). Smoke tests that
 // play many months answer one with its first choice, as a player in a hurry would.
 export async function continueMonth(page: Page): Promise<void> {
+  await answerDialog(page);
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+
+// PT-M19c: a new game's seed is random, so a blocking critical event may arrive in any month,
+// the last one played included: answer it (choice A) before using the rest of the screen.
+export async function answerDialog(page: Page): Promise<void> {
   const cont = page.getByRole('button', { name: 'Continue' });
   if (await cont.isDisabled()) {
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Choose A' }).click();
     await expect(cont).toBeEnabled();
   }
-  await cont.click();
 }
 
 // PT-M7: play months through the API, answering a blocking critical event with choice A.

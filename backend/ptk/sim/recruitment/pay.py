@@ -15,7 +15,7 @@ from simcore.kernel.calendar import YearMonth
 from simcore.kernel.money import Cents, pct_of, round_half_even
 
 from ptk.sim.data_models import SCALE_LEVELS, Balance, GameData
-from ptk.sim.geo.jurisdictions import is_england_and_wales
+from ptk.sim.geo.jurisdictions import local_scale
 
 EQUITY_PARTNER: Final = "equity_partner"
 SENIOR_CLASS_INDEX: Final = 7  # tunable-exempt: senior associates are paid as class 8
@@ -52,22 +52,22 @@ def market_pay_cents(
     nothing for equity partners."""
     if level == EQUITY_PARTNER:
         return 0
-    london = london_pay_cents(data, level, ym, city)  # PT-M11: the London scale
-    if london is not None:
-        return london
+    local = local_pay_cents(data, level, ym, city)  # PT-M11: a local scale (London's)
+    if local is not None:
+        return local
     if on_scale(level):
         return market_scale_cents(data, ym, level)
     return band_cents(data, balance, level, city)
 
 
-def london_pay_cents(data: GameData, level: str, ym: YearMonth, city: str) -> Cents | None:
-    """PT-M11 (spec 5.2, 5.4): in a UK city, trainees' salaries and associates' pay as a share
-    of the New York scale (bar_rules.yaml london_scale); None elsewhere or for other levels."""
-    if not data.geo.london_scale or not data.geo.has_city(city):
+def local_pay_cents(data: GameData, level: str, ym: YearMonth, city: str) -> Cents | None:
+    """PT-M11 (spec 5.2, 5.4): in a city whose jurisdiction has a local scale (London's),
+    trainees' salaries and associates' pay as a share of the home scale (bar_rules.yaml
+    `scales`, PT-M19c); None elsewhere or for other levels."""
+    scale = local_scale(data, city)
+    if scale is None:
         return None
-    if not is_england_and_wales(data, city):  # PT-M19: the jurisdiction's London scale
-        return None
-    row = data.geo.london_row(ym)
+    row = data.geo.scale_row(scale, ym)
     if row is None:
         return None
     if level == "trainee":

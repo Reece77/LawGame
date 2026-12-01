@@ -39,9 +39,9 @@ from ptk.sim.streams import RngFactory
 GOVERNMENT_PRACTICES: Final = frozenset(
     {"white_collar", "tax", "financial_regulation", "healthcare"}
 )
-LONDON_COURT: Final = "ew_commercial"  # PT-M11: courts.yaml
 OMP: Final = "office_managing_partner"  # PT-M11: seats.yaml
-LONDON_ARBITRATION: Final = "lcia"
+type Forums = tuple[str | None, str | None]  # a local court and arbitral seat (PT-M19c)
+NO_FORUMS: Final[Forums] = (None, None)  # the home market: the matter kind's forum
 CASE_KINDS: Final = frozenset({"case", "investigation"})
 
 
@@ -109,7 +109,7 @@ def new_matter(
     data: GameData,
     balance: Balance,
     rate_index: float = 1.0,
-    region: str = "us",
+    forums: Forums = NO_FORUMS,
 ) -> Matter:
     """A named matter's intake draws, in a fixed order: months, critical, adverse, merits,
     opposing counsel, stakes, forum."""
@@ -124,9 +124,10 @@ def new_matter(
     )
     stakes_mult = float(gen.uniform(out.stakes_mult.lo, out.stakes_mult.hi))
     court = _forum(gen, kind)
-    if court is not None and region == "uk":  # PT-M11: a London case's forum is London's
+    local_court, local_seat = forums  # PT-M11, PT-M19c: a local client's case is heard locally
+    if court is not None and (local_court is not None or local_seat is not None):
         arbitration = data.courts.court(court).kind == "arbitration"
-        court = LONDON_ARBITRATION if arbitration else LONDON_COURT
+        court = (local_seat if arbitration else local_court) or court
     is_adverse_client = adverse_roll < practice.conflict_bp / 10000
     if is_adverse_client:
         adverse_name, adverse_id = adverse.name, adverse.id
@@ -279,8 +280,8 @@ def intake(
         client = state.market.client(rel.client_id)
         if adverse_to(state.market, firm_id, client.id):
             continue
-        market_demand, reach, rate_f, region = (
-            local(client.city) if client.city else (demand, 0.0, 1.0, "us")
+        market_demand, reach, rate_f, forums = (
+            local(client.city) if client.city else (demand, 0.0, 1.0, NO_FORUMS)
         )
         gen = rng.stream(turn, "intake", client.id)
         threshold = balance.matters.key_named_min_cents if client.id in key else named_min
@@ -322,7 +323,7 @@ def intake(
                         # PT-M7a: fees on the firm's card; PT-M7b: the practice's card;
                         # PT-M11: the city's card
                         tiers(p, client.id) * rate_f,
-                        region,
+                        forums,
                     )
                     index = conflict_index(state.market, firm_id, turn, balance, shared)
                     state, items = open_checked(state, matter, index, data, balance, key)
@@ -345,16 +346,18 @@ def intake(
     return IntakeResult(state=state, flow_tenths=flow_tenths, flow_fees=flow_fees, log=tuple(logs))
 
 
-type LocalTerms = tuple[tuple[int, ...], float, float, str]
+type LocalTerms = tuple[tuple[int, ...], float, float, Forums]
 
 
 def local_terms(
     state: GameState, firm_id: int, data: GameData, balance: Balance
 ) -> Callable[[str], LocalTerms]:
-    """PT-M11: a city's (demand, reach penalty, rate factor, region) for its clients' work."""
+    """PT-M11: a city's (demand, reach penalty, rate factor, local forums) for its clients'
+    work (PT-M19c: its jurisdiction's court and arbitral seat)."""
     from ptk.sim.firmorg.seats import effect as seat_effect
     from ptk.sim.geo.cities import office_in
     from ptk.sim.geo.formulas import rate_factor
+    from ptk.sim.geo.jurisdictions import local_forums
     from ptk.sim.geo.local import city_rate_index, month_of
     from ptk.sim.mergers.verein import member_city_counts
 
@@ -378,7 +381,7 @@ def local_terms(
                 state.geo.city_demand(city) or zeros,
                 reach,
                 rate_factor(cdef, city_rate_index(data, city, month_of(state))),
-                cdef.region,
+                local_forums(data, cdef.key),
             )
         return cache[city]
 

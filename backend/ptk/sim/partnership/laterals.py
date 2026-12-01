@@ -24,6 +24,7 @@ from simcore.people.reveal import new_reveal_state
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import PartnershipError
+from ptk.sim.geo.regions import home_bar
 from ptk.sim.interfaces import HookResult, LateralArrival
 from ptk.sim.ledger import CASH, PROFESSIONAL_FEES, RECRUITING, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
@@ -111,8 +112,7 @@ def search(
         m.adverse_client_id for m in state.market.open_matters(firm_id) if m.adverse_client_id
     }
     city = state.firm(firm_id).home_city
-    jurisdiction = state.save_meta.scenario_id and data.scenario(state.save_meta.scenario_id)
-    bar = jurisdiction.home_jurisdiction if jurisdiction else "us_ny"
+    bar = home_bar(data, state.save_meta.scenario_id)  # PT-M19c
     taken: set[int] = set()
     for i in range(1, n + 1):
         gen = people_gen_stream(rng, turn, search_id, i)

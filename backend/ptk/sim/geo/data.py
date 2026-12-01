@@ -20,7 +20,7 @@ from ptk.sim.risk.config import DisciplineRule
 
 _KEY = r"^[a-z][a-z0-9_]*$"
 
-type Region = Literal["us", "uk"]
+type Region = str  # a regions.yaml key (PT-M19c; ptk.sim.geo.regions)
 type Ownership = Literal["lawyers_only", "limited_non_lawyer", "abs", "any_owner"]
 
 
@@ -31,7 +31,7 @@ class _Strict(BaseModel):
 class CityDef(_Strict):
     key: str = Field(pattern=_KEY)
     label: str = Field(min_length=1)
-    region: Region
+    region: Region = Field(pattern=_KEY)  # regions.yaml key
     jurisdiction: str = Field(pattern=_KEY)
     demand: float = Field(ge=0)  # local demand x the home market's D0 (by practice, with mix)
     mix: dict[str, float] = Field(default_factory=dict)  # practice multipliers on that demand
@@ -80,13 +80,17 @@ class InsuranceRule(_Strict):
 class JurisdictionRules(_Strict):
     key: str = Field(pattern=_KEY)
     label: str = Field(min_length=1)
-    country: Literal["us", "gb"]
+    country: str = Field(pattern=r"^[a-z]{2}$")  # ISO 3166-1 alpha-2 that a region lists
     regulator: str = Field(min_length=1)
     regulator_from: tuple[int, int] | None = None  # e.g. the SRA from January 2007
     admission: AdmissionRule = Field(default_factory=AdmissionRule)
     pro_hac_vice_cents: int | None = None  # a lead's one-off fee per case; None: not offered
     foreign_lawyers: str = ""  # what a foreign lawyer may do (the dossier's summary)
     foreign_lead: bool = False  # a registered foreign lawyer may lead non-contentious matters
+    # PT-M19c: this bar is a registration in another bar's jurisdiction (ew_rfl in ew), open to
+    # lawyers admitted in one of `registration_from`
+    registration_of: str | None = None
+    registration_from: tuple[str, ...] = ()
     insurance: InsuranceRule = Field(default_factory=InsuranceRule)
     discipline: DisciplineRule = Field(default_factory=DisciplineRule)  # PT-M15 (spec 11.4)
     client_money: str = ""  # the client account rules' name (ADR PT-0003 7 enforces them)
@@ -95,10 +99,10 @@ class JurisdictionRules(_Strict):
     src: str = ""
 
 
-class LondonScaleRow(_Strict):
-    """The London trainee and associate scale from a date (spec 5.2, 5.4: the UK path):
+class LocalScaleRow(_Strict):
+    """A local trainee and associate scale from a date (spec 5.2, 5.4; London's since PT-M11):
     trainees' salaries a year in cents (first and second year), then associates' pay as bp of
-    the New York scale's class year (a newly qualified solicitor is class 1)."""
+    the home scale's class year (a newly qualified solicitor is class 1)."""
 
     from_ym: tuple[int, int]
     trainee_cents: tuple[int, int]
@@ -110,7 +114,7 @@ class GeoData(_Strict):
     cities: tuple[CityDef, ...] = ()
     jurisdictions: tuple[JurisdictionRules, ...] = ()
     courts: dict[str, str | None] = Field(default_factory=dict)  # court -> jurisdiction
-    london_scale: tuple[LondonScaleRow, ...] = ()
+    scales: dict[str, tuple[LocalScaleRow, ...]] = Field(default_factory=dict)  # PT-M19c
 
     @model_validator(mode="after")
     def _check(self) -> GeoData:
@@ -129,12 +133,17 @@ class GeoData(_Strict):
         for jr in self.jurisdictions:
             if bad := sorted(set(jr.admission.motion_from) - rules):
                 raise ValueError(f"{jr.key}: motion_from names unknown jurisdictions {bad}")
+            if bad := sorted(set(jr.registration_from) - rules):
+                raise ValueError(f"{jr.key}: registration_from names unknown jurisdictions {bad}")
+            if jr.registration_of is not None and jr.registration_of not in rules:
+                raise ValueError(f"{jr.key}: registration_of {jr.registration_of!r} is unknown")
             dates = [o.from_ym for o in jr.ownership]
             if dates != sorted(dates):
                 raise ValueError(f"{jr.key}: ownership rules must be in date order")
-        froms = [r.from_ym for r in self.london_scale]
-        if froms != sorted(set(froms)):
-            raise ValueError("london_scale rows must be in strictly increasing date order")
+        for key, rows in self.scales.items():
+            froms = [r.from_ym for r in rows]
+            if not rows or froms != sorted(set(froms)):
+                raise ValueError(f"scale {key}: rows must be in strictly increasing date order")
         return self
 
     def city(self, key: str) -> CityDef:
@@ -162,12 +171,19 @@ class GeoData(_Strict):
             return None
         return self.courts.get(court)
 
-    def london_row(self, ym: tuple[int, int]) -> LondonScaleRow | None:
-        current = self.london_scale[0] if self.london_scale else None
-        for row in self.london_scale:
+    def scale_row(self, scale: str, ym: tuple[int, int]) -> LocalScaleRow | None:
+        """A local scale's row in force at `ym` (its first before it); None for a scale with
+        no rows here (the home scale)."""
+        rows = self.scales.get(scale, ())
+        current = rows[0] if rows else None
+        for row in rows:
             if row.from_ym <= ym:
                 current = row
         return current
+
+    def registration_for(self, jurisdiction: str) -> JurisdictionRules | None:
+        """The registration bar in a jurisdiction (ew_rfl for ew), if it has one."""
+        return next((j for j in self.jurisdictions if j.registration_of == jurisdiction), None)
 
 
 class GeoBalance(_Strict):

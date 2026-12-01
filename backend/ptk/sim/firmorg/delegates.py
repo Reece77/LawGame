@@ -366,7 +366,7 @@ def run_delegates(
         run.logs.append(
             LogItem(
                 turn=run.state.turn,
-                firm_id=plan.entity_id,
+                entity_id=plan.entity_id,
                 kind="plan_activity",
                 message=(
                     f"{owner.first_name} {owner.last_name} "

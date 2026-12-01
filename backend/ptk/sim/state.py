@@ -16,7 +16,7 @@ from simcore.kernel.calendar import YearMonth
 from simcore.kernel.fastcopy import replace
 from simcore.org.models import OrgState
 from simcore.people.models import Employment, Person, RevealState
-from simcore.state import SubStateRegistry, SubStateSpec
+from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
@@ -115,7 +115,7 @@ class FirmState:
 
 
 @dataclass(frozen=True, slots=True)
-class GameState:
+class GameState(RootState):
     save_meta: SaveMeta
     turn: int  # the next turn to be played; 0 = the scenario's start month
     firms: tuple[FirmState, ...]  # sorted by id
@@ -276,8 +276,9 @@ class GameState:
 # PT-M19a (ADR PT-0019; SC-0003): GameState's sub-states, registered with sim-core. Each is a
 # frozen dataclass with an empty value, encodable by sim-core's canonical codec (its save
 # contract); tests/unit/test_core_adoption.py checks the registry against GameState's fields and
-# round-trips a played state. The runtime state stays `GameState`: holding them in a
-# `CoreState` is cut to 0.2 (it would change what the state cache hashes).
+# round-trips a played state. PT-M19d (sim-core 0.4, SC-0016; PT-M19a's cut 3): GameState is a
+# sim-core state root (`RootState`) declaring them as `__substates__`; the mixin adds no field
+# or slot, so the class, its fields and their order (what the state cache hashes) are PT's.
 SUB_STATES: Final = SubStateRegistry(
     (
         SubStateSpec("org", OrgState, EMPTY_ORG),
@@ -297,6 +298,8 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("mergers", MergersState, EMPTY_MERGERS),
     )
 ).freeze()
+GameState.__substates__ = SUB_STATES
+check_root(GameState)
 
 
 def _person_key(p: Person) -> int:

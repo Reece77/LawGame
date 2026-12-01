@@ -235,14 +235,13 @@ def test_pts_calendar_keeps_its_2005_default() -> None:
     assert dates.format_turn(359) == calendar.format_turn(359, (2005, 1)) == "Dec 2034"
 
 
-# --- PT-M19b: sim-core 0.2's lifted modules ---------------------------------------------------
+# --- PT-M19b: sim-core 0.2's lifted modules; PT-M19d: version-aware (SC-0018) ---------------
 
-LIFTED: typing.Final = ("people", "hiring", "org", "actions")
+# Packages sim-core lifted from PT: no ptk/sim package or module may take one of their names.
+LIFTED: typing.Final = ("people", "hiring", "org", "actions", "events")
 # PT names that are only homonyms of a lifted sim-core name (a different thing, not a copy)
 HOMONYMS: typing.Final = frozenset(
     {
-        "ptk.sim.events.director.Candidate",  # an event candidate, not a hiring candidate
-        "ptk.sim.firmorg.pitches.Candidate",  # a pitch's candidate
         "ptk.sim.founder.config.Span",  # integer spans of the founder's config
         "ptk.sim.risk.config.Span",  # integer spans of the risk config
         "ptk.sim.tech.config.Band",  # tech's own bands
@@ -266,37 +265,79 @@ def _defined(module: object) -> set[str]:
     }
 
 
-def test_no_lifted_module_has_a_copy_in_ptk() -> None:
-    """No ptk/sim package or module takes a lifted package's name, and no ptk.sim module
-    defines a public function or class under a name a lifted sim-core module defines."""
+def _pinned_version() -> str:
+    """The sim-core tag backend/pyproject.toml pins (`...sim-core@vX.Y.Z`), without the v."""
+    import re
+    import tomllib
+
+    deps = tomllib.loads((BACKEND / "pyproject.toml").read_text())["project"]["dependencies"]
+    pins = [m.group(1) for d in deps if (m := re.search(r"sim-core@v(\d+\.\d+\.\d+)$", d))]
+    assert len(pins) == 1, deps
+    return pins[0]
+
+
+def _core_names() -> dict[str, str]:
+    """Each public name the modules sim-core lifted through PT's pin define -> its module."""
     import importlib
 
     import simcore
+    from simcore._lifted import lifted_through
 
+    pinned = _pinned_version()
+    assert simcore.__version__ == pinned, (simcore.__version__, pinned)
+    core: dict[str, str] = {}
+    for path in lifted_through(pinned):
+        core.update(dict.fromkeys(_defined(importlib.import_module(path)), path))
+    return core
+
+
+def _ptk_names() -> dict[str, set[str]]:
+    import importlib
+
+    import ptk.sim
+
+    return {
+        info.name: _defined(importlib.import_module(info.name))
+        for info in pkgutil.walk_packages(ptk.sim.__path__, "ptk.sim.")
+    }
+
+
+def test_the_guard_reads_the_lifted_modules_of_pts_pin() -> None:
+    """The pin is a tag, the installed sim-core is that tag, and the lifted list it reads holds
+    every package in LIFTED (so the guard cannot pass by reading nothing)."""
+    from simcore._lifted import lifted_through
+
+    modules = lifted_through(_pinned_version())
+    for name in LIFTED:
+        assert any(m == f"simcore.{name}" or m.startswith(f"simcore.{name}.") for m in modules)
+    assert len(_core_names()) > 100
+
+
+def test_no_lifted_module_has_a_copy_in_ptk() -> None:
+    """No ptk/sim package or module takes a lifted package's name, and no ptk.sim module
+    defines a public function or class under a name a module sim-core lifted through PT's
+    pinned version defines (`simcore._lifted.lifted_through`, SC-0018)."""
     for name in LIFTED:
         assert not (PTK / "sim" / name).exists(), name
         assert not (PTK / "sim" / f"{name}.py").exists(), name
-    core: dict[str, str] = {}
-    for pkg in LIFTED:
-        base = importlib.import_module(f"simcore.{pkg}")
-        mods = [base, *(
-            importlib.import_module(f"simcore.{pkg}.{m.name}")
-            for m in pkgutil.iter_modules(base.__path__)
-        )]  # fmt: skip
-        for mod in mods:
-            core.update(dict.fromkeys(_defined(mod), mod.__name__))
-    assert simcore.__version__ >= "0.2.0"
-    clashes = []
-    import ptk.sim
-
-    for info in pkgutil.walk_packages(ptk.sim.__path__, "ptk.sim."):
-        mod = importlib.import_module(info.name)
-        clashes += [
-            f"{info.name}.{n}"
-            for n in _defined(mod)
-            if n in core and f"{info.name}.{n}" not in HOMONYMS
-        ]
+    core = _core_names()
+    clashes = sorted(
+        f"{mod}.{n}"
+        for mod, names in _ptk_names().items()
+        for n in names
+        if n in core and f"{mod}.{n}" not in HOMONYMS
+    )
     assert clashes == []
+
+
+def test_every_homonym_is_live() -> None:
+    """Each HOMONYMS entry still names a PT definition that a lifted name shadows (a stale
+    entry would let a future copy under that name through)."""
+    core = _core_names()
+    defined = {f"{mod}.{n}" for mod, names in _ptk_names().items() for n in names}
+    for entry in sorted(HOMONYMS):
+        assert entry in defined, entry
+        assert entry.rsplit(".", 1)[1] in core, entry
 
 
 def test_the_lifted_people_draw_as_before(data: GameData, balance: Balance) -> None:

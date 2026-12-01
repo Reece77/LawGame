@@ -1,12 +1,15 @@
 """Log items produced by turns and actions. The player firm's templated items become inbox
 items when persisted.
 
-Ported from tst/sim/log.py @ 02fba2aa; changed: link kinds."""
+PT-M19d (sim-core 0.4, SC-0016; PT-M19a's cut 4): the log item and `inbox_item` are
+sim-core's (`entity_id` for the firm); PT keeps its `LinkKind` literal, which the persist step
+checks where it writes inbox rows (`ptk.db.inbox`)."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, get_args
+
+from simcore.kernel.log import LogItem, ParamValue, inbox_item
 
 type LinkKind = Literal[
     "person",
@@ -29,39 +32,6 @@ type LinkKind = Literal[
     "risk",  # PT-M15: the Risk screen (a claim, a case, an inquiry, the policy)
     "mergers",  # PT-M13: the Mergers screen (a deal)
 ]  # appended by each milestone that links a new screen
-type ParamValue = str | int
+LINK_KINDS: frozenset[str] = frozenset(get_args(LinkKind.__value__))
 
-
-@dataclass(frozen=True, slots=True)
-class LogItem:
-    turn: int
-    firm_id: int | None
-    kind: str
-    message: str
-    template: str | None = None  # inbox_templates.yaml key; None = turn log only
-    params: tuple[tuple[str, ParamValue], ...] = ()  # names ending _cents render as money
-    link_kind: LinkKind | None = None
-    link_id: int | None = None
-    in_digest: bool = False  # from an automated area; the digest links to it (TST 40.4)
-
-
-def inbox_item(
-    turn: int,
-    firm_id: int,
-    template: str,
-    *,
-    link_kind: LinkKind | None = None,
-    link_id: int | None = None,
-    **params: ParamValue,
-) -> LogItem:
-    """A log item that becomes an inbox entry for the player company."""
-    return LogItem(
-        turn=turn,
-        firm_id=firm_id,
-        kind=template,
-        message=", ".join(f"{k}={v}" for k, v in sorted(params.items())),
-        template=template,
-        params=tuple(sorted(params.items())),
-        link_kind=link_kind,
-        link_id=link_id,
-    )
+__all__ = ["LINK_KINDS", "LinkKind", "LogItem", "ParamValue", "inbox_item"]

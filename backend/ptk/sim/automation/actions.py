@@ -23,6 +23,7 @@ import json
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from simcore.hiring.records import with_person_states
 from simcore.org.models import MoraleNudge
 
 from ptk.sim.automation import owners
@@ -41,7 +42,7 @@ from ptk.sim.firmorg.seat_models import SeatAuthority
 from ptk.sim.firmorg.seats import managing_partner, with_authority
 from ptk.sim.ledger import CASH, LedgerBalances, LedgerEntry, reported
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 

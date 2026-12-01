@@ -10,6 +10,7 @@ from itertools import pairwise
 import pytest
 from simcore.events.director import queue_event
 from simcore.events.effects import critical_open
+from simcore.hiring.records import with_people
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
@@ -17,7 +18,7 @@ from ptk.sim.errors import CriticalEventOpenError
 from ptk.sim.firmevents.content import CONTENT
 from ptk.sim.firmevents.data import REAL_RESTRICTED_EFFECTS, TRIGGERS
 from ptk.sim.firmevents.effects import resolver
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 from tests.events_support import played

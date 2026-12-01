@@ -162,7 +162,7 @@ def test_salary_resign_and_retain(base: GameState, data: GameData, balance: Bala
 def test_real_person_never_resigns_by_event(
     base: GameState, data: GameData, balance: Balance
 ) -> None:
-    from ptk.sim.state import with_people
+    from simcore.hiring.records import with_people
 
     pid = _with_morale(base)
     state = with_people(base, [replace(base.person(pid), real=True)])

@@ -20,12 +20,13 @@ from dataclasses import dataclass, replace
 from typing import Any, Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import TechActionError
 from ptk.sim.ledger import CASH, LedgerEntry
 from ptk.sim.log import inbox_item
-from ptk.sim.recruitment.actions import Outcome, acting_firm
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.tech import efficiency as ef
@@ -97,7 +98,7 @@ def _era_def(data: GameData, key: str, state: GameState) -> Any:
 
 
 def invest(state: GameState, a: InvestInEra, data: GameData, balance: Balance) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     d = _era_def(data, a.era, state)
     if not 0 <= a.subscription_bp <= BP:
         raise TechActionError(f"coverage is 0 to {BP} bp, got {a.subscription_bp}")
@@ -132,7 +133,7 @@ def invest(state: GameState, a: InvestInEra, data: GameData, balance: Balance) -
 def rollout(
     state: GameState, a: RolloutEra, rng: RngFactory, data: GameData, balance: Balance
 ) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     d = _era_def(data, a.era, state)
     era = _firm(state, firm_id).era(a.era)
     if era is None or era.subscription_bp <= 0:
@@ -147,7 +148,7 @@ def rollout(
 
 
 def set_training(state: GameState, a: SetTrainingProgramme, balance: Balance) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     band = balance.tech.training.hours
     if not band.lo <= a.hours <= band.hi:
         raise TechActionError(f"the programme is {band.lo} to {band.hi} hours, got {a.hours}")
@@ -156,7 +157,7 @@ def set_training(state: GameState, a: SetTrainingProgramme, balance: Balance) ->
 
 
 def launch(state: GameState, a: LaunchProduct, data: GameData, balance: Balance) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     cfg = balance.tech.products
     if state.firm(firm_id).stage < cfg.stage:
         raise TechActionError(f"products open at stage {cfg.stage}")
@@ -198,7 +199,7 @@ def launch(state: GameState, a: LaunchProduct, data: GameData, balance: Balance)
 
 
 def retire(state: GameState, a: RetireProduct, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     firm = _firm(state, firm_id)
     found = next((p for p in firm.products if p.id == a.product_id and p.active), None)
     if found is None:

@@ -8,12 +8,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.records import with_people
+
 from ptk.events.context import build_prompt
 from ptk.events.service import kpis_of
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.family.setup import FamilySpec
 from ptk.sim.partnership.models import with_firm_partnership, with_partner
-from ptk.sim.state import with_people
 from tests.events_support import targets_of
 from tests.founder_support import start_life
 from tests.unit.test_events_context import _events_for_every_template

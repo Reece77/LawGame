@@ -13,6 +13,7 @@ import pytest
 from simcore.events.director import eligible_targets
 from simcore.events.models import GameEvent, with_event
 from simcore.events.validate import Rejection, ValidatedEvent, validate_draft
+from simcore.hiring.records import with_people
 from simcore_llm.offline import MockLLMAdapter, TemplateAdapter
 from simcore_llm.settings import LLMSettings
 
@@ -27,7 +28,7 @@ from ptk.events.service import fallback_draft as template_draft
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.firmevents.content import CONTENT
 from ptk.sim.firmevents.data import SCHEME
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from tests.events_support import played
 
 BAD = {"title": "x", "body": "y", "choices": [{"label": "only one", "effects": []}]}

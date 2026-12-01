@@ -9,6 +9,7 @@ from functools import cache
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from simcore.hiring.records import with_people
 
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.data_models import Balance, GameData
@@ -33,7 +34,7 @@ from ptk.sim.ledger import (
 )
 from ptk.sim.matters.models import Matter
 from ptk.sim.matters.staffing import staff_matter
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 from tests.conftest import DATA_DIR

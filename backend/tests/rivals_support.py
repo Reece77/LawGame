@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
+from simcore.hiring.records import with_people
 from simcore.kernel.calendar import ym_to_turn
 from simcore.kernel.money import Cents
 from simcore.people.models import Employment
@@ -15,7 +16,7 @@ from ptk.sim.ledger import BalanceKey, apply_entries
 from ptk.sim.rivals import phase as rival_phase
 from ptk.sim.rivals.people import person_of, update_member
 from ptk.sim.setup import new_game
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
 

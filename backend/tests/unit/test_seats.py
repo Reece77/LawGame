@@ -122,7 +122,7 @@ def test_appoint_spends_energy_and_moves_confidence(data: GameData, balance: Bal
 
 
 def with_people_ambition(state, pid, value):  # type: ignore[no-untyped-def]
-    from ptk.sim.state import with_people
+    from simcore.hiring.records import with_people
 
     p = state.person(pid)
     return with_people(state, [replace(p, personality=p.personality.updated({"ambition": value}))])

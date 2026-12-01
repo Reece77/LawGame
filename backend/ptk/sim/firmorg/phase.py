@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.records import with_person_states
 from simcore.kernel.scale import clamp_morale
 
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 
 
 def clear_nudges(state: GameState) -> GameState:

@@ -15,6 +15,7 @@ from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
 
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.errors import (
@@ -32,7 +33,7 @@ from ptk.sim.matters.intake import bump, with_matter, with_relationship
 from ptk.sim.matters.models import Matter, MeritsAssessment, TeamMember, TeamRole
 from ptk.sim.matters.progress import settle
 from ptk.sim.matters.staffing import fee_earners, planned_load, staff_matter
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState, with_firm
 
 type Draws = Callable[[], np.random.Generator]
@@ -241,13 +242,13 @@ def _default_role(level: str, data: GameData) -> TeamRole:
 
 
 def assign(state: GameState, a: AssignToMatter, balance: Balance, data: GameData) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     if matter.member(a.person_id) is not None:
         raise StaffingError(f"person {a.person_id} is already on matter {a.matter_id}")
     tenths = _hours(a.hours)
     _check_capacity(state, firm, a.person_id, tenths, data, balance)
-    state = spend_energy(state, a.actor_id, "staff", balance)
+    state = spend_energy(state, a.actor_id, "staff", balance.energy.cost["staff"])
     role: TeamRole = a.role or _default_role(state.person(a.person_id).level, data)
     if role == "lead":
         raise StaffingError("set a lead with set_matter_lead")
@@ -256,14 +257,14 @@ def assign(state: GameState, a: AssignToMatter, balance: Balance, data: GameData
 
 
 def set_hours(state: GameState, a: SetMatterHours, balance: Balance, data: GameData) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     member = matter.member(a.person_id)
     if member is None:
         raise StaffingError(f"person {a.person_id} is not on matter {a.matter_id}")
     tenths = _hours(a.hours)
     _check_capacity(state, firm, a.person_id, tenths - member.planned_tenths, data, balance)
-    state = spend_energy(state, a.actor_id, "staff", balance)
+    state = spend_energy(state, a.actor_id, "staff", balance.energy.cost["staff"])
     team = tuple(
         replace(t, planned_tenths=tenths) if t.person_id == a.person_id else t for t in matter.team
     )
@@ -271,19 +272,19 @@ def set_hours(state: GameState, a: SetMatterHours, balance: Balance, data: GameD
 
 
 def remove(state: GameState, a: RemoveFromMatter, balance: Balance) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     if matter.member(a.person_id) is None:
         raise StaffingError(f"person {a.person_id} is not on matter {a.matter_id}")
     if a.person_id == matter.lead_id:
         raise StaffingError("the lead cannot be removed; set another lead first")
-    state = spend_energy(state, a.actor_id, "staff", balance)
+    state = spend_energy(state, a.actor_id, "staff", balance.energy.cost["staff"])
     team = tuple(t for t in matter.team if t.person_id != a.person_id)
     return Outcome(state=_set_team(state, matter, team, matter.lead_id))
 
 
 def set_lead(state: GameState, a: SetMatterLead, balance: Balance, data: GameData) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     if (
         a.person_id not in state.staff_ids(firm)
@@ -301,7 +302,7 @@ def set_lead(state: GameState, a: SetMatterLead, balance: Balance, data: GameDat
         step = balance.matters.staff_round_tenths
         _check_capacity(state, firm, a.person_id, step, data, balance)
         member = TeamMember(person_id=a.person_id, role="lead", planned_tenths=step)
-    state = spend_energy(state, a.actor_id, "staff", balance)
+    state = spend_energy(state, a.actor_id, "staff", balance.energy.cost["staff"])
     team = [t for t in matter.team if t.person_id != a.person_id]
     team = [replace(t, role="senior") if t.role == "lead" else t for t in team]
     return Outcome(
@@ -312,9 +313,9 @@ def set_lead(state: GameState, a: SetMatterLead, balance: Balance, data: GameDat
 def default_staffing(
     state: GameState, a: DefaultStaffing, balance: Balance, data: GameData
 ) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
-    state = spend_energy(state, a.actor_id, "staff", balance)
+    state = spend_energy(state, a.actor_id, "staff", balance.energy.cost["staff"])
     staffed = staff_matter(state, replace(matter, team=(), lead_id=None), data, balance)
     staffed = replace(staffed, auto_staff=True)
     return Outcome(state=replace(state, market=with_matter(state.market, staffed)))
@@ -325,7 +326,7 @@ def seek_waiver(
 ) -> Outcome:
     """A waiver's chance: sigmoid(base + w_rel (R - 50)/50 + w_gc (adaptability + risk - 20)/2
     [+ advance penalty]) from the affected client's relationship and GC (ADR PT-0009 2)."""
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id, status="conflicted")
     from ptk.sim.mergers.verein import verein_clients
 
@@ -333,7 +334,7 @@ def seek_waiver(
     affected = affected_client(matter, index)
     if affected is None:  # the conflict has gone (the other matter ended): it may open
         affected = matter.adverse_client_id or matter.client_id
-    state = spend_energy(state, a.actor_id, "seek_waiver", balance)
+    state = spend_energy(state, a.actor_id, "seek_waiver", balance.energy.cost["seek_waiver"])
     cfg = balance.conflicts
     client = state.market.client(affected)
     rel = state.market.relationship(affected, firm)
@@ -381,7 +382,7 @@ def introduce(
     state: GameState, a: Introduce, draws: Draws, balance: Balance, data: GameData
 ) -> Outcome:
     """Cross-selling (spec 7.2): success adds the practice to the client's instructions."""
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     try:
         client = state.market.client(a.client_id)
     except KeyError as exc:
@@ -406,7 +407,7 @@ def introduce(
     cfg = balance.cross_sell
     if last is not None and state.turn - last < cfg.cooldown_turns:
         raise MatterActionError(f"{a.practice} was introduced to {client.name} recently")
-    state = spend_energy(state, a.actor_id, "introduce", balance)
+    state = spend_energy(state, a.actor_id, "introduce", balance.energy.cost["introduce"])
     affinity = max(
         (data.practice(p).cross_sell.get(a.practice, 0.0) for p in rel.practices), default=0.0
     )
@@ -457,12 +458,12 @@ def introduce(
 def respond_settlement(
     state: GameState, a: RespondSettlement, balance: Balance, data: GameData
 ) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     offer = matter.settlement
     if offer is None or state.turn > offer.expires_turn:
         raise MatterActionError(f"matter {a.matter_id} has no open settlement offer")
-    state = spend_energy(state, a.actor_id, "settlement", balance)
+    state = spend_energy(state, a.actor_id, "settlement", balance.energy.cost["settlement"])
     if not a.accept:
         return Outcome(
             state=replace(state, market=with_matter(state.market, replace(matter, settlement=None)))
@@ -473,15 +474,17 @@ def respond_settlement(
 
 
 def set_conflict_checks(state: GameState, a: SetConflictChecks, balance: Balance) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
-    state = spend_energy(state, a.actor_id, "conflict_policy", balance)
+    firm = acting_entity(state, a.actor_id)
+    state = spend_energy(
+        state, a.actor_id, "conflict_policy", balance.energy.cost["conflict_policy"]
+    )
     return Outcome(state=with_firm(state, replace(state.firm(firm), conflict_checks=a.enabled)))
 
 
 def choose_forum(state: GameState, a: ChooseForum, balance: Balance, data: GameData) -> Outcome:
     """Forum choice (spec 7.6a): a new case may move to another of its kind's forums before
     a judge is assigned (in its intake month, by default)."""
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     kind = data.practice(matter.practice).kind(matter.kind_key)
     if a.court not in kind.forums:
@@ -491,7 +494,7 @@ def choose_forum(state: GameState, a: ChooseForum, balance: Balance, data: GameD
         or state.turn - matter.opened_turn > balance.matters.forum_change_turns
     ):
         raise MatterActionError("the forum can only be chosen before the case starts")
-    state = spend_energy(state, a.actor_id, "forum", balance)
+    state = spend_energy(state, a.actor_id, "forum", balance.energy.cost["forum"])
     old = data.courts.court(matter.court).pace if matter.court else 1.0
     new = data.courts.court(a.court).pace
     months = max(1, round(matter.planned_months * new / old))
@@ -504,7 +507,7 @@ def assess_case(
 ) -> Outcome:
     """Early case assessment (spec 7.6): energy from the actor and `assessment.lead_hours`
     of the lead's non-billable time this month; the merits are revealed as a range."""
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     matter = _matter(state, firm, a.matter_id)
     if data.market.kinds[matter.kind].outcome != "case":
         raise MatterActionError("only a case's merits can be assessed")
@@ -512,7 +515,9 @@ def assess_case(
         raise MatterActionError(f"{matter.name} has been assessed already")
     if matter.lead_id is None:
         raise MatterActionError(f"{matter.name} has no lead to assess it")
-    state = spend_energy(state, a.actor_id, "case_assessment", balance)
+    state = spend_energy(
+        state, a.actor_id, "case_assessment", balance.energy.cost["case_assessment"]
+    )
     lead = state.person(matter.lead_id)
     lo, hi = merits_range(matter.merits, lead, float(draws().random()), balance)
     assessed = replace(matter, assessment=MeritsAssessment(turn=state.turn, lo=lo, hi=hi))
@@ -530,34 +535,36 @@ def assess_case(
 
 
 def set_pro_bono_credit(state: GameState, a: SetProBonoCredit, balance: Balance) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     if not 0 <= a.hours <= balance.pro_bono.credit_max_hours:
         raise MatterActionError(
             f"the credit policy is 0 to {balance.pro_bono.credit_max_hours} hours a year"
         )
-    state = spend_energy(state, a.actor_id, "pro_bono_policy", balance)
+    state = spend_energy(
+        state, a.actor_id, "pro_bono_policy", balance.energy.cost["pro_bono_policy"]
+    )
     return Outcome(state=with_firm(state, replace(state.firm(firm), pro_bono_credit_hours=a.hours)))
 
 
 def set_rate_policy(state: GameState, a: SetRatePolicy, balance: Balance) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     cfg = balance.rates
     if a.rise_bp is not None and not cfg.rise_min_bp <= a.rise_bp <= cfg.rise_max_bp:
         raise MatterActionError(
             f"the yearly rise is {cfg.rise_min_bp / 100:+.0f}% to {cfg.rise_max_bp / 100:+.0f}%"
         )
-    state = spend_energy(state, a.actor_id, "rate_policy", balance)
+    state = spend_energy(state, a.actor_id, "rate_policy", balance.energy.cost["rate_policy"])
     return Outcome(state=with_firm(state, replace(state.firm(firm), rate_rise_bp=a.rise_bp)))
 
 
 def set_hours_policy(state: GameState, a: SetHoursPolicy, balance: Balance) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     cfg = balance.staffing
     if a.hours is not None and not cfg.policy_min_hours <= a.hours <= cfg.policy_max_hours:
         raise MatterActionError(
             f"the billable target is {cfg.policy_min_hours} to {cfg.policy_max_hours} hours a year"
         )
-    state = spend_energy(state, a.actor_id, "hours_policy", balance)
+    state = spend_energy(state, a.actor_id, "hours_policy", balance.energy.cost["hours_policy"])
     firm_state = replace(state.firm(firm), billable_target_hours=a.hours)
     return Outcome(state=with_firm(state, firm_state))
 

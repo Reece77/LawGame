@@ -9,6 +9,7 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from simcore.hiring.formulas import acceptance_probability, offer_score
+from simcore.hiring.phases import hours_ratio
 from simcore.people.models import WorkMonth
 
 from ptk.loader import load_balance, load_game_data
@@ -19,7 +20,7 @@ from ptk.sim.matters.actions import SetProBonoCredit
 from ptk.sim.matters.models import PRO_BONO_CLIENT_ID
 from ptk.sim.matters.pro_bono import morale_term, recruiting_appeal
 from ptk.sim.matters.staffing import credit_hours, pro_bono_pool_tenths
-from ptk.sim.recruitment.phases import hours_ratio
+from ptk.sim.recruitment.phases import PTRecruiting
 from ptk.sim.recruitment.rules import prestige
 from ptk.sim.state import with_firm
 from tests.conftest import DATA_DIR
@@ -100,7 +101,8 @@ def test_credited_hours_count_toward_the_target(data: GameData, balance: Balance
     person = next(p for p in state.people if p.level.startswith("associate"))
     base = WorkMonth(person.id, (("corporate_ma", 1200),), pro_bono_tenths=100)
     credited = replace(base, credited_tenths=100)
-    low, high = hours_ratio(person, base, balance), hours_ratio(person, credited, balance)
+    target = PTRecruiting(balance, data).hours_target(person)
+    low, high = hours_ratio(base, target), hours_ratio(credited, target)
     assert low is not None and high is not None and high > low
 
 

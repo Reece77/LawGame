@@ -32,8 +32,7 @@ from ptk.sim.partnership.election import election_month
 from ptk.sim.partnership.flight import flight_month, with_hint
 from ptk.sim.partnership.governance import confidence_month, resolve_votes
 from ptk.sim.partnership.kpis import explain, leverage_bp
-from ptk.sim.partnership.laterals import books_arrive
-from ptk.sim.partnership.laterals import resolve_offers as resolve_lateral_offers
+from ptk.sim.partnership.laterals import books_arrive, resolve_lateral_offers
 from ptk.sim.partnership.models import FirmPartnership, PnlPoint, with_approach, with_partner
 from ptk.sim.snapshot import FirmSnapshot
 from ptk.sim.state import GameState, with_firm

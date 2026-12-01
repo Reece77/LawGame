@@ -25,6 +25,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final
 
 import numpy as np
+from simcore.hiring.records import with_person_states
 from simcore.kernel.money import Cents
 
 from ptk.sim.automation import limits, owners
@@ -48,7 +49,7 @@ from ptk.sim.ledger import (
     reported,
 )
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 STREAM: Final = "auto_quality"

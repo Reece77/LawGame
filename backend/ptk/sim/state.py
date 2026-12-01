@@ -318,63 +318,15 @@ def _person_state_key(ps: PersonState) -> int:
     return ps.person_id
 
 
-# --- Upserts (return new states; tuples stay sorted) -----------------------------------------
+# --- Upserts (return new states; tuples stay sorted). PT-M19d (sim-core 0.4, SC-0015): the
+# hiring tuples' upserts are sim-core's (`simcore.hiring.records`); the firm's and a single
+# person's stay here.
 
 
 def with_firm(state: GameState, firm: FirmState) -> GameState:
     return replace(state, firms=tuple(firm if f.id == firm.id else f for f in state.firms))
 
 
-def with_employment(state: GameState, employment: Employment) -> GameState:
-    rest = [e for e in state.employments if e.id != employment.id]
-    return replace(state, employments=tuple(sorted([*rest, employment], key=lambda e: e.id)))
-
-
 def with_person(state: GameState, person: Person) -> GameState:
     rest = [p for p in state.people if p.id != person.id]
     return replace(state, people=tuple(sorted([*rest, person], key=lambda p: p.id)))
-
-
-def with_search(state: GameState, search: Search) -> GameState:
-    rest = [s for s in state.searches if s.id != search.id]
-    return replace(state, searches=tuple(sorted([*rest, search], key=lambda s: s.id)))
-
-
-def with_candidates(state: GameState, candidates: Iterable[Candidate]) -> GameState:
-    new = {c.person_id: c for c in candidates}
-    if not new:
-        return state
-    rest = [c for c in state.candidates if c.person_id not in new]
-    merged = sorted([*rest, *new.values()], key=lambda c: c.person_id)
-    return replace(state, candidates=tuple(merged))
-
-
-def with_offer(state: GameState, offer: Offer) -> GameState:
-    rest = [o for o in state.offers if o.id != offer.id]
-    return replace(state, offers=tuple(sorted([*rest, offer], key=lambda o: o.id)))
-
-
-def with_person_states(state: GameState, states: Iterable[PersonState]) -> GameState:
-    new = {ps.person_id: ps for ps in states}
-    if not new:
-        return state
-    rest = [ps for ps in state.person_states if ps.person_id not in new]
-    merged = sorted([*rest, *new.values()], key=lambda ps: ps.person_id)
-    return replace(state, person_states=tuple(merged))
-
-
-def with_reveals(state: GameState, reveals: Iterable[RevealState]) -> GameState:
-    new = {(r.observer_id, r.person_id): r for r in reveals}
-    if not new:
-        return state
-    rest = [r for r in state.reveals if (r.observer_id, r.person_id) not in new]
-    merged = sorted([*rest, *new.values()], key=lambda r: (r.observer_id, r.person_id))
-    return replace(state, reveals=tuple(merged))
-
-
-def with_people(state: GameState, people: Iterable[Person]) -> GameState:
-    new = {p.id: p for p in people}
-    if not new:
-        return state
-    rest = [p for p in state.people if p.id not in new]
-    return replace(state, people=tuple(sorted([*rest, *new.values()], key=lambda p: p.id)))

@@ -6,9 +6,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.records import with_people
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.firmevents.content import CONTENT
-from ptk.sim.state import with_people
 from tests.events_support import played
 
 

@@ -27,6 +27,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 from simcore.hiring.models import Candidate, Search
+from simcore.hiring.records import with_candidates, with_employment, with_reveals, with_search
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.models import Person
 from simcore.people.reveal import new_reveal_state
@@ -39,13 +40,7 @@ from ptk.sim.rivals import formulas as f
 from ptk.sim.rivals.decisions import add_partner, remove_lawyer
 from ptk.sim.rivals.models import Approach, Member, RivalFirm, RivalsState
 from ptk.sim.rivals.people import drop_member, member_kind, new_member, person_of, update_member
-from ptk.sim.state import (
-    GameState,
-    with_candidates,
-    with_employment,
-    with_reveals,
-    with_search,
-)
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 ANSWER_KEY = 0  # tunable-exempt: poach stream key part of an approach's answer

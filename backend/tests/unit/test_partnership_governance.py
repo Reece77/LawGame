@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.hiring.records import with_people
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
@@ -21,7 +22,7 @@ from ptk.sim.partnership.actions import (
 )
 from ptk.sim.partnership.governance import predicted
 from ptk.sim.partnership.models import FirmPartnership, with_partner
-from ptk.sim.state import with_firm, with_people
+from ptk.sim.state import with_firm
 from tests.matters_support import solvent
 from tests.partnership_support import Game, add_partner, start
 

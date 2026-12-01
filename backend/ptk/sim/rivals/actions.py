@@ -13,10 +13,11 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.rivals import poaching, rfp
 from ptk.sim.state import GameState
 
@@ -74,7 +75,7 @@ RIVAL_ACTION_TYPES: dict[str, type[RivalAction]] = {
 
 
 def _player(state: GameState, actor_id: int) -> int:
-    firm = acting_firm(state, actor_id)
+    firm = acting_entity(state, actor_id)
     if firm != state.player.id:
         raise InvalidActionError("only the player's firm acts here")
     return firm
@@ -87,17 +88,27 @@ def apply_rival_action(
     match action:
         case PitchRfp():
             state = rfp.pitch(state, action.rfp_id, action.team, action.claims, balance)
-            return Outcome(spend_energy(state, action.actor_id, "pitch", balance))
+            return Outcome(
+                spend_energy(state, action.actor_id, "pitch", balance.energy.cost["pitch"])
+            )
         case ApproachRival():
             if action.practice is not None and action.practice not in data.practice_keys:
                 raise InvalidActionError(f"unknown practice {action.practice!r}")
             state, _ = poaching.approach_rival(
                 state, action.firm_id, action.practice, action.actor_id, draws(), data, balance
             )
-            return Outcome(spend_energy(state, action.actor_id, "approach_rival", balance))
+            return Outcome(
+                spend_energy(
+                    state, action.actor_id, "approach_rival", balance.energy.cost["approach_rival"]
+                )
+            )
         case ApproachFreeAgents():
             state, _ = poaching.approach_free_agents(state, action.actor_id, draws(), data, balance)
-            return Outcome(spend_energy(state, action.actor_id, "approach_rival", balance))
+            return Outcome(
+                spend_energy(
+                    state, action.actor_id, "approach_rival", balance.energy.cost["approach_rival"]
+                )
+            )
         case CounterApproach():
             approach = next(
                 (a for a in state.rivals.approaches if a.id == action.approach_id), None

@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.hiring.models import PersonState
+from simcore.hiring.records import with_people, with_person_states
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
@@ -18,7 +19,7 @@ from ptk.sim.ledger import BalanceKey
 from ptk.sim.partnership.effects import admit
 from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.staff import new_person
-from ptk.sim.state import GameState, with_firm, with_people, with_person_states
+from ptk.sim.state import GameState, with_firm
 from ptk.sim.streams import RngFactory
 from tests.matters_support import grown_firm
 
@@ -139,7 +140,7 @@ def group(
 
 
 def _refill(state: GameState, balance: Balance) -> GameState:
-    from ptk.sim.state import with_person_states
+    from simcore.hiring.records import with_person_states
 
     ps = state.person_state(mp(state))
     return with_person_states(state, [replace(ps, energy=balance.energy.per_month)])

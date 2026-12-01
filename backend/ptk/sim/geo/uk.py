@@ -69,7 +69,7 @@ def offer_training_contracts(
     gb = balance.geo
     office = state.geo.office(a.office_id)
     if office is None or office.firm_id != firm_id or not is_uk_office(state, a.office_id, data):
-        raise InvalidActionError("training contracts are offered by an office in England and Wales")
+        raise InvalidActionError("training contracts are offered where lawyers train by contract")
     if not 1 <= a.count <= gb.max_contracts:
         raise InvalidActionError(f"offer 1-{gb.max_contracts} training contracts")
     year = turn_to_ym(state.turn, state.save_meta.start_ym)[0]

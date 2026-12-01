@@ -119,7 +119,7 @@ def apply_risk_action(
             if action.limit_cents is not None and action.limit_cents < compulsory_limit_cents(
                 state, firm, data
             ):
-                raise RiskActionError("the limit is below a compulsory minimum (England and Wales)")
+                raise RiskActionError("the limit is below an office's compulsory minimum")
             terms = PolicyTerms(action.insurer, action.limit_cents, action.deductible_cents)
             state = with_risk(state, with_firm(risk, replace(risk.firm(firm), terms=terms)))
         case SetSupervision():

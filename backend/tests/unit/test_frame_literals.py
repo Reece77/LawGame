@@ -98,7 +98,9 @@ def test_the_guard_reads_the_data(data: GameData) -> None:
 
 def test_a_planted_literal_is_found(data: GameData) -> None:
     keys = frame_keys(data)
-    planted = '"""Docstrings may say "uk"."""\n\ndef f(region: str) -> bool:\n    return region == "uk"\n'
+    planted = (
+        '"""Docstrings may say "uk"."""\n\ndef f(region: str) -> bool:\n    return region == "uk"\n'
+    )
     assert list(literals(planted, keys)) == [(4, "uk")]
     for value in ("london", "GBP", "new_york", "gb", "ew_commercial"):
         assert list(literals(f"X = {value!r}\n", keys)) == [(1, value)]

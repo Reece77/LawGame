@@ -39,7 +39,6 @@ from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 SETUP_TURN: Final = 0
-HOME_CITY_LABEL: Final = "New York"  # PT-M12: the home market's pooled clients' names
 TRAIT_MEAN: Final = 10.0  # tunable-exempt: the 1-20 scale's centre
 TRAIT_SD: Final = 3.5  # tunable-exempt: generated traits' spread, as people's personality
 UNIQUE_TRIES: Final = 8  # tunable-exempt: name redraws before a numeral is added
@@ -71,7 +70,9 @@ def client_gen_stream(rng: RngFactory, index: int) -> np.random.Generator:
 
 def generate_clients(rng: RngFactory, data: GameData, balance: Balance) -> tuple[Client, ...]:
     cfg = balance.clients
-    pool = data.names["us"]
+    home = data.regions.home  # PT-M19c: the home region's names and its hub's label
+    pool = data.names[home.names]
+    home_label = data.geo.city(home.hub).label  # PT-M12: the home market's pooled clients' names
     firms = [f.key for f in data.clients.panel_firms]
     taken: set[str] = {c.name for c in data.clients.real_clients}
     out: list[Client] = []
@@ -82,11 +83,12 @@ def generate_clients(rng: RngFactory, data: GameData, balance: Balance) -> tuple
         gen = client_gen_stream(rng, index)
         if index < n_real:
             real = data.clients.real_clients[index]
-            name, sector, revenue, country = real.name, real.sector, real.revenue_bn, real.country
+            name, sector, revenue = real.name, real.sector, real.revenue_bn
+            country = real.country or home.key
         elif index >= n_gen:
             real = pooled[index - n_gen]
-            name = real.name.format(city=HOME_CITY_LABEL)
-            sector, revenue, country = real.sector, real.revenue_bn, real.country
+            name = real.name.format(city=home_label)
+            sector, revenue, country = real.sector, real.revenue_bn, real.country or home.key
         else:
             sector = _weighted(gen, data.clients.generated_sector_weights)
             span = cfg.generated_revenue_bn
@@ -101,7 +103,7 @@ def generate_clients(rng: RngFactory, data: GameData, balance: Balance) -> tuple
                 tries += 1
             if name in taken:
                 name = f"{name} {index}"
-            country = "us"
+            country = home.key
         taken.add(name)
         size_class: SizeClass = "large" if revenue >= cfg.large_revenue_bn else "mid"
         lo, hi = cfg.panel_large if size_class == "large" else cfg.panel_mid
@@ -141,7 +143,7 @@ def generate_clients(rng: RngFactory, data: GameData, balance: Balance) -> tuple
 
 
 def generate_judges(rng: RngFactory, data: GameData) -> tuple[Judge, ...]:
-    pool = data.names["us"]
+    pool = data.names[data.regions.home.names]
     keys = tuple(t.key for t in data.courts.judge_traits)
     out: list[Judge] = []
     for ci, court in enumerate(data.courts.courts):

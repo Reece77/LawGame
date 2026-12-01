@@ -77,6 +77,8 @@ from ptk.sim.founder.config import FamilyBalance, FounderLifeBalance, Succession
 from ptk.sim.geo.data import GeoBalance, GeoData
 from ptk.sim.geo.fx import FxBalance, FxData
 from ptk.sim.geo.jurisdictions import JurisdictionsData
+from ptk.sim.geo.regions import RegionsData
+from ptk.sim.ledger import REPORTING
 from ptk.sim.macro_data import SERIES as MACRO_SERIES
 from ptk.sim.macro_data import MacroBalance, MacroData
 from ptk.sim.mergers.config import MergersBalance
@@ -1470,7 +1472,7 @@ class RealClientDef(_Strict):
     name: str = Field(min_length=1)
     sector: str
     revenue_bn: float = Field(gt=0)
-    country: str = "us"
+    country: str | None = None  # where it is based; None: its list's region (PT-M19c)
     fails: ClientFailureDef | None = None  # PT-M7
 
 
@@ -1486,7 +1488,9 @@ class ClientsData(_Strict):
     generated_sector_weights: dict[str, float]
     panel_firms: tuple[PanelFirmDef, ...] = Field(min_length=1)
     real_clients: tuple[RealClientDef, ...]
-    uk_clients: tuple[RealClientDef, ...] = ()  # PT-M11: London's real clients (FTSE names)
+    # PT-M11, PT-M19c: each region's real clients, made when a firm first opens in one of its
+    # cities (London's FTSE names under `uk`); keys are regions.yaml keys
+    regional_clients: dict[str, tuple[RealClientDef, ...]] = Field(default_factory=dict)
     # PT-M12: each city's pooled individuals (a pooled sector each; "{city}" in the name is the
     # city's label), made after the city's other clients
     pooled_clients: tuple[RealClientDef, ...] = ()
@@ -1531,7 +1535,7 @@ class CourtsData(_Strict):
 class SchoolTier(_Strict):
     key: str = Field(pattern=_KEY)
     label: str = Field(min_length=1)
-    country: Literal["us", "uk"]
+    region: str = Field(pattern=_KEY)  # regions.yaml key (PT-M19c)
     available_in: Version
     ca_shift: float  # ability points added to the level's target CA mean
     pa_shift: float  # ability points added to the potential gap mean
@@ -1617,6 +1621,7 @@ class BonusRow(_Strict):
 
 
 class SalaryScale(_Strict):
+    key: str = Field(default="new_york", pattern=_KEY)  # PT-M19c: the home scale's key
     scale: tuple[ScaleRow, ...] = Field(min_length=1)
     bonuses: tuple[BonusRow, ...] = Field(min_length=1)
     bands: dict[str, int]  # off-scale levels: a New York salary a year, cents
@@ -1692,12 +1697,60 @@ class GameData(_Strict):
     # PT-M19 (ADR PT-0021, PT-0022): currencies.yaml with fx_history.yaml, and jurisdictions.yaml
     fx: FxData = FxData()
     world: JurisdictionsData = JurisdictionsData()
+    regions: RegionsData = RegionsData()  # PT-M19c: regions.yaml
+
+    @model_validator(mode="after")
+    def _regions(self) -> GameData:
+        """PT-M19c: every region-keyed row names a known region, and each region's data exists."""
+        regions = set(self.regions.keys)
+        if not regions:
+            if self.geo.cities:
+                raise ValueError("cities.yaml needs regions.yaml")
+            return self
+        for c in self.geo.cities:
+            if c.region not in regions:
+                raise ValueError(f"city {c.key}: unknown region {c.region!r}")
+        cities = {c.key for c in self.geo.cities}
+        for r in self.regions.regions:
+            if r.names not in self.names:
+                raise ValueError(f"region {r.key}: no names.yaml pool {r.names!r}")
+            if self.geo.cities and r.hub not in cities:
+                raise ValueError(f"region {r.key}: unknown hub city {r.hub!r}")
+            if self.geo.cities and self.geo.city(r.hub).region != r.key:
+                raise ValueError(f"region {r.key}: its hub {r.hub} is in another region")
+            if r.macro is not None and r.macro not in self.macro.regions:
+                raise ValueError(f"region {r.key}: no macro_history.yaml series {r.macro!r}")
+        if bad := sorted(set(self.macro.regions) - {r.macro for r in self.regions.regions}):
+            raise ValueError(f"macro_history.yaml: series no region uses {bad}")
+        if bad := sorted(set(self.clients.regional_clients) - regions):
+            raise ValueError(f"clients.yaml regional_clients: unknown regions {bad}")
+        if bad := sorted({t.region for t in self.school_tiers} - regions):
+            raise ValueError(f"schools.yaml: unknown regions {bad}")
+        if bad := sorted({j.country for j in self.geo.jurisdictions} - self.regions.countries):
+            raise ValueError(f"bar_rules.yaml: countries no region lists {bad}")
+        sectors = {s.key for s in self.clients.sectors}
+        for key, clients in self.clients.regional_clients.items():
+            for client in clients:
+                if client.sector not in sectors:
+                    raise ValueError(f"{key} client {client.name!r}: unknown sector")
+        return self
 
     @model_validator(mode="after")
     def _world(self) -> GameData:
         """PT-M19: every jurisdiction's currency is known, and every city's bar is in one."""
         if not self.world.jurisdictions:
             return self
+        scales = {self.salary_scale.key, *self.geo.scales}
+        courts = {c.key for c in self.courts.courts}
+        for j in self.world.jurisdictions:  # PT-M19c: scales, local forums
+            if j.scale not in scales:
+                raise ValueError(f"jurisdiction {j.key}: unknown pay scale {j.scale!r}")
+            if bad := sorted({f for f in (j.court, j.arbitration) if f is not None} - courts):
+                raise ValueError(f"jurisdiction {j.key}: unknown courts {bad}")
+            if j.arbitration is not None and self.courts.court(j.arbitration).kind != "arbitration":
+                raise ValueError(f"jurisdiction {j.key}: {j.arbitration} is not an arbitral seat")
+        if self.fx.reporting != REPORTING:
+            raise ValueError(f"currencies.yaml: the reporting currency is {REPORTING}")
         codes = {c.code for c in self.fx.currencies}
         for j in self.world.jurisdictions:
             if j.currency not in codes:
@@ -1796,8 +1849,6 @@ class GameData(_Strict):
         for preset in self.personality_presets:
             if set(preset.values) != traits:
                 raise ValueError(f"preset {preset.key!r}: must set every personality trait")
-        if "us" not in self.names:
-            raise ValueError("names.yaml needs the `us` pool")
         if missing := sorted(set(OFF_SCALE_LEVELS) - set(self.salary_scale.bands)):
             raise ValueError(f"salary_scale.yaml bands must cover {missing}")
         self._check_market(practices, skills)

@@ -647,13 +647,14 @@ def _suitor_for(
 
 
 def _region_of(state: GameState, person_id: int | None, data: GameData) -> str | None:
-    """PT-M11: the region of someone working outside the US; None for the US (v1's rule)."""
+    """PT-M11: the region of someone working outside the home region; None at home (v1's
+    rule; PT-M19c: regions.yaml `home`)."""
     if person_id is None or not state.geo.offices:
         return None
     from ptk.sim.geo.cities import person_region
 
     region = person_region(state, state.player.id, state.person(person_id), data)
-    return None if region == "us" else region
+    return None if region == data.regions.home.key else region
 
 
 def flight_month(

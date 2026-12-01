@@ -52,6 +52,7 @@ from simcore.people.strain import burnout_effects_active
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.modifiers import person_factor
+from ptk.sim.geo.regions import city_region
 from ptk.sim.interfaces import (
     founder_recruiting_term,
     founder_resign_mult,
@@ -80,7 +81,7 @@ from ptk.sim.recruitment.costs import benefits_cents, recruiter_fee_cents, rent_
 from ptk.sim.recruitment.pay import (
     firm_pay_cents,
     firm_scale_cents,
-    london_pay_cents,
+    local_pay_cents,
     market_bonus_cents,
     market_pay_cents,
     on_scale,
@@ -766,12 +767,12 @@ def apply_scale(state: GameState, data: GameData) -> GameState:
         if not on_scale(person.level):
             continue
         scale = firm_scale_cents(data, ym, person.level, state.firm(e.entity_id).pay_policy)
-        if state.geo.offices:  # PT-M11: a London associate is on the London scale
-            london = london_pay_cents(
+        if state.geo.offices:  # PT-M11: an associate abroad is on the local scale (London's)
+            local = local_pay_cents(
                 data, person.level, ym, person_city(state, e.entity_id, person)
             )
-            if london is not None:
-                scale = policy_pay_cents(london, state.firm(e.entity_id).pay_policy)
+            if local is not None:
+                scale = policy_pay_cents(local, state.firm(e.entity_id).pay_policy)
         if scale > e.salary_cents:
             state = with_employment(state, replace(e, salary_cents=scale))
     return state
@@ -966,7 +967,8 @@ def campus_pools(
     state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> tuple[GameState, tuple[LogItem, ...]]:
     """In phase 12 of the pool month (April), each open campus search draws its summer
-    associates: per_tier[tier] from each tier it visits (all v1 US tiers if it names none),
+    associates: per_tier[tier] from each tier it visits (all v1 tiers of its office's region's
+    schools, regions.yaml `schools`, if it names none: the US tiers for New York and London),
     stream campus, key (year, tier index, search id); each person's draws in order, then
     their ask. They arrive for the summer programme and stay until the offer month."""
     campus = balance.campus
@@ -975,11 +977,12 @@ def campus_pools(
         return state, ()
     logs: list[LogItem] = []
     jurisdiction = _jurisdiction(state, data)
-    tiers = [t for t in data.school_tiers if t.available_in == "v1" and t.country == "us"]
     expires = state.turn + (campus.offer_month - campus.pool_month)
     for search in [s for s in state.searches if s.status == "open" and s.channel == "campus"]:
         role = data.role(search.role)
         city = search_city(state, search)  # PT-M11: the search's office
+        schools = city_region(data, city).school_region  # PT-M19c: its region's campus route
+        tiers = [t for t in data.school_tiers if t.available_in == "v1" and t.region == schools]
         people: list[tuple[Person, Cents]] = []
         # PT-M8 (spec 9.1): the CHRO's campus programme draws a stronger (or weaker) class
         lift = balance.seats.effects.chro_campus_points * seat_effect(

@@ -1,0 +1,33 @@
+# Regions (PT-M19c; ADR PT-0022 8): the market a city belongs to for everything that is not a
+# jurisdiction's rules. A region milestone adds a row here; nothing in the engine names a region.
+#
+#   key: cities.yaml `region`, schools.yaml `region`, clients.yaml `regional_clients` keys and a
+#     generated client's country. countries: ISO 3166-1 alpha-2 (lower case), which bar_rules.yaml
+#     `country` values are checked against.
+#   home: the reporting region (exactly one, listed first): v1's market, whose reputation and
+#     rankings are kept and whose firms are the "home" rivals (boutique spin-offs, the tables);
+#     a person working there is not "abroad" (partner flight). Its market has no multiplier.
+#   hub: the region's main city (cities.yaml key): generated rivals sit in the home hub, and a
+#     rival's `ny_office` means an office there.
+#   macro: macro_history.yaml `regions` key, the region's multipliers on the home indices
+#     (omitted: none, as for the home region).
+#   names: names.yaml pool for the region's generated people and clients.
+#   schools: the region whose school tiers (schools.yaml) its campus searches visit (omitted:
+#     its own). London's route is the training contract; its campus searches visit US schools,
+#     as since PT-M11 (the UK tiers are v2 data and not drawn).
+regions:
+  - key: us
+    label: United States
+    countries: [us]
+    home: true
+    hub: new_york
+    names: us
+    src: "the home market (v1)"
+  - key: uk
+    label: United Kingdom
+    countries: [gb]
+    hub: london
+    macro: uk
+    names: us # no UK pool yet: London's generated names are the US pool, as since PT-M11
+    schools: us
+    src: "[S] PT-M11 dossier (docs/research/london-and-us-cities.md)"

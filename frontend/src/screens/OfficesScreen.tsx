@@ -308,7 +308,8 @@ function OfficeActions({ o, slug }: { o: Offices; slug: string }) {
   const close = useCloseOffice(slug);
   const contracts = useOfferContracts(slug);
   const [count, setCount] = useState<number>(2);
-  const uk = new Set(o.cities.filter((c) => c.region === 'uk').map((c) => c.key));
+  // PT-M19c: cities whose jurisdiction trains by contract (the API says which)
+  const contractCities = new Set(o.cities.filter((c) => c.training_contracts).map((c) => c.key));
   const leased = o.offices.filter((x) => x.id !== 0);
   if (leased.length === 0) return null;
   return (
@@ -318,7 +319,7 @@ function OfficeActions({ o, slug }: { o: Offices; slug: string }) {
         {leased.map((x) => (
           <Group key={x.id} gap="sm">
             <Text w={180}>{x.label}</Text>
-            {uk.has(x.city) && (
+            {contractCities.has(x.city) && (
               <>
                 <NumberInput
                   aria-label="Training contracts"

@@ -21,11 +21,11 @@ from simcore.people.phase import STRAIN_GAIN, people_month
 from simcore.people.strain import initial_strain
 
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData, Role
+from ptk.sim.geo.regions import names_pool
 
 if TYPE_CHECKING:
     from ptk.sim.state import GameState
 
-NAME_POOL: Final = "us"  # v1's one country (names.yaml)
 STRAIN_STREAM: Final = "strain"  # PT's stream for a generated person's starting strain
 
 
@@ -72,7 +72,7 @@ def new_person(
         level,
         person_id=person_id,
         city=city,
-        name_pool=NAME_POOL,
+        name_pool=names_pool(data, city),  # PT-M19c: the city's region's pool
         home_area=role.practice if is_lawyer else practice,
         tiers=tier_rule(data, balance) if is_lawyer else None,
         tier=school_tier,

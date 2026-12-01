@@ -9,6 +9,9 @@
 #   pro_hac_vice_cents: a lead's one-off fee for one case in the jurisdiction's courts (6600);
 #     none where it is not offered (England and Wales: rights of audience are a solicitor's).
 #   foreign_lead: a registered foreign lawyer (ew_rfl) may lead non-contentious matters there.
+#   registration_of (PT-M19c): this bar is a registration in that bar's jurisdiction (ew_rfl in
+#     ew), open to a lawyer admitted in one of registration_from; it lets them lead what the
+#     registered bar's `foreign_lead` allows, and a partner who moves there registers.
 #   insurance: compulsory professional indemnity insurance (England and Wales; a cost to 6300).
 #   ownership: dated rules on who may own a firm (ADR PT-0010; ABS entities are v3).
 #   discipline (PT-M15, spec 11.4): who hears cases, whether firms are sanctioned and fined
@@ -93,6 +96,8 @@ jurisdictions:
     country: gb
     regulator: Solicitors Regulation Authority
     admission: { exam: false, exam_months: [1], results_months: 2 }
+    registration_of: ew
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de] # the US bars
     src: "[A] dossier s6: registration, not admission; it lets a US lawyer be a partner in London and lead non-contentious work"
 
 # Where each court sits (courts.yaml keys); arbitration needs no admission.
@@ -110,19 +115,22 @@ courts:
   ew_commercial: ew
   lcia: null
 
-# The London trainee and associate scale (spec 5.2, 5.4; dossier s3): Magic Circle trainees'
-# salaries a year (first, second year) in 2005-dollar cents at the year's GBP/USD, and London
-# associates' pay as bp of the New York scale's class year (NQ = class 1). Rows change each May
-# with the firms' announcements; after 2025 the last row holds against New York's seeded scale.
-london_scale:
-  - { from_ym: [2005, 1], trainee_cents: [5640000, 6370000], associate_bp: 8000, src: "[A] GBP 31,000 / 35,000; NQ GBP 55,000 at 1.82" }
-  - { from_ym: [2006, 5], trainee_cents: [6070000, 6800000], associate_bp: 7400, src: "[A] GBP 33,000 / 37,000; NQ GBP 59,000 at 1.84" }
-  - { from_ym: [2007, 5], trainee_cents: [7400000, 8400000], associate_bp: 8100, src: "[A] GBP 37,000 / 42,000; NQ GBP 65,000 at 2.00" }
-  - { from_ym: [2009, 5], trainee_cents: [5970000, 6750000], associate_bp: 5800, src: "[A] GBP 38,000 / 43,000; NQ GBP 59,000 at 1.57" }
-  - { from_ym: [2011, 5], trainee_cents: [6240000, 6880000], associate_bp: 6300, src: "[A] GBP 39,000 / 43,000; NQ GBP 63,000 at 1.60" }
-  - { from_ym: [2014, 5], trainee_cents: [6930000, 7590000], associate_bp: 6900, src: "[A] GBP 42,000 / 46,000; NQ GBP 67,000 at 1.65" }
-  - { from_ym: [2016, 5], trainee_cents: [5980000, 6660000], associate_bp: 6400, src: "[A] GBP 44,000 / 49,000; NQ GBP 85,000 at 1.36" }
-  - { from_ym: [2019, 5], trainee_cents: [5890000, 6530000], associate_bp: 6700, src: "[A] GBP 46,000 / 51,000; NQ GBP 100,000 at 1.28" }
-  - { from_ym: [2021, 5], trainee_cents: [6490000, 7180000], associate_bp: 7300, src: "[A] GBP 47,000 / 52,000; NQ GBP 107,500 at 1.38" }
-  - { from_ym: [2022, 5], trainee_cents: [6200000, 6820000], associate_bp: 7200, src: "[A] GBP 50,000 / 55,000; NQ GBP 125,000 at 1.24" }
-  - { from_ym: [2024, 5], trainee_cents: [7170000, 7810000], associate_bp: 8500, src: "[A] GBP 56,000 / 61,000; NQ GBP 150,000 at 1.28" }
+# Local pay scales by key (PT-M19c: jurisdictions.yaml `scale`; the home scale is
+# salary_scale.yaml's own). london: the London trainee and associate scale (spec 5.2, 5.4;
+# dossier s3): Magic Circle trainees' salaries a year (first, second year) in 2005-dollar cents at
+# the year's GBP/USD, and London associates' pay as bp of the New York scale's class year (NQ =
+# class 1). Rows change each May with the firms' announcements; after 2025 the last row holds
+# against New York's seeded scale.
+scales:
+  london:
+    - { from_ym: [2005, 1], trainee_cents: [5640000, 6370000], associate_bp: 8000, src: "[A] GBP 31,000 / 35,000; NQ GBP 55,000 at 1.82" }
+    - { from_ym: [2006, 5], trainee_cents: [6070000, 6800000], associate_bp: 7400, src: "[A] GBP 33,000 / 37,000; NQ GBP 59,000 at 1.84" }
+    - { from_ym: [2007, 5], trainee_cents: [7400000, 8400000], associate_bp: 8100, src: "[A] GBP 37,000 / 42,000; NQ GBP 65,000 at 2.00" }
+    - { from_ym: [2009, 5], trainee_cents: [5970000, 6750000], associate_bp: 5800, src: "[A] GBP 38,000 / 43,000; NQ GBP 59,000 at 1.57" }
+    - { from_ym: [2011, 5], trainee_cents: [6240000, 6880000], associate_bp: 6300, src: "[A] GBP 39,000 / 43,000; NQ GBP 63,000 at 1.60" }
+    - { from_ym: [2014, 5], trainee_cents: [6930000, 7590000], associate_bp: 6900, src: "[A] GBP 42,000 / 46,000; NQ GBP 67,000 at 1.65" }
+    - { from_ym: [2016, 5], trainee_cents: [5980000, 6660000], associate_bp: 6400, src: "[A] GBP 44,000 / 49,000; NQ GBP 85,000 at 1.36" }
+    - { from_ym: [2019, 5], trainee_cents: [5890000, 6530000], associate_bp: 6700, src: "[A] GBP 46,000 / 51,000; NQ GBP 100,000 at 1.28" }
+    - { from_ym: [2021, 5], trainee_cents: [6490000, 7180000], associate_bp: 7300, src: "[A] GBP 47,000 / 52,000; NQ GBP 107,500 at 1.38" }
+    - { from_ym: [2022, 5], trainee_cents: [6200000, 6820000], associate_bp: 7200, src: "[A] GBP 50,000 / 55,000; NQ GBP 125,000 at 1.24" }
+    - { from_ym: [2024, 5], trainee_cents: [7170000, 7810000], associate_bp: 8500, src: "[A] GBP 56,000 / 61,000; NQ GBP 150,000 at 1.28" }

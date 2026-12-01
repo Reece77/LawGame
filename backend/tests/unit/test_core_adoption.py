@@ -304,7 +304,8 @@ def test_the_lifted_people_draw_as_before(data: GameData, balance: Balance) -> N
     stream is the same object whichever way it is asked for."""
     from simcore.people.generator import generate_person, people_gen_stream
 
-    from ptk.sim.staff import NAME_POOL, new_person, tier_rule
+    from ptk.sim.geo.regions import names_pool
+    from ptk.sim.staff import new_person, tier_rule
 
     role = data.role(data.roles[0].key)
     level = next(k for k, v in balance.people.levels.items() if v.kind == role.kind)
@@ -314,7 +315,7 @@ def test_the_lifted_people_draw_as_before(data: GameData, balance: Balance) -> N
     )  # fmt: skip
     b = generate_person(
         people_gen_stream(streams.RngFactory(5), 0, 0, 1), data, balance, 0, role, level,
-        person_id=1, city="new_york", name_pool=NAME_POOL,
+        person_id=1, city="new_york", name_pool=names_pool(data, "new_york"),
         home_area=role.practice if role.kind == "lawyer" else None,
         tiers=tier_rule(data, balance) if role.kind == "lawyer" else None,
         portable=level in {"income_partner", "equity_partner"},

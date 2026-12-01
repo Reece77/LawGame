@@ -28,7 +28,6 @@ from ptk.sim.rivals.models import (
     RivalsState,
 )
 from ptk.sim.rivals.people import ASSOCIATE_LEVELS, STANDING_ORDER, add_members, books, new_member
-from ptk.sim.staff import NAME_POOL
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -156,7 +155,7 @@ def generated_firm(n: int, rng: RngFactory, data: GameData, balance: Balance) ->
             break
         u -= w
     ny = float(gen.random()) < gb.ny_share
-    pool = data.names[NAME_POOL].last
+    pool = data.names[data.regions.home.names].last  # PT-M19c: the home region's
     a = pool[int(gen.integers(0, len(pool)))]
     b = pool[int(gen.integers(0, len(pool)))]
     form = NAME_FORMS[int(gen.integers(0, len(NAME_FORMS)))]
@@ -169,7 +168,7 @@ def generated_firm(n: int, rng: RngFactory, data: GameData, balance: Balance) ->
         short=a,
         personality=personality,
         kind="generated",
-        hq="new_york" if ny else "elsewhere",
+        hq=data.regions.home.hub if ny else "elsewhere",  # PT-M19c: the home hub, or unmodelled
         ny_office=ny,
         offices=1 + int(revenue // 10_000_000_000),  # tunable-exempt: an office per $100M [A]
         strong=(),
@@ -327,7 +326,7 @@ def bench(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -
     keep = [j for j in state.market.judges if j.court not in real_courts]
     out: list[Judge] = [replace(j, id=i + 1) for i, j in enumerate(keep)]
     keys = tuple(t.key for t in data.courts.judge_traits)
-    pool = data.names[NAME_POOL]
+    pool = data.names[data.regions.home.names]
     end_year = start[0] + balance.campaign.standard_turns // MONTHS
     for index, jd in enumerate(data.rivals.people.judges):
         gen = streams.real_swap(rng, SETUP_TURN, 1, index)  # names if real people are off

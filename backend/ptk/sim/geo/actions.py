@@ -35,9 +35,9 @@ from simcore.people.reveal import new_reveal_state
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo import formulas as gf
-from ptk.sim.geo.admissions import FOREIGN, start_admission
+from ptk.sim.geo.admissions import start_admission
 from ptk.sim.geo.cities import office_in, rival_region
-from ptk.sim.geo.jurisdictions import PresenceType, is_england_and_wales, of_city, provider
+from ptk.sim.geo.jurisdictions import PresenceType, of_city, provider
 from ptk.sim.geo.local import month_of
 from ptk.sim.geo.markets import make_city_clients
 from ptk.sim.geo.models import HOME_OFFICE_ID, Office, OpenHow, with_office
@@ -449,8 +449,9 @@ def _admit_where(
     person = state.person(person_id)
     if j in person.admissions:
         return state, (), ()
-    if is_england_and_wales(data, city):  # PT-M19: London's rules read through the jurisdiction
-        return start_admission(state, person_id, FOREIGN, "register", data, balance)
+    reg = data.geo.registration_for(j)  # PT-M19c: where a registration exists (London's RFL)
+    if reg is not None:
+        return start_admission(state, person_id, reg.key, "register", data, balance)
     try:
         return start_admission(state, person_id, j, "motion", data, balance)
     except ValueError:
@@ -537,7 +538,8 @@ def seek_admission(state: GameState, a: SeekAdmission, balance: Balance, data: G
     if data.role(state.person(a.person_id).role).kind != "lawyer":
         raise _err("only lawyers are admitted")
     state = spend_energy(state, a.actor_id, "bar_admission", balance)
-    route = "register" if a.jurisdiction == FOREIGN else a.route
+    rules = data.geo.rules(a.jurisdiction)
+    route = "register" if rules is not None and rules.registration_of is not None else a.route
     try:
         state, entries, logs = start_admission(
             state, a.person_id, a.jurisdiction, route, data, balance

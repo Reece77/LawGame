@@ -36,7 +36,7 @@ from typing import Final
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.reputation.models import (
-    REGION_NEW_YORK,
+    HOME_REGION,
     Rep,
     RepCause,
     ReputationState,
@@ -83,7 +83,7 @@ def start_value(state: GameState, firm_id: int, practice: str, balance: Balance)
 
 
 def reputation(
-    state: GameState, firm_id: int, practice: str, balance: Balance, region: int = REGION_NEW_YORK
+    state: GameState, firm_id: int, practice: str, balance: Balance, region: int = HOME_REGION
 ) -> float:
     """A firm's public reputation 0-100 in a practice; a firm not yet seeded (a save from
     before PT-M16, before its first month) reads its start value."""
@@ -95,9 +95,7 @@ def reputation(
     return 0.0
 
 
-def market_quantile(
-    state: GameState, practice: str, q: float, region: int = REGION_NEW_YORK
-) -> float:
+def market_quantile(state: GameState, practice: str, q: float, region: int = HOME_REGION) -> float:
     """The q-quantile of every seeded firm's reputation in a practice (nearest rank)."""
     values = sorted(
         e.value
@@ -141,7 +139,7 @@ def appeal_rep(state: GameState, firm_id: int, practice: str, balance: Balance) 
 
 
 def percentile(
-    state: GameState, firm_id: int, practice: str, balance: Balance, region: int = REGION_NEW_YORK
+    state: GameState, firm_id: int, practice: str, balance: Balance, region: int = HOME_REGION
 ) -> float:
     """PT-M7c: the firm's percentile 0-1 among every seeded firm in a practice and region: the
     share of the other firms whose reputation is below its own (ties count half)."""

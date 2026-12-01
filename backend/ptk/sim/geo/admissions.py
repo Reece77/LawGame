@@ -32,8 +32,6 @@ from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
 CONTENTIOUS: Final = frozenset({"case", "investigation"})
-SOLICITOR: Final = "ew"
-FOREIGN: Final = "ew_rfl"
 
 
 def required_jurisdiction(state: GameState, matter: Matter, data: GameData) -> str:
@@ -51,11 +49,14 @@ def court_ok(person: Person, matter: Matter, data: GameData, base: str) -> bool:
 
 
 def admitted_for(person: Person, matter: Matter, jurisdiction: str, data: GameData) -> bool:
-    """Admitted where the matter's office is (the RFL rule for non-contentious London work)."""
+    """Admitted where the matter's office is, or registered there as a foreign lawyer where
+    the jurisdiction lets one lead non-contentious work (the RFL rule for London; PT-M19c:
+    bar_rules.yaml `registration_of`)."""
     if jurisdiction in person.admissions:
         return True
-    if jurisdiction == SOLICITOR and FOREIGN in person.admissions:
-        rules = data.geo.rules(SOLICITOR)
+    reg = data.geo.registration_for(jurisdiction)
+    if reg is not None and reg.key in person.admissions:
+        rules = data.geo.rules(jurisdiction)
         return rules is not None and rules.foreign_lead and matter.kind not in CONTENTIOUS
     return False
 
@@ -180,9 +181,10 @@ def start_admission(
     office = person_office_id(state, firm_id, person) or None
     turn = state.turn
     adm = rules.admission
-    if jurisdiction == FOREIGN:
-        if not any(j.startswith("us_") for j in person.admissions):
-            raise ValueError("only a lawyer admitted in the US registers as a foreign lawyer")
+    if rules.registration_of is not None:  # PT-M19c: a registration, not an admission
+        if not set(rules.registration_from) & set(person.admissions):
+            allowed = list(rules.registration_from)
+            raise ValueError(f"{rules.label} registers lawyers admitted in {allowed}")
         state = admit(state, person_id, jurisdiction, "rfl")
         cost = balance.geo.rfl_cost_cents
         return state, _fee(turn, firm_id, "Registration as a foreign lawyer", cost, office), ()

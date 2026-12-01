@@ -119,6 +119,7 @@ def _people(
 ) -> tuple[list[Person], list[str]]:
     """The other firm's lawyers as people: its key people first, then its pools' rest."""
     from ptk.sim.geo.cities import city_def
+    from ptk.sim.geo.regions import home_bar
     from ptk.sim.rivals.people import person_of
     from ptk.sim.staff import new_person
 
@@ -126,7 +127,9 @@ def _people(
     two_tier = fp is not None and fp.agreement.two_tier
     other = INCOME if two_tier else COUNSEL
     cdef = city_def(data, city)
-    jurisdiction = cdef.jurisdiction if cdef is not None else "us_ny"
+    jurisdiction = (  # PT-M19c: the home bar for an unmodelled city
+        cdef.jurisdiction if cdef is not None else home_bar(data, state.save_meta.scenario_id)
+    )
     need: dict[tuple[str, str], int] = {}
     for practice, e, q, a in round_pools(firm):
         need[(practice, "equity")] = e

@@ -122,7 +122,7 @@ def approach_firm(
     if a.form == "verein":
         from ptk.sim.geo.cities import rival_region
 
-        if rival_region(data, firm.hq) not in ("us", "uk"):
+        if not data.regions.has(rival_region(data, firm.hq)):  # PT-M19c: regions.yaml
             raise _err("a verein member must sit in a region the game models")
     state = spend_energy(state, a.actor_id, "merger_approach", balance)
     state, _deal_made, log = approach(state, firm, a.form, rng, data, balance)

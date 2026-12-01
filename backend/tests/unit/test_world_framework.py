@@ -259,5 +259,5 @@ def test_london_is_england_and_wales_on_the_frame(data: GameData) -> None:
     j = gj.of_city(data, "london")
     assert (j.key, j.currency, j.scale) == ("ew", "GBP", "london")
     assert gj.of_city(data, "new_york").currency == "USD"
-    assert gj.is_england_and_wales(data, "london")
-    assert not gj.is_england_and_wales(data, "chicago")
+    assert gj.trains_by_contract(data, "london")
+    assert not gj.trains_by_contract(data, "chicago")

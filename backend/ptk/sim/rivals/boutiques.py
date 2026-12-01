@@ -51,9 +51,10 @@ def found(state: GameState, rng: RngFactory, month: Month) -> tuple[GameState, l
         return state, []
     from ptk.sim.geo.cities import rival_region
 
-    # PT-M11: spin-offs leave US firms (UK rivals compete in London only)
+    # PT-M11: spin-offs leave home-region firms (rivals abroad compete there only)
+    home = month.data.regions.home.key
     sources = [
-        f for f in rivals.active if f.kind == "real" and rival_region(month.data, f.hq) == "us"
+        f for f in rivals.active if f.kind == "real" and rival_region(month.data, f.hq) == home
     ]
     if not sources:
         return state, []

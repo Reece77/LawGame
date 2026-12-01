@@ -50,11 +50,8 @@ SEATS = 4  # tunable-exempt: two years of six-month seats (spec 5.2)
 def _contract_bar(state: GameState, t: Trainee, data: GameData) -> str:
     """The bar a trainee qualifies into: their training contract office's city's."""
     office = state.geo.office(t.office_id)
-    return data.geo.city(office.city if office is not None else t_city(state, t)).jurisdiction
-
-
-def t_city(state: GameState, t: Trainee) -> str:
-    return state.person(t.person_id).city
+    city = office.city if office is not None else state.person(t.person_id).city
+    return data.geo.city(city).jurisdiction
 
 
 def is_uk_office(state: GameState, office_id: int, data: GameData) -> bool:

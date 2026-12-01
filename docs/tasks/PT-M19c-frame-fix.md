@@ -83,6 +83,41 @@ Searched `ptk/sim`, `ptk/api`, `ptk/loader.py`, `ptk/practice.py` and `frontend/
 | `frontend/src/lib/currency.ts` `MINOR_UNITS = { JPY: 0 }` (**new**) | the yen alone has no decimals | left: a display table, not game logic (follow-up: send `minor_units` with each amount) |
 | `matters/models.py` `PRO_BONO_CLIENT.country = "us"` (**new**) | a sentinel's country | left and allowlisted: the sentinel's country is never read |
 
+### 2. The model (sub-task 2; ADR PT-0022 7-11)
+
+- **`regions.yaml`** (new) and `ptk/sim/geo/regions.py`: `RegionDef` = key, label, `countries` (ISO 3166-1 alpha-2, lower case as `bar_rules.yaml` had them), `home` (exactly one, listed first, so its reputation index is 0: `HOME_REGION`), `hub` (its main city: the home hub is where generated rivals sit, what a rival's `ny_office` means, and whose label names the home market's pooled clients), `macro` (its `macro_history.yaml regions` series; none for the home region, whose multiplier stays exactly 1), `names` (its `names.yaml` pool) and `schools` (whose school tiers its campus visits). Real clients are `clients.yaml regional_clients` under the region key (a separate table rather than inline rows, so the FTSE list stays in clients.yaml with the other clients). Everything a region names is checked at load.
+- **Today's data restated, unchanged in effect:** the UK region's `names` is `us` (there is no UK pool; London's generated names have always come from the US pool) and its `schools` is `us` (London's campus searches visited US schools); its `macro` is `uk`. Every result is the same.
+- **Pay scales:** `salary_scale.yaml` gains `key: new_york` (the home scale); `bar_rules.yaml london_scale` becomes `scales: {london: ...}`; a jurisdiction's `scale` must be one of the two kinds (checked at load). `local_scale(city)` replaces the scale test inside `london_pay_cents` (now `local_pay_cents`).
+- **Career path:** `career_path: us_associate | uk_training_contract` (the brief's names) on the jurisdiction; `trains_by_contract(city)` replaces `is_england_and_wales`. Its old fallback for data without `jurisdictions.yaml` (`region == "uk"`) goes: no data set lacks that file now, and without it nothing trains by contract.
+- **Local forums:** `court` and `arbitration` on the jurisdiction (`ew`: `ew_commercial`, `lcia`); intake's local terms carry the city's forums instead of its region. Checked at load: known courts, and the seat is an arbitration.
+- **Registration bars (beyond the brief):** London's registered foreign lawyer was three literals (`"ew"`, `"ew_rfl"`, `startswith("us_")`). `bar_rules.yaml` now says it: `ew_rfl` has `registration_of: ew` and `registration_from` the seven US bars (exactly the bars the prefix matched; `uspto` is not one).
+- **The reporting currency** stays the ledger's constant `REPORTING = "USD"` (ADR PT-0021: one reporting currency, by decision); GameData now checks `currencies.yaml reporting` equals it.
+
+### 3. Replacing the sites (sub-task 3)
+
+- **Equivalence, site by site:** each replacement returns what the literal did for the US and the UK (for example `trains_by_contract` is true exactly for cities in `ew`, which is exactly where `scale == "london"` was). A trainee qualifies into their training-contract office's city's bar (`ew` for London), not their current city's, so a trainee moved before qualifying still qualifies as a solicitor, as before.
+- **Fallbacks:** a missing scenario's bar is the first listed bar (`us_ny`), through one helper (`home_bar`). family/setup.py's fallback was `"ny"`, not even a bar key; no game runs without a scenario.
+- **Rival lawyers** are all admitted in the home hub's bar (`hub_bar`), v1's rule kept: admitting a London rival's lawyers in `ew` would change results (merger and lift people). Follow-up below.
+- **Campus:** a campus search hires into the home office (PT-M1b's rule; `campus searches hire into the home office`), so the search city is always home and a region's `schools` is read only for the home region in play. The fixture test checks the lookup directly; the rule is unchanged (a follow-up).
+- **API and front end:** `CityOut.training_contracts` (new, from the jurisdiction); the Offices screen reads it instead of `region === 'uk'`; the API's US special case reads the home region and its hub. The client is regenerated.
+- **Kept, allowlisted with reasons:** `REPORTING`, `FxData.reporting` and a response default (`"USD"`), the two scale defaults (`"new_york"` in pydantic defaults), and `PRO_BONO_CLIENT.country = "us"` (a sentinel whose country is never read; changing it would change saved client rows). `frontend/src/lib/currency.ts`'s `{ JPY: 0 }` is a display table (a follow-up).
+- **Tests changed:** imports only. `test_geo.py`, `test_world_framework.py` and `test_core_adoption.py` call the renamed functions (`local_pay_cents`, `trains_by_contract`, `names_pool`); their assertions are unchanged.
+
+### 4. The fixture region (sub-task 4)
+
+- `tests/integration/test_fixture_region.py` copies `backend/data` to a temporary folder, edits only YAML (a pegged currency `XFX` appended to currencies.yaml, a jurisdiction, bar, local scale, court and seat, a region with names, real clients, school tiers and a macro series, a city, a rival copied from Clifford Chance's history with its hq there, and campus `per_tier` entries for its schools) and loads it with the game's loader, so every load check runs. The firm plays under `solvent()` (the insolvency switch off: the test reads the books, not survival).
+- It plays 36 months from January 2005: a team lift from the local rival opens a 15-seat office (hiring: three partners and six associates), a lateral search draws local candidates named from the region's pool, the region's real clients and generated clients join with the region as their country, cases for them are heard only in the local court or seat, the office's books are in florins and balance, consolidation sums to zero with the currency's net assets and translation history, flight reads the office's lawyers as abroad, the rankings run without the local rival in the home tables, and a verein approach to the local rival is made.
+
+### 5. The guard (sub-task 5)
+
+- `tests/unit/test_frame_literals.py` parses every module in `ptk/sim` and `ptk/api` and fails on any string constant (docstrings excepted) that equals a region, country, macro series, city or alias, bar, jurisdiction, scale, currency or court key **read from the data**, so a region milestone's keys are guarded as soon as it adds them. On `main` before this milestone it finds 45 literals; on the branch none outside its six-entry allowlist, each with a reason. A planted literal is found; an allowlist entry whose literal has gone fails (the list only shrinks).
+
 ## Follow-ups
 
-(The session records follow-ups here.)
+- **Rival lawyers abroad:** every modelled rival lawyer is admitted in the home hub's bar (v1's rule, kept here to keep results). A balance milestone could admit them in their headquarters' bar (merger and lift people in London would then be solicitors).
+- **Campus abroad:** campus searches hire into the home office only, so a region's `schools` is read only for the home region. A region milestone that wants local campus classes changes that rule (its results change).
+- **A UK names pool:** London's generated people and clients use the US pool (`regions.yaml uk.names: us`); a pool of UK names is a data change that moves results (a balance milestone's).
+- **Names that still say New York:** the state field `RivalFirm.ny_office` and balance key `rivals.generated.ny_share` mean "an office in the home hub"; renaming them changes the state digest's field names (a re-record), so they stay.
+- **Currencies in the front end:** `frontend/src/lib/currency.ts` keeps `{ JPY: 0 }` minor units for display; the API could send each currency's `minor_units` from `currencies.yaml`.
+- **Module name:** `ptk/sim/geo/uk.py` is the training-contract path for any jurisdiction with that career path; a rename (say `training.py`) is cosmetic and was left to keep the diff small.
+- **Balance scripts** (`ptk/balance/offices.py`, `mergers.py`, `fx_target.py`, `us_only.py`) name London and sterling by design: they are scripts for London, not the frame.

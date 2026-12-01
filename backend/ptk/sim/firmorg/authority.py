@@ -30,26 +30,44 @@ matters, its WIP, open RFPs, displayed skill ranges. A mistake is a plausible wo
 Decisions are logged as `SeatDecision`s (the API shows the text, never the mistake flag) and
 as `DelegateAction`-like decision-log rows, recomputed on replay (ADR-0015 section 5). The
 spec 9.4 one-offs are never within authority: `act` refuses them (OneOffError).
+
+sim-core 0.4 (SC-0017): the month's machinery is sim-core's (`simcore.org.authority`): the
+acts are registered in an `AuthorityKinds` (`authority_kinds`), `run_holders` draws each
+holder's quality uniform and runs its rule on a `HolderMonth`, and `keep_decisions` keeps the
+last months' decisions. Partner Track keeps each seat's rule body, its acts' handlers, its
+one-offs and what the firm can see.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import replace
 from typing import Final
 
-import numpy as np
 from simcore.hiring.records import with_person_states
 from simcore.kernel.calendar import turn_to_ym
+from simcore.org.authority import (
+    ActingHolder,
+    Applied,
+    AuthorityKinds,
+    AuthorityRun,
+    Draws,
+    HolderMonth,
+    SeatRule,
+    holders_acting,
+    right_chance,
+    run_holders,
+)
+from simcore.org.seat_models import keep_decisions
+from simcore.org.seats import shown_midpoint
 from simcore.people.models import fam_key
-from simcore.people.reveal import revealed_range
 
 from ptk.sim.billing.actions import WriteDownMatter, apply_billing_action
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import OneOffError, SimError
+from ptk.sim.errors import OneOffError
 from ptk.sim.firmorg.actions import CreatePlan, apply_org_action
 from ptk.sim.firmorg.seat_data import SeatDef
-from ptk.sim.firmorg.seat_models import PGL, SeatAuthority, SeatDecision
+from ptk.sim.firmorg.seat_models import PGL
 from ptk.sim.firmorg.seats import (
     seat_index,
     seated_holder,
@@ -67,6 +85,9 @@ from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 type Act = CreatePlan | SeekWaiver | WriteDownMatter | PitchRfp | SetRatePolicy
+type Kinds = AuthorityKinds[GameState, Act, LedgerEntry, LogItem]
+type Holder = HolderMonth[GameState, Act, LedgerEntry, LogItem, SeatDef]
+type SeatRun = AuthorityRun[GameState, LedgerEntry, LogItem]
 
 # Spec 9.4's one-offs, by the action kinds that carry them: never within authority.
 ONE_OFF_KINDS: Final = frozenset(
@@ -93,51 +114,47 @@ DECEMBER: Final = 12  # tunable-exempt: calendar
 TEAM_SIZE: Final = 3  # tunable-exempt: an RFP team the CMO puts up (the lead and two)
 
 
-@dataclass(frozen=True, slots=True)
-class SeatRun:
-    """A month of seat actions: the new state, ledger entries, log and decisions."""
+def authority_kinds(balance: Balance, data: GameData) -> Kinds:
+    """The acts a seat holder may take under authority, each through the player's own action
+    (the spec 9.4 one-offs are refused: OneOffError)."""
+    kinds: Kinds = AuthorityKinds(ONE_OFF_KINDS)
 
-    state: GameState
-    entries: tuple[LedgerEntry, ...] = ()
-    log: tuple[LogItem, ...] = ()
-    decisions: tuple[SeatDecision, ...] = ()
+    def plan(
+        state: GameState, action: Act, draws: Draws
+    ) -> Applied[GameState, LedgerEntry, LogItem]:
+        assert isinstance(action, CreatePlan)
+        out = apply_org_action(state, action, balance, data)
+        return Applied(out.state, (), out.log_items)
 
+    def matter(
+        state: GameState, action: Act, draws: Draws
+    ) -> Applied[GameState, LedgerEntry, LogItem]:
+        assert isinstance(action, SeekWaiver | SetRatePolicy)
+        if isinstance(action, SeekWaiver):
+            _check_waiver(state, action, balance)
+        m = apply_matter_action(state, action, draws, balance, data)
+        return Applied(m.state, m.entries, m.log)
 
-def act_payload(d: SeatDecision) -> dict[str, object]:
-    return {"source": "seat", **asdict(d)}
+    def write_down(
+        state: GameState, action: Act, draws: Draws
+    ) -> Applied[GameState, LedgerEntry, LogItem]:
+        assert isinstance(action, WriteDownMatter)
+        b = apply_billing_action(state, action, draws, balance)
+        return Applied(b.state, b.entries, b.log)
 
+    def pitch_rfp(
+        state: GameState, action: Act, draws: Draws
+    ) -> Applied[GameState, LedgerEntry, LogItem]:
+        assert isinstance(action, PitchRfp)
+        r = apply_rival_action(state, action, draws, balance, data)
+        return Applied(r.state, r.entries, r.log)
 
-def quality(score: float, balance: Balance, bonus: float = 0.0) -> float:
-    """P(the right rule) = clamp(base + per_score x s (+ bonus), min, max) (TST 24.2)."""
-    q = balance.authority.quality
-    return max(q.min, min(q.max, q.base + q.per_score * score + bonus))
-
-
-def apply_authorised(
-    state: GameState,
-    action: Act,
-    draws: Callable[[], np.random.Generator],
-    balance: Balance,
-    data: GameData,
-) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
-    """One action under authority, at once, or a SimError and no change."""
-    if action.kind in ONE_OFF_KINDS or action.kind not in AUTHORITY_KINDS:
-        raise OneOffError(f"{action.kind} is a one-off (spec 9.4): it needs the player")
-    match action:
-        case CreatePlan():
-            out = apply_org_action(state, action, balance, data)
-            return out.state, (), out.log_items
-        case SeekWaiver() | SetRatePolicy():
-            if isinstance(action, SeekWaiver):
-                _check_waiver(state, action, balance)
-            m = apply_matter_action(state, action, draws, balance, data)
-            return m.state, m.entries, m.log
-        case WriteDownMatter():
-            b = apply_billing_action(state, action, draws, balance)
-            return b.state, b.entries, b.log
-        case PitchRfp():
-            r = apply_rival_action(state, action, draws, balance, data)
-            return r.state, r.entries, r.log
+    kinds.register("create_plan", plan)
+    kinds.register("seek_waiver", matter)
+    kinds.register("set_rate_policy", matter)
+    kinds.register("write_down_matter", write_down)
+    kinds.register("pitch_rfp", pitch_rfp)
+    return kinds
 
 
 def _check_waiver(state: GameState, action: SeekWaiver, balance: Balance) -> None:
@@ -180,62 +197,14 @@ def utilisation_bp(
 
 
 def shown_mid(state: GameState, firm_id: int, person_id: int, key: str) -> float:
-    reveal = state.reveal(firm_id, person_id)
-    if reveal is None:
-        return 10.0  # tunable-exempt: the attribute scale's neutral point
-    lo, hi = revealed_range(state.person(person_id), reveal, key)
-    return (lo + hi) / 2
+    return shown_midpoint(state.person(person_id), state.reveal(firm_id, person_id), key)
 
 
 # --- One holder's month ------------------------------------------------------------------------
 
 
-@dataclass
-class _Holder:
-    state: GameState
-    firm_id: int
-    seat: SeatDef
-    slot: int
-    person_id: int
-    auth: SeatAuthority
-    right: bool
-    gen: np.random.Generator
-    balance: Balance
-    data: GameData
-    entries: list[LedgerEntry]
-    logs: list[LogItem]
-    decisions: list[SeatDecision]
-
-    def rail(self, key: str) -> int:
-        return self.auth.value(key, self.seat.guardrail(key).default)
-
-    def act(self, action: Act, text: str, mistake: bool = False) -> bool:
-        try:
-            state, entries, logs = apply_authorised(
-                self.state, action, lambda: self.gen, self.balance, self.data
-            )
-        except SimError:
-            return False
-        self.state = state
-        self.entries += entries
-        self.logs += logs
-        self.decisions.append(
-            SeatDecision(
-                turn=state.turn,
-                firm_id=self.firm_id,
-                seat=self.seat.key,
-                slot=self.slot,
-                person_id=self.person_id,
-                action=action.kind,
-                text=text,
-                mistake=mistake,
-            )
-        )
-        return True
-
-
-def _pgl(h: _Holder) -> None:
-    state, b, data = h.state, h.balance, h.data
+def _pgl(h: Holder, b: Balance, data: GameData) -> None:
+    state = h.state
     unit = state.org.unit(h.slot)
     if unit is None or unit.area is None:
         return
@@ -244,7 +213,7 @@ def _pgl(h: _Holder) -> None:
     if util is None or util < h.rail("busy_bp"):
         return
     if any(
-        p.unit_id == unit.id and p.status == "active" for p in state.org.entity_plans(h.firm_id)
+        p.unit_id == unit.id and p.status == "active" for p in state.org.entity_plans(h.entity_id)
     ):
         return
     room = h.rail("headcount_cap") - len(members)
@@ -267,11 +236,15 @@ def _pgl(h: _Holder) -> None:
     )
 
 
-def _gc(h: _Holder) -> None:
+def _gc(h: Holder, b: Balance, data: GameData) -> None:
     if not h.right:
         return  # waits a month
     held = sorted(
-        (m for m in h.state.market.matters if m.firm_id == h.firm_id and m.status == "conflicted"),
+        (
+            m
+            for m in h.state.market.matters
+            if m.firm_id == h.entity_id and m.status == "conflicted"
+        ),
         key=lambda m: (m.opened_turn, m.id),
     )
     done = 0
@@ -282,14 +255,14 @@ def _gc(h: _Holder) -> None:
             done += 1
 
 
-def _cfo(h: _Holder) -> None:
+def _cfo(h: Holder, b: Balance, data: GameData) -> None:
     state = h.state
     age = h.rail("aged_months")
     aged = sorted(
         (
             e
             for e in state.billing.engagements
-            if e.firm_id == h.firm_id
+            if e.firm_id == h.entity_id
             and not e.closed
             and e.wip_cents > 0
             and e.writedown_bp == 0
@@ -305,7 +278,7 @@ def _cfo(h: _Holder) -> None:
     if not aged:
         return
     pick = aged[0] if h.right or len(aged) == 1 else aged[1]
-    bp = min(h.rail("writedown_bp"), h.balance.billing.writedown_max_bp)
+    bp = min(h.rail("writedown_bp"), b.billing.writedown_max_bp)
     if bp <= 0:
         return
     m = state.market.matter(pick.matter_id)
@@ -317,7 +290,7 @@ def _cfo(h: _Holder) -> None:
     )
 
 
-def _cmo(h: _Holder) -> None:
+def _cmo(h: Holder, b: Balance, data: GameData) -> None:
     state = h.state
     rfps = [
         r
@@ -328,7 +301,7 @@ def _cmo(h: _Holder) -> None:
     for rfp in sorted(rfps, key=lambda r: r.id):
         if done >= h.rail("rfps_per_month"):
             break
-        team = _team(state, h.firm_id, rfp.practices, h.right, h.data)
+        team = _team(state, h.entity_id, rfp.practices, h.right, data)
         if not team:
             continue
         client = state.market.client(rfp.client_id).name
@@ -359,8 +332,8 @@ def _team(
     return tuple(ranked)
 
 
-def _chro(h: _Holder) -> None:
-    state, b, data = h.state, h.balance, h.data
+def _chro(h: Holder, b: Balance, data: GameData) -> None:
+    state = h.state
     from ptk.sim.recruitment.rules import campus_registration_open
 
     if not campus_registration_open(state, b):
@@ -368,12 +341,12 @@ def _chro(h: _Holder) -> None:
     size = h.rail("class_size") if h.right else h.rail("class_size") - 1
     if size <= 0:
         return
-    for unit in state.org.entity_units(h.firm_id):
+    for unit in state.org.entity_units(h.entity_id):
         if unit.kind != "practice_group" or unit.leader_id is None or unit.area is None:
             continue
         if any(
             p.unit_id == unit.id and (p.channel == "campus")
-            for p in h.state.org.entity_plans(h.firm_id)
+            for p in h.state.org.entity_plans(h.entity_id)
         ):
             continue
         h.act(
@@ -398,16 +371,16 @@ def _lawyer_role(data: GameData, practice: str) -> str:
     return practice
 
 
-def _pricing(h: _Holder) -> None:
+def _pricing(h: Holder, b: Balance, data: GameData) -> None:
     from ptk.sim.matters.rates import market_rise_bp
 
-    state, b, data = h.state, h.balance, h.data
+    state = h.state
     if turn_to_ym(state.turn, state.save_meta.start_ym)[1] != DECEMBER:
         return
     year = turn_to_ym(state.turn, state.save_meta.start_ym)[0] + 1  # next January's
     market = market_rise_bp(year, data, b)
     band = h.rail("band_bp")
-    people = tuple(e.person_id for e in state.staff(h.firm_id))
+    people = tuple(e.person_id for e in state.staff(h.entity_id))
     util = utilisation_bp(state, people, data, b) or 0
     rise = market
     if h.right:
@@ -416,7 +389,7 @@ def _pricing(h: _Holder) -> None:
         elif util < BUSY_LOW_BP:
             rise = market - band
     rise = max(b.rates.rise_min_bp, min(b.rates.rise_max_bp, rise))
-    if state.firm(h.firm_id).rate_rise_bp == rise:
+    if state.firm(h.entity_id).rate_rise_bp == rise:
         return
     h.act(
         SetRatePolicy(h.person_id, rise),
@@ -425,7 +398,8 @@ def _pricing(h: _Holder) -> None:
     )
 
 
-RULES: Final[dict[str, Callable[[_Holder], None]]] = {
+type LawRule = Callable[[Holder, Balance, GameData], None]
+RULES: Final[dict[str, LawRule]] = {
     PGL: _pgl,
     "general_counsel": _gc,
     "cfo": _cfo,
@@ -435,23 +409,40 @@ RULES: Final[dict[str, Callable[[_Holder], None]]] = {
 }
 
 
+def seat_rules(
+    balance: Balance, data: GameData
+) -> dict[str, SeatRule[GameState, Act, LedgerEntry, LogItem, SeatDef]]:
+    """Each seat's rule as sim-core runs it (on a `HolderMonth`), with the balance and data."""
+
+    def bound(rule: LawRule) -> SeatRule[GameState, Act, LedgerEntry, LogItem, SeatDef]:
+        return lambda h: rule(h, balance, data)
+
+    return {key: bound(rule) for key, rule in RULES.items()}
+
+
 def acting_holders(
     state: GameState, firm_id: int, balance: Balance, data: GameData
-) -> list[tuple[SeatDef, int, int, SeatAuthority]]:
-    """(seat, slot, holder, authority) of every seat holder with authority, in seats.yaml
-    then slot order."""
+) -> list[ActingHolder[SeatDef]]:
+    """Every seat holder with authority, in seats.yaml then slot order."""
     from ptk.sim.firmorg.seats import in_play
 
-    out = []
-    for seat in data.seats.seats:
-        if not seat.has_authority or not in_play(state, firm_id, seat):
-            continue
-        for slot in slots(state, firm_id, seat, balance):
-            a = state.leadership.authority(firm_id, seat.key, slot)
-            pid = seated_holder(state, firm_id, seat, slot, balance)
-            if a is not None and a.enabled and pid is not None:
-                out.append((seat, slot, pid, a))
-    return out
+    return holders_acting(
+        data.seats.seats,
+        in_play=lambda seat: in_play(state, firm_id, seat),
+        slots=lambda seat: slots(state, firm_id, seat, balance),
+        authority=lambda seat, slot: state.leadership.authority(firm_id, seat.key, slot),
+        seated=lambda seat, slot: seated_holder(state, firm_id, seat, slot, balance),
+    )
+
+
+class _Energy:
+    """A holder's energy is its person state's (PT-M1b)."""
+
+    def energy(self, state: GameState, person_id: int) -> int | None:
+        return state.person_state(person_id).energy
+
+    def set_energy(self, state: GameState, person_id: int, energy: int | None) -> GameState:
+        return with_person_states(state, [replace(state.person_state(person_id), energy=energy)])
 
 
 def seats_act(
@@ -463,37 +454,29 @@ def seats_act(
 ) -> SeatRun:
     """Phase 2: each holder with authority runs its seat's rule (the player's firm only)."""
     if state.ended or not state.firms:
-        return SeatRun(state)
+        return AuthorityRun(state)
     firm_id = state.player.id
-    entries: list[LedgerEntry] = []
-    logs: list[LogItem] = []
-    decisions: list[SeatDecision] = []
-    for seat, slot, pid, auth in acting_holders(state, firm_id, balance, data):
-        rule = RULES.get(seat.key)
-        if rule is None:
-            continue
-        gen = rng.stream(state.turn, "seat_act", seat_index(data, seat.key), firm_id, slot)
-        u = float(gen.random())
-        right = u < quality(true_score(state.person(pid), seat), balance)
-        saved = state.person_state(pid)
-        state = with_person_states(
-            state, [replace(saved, energy=balance.authority.energy_per_month)]
-        )
-        h = _Holder(state, firm_id, seat, slot, pid, auth, right, gen, balance, data, [], [], [])
-        rule(h)
-        state = with_person_states(
-            h.state, [replace(h.state.person_state(pid), energy=saved.energy)]
-        )
-        entries += h.entries
-        logs += h.logs
-        decisions += h.decisions
-    state = remember(state, decisions, balance)
-    return SeatRun(state, tuple(entries), tuple(logs), tuple(decisions))
-
-
-def remember(state: GameState, new: list[SeatDecision], balance: Balance) -> GameState:
-    keep_from = state.turn - balance.authority.keep_decision_turns + 1
-    kept = tuple(d for d in state.leadership.decisions if d.turn >= keep_from)
-    if not new and kept == state.leadership.decisions:
-        return state
-    return with_leadership(state, replace(state.leadership, decisions=kept + tuple(new)))
+    run = run_holders(
+        state,
+        turn=state.turn,
+        entity_id=firm_id,
+        holders=acting_holders(state, firm_id, balance, data),
+        rules=seat_rules(balance, data),
+        kinds=authority_kinds(balance, data),
+        rng=rng,
+        stream="seat_act",
+        seat_position=lambda key: seat_index(data, key),
+        chance=lambda s, h: right_chance(
+            true_score(s.person(h.person_id), h.seat), balance.authority.quality
+        ),
+        energy=_Energy(),
+        energy_per_month=balance.authority.energy_per_month,
+    )
+    ls = keep_decisions(
+        run.state.leadership,
+        run.state.turn,
+        run.decisions,
+        balance.authority.keep_decision_turns,
+    )
+    after = run.state if ls is run.state.leadership else with_leadership(run.state, ls)
+    return AuthorityRun(after, run.entries, run.log, run.decisions)

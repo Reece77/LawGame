@@ -47,6 +47,15 @@ from simcore.kernel.errors import (
     OfferExistsError as OfferExistsError,
 )
 from simcore.kernel.errors import (
+    OneOffError as OneOffError,
+)
+from simcore.kernel.errors import (
+    OrgRuleError as OrgRuleError,
+)
+from simcore.kernel.errors import (
+    SeatRuleError as SeatRuleError,
+)
+from simcore.kernel.errors import (
     SimError as SimError,
 )
 from simcore.kernel.errors import (
@@ -68,10 +77,22 @@ from simcore.kernel.errors import (
     UnknownPersonError as UnknownPersonError,
 )
 from simcore.kernel.errors import (
+    UnknownPitchError as UnknownPitchError,
+)
+from simcore.kernel.errors import (
+    UnknownPlanError as UnknownPlanError,
+)
+from simcore.kernel.errors import (
     UnknownSearchError as UnknownSearchError,
 )
 from simcore.kernel.errors import (
+    UnknownSeatError as UnknownSeatError,
+)
+from simcore.kernel.errors import (
     UnknownStreamError as UnknownStreamError,
+)
+from simcore.kernel.errors import (
+    UnknownUnitError as UnknownUnitError,
 )
 
 
@@ -132,18 +153,8 @@ class UnknownRoleError(SimError):
 # --- Org (PT-M2) -------------------------------------------------------------------------------
 
 
-class OrgRuleError(SimError):
-    """An org action would break a rule of TST formulas.md 13.1 (or 13.7-13.10)."""
-
-    code = "org_rule"
-
-
-class UnknownUnitError(NotFoundError):
-    code = "unknown_unit"
-
-
-class UnknownPlanError(NotFoundError):
-    code = "unknown_plan"
+# sim-core 0.4 (SC-0017): the org rule and unknown unit/plan errors are sim-core's, re-exported
+# above.
 
 
 class OrgActionError(SimError):
@@ -231,24 +242,7 @@ class UnknownApproachError(NotFoundError):
 # --- PT-M8: seats, authority and pitches ----------------------------------------------------
 
 
-class SeatRuleError(SimError):
-    """A seat rule forbids the action (stage, eligibility, one seat each, guardrails)."""
-
-    code = "seat_rule"
-
-
-class UnknownSeatError(NotFoundError):
-    code = "unknown_seat"
-
-
-class UnknownPitchError(NotFoundError):
-    code = "unknown_pitch"
-
-
-class OneOffError(SimError):
-    """Spec 9.4's one-offs are always the player's proposals, never within authority."""
-
-    code = "one_off"
+# sim-core 0.4 (SC-0017): the seat errors are sim-core's, re-exported above.
 
 
 # --- PT-M9: automation ------------------------------------------------------------------------

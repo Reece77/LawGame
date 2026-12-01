@@ -8,13 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from simcore.events.models import TextRequest
+from simcore.org.seat_models import SeatDecision
 
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.firmorg.authority import seats_act
 from ptk.sim.firmorg.pitches import pitches_month
 from ptk.sim.firmorg.reports import december, partners_meeting, report_requests
-from ptk.sim.firmorg.seat_models import MP, SeatDecision
+from ptk.sim.firmorg.seat_models import MP
 from ptk.sim.firmorg.seats import effect
 from ptk.sim.ledger import LedgerBalances, LedgerEntry
 from ptk.sim.log import LogItem

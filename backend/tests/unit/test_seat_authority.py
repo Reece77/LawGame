@@ -5,16 +5,13 @@ from __future__ import annotations
 from dataclasses import asdict, replace
 
 import pytest
+from simcore.org.authority import right_chance
+from simcore.org.pitches import pitch_chance
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OneOffError
-from ptk.sim.firmorg.authority import (
-    AUTHORITY_KINDS,
-    ONE_OFF_KINDS,
-    apply_authorised,
-    quality,
-)
-from ptk.sim.firmorg.pitches import AnswerPitch, answer_pitch, chance
+from ptk.sim.firmorg.authority import AUTHORITY_KINDS, ONE_OFF_KINDS, authority_kinds
+from ptk.sim.firmorg.pitches import AnswerPitch, answer_pitch
 from ptk.sim.firmorg.reports import report_requests, report_text
 from ptk.sim.matters.actions import SeekWaiver
 from ptk.sim.partnership.actions import ProposePartner
@@ -34,12 +31,10 @@ def test_no_one_off_is_within_authority(led, data: GameData) -> None:  # type: i
     holder = next(h.person_id for h in state.leadership.holders if h.seat == "cfo")
     rng = RngFactory(1)
     with pytest.raises(OneOffError):
-        apply_authorised(
+        authority_kinds(b, data).apply(
             state,
             ProposePartner(holder, holder, "equity"),  # type: ignore[arg-type]
             lambda: rng.stream(0, "misc"),
-            b,
-            data,
         )
 
 
@@ -58,15 +53,18 @@ def test_a_waiver_adverse_to_a_key_client_is_a_one_off(led, data: GameData) -> N
     gc = next(h.person_id for h in state.leadership.holders if h.seat == "general_counsel")
     rng = RngFactory(1)
     with pytest.raises(OneOffError):
-        apply_authorised(state, SeekWaiver(gc, held.id), lambda: rng.stream(0, "misc"), b, data)
+        authority_kinds(b, data).apply(
+            state, SeekWaiver(gc, held.id), lambda: rng.stream(0, "misc")
+        )
 
 
 def test_decision_quality_bounds(balance: Balance) -> None:
-    assert quality(1.0, balance) == pytest.approx(0.6)
-    assert quality(20.0, balance) == pytest.approx(0.98)
-    assert quality(10.0, balance) == pytest.approx(0.85)
-    assert chance(10.0, balance) == pytest.approx(balance.pitches.base)
-    assert chance(60.0, balance) == pytest.approx(balance.pitches.chance_clamp[1])
+    q = balance.authority.quality
+    assert right_chance(1.0, q) == pytest.approx(0.6)
+    assert right_chance(20.0, q) == pytest.approx(0.98)
+    assert right_chance(10.0, q) == pytest.approx(0.85)
+    assert pitch_chance(10.0, balance.pitches) == pytest.approx(balance.pitches.base)
+    assert pitch_chance(60.0, balance.pitches) == pytest.approx(balance.pitches.chance_clamp[1])
 
 
 def test_holders_act_and_replay_identically(led, data: GameData) -> None:  # type: ignore[no-untyped-def]
@@ -146,8 +144,9 @@ def test_reports_are_requested_quarterly_and_carry_no_hidden_values(led, data: G
 
 
 def test_every_pitch_kind_executes_and_is_scored(led, data: GameData) -> None:  # type: ignore[no-untyped-def]
+    from simcore.org.seat_models import Pitch
+
     from ptk.sim.firmorg.pitches import _with_pitch, candidates, follow_through
-    from ptk.sim.firmorg.seat_models import Pitch
 
     state, b = led
     state, _, balances = run(state, data, b, 4)
@@ -200,9 +199,10 @@ def test_every_pitch_kind_executes_and_is_scored(led, data: GameData) -> None:  
 
 
 def test_group_class_and_rate_pitches_execute(led, data: GameData) -> None:  # type: ignore[no-untyped-def]
+    from simcore.org.seat_models import Pitch
+
     from ptk.sim.firmorg.actions import ClosePlan, DissolveUnit, apply_org_action
     from ptk.sim.firmorg.pitches import _with_pitch
-    from ptk.sim.firmorg.seat_models import Pitch
 
     state, b = led
     firm = state.player.id

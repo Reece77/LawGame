@@ -18,6 +18,7 @@ from simcore.events.models import EventRequest, TextRequest
 from simcore.events.modifiers import expire
 from simcore.hiring import phases as hiring
 from simcore.kernel.fastcopy import replace
+from simcore.org.seat_models import SeatDecision
 from simcore.people.models import WorkMonth
 from simcore.turn import Phase as CorePhase
 from simcore.turn import PhaseRegistry
@@ -38,7 +39,6 @@ from ptk.sim.firmevents.effects import resolver
 from ptk.sim.firmorg.delegates import DelegateAction, available_hook, run_delegates
 from ptk.sim.firmorg.phase import clear_nudges
 from ptk.sim.firmorg.rules import growth_multipliers
-from ptk.sim.firmorg.seat_models import SeatDecision
 from ptk.sim.firmorg.seat_phase import phase_twelve, phase_two
 from ptk.sim.founder import phase as founder_life
 from ptk.sim.founder.models import PersonalEntry

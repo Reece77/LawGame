@@ -56,7 +56,7 @@ def appointed_committee(state: GameState) -> GameState:
     from ptk.sim.firmorg.seat_models import FirmLeadership
     from ptk.sim.firmorg.seats import with_firm_leadership
 
-    return with_firm_leadership(state, FirmLeadership(state.player.id, exco_elected=False))
+    return with_firm_leadership(state, FirmLeadership(state.player.id, committee_elected=False))
 
 
 def add_bs(

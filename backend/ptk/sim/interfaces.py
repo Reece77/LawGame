@@ -1342,27 +1342,32 @@ def run_seat_rule(
     """Run PT-M8's rule for `seat_key` once with `right` (the area's quality draw) and the
     area's guardrails; `act(state, action, text, mistake) -> (taken, new_state)` is called for
     each action the rule would take. Returns the state after the rule."""
-    from dataclasses import dataclass as _dc
+    from simcore.org.authority import HolderMonth
+    from simcore.org.seat_models import SeatAuthority
 
-    from ptk.sim.firmorg.authority import RULES, _Holder
-    from ptk.sim.firmorg.seat_models import SeatAuthority
+    from ptk.sim.firmorg.authority import RULES, Act, authority_kinds
+    from ptk.sim.firmorg.seat_data import SeatDef
+    from ptk.sim.ledger import LedgerEntry
+    from ptk.sim.log import LogItem
+    from ptk.sim.state import GameState
 
     rule = RULES.get(seat_key)
     if rule is None:
         return state
 
-    @_dc
-    class _AreaHolder(_Holder):
+    class _AreaHolder(HolderMonth[GameState, Act, LedgerEntry, LogItem, SeatDef]):
+        """sim-core's holder month, with every act passed to the area's own `act`."""
+
         def act(self, action: object, text: str, mistake: bool = False) -> bool:
             taken, self.state = act(self.state, action, text, mistake)
             return taken
 
     auth = SeatAuthority(firm_id, seat_key, slot, True, guardrails)
     h = _AreaHolder(
-        state, firm_id, data.seat(seat_key), slot, person_id, auth, right, gen, balance, data,
-        [], [], [],
+        state, state.turn, firm_id, data.seat(seat_key), slot, person_id, auth, right, gen,
+        authority_kinds(balance, data),
     )  # fmt: skip
-    rule(h)
+    rule(h, balance, data)
     return h.state
 
 

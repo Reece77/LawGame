@@ -10,15 +10,23 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
+from simcore.events.director import eligible_targets
+from simcore.events.models import GameEvent, with_event
+from simcore.events.validate import Rejection, ValidatedEvent, validate_draft
 from simcore_llm.offline import MockLLMAdapter, TemplateAdapter
 from simcore_llm.settings import LLMSettings
 
-from ptk.events.drafts import template_draft
-from ptk.events.service import Writer, kpis_of, write_event, write_text
-from ptk.events.validator import Rejection, ValidatedEvent, validate_event
+from ptk.events.service import (
+    Writer,
+    draft_rules,
+    kpis_of,
+    write_event,
+    write_text,
+)
+from ptk.events.service import fallback_draft as template_draft
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.director import eligible_targets
-from ptk.sim.events.models import GameEvent, with_event
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.data import SCHEME
 from ptk.sim.state import GameState, with_people
 from tests.events_support import played
 
@@ -47,7 +55,7 @@ def _pending(
     template = data.event_template(template_id)
     event = GameEvent(
         id=state.events.next_event_id,
-        firm_id=state.player.id,
+        entity_id=state.player.id,
         turn=state.turn,
         template_id=template_id,
         category=template.category,
@@ -55,9 +63,9 @@ def _pending(
         trigger=template.trigger,
         strength=0.6,
         person_ids=(pid, other) if "other" in template.needs() else (pid,),
-        client_id=rel.client_id,
-        matter_id=matter.id,
-        practice=matter.practice,
+        party_id=rel.client_id,
+        project_id=matter.id,
+        area=matter.practice,
         months=24,
         amount_cents=16_000_000,
         cash_base_cents=50_000_000,
@@ -126,22 +134,20 @@ def test_budget_spent_and_offline_use_templates(
 def _check(
     state: GameState, event: GameEvent, data: GameData, balance: Balance, draft: Any
 ) -> ValidatedEvent | Rejection:
-    from ptk.events.drafts import real_targets
-
-    return validate_event(
+    return validate_draft(
         draft,
         template=data.event_template(event.template_id),
         severity=event.severity,
-        targets=eligible_targets(state, event),
+        targets=eligible_targets(event, SCHEME, state.founder_of(event.entity_id)),
         cash_base_cents=event.cash_base_cents,
-        events=balance.events,
-        real_targets=real_targets(state, event),
+        rules=draft_rules(balance),
+        content=CONTENT.bind(state),
     )
 
 
 def test_validator_filters_and_clamps(base: GameState, data: GameData, balance: Balance) -> None:
     state, event = _pending(base, data)
-    client = f"client:{event.client_id}"
+    client = f"client:{event.party_id}"
     draft = {
         "title": "t" * 500,
         "body": " ".join(["word"] * 1000),
@@ -152,7 +158,7 @@ def test_validator_filters_and_clamps(base: GameState, data: GameData, balance: 
                     {"type": "relationship_delta", "target": client, "value": 999},
                     {"type": "warp_drive", "target": client, "value": 1},
                     {"type": "morale_delta", "target": "person:424242", "value": 1},
-                    {"type": "cash_delta", "target": f"firm:{event.firm_id}", "value": -(10**9)},
+                    {"type": "cash_delta", "target": f"firm:{event.entity_id}", "value": -(10**9)},
                 ],
             },
             {"label": "B", "effects": [], "do_nothing": True},

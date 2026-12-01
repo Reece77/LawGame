@@ -47,12 +47,12 @@ from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 import numpy as np
+from simcore.events.models import Modifier, with_modifier
 from simcore.kernel.calendar import format_turn, turn_to_ym
 from simcore.kernel.money import format_money
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError, SeatRuleError, SimError, UnknownPitchError
-from ptk.sim.events.models import Modifier, with_modifier
 from ptk.sim.firmorg import actions as org_actions
 from ptk.sim.firmorg.authority import _lawyer_role, _members, quality, utilisation_bp
 from ptk.sim.firmorg.seat_data import PitchKind, SeatDef
@@ -654,7 +654,7 @@ def _firm_modifier(state: GameState, firm: int, pct: float, months: int) -> Game
     es = state.events
     mod = Modifier(
         id=es.next_modifier_id,
-        firm_id=firm,
+        entity_id=firm,
         event_id=None,
         target=f"firm:{firm}",
         stat="morale_target",

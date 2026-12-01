@@ -8,7 +8,7 @@ associates are paid on the firm's scale (phase 9 raises them, never cuts); moral
 Partner Track's terms (spec 5.3) and resignation its bonus timing; candidate pools by lateral
 channel and, in April, the campus pools (stream `campus`); summer months scout the summer
 associates; no rivals, options, offices, divisions, free agents, relocation or retirement.
-PT-M6: event modifiers multiply a person's morale target (ptk.sim.events.modifiers).
+PT-M6: event modifiers multiply a person's morale target (ptk.sim.firmevents.modifiers).
 PT-M17: the player's recruiting term on offers and their resignation factor (persona,
 foundation, bar politics; `ptk.sim.interfaces`).
 
@@ -51,7 +51,7 @@ from simcore.people.reveal import apply_knowledge_action, new_reveal_state
 from simcore.people.strain import burnout_effects_active
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.modifiers import person_factor
+from ptk.sim.firmevents.modifiers import person_factor
 from ptk.sim.geo.regions import city_region
 from ptk.sim.interfaces import (
     founder_recruiting_term,

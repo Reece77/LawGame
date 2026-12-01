@@ -95,7 +95,7 @@ def people_phase(
     mentoring: Mapping[int, float] | None = None,
 ) -> GameState:
     """Turn phase 8 for people (spec 4.1), with PT-M6's event modifiers on strain gains."""
-    from ptk.sim.events.modifiers import person_factor
+    from ptk.sim.firmevents.modifiers import person_factor
 
     return people_month(
         state,

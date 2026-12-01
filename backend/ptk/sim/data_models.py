@@ -6,6 +6,8 @@ from functools import cached_property
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from simcore.events.config import ColleaguesBalance
+from simcore.events.templates import template_problems
 from simcore.people.config import (
     REVEAL_ACTIONS as REVEAL_ACTIONS,
 )
@@ -60,12 +62,7 @@ from simcore.people.config import (
 
 from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
-from ptk.sim.events.data import (
-    ColleaguesBalance,
-    EventsBalance,
-    EventTemplate,
-    template_problems,
-)
+from ptk.sim.firmevents.data import CATALOG, EventsBalance, LawTemplate
 from ptk.sim.firmorg.seat_data import (
     AuthorityBalance,
     PitchesBalance,
@@ -1200,7 +1197,7 @@ class Balance(_Strict):
     relationships: RelationshipsBalance
     cross_sell: CrossSellBalance
     conflicts: ConflictsBalance
-    events: EventsBalance  # PT-M6 (ptk.sim.events.data)
+    events: EventsBalance  # PT-M6 (ptk.sim.firmevents.data)
     colleagues: ColleaguesBalance  # PT-M6: colleague relationships (TST 16.7)
     billing: BillingBalance  # PT-M3b
     partnership: PartnershipBalance  # PT-M4
@@ -1688,7 +1685,7 @@ class GameData(_Strict):
     clients: ClientsData  # PT-M3a: clients.yaml
     courts: CourtsData  # PT-M3a: courts.yaml
     rivals: RivalsData  # PT-M5: firms.yaml, notables.yaml, judges.yaml
-    event_templates: tuple[EventTemplate, ...] = ()  # PT-M6: events/*.yaml (TST 16.4)
+    event_templates: tuple[LawTemplate, ...] = ()  # PT-M6: events/*.yaml (TST 16.4)
     macro: MacroData  # PT-M7: macro_history.yaml
     seats: SeatsData  # PT-M8: seats.yaml
     legal_eras: LegalEras  # PT-M14: legal_eras.yaml
@@ -1799,7 +1796,7 @@ class GameData(_Strict):
         for seat in self.seats.seats:  # PT-M8: seat weights name skills or personality traits
             if bad := sorted(set(seat.weights) - traits):
                 raise ValueError(f"seat {seat.key!r}: unknown skills {bad}")
-        if problems := template_problems(self.event_templates):
+        if problems := template_problems(self.event_templates, CATALOG):
             raise ValueError("event templates: " + "; ".join(problems))
         return self
 
@@ -1949,7 +1946,7 @@ class GameData(_Strict):
                 return p
         raise KeyError(f"unknown practice {key!r}")
 
-    def event_template(self, template_id: str) -> EventTemplate:
+    def event_template(self, template_id: str) -> LawTemplate:
         for template in self.event_templates:
             if template.id == template_id:
                 return template

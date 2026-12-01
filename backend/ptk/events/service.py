@@ -7,7 +7,9 @@ results are what a replay copies, so a replay never calls an adapter.
 Ported from backend/tst/events/service.py @ 02fba2aa (Tech Startup Tycoon); changed: Partner
 Track's KPIs and text kinds (spec 15: headlines, matter briefings, pitch letters, partner
 memos, the year-end letter); the real-person rule passed to the validator (ADR PT-0013); no
-lender, public or press special cases.
+lender, public or press special cases. PT-M19d: a template's own draft and the draft check are
+sim-core's (`simcore.events.validate`), held to Partner Track's catalog, target words and caps
+(`draft_rules`) and its real-people rules (`ptk.sim.firmevents.content`).
 """
 
 from __future__ import annotations
@@ -16,18 +18,28 @@ import hashlib
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from typing import Any
 
+from simcore.events.director import eligible_targets
+from simcore.events.models import GameEvent, with_event, with_storyline
+from simcore.events.render import full_name
+from simcore.events.templates import EventTemplate
+from simcore.events.validate import (
+    DraftRules,
+    Rejection,
+    ValidatedEvent,
+    template_draft,
+    validate_draft,
+)
 from simcore.kernel.calendar import format_turn, turn_to_ym
 from simcore_llm.base import CallRecord, Completion, EventPrompt, LLMAdapter, TextPrompt
 from simcore_llm.settings import LLMSettings
 
 from ptk.events.context import Kpis, build_prompt, matter_context, text_prompt
-from ptk.events.drafts import real_targets, template_draft
-from ptk.events.validator import Rejection, ValidatedEvent, validate_event
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.director import eligible_targets
-from ptk.sim.events.models import GameEvent, with_event, with_storyline
-from ptk.sim.events.render import full_name
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.data import CATALOG, SCHEME
+from ptk.sim.firmevents.render import subject_names
 from ptk.sim.state import GameState
 
 log = logging.getLogger(__name__)
@@ -94,8 +106,37 @@ class Writer:
         return cost
 
 
+def draft_rules(balance: Balance) -> DraftRules:
+    """What a draft of a Partner Track event is held to: the catalog, target words, caps and
+    word limits."""
+    ev = balance.events
+    return DraftRules(CATALOG, SCHEME, ev, ev.body_words, ev.summary_words)
+
+
+def dollars_text(cents: float) -> str:
+    """A template's first cash effect as the `{amount}` it fills: "$8,000"."""
+    return f"${abs(cents) / CENTS_PER_DOLLAR:,.0f}"
+
+
+def fallback_draft(
+    state: GameState, event: GameEvent, template: EventTemplate, balance: Balance, data: GameData
+) -> dict[str, Any]:
+    """The template's own draft of one event (16.4; sim-core's `template_draft`): the offline
+    mode, the fallback and what MockLLMAdapter starts from. Cash in dollars; an effect ADR
+    PT-0013 refuses is left out."""
+    return template_draft(
+        event,
+        template,
+        subject_names(state, data, event.entity_id, event),
+        rules=draft_rules(balance),
+        head_id=state.founder_of(event.entity_id),
+        content=CONTENT.bind(state),
+        amount_text=dollars_text,
+    )
+
+
 def kpis_of(state: GameState, cash_cents: int, data: GameData) -> Kpis:
-    from ptk.sim.events.director import monthly_fees_cents
+    from ptk.sim.firmevents.director import monthly_fees_cents
     from ptk.sim.firmorg.rules import lawyer_count
 
     fid = state.player.id
@@ -118,19 +159,20 @@ def write_event(
 ) -> GameState:
     """Give one pending event its words and choices; status becomes "open"."""
     template = data.event_template(event.template_id)
-    targets = eligible_targets(state, event)
-    fallback = template_draft(state, event, template, balance, data)
-    real = real_targets(state, event)
+    targets = eligible_targets(event, SCHEME, state.founder_of(event.entity_id))
+    rules = draft_rules(balance)
+    content = CONTENT.bind(state)
+    fallback = fallback_draft(state, event, template, balance, data)
 
     def check(draft: object) -> ValidatedEvent | Rejection:
-        return validate_event(
+        return validate_draft(
             draft,
             template=template,
             severity=event.severity,
             targets=targets,
             cash_base_cents=event.cash_base_cents,
-            events=balance.events,
-            real_targets=real,
+            rules=rules,
+            content=content,
         )
 
     result: ValidatedEvent | Rejection = Rejection("not written")

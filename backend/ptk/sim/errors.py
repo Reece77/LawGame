@@ -4,11 +4,18 @@ Ported from tst/sim/errors.py @ 02fba2aa; changed: generic errors only (TST's do
 dropped); Partner Track's own errors are appended by the milestone that needs them. PT-M19a
 (ADR PT-0019): the base class and the kernel's own errors are sim-core's
 (`simcore.kernel.errors`, the same `code` strings), re-exported here so PT's errors subclass
-them and a sim-core error is caught as PT's.
+them and a sim-core error is caught as PT's. PT-M19d: the three event errors are sim-core's
+(SC-0014, the same codes).
 """
 
 from __future__ import annotations
 
+from simcore.kernel.errors import (
+    CriticalEventOpenError as CriticalEventOpenError,
+)
+from simcore.kernel.errors import (
+    EventActionError as EventActionError,
+)
 from simcore.kernel.errors import (
     InvalidActionError as InvalidActionError,
 )
@@ -35,6 +42,9 @@ from simcore.kernel.errors import (
 )
 from simcore.kernel.errors import (
     UnbalancedEntryError as UnbalancedEntryError,
+)
+from simcore.kernel.errors import (
+    UnknownEventError as UnknownEventError,
 )
 from simcore.kernel.errors import (
     UnknownKnowledgeActionError as UnknownKnowledgeActionError,
@@ -189,29 +199,6 @@ class MatterActionError(SimError):
     """A matter or client action is not allowed now (no offer, not conflicted, ...)."""
 
     code = "invalid_matter_action"
-
-
-# --- Events (PT-M6) -------------------------------------------------------------------------
-
-
-class UnknownEventError(NotFoundError):
-    code = "unknown_event"
-
-
-class EventActionError(SimError):
-    """An event cannot be answered that way (already answered, no such choice)."""
-
-    code = "invalid_event_action"
-
-
-class CriticalEventOpenError(SimError):
-    """Continue is refused while a critical event waits for the player (spec 15)."""
-
-    code = "critical_event_open"
-
-    def __init__(self, message: str, event_id: int) -> None:
-        super().__init__(message)
-        self.event_id = event_id
 
 
 # --- PT-M3b: billing -----------------------------------------------------------------------

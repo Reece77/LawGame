@@ -13,6 +13,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Final, cast
 
+from simcore.events.effects import check_continue
+from simcore.events.models import EventRequest, TextRequest
+from simcore.events.modifiers import expire
 from simcore.kernel.fastcopy import replace
 from simcore.people.models import WorkMonth
 from simcore.turn import Phase as CorePhase
@@ -28,9 +31,9 @@ from ptk.sim.billing.phase import billing_month
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import GameOverError
-from ptk.sim.events import colleagues, director, effects
-from ptk.sim.events import modifiers as event_modifiers
-from ptk.sim.events.models import EventRequest, TextRequest
+from ptk.sim.firmevents import colleagues, director
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.effects import resolver
 from ptk.sim.firmorg.delegates import DelegateAction, available_hook, run_delegates
 from ptk.sim.firmorg.phase import clear_nudges
 from ptk.sim.firmorg.rules import growth_multipliers
@@ -138,8 +141,12 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )  # PT-M9
     ctx = replace(ctx, state=state).post(*routine).log(*routine_log)
-    state, answered, answer_log = effects.auto_resolve(
-        ctx.state, ctx.balance, ctx.data, critical=ctx.answer_critical
+    state, answered, answer_log = resolver(ctx.balance, ctx.data).auto_resolve(
+        ctx.state,
+        ctx.state.player.id,
+        ctx.state.turn,
+        critical=ctx.answer_critical,
+        content=CONTENT.bind(ctx.state),
     )
     ctx = replace(ctx, state=state).post(*answered).log(*answer_log)
     state, left = hiring.end_notices(ctx.state)
@@ -299,8 +306,8 @@ def event_director_requests(ctx: TurnContext) -> TurnContext:
     state, batches = hiring.lateral_batches(state, ctx.rng, ctx.balance, ctx.data)
     state, pools = hiring.campus_pools(state, ctx.rng, ctx.balance, ctx.data)
     state = hiring.summer_month(state, ctx.balance, ctx.data)
-    state, _expired = event_modifiers.expire(state)
-    state = colleagues.colleagues_month(state, ctx.balance.colleagues)
+    events, _expired = expire(state.events, state.turn)
+    state = colleagues.month(replace(state, events=events), ctx.balance.colleagues)
     cash = reported(ctx.balances, state.player.id, CASH)
     state, requests = director.direct(
         state, ctx.start or ctx.state, ctx.rng, ctx.balance, ctx.data, cash
@@ -390,7 +397,7 @@ def advance_turn(
     if state.ended:
         raise GameOverError(f"the game is over ({state.save_meta.game_state.replace('_', ' ')})")
     if not answer_critical:
-        effects.check_continue(state)
+        check_continue(state.events, state.player.id)
     # PT-M18 (T12): the cyclic collector is paused for the turn. A turn builds no reference
     # cycles (frozen dataclasses and tuples), but it allocates hundreds of thousands of
     # objects, and each gen-2 collection walked the whole live game (~10% of a 2025 turn).

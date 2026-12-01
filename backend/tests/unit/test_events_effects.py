@@ -9,19 +9,20 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-
-from ptk.sim import interfaces
-from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events import effects as fx
-from ptk.sim.events.colleagues import (
-    colleagues_month,
+from simcore.events.colleagues import (
     relationship_label,
     relationship_start,
     relationship_step,
 )
-from ptk.sim.events.effects import apply_choice
-from ptk.sim.events.models import ColleaguePair, Effect, with_pairs
-from ptk.sim.events.modifiers import expire, person_factor
+from simcore.events.models import ColleaguePair, Effect, with_pairs
+from simcore.events.modifiers import expire
+
+from ptk.sim import interfaces
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.firmevents import colleagues
+from ptk.sim.firmevents import effects as fx
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.modifiers import person_factor
 from ptk.sim.ledger import CASH, GENERAL_ADMIN
 from ptk.sim.state import GameState
 from tests.events_support import open_event, played
@@ -44,7 +45,9 @@ def _apply(
     state: GameState, balance: Balance, data: GameData, *effects: Effect, **kw: object
 ) -> tuple[GameState, tuple[object, ...]]:
     state, event = open_event(state, *effects, **kw)  # type: ignore[arg-type]
-    new, entries, _ = apply_choice(state, event, "A", balance, data, auto=False)
+    new, entries, _ = fx.resolver(balance, data).apply_choice(
+        state, event, "A", state.turn, auto=False, content=CONTENT.bind(state)
+    )
     assert new.events.event(event.id).status == "answered"  # type: ignore[union-attr]
     return new, entries
 
@@ -187,7 +190,7 @@ def test_follow_up_is_queued(base: GameState, data: GameData, balance: Balance) 
         data,
         Effect("follow_up", ""),
         severity="critical",
-        matter_id=m.id,
+        project_id=m.id,
         template_id="verdict_due_trial",
     )
     # PT-M4's engine events may already be waiting in the base state
@@ -207,8 +210,8 @@ def test_modifier_starts_multiplies_and_expires(
     assert person_factor(new, pid, "morale_target") == pytest.approx(1 + cap / 100)
     assert person_factor(new, pid, "strain_gain") == 1.0
     later = replace(new, turn=m.end_turn - 1)
-    gone, expired = expire(later)
-    assert expired == (m,) and not gone.events.modifiers
+    gone, expired = expire(later.events, later.turn)
+    assert expired == (m,) and not gone.modifiers
 
 
 def test_colleague_formulas(balance: Balance) -> None:
@@ -221,7 +224,7 @@ def test_colleague_formulas(balance: Balance) -> None:
 
 def test_team_mates_form_pairs(base: GameState, balance: Balance, data: GameData) -> None:
     state = replace(base, events=with_pairs(base.events, ()))
-    state = colleagues_month(state, balance.colleagues)
+    state = colleagues.month(state, balance.colleagues)
     teams = [
         sorted(t.person_id for t in m.team) for m in state.market.open_matters(state.player.id)
     ]
@@ -239,9 +242,11 @@ def test_auto_resolve_skips_written_critical(
     state, event = open_event(
         base, Effect("morale_delta", f"firm:{base.player.id}", 1.0), severity="critical"
     )
-    kept, _, _ = fx.auto_resolve(state, balance, data)
+    events = fx.resolver(balance, data)
+    fid, content = state.player.id, CONTENT.bind(state)
+    kept, _, _ = events.auto_resolve(state, fid, state.turn, content=content)
     assert kept.events.event(event.id).status == "open"  # type: ignore[union-attr]
-    done, _, _ = fx.auto_resolve(state, balance, data, critical=True)
+    done, _, _ = events.auto_resolve(state, fid, state.turn, critical=True, content=content)
     assert done.events.event(event.id).status == "auto"  # type: ignore[union-attr]
 
 

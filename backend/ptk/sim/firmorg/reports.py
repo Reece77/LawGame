@@ -20,12 +20,12 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.events.models import TextRequest
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import format_money
 from simcore.people.reveal import revealed_range
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.models import TextRequest
 from ptk.sim.firmorg.seat_data import REPORTING_SEATS
 from ptk.sim.firmorg.seat_models import EXCO
 from ptk.sim.firmorg.seats import (

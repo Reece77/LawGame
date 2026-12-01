@@ -176,7 +176,7 @@ Billing's books beside the ledger (ADR PT-0003 §2–§3, §7; ADR PT-0005). `en
 
 ## Schema v7 (`0007_events`, PT-M6)
 
-Events, storylines, queued events, modifiers, colleague pairs and the id counters are current state, rewritten each turn, after each answer and after the event service writes a turn's events. `llm_text` and `llm_call_log` are append-only (a text's words are filled in once, after its turn commits). JSON payload columns hold the rest of each frozen sim model (`ptk/sim/events/models.py`). A colleague pair's value is hidden (the player sees a label); an event row never stores a trigger's hidden cause, only who and what it is about.
+Events, storylines, queued events, modifiers, colleague pairs and the id counters are current state, rewritten each turn, after each answer and after the event service writes a turn's events. `llm_text` and `llm_call_log` are append-only (a text's words are filled in once, after its turn commits). JSON payload columns hold the rest of each frozen sim model (sim-core's `simcore.events.models` from PT-M19d; the save keeps PT's names: `firm_id` columns for `entity_id`, and the JSON keys `client_id`, `matter_id` and `practice` for `party_id`, `project_id` and `area`, written by `ptk/db/events_io.py`). A colleague pair's value is hidden (the player sees a label); an event row never stores a trigger's hidden cause, only who and what it is about.
 
 | Table | Column | Type | Meaning |
 | --- | --- | --- | --- |

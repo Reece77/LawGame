@@ -11,10 +11,10 @@ from dataclasses import replace
 from ptk.events.context import build_prompt
 from ptk.events.service import kpis_of
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.director import eligible_targets
 from ptk.sim.family.setup import FamilySpec
 from ptk.sim.partnership.models import with_firm_partnership, with_partner
 from ptk.sim.state import with_people
+from tests.events_support import targets_of
 from tests.founder_support import start_life
 from tests.unit.test_events_context import _events_for_every_template
 
@@ -47,7 +47,7 @@ def test_no_family_or_confidence_value_reaches_a_prompt(data: GameData, balance:
     for event in _events_for_every_template(state, data):
         template = data.event_template(event.template_id)
         system, user = build_prompt(
-            state, event, template, eligible_targets(state, event), kpis, balance, data
+            state, event, template, targets_of(state, event), kpis, balance, data
         )
         text = system + user
         for marker in (POTENTIAL, HIDDEN, CONFIDENCE):

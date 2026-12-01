@@ -19,16 +19,17 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from simcore.events.formulas import effect_cap
+from simcore.events.models import GameEvent
+from simcore.events.render import full_name
+from simcore.events.templates import EventTemplate
+from simcore.events.validate import allowed_effects
 from simcore.kernel.hidden import check_public
 from simcore.people.reveal import revealed_range
 from simcore_llm.prompts import PublicFacts
 
-from ptk.events.validator import allowed_effects
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.data import EFFECT_TARGETS, MODIFIER_STATS, EventTemplate
-from ptk.sim.events.formulas import effect_cap
-from ptk.sim.events.models import GameEvent
-from ptk.sim.events.render import full_name
+from ptk.sim.firmevents.data import CATALOG, EFFECT_TARGETS, MODIFIER_STATS, SCHEME
 from ptk.sim.state import GameState
 
 STRONG_AT, WEAK_AT = 14, 6  # tunable-exempt: words for displayed 1-20 ranges
@@ -168,20 +169,20 @@ def facts(state: GameState, event: GameEvent, data: GameData) -> list[str]:
         if ps.morale is not None:
             out.append(f"{name}'s morale is {round(ps.morale)} out of 100.")
         out.append(f"{name}'s strain is {round(person.strain)} out of 100.")
-    if event.client_id is not None:
-        rel = state.market.relationship(event.client_id, event.firm_id)
-        name = state.market.client(event.client_id).name
+    if event.party_id is not None:
+        rel = state.market.relationship(event.party_id, event.entity_id)
+        name = state.market.client(event.party_id).name
         if rel is not None:
             out.append(f"The firm's relationship with {name} is {round(rel.score)} out of 100.")
-    if event.matter_id is not None:
-        m = state.market.matter(event.matter_id)
+    if event.project_id is not None:
+        m = state.market.matter(event.project_id)
         if m is not None:
             out.append(
                 f"{m.name} has used {m.worked_tenths // TENTHS} of "
                 f"{m.hours_needed_tenths // TENTHS} budgeted hours."
             )
-    if event.practice is not None:
-        out.append(f"The practice involved is {data.practice(event.practice).label}.")
+    if event.area is not None:
+        out.append(f"The practice involved is {data.practice(event.area).label}.")
     if event.amount_cents is not None:
         out.append(f"The sum involved is ${event.amount_cents // CENTS_PER_DOLLAR:,}.")
     return out
@@ -198,7 +199,7 @@ def build_prompt(
 ) -> tuple[str, str]:
     """(system, user) for one event. The user message is JSON built from the allowlist."""
     ev = balance.events
-    fid = event.firm_id
+    fid = event.entity_id
     firm = state.firm(fid)
     people = []
     for target in targets:
@@ -206,8 +207,8 @@ def build_prompt(
         if kind == "person" and rest.isdigit():
             people.append({"target": target, **person_context(state, fid, int(rest), data)})
     allowed = []
-    for effect in allowed_effects(template, event.severity, targets):
-        cap = effect_cap(effect, event.severity, ev, event.cash_base_cents, gain=False)
+    for effect in allowed_effects(template, event.severity, targets, CATALOG, SCHEME):
+        cap = effect_cap(CATALOG, effect, event.severity, ev, event.cash_base_cents, gain=False)
         entry: dict[str, Any] = {"type": effect, "targets": list(EFFECT_TARGETS[effect])}
         if effect == "cash_delta":
             entry["max_cost_dollars"] = round(cap / CENTS_PER_DOLLAR)
@@ -222,12 +223,12 @@ def build_prompt(
     recent = [
         f"{e.title} (chose: {c.label})" if (c := e.choice(e.chosen or "")) else e.title
         for e in sorted(state.events.events, key=lambda e: -e.id)
-        if e.firm_id == fid and e.id != event.id and e.title
+        if e.entity_id == fid and e.id != event.id and e.title
     ][: ev.recent_summaries]
     stories = [
         {"title": s.title, "summary": s.summary}
         for s in state.events.storylines
-        if s.firm_id == fid and s.status == "active"
+        if s.entity_id == fid and s.status == "active"
     ]
     story = state.events.storyline(event.storyline_id) if event.storyline_id is not None else None
     context: dict[str, Any] = {
@@ -243,11 +244,11 @@ def build_prompt(
         "severity": event.severity,
         "situation": facts(state, event, data),
         "people": people,
-        "client": client_context(state, fid, event.client_id)
-        if event.client_id is not None
+        "client": client_context(state, fid, event.party_id)
+        if event.party_id is not None
         else None,
-        "matter": matter_context(state, event.matter_id, data)
-        if event.matter_id is not None
+        "matter": matter_context(state, event.project_id, data)
+        if event.project_id is not None
         else None,
         "eligible_targets": list(targets),
         "allowed_effects": allowed,

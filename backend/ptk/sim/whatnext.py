@@ -64,7 +64,7 @@ def what_next(
     firm = state.player.id
     items: list[Item] = []
     for e in state.events.events:
-        if e.firm_id == firm and e.severity == "critical" and e.status == "open":
+        if e.entity_id == firm and e.severity == "critical" and e.status == "open":
             items.append(
                 Item(
                     "critical",

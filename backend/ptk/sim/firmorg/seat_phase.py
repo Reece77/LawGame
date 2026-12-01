@@ -7,9 +7,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from simcore.events.models import TextRequest
+
 from ptk.sim import interfaces
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.models import TextRequest
 from ptk.sim.firmorg.authority import seats_act
 from ptk.sim.firmorg.pitches import pitches_month
 from ptk.sim.firmorg.reports import december, partners_meeting, report_requests

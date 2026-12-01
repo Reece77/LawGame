@@ -8,13 +8,15 @@ from dataclasses import replace
 from itertools import pairwise
 
 import pytest
+from simcore.events.director import queue_event
+from simcore.events.effects import critical_open
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import CriticalEventOpenError
-from ptk.sim.events.data import REAL_RESTRICTED_EFFECTS, TRIGGERS
-from ptk.sim.events.director import queue_engine_event
-from ptk.sim.events.effects import choose, critical_open
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.data import REAL_RESTRICTED_EFFECTS, TRIGGERS
+from ptk.sim.firmevents.effects import resolver
 from ptk.sim.state import GameState, with_people
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
@@ -25,7 +27,7 @@ from tests.matters_support import game, grown_firm, play
 
 def _signature(state: GameState) -> list[tuple[object, ...]]:
     return [
-        (e.id, e.turn, e.template_id, e.severity, e.person_ids, e.matter_id, e.client_id, e.tone)
+        (e.id, e.turn, e.template_id, e.severity, e.person_ids, e.project_id, e.party_id, e.tone)
         for e in state.events.events
     ]
 
@@ -87,17 +89,20 @@ def test_engine_event_arrives_critical_and_blocks_continue(
     data: GameData, balance: Balance
 ) -> None:
     state = played(data, balance, seed=3, turns=2)
-    state = queue_engine_event(state, "partner_group_exit", state.turn + 1)
+    es = queue_event(state.events, state.player.id, "partner_group_exit", state.turn + 1)
+    state = replace(state, events=es)
     rng = RngFactory(3)
     result = advance_turn(state, Decisions(), rng, balance, data, {}, answer_critical=True)
     state = mock_events(result.new_state, balance, data)
-    waiting = critical_open(state)
+    waiting = critical_open(state.events, state.player.id)
     assert [e.template_id for e in waiting] == ["partner_group_exit"]
     assert waiting[0].severity == "critical"
     with pytest.raises(CriticalEventOpenError):
         advance_turn(state, Decisions(), rng, balance, data, {})
-    state, _entries, _ = choose(state, waiting[0].id, "A", balance, data)
-    assert not critical_open(state)
+    state, _entries, _ = resolver(balance, data).choose(
+        state, state.player.id, waiting[0].id, "A", state.turn, content=CONTENT.bind(state)
+    )
+    assert not critical_open(state.events, state.player.id)
     assert state.events.event(waiting[0].id).status == "answered"  # type: ignore[union-attr]
     advance_turn(state, Decisions(), rng, balance, data, {})  # Continue works again
 
@@ -151,12 +156,19 @@ def test_no_restricted_event_selects_a_real_person(
 
 def test_restricted_template_skipped_for_a_real_person(data: GameData, balance: Balance) -> None:
     """A burnout hit on a real person never becomes the restricted burnout event."""
-    from ptk.sim.events.director import candidates
-    from ptk.sim.events.triggers import TriggerHit
+    from simcore.events.director import Candidate, TriggerHit
+
+    from ptk.sim.firmevents.director import LawWorld, director
+
+    def candidates(state: GameState, hits: list[TriggerHit]) -> list[Candidate]:
+        world = LawWorld(state, state, balance, data)
+        return director(balance, data).candidates(
+            state.events, state.player.id, state.turn, hits, world, CONTENT.bind(state)
+        )
 
     state = played(data, balance, seed=3, turns=2)
     pid = next(p.id for p in state.people if not p.is_founder)
     hit = TriggerHit("burnout", 0.7, (pid,))
-    assert any(c.template.restricted for c in candidates(state, [hit], balance, data))
+    assert any(c.template.restricted for c in candidates(state, [hit]))
     state = with_people(state, [replace(state.person(pid), real=True)])
-    assert not any(c.template.restricted for c in candidates(state, [hit], balance, data))
+    assert not any(c.template.restricted for c in candidates(state, [hit]))

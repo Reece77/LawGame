@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Final, Literal
 
+from simcore.events.models import EMPTY_EVENTS, EventsState
 from simcore.hiring.models import Candidate, Offer, PayPolicy, PersonState, Search
 from simcore.kernel.calendar import YearMonth
 from simcore.kernel.fastcopy import replace
@@ -20,7 +21,6 @@ from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
-from ptk.sim.events.models import EMPTY_EVENTS, EventsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.firmorg.kinds import EMPTY_ORG
 from ptk.sim.firmorg.seat_models import EMPTY_LEADERSHIP, LeadershipState

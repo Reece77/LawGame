@@ -95,9 +95,7 @@ def reputation(
     return 0.0
 
 
-def market_quantile(
-    state: GameState, practice: str, q: float, region: int = HOME_REGION
-) -> float:
+def market_quantile(state: GameState, practice: str, q: float, region: int = HOME_REGION) -> float:
     """The q-quantile of every seeded firm's reputation in a practice (nearest rank)."""
     values = sorted(
         e.value

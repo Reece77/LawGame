@@ -768,9 +768,7 @@ def apply_scale(state: GameState, data: GameData) -> GameState:
             continue
         scale = firm_scale_cents(data, ym, person.level, state.firm(e.entity_id).pay_policy)
         if state.geo.offices:  # PT-M11: an associate abroad is on the local scale (London's)
-            local = local_pay_cents(
-                data, person.level, ym, person_city(state, e.entity_id, person)
-            )
+            local = local_pay_cents(data, person.level, ym, person_city(state, e.entity_id, person))
             if local is not None:
                 scale = policy_pay_cents(local, state.firm(e.entity_id).pay_policy)
         if scale > e.salary_cents:

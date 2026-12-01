@@ -64,6 +64,16 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
    | F21 | `backend/ptk/sim/geo/admissions.py:56-59` (time) | an admission never lapses; `Person.admissions` is a set with no dates | Brexit needs a dated right (the provider can answer from the date and the person's admissions, so no state change if F9 is fixed) |
    | F22 | `backend/data/bar_rules.yaml` `courts:` and `backend/ptk/sim/geo/data.py:116-119` | courts map to one bar jurisdiction; the EU courts (CJEU) admit any EU/EEA-authorised lawyer | a court open to a group of jurisdictions (EU courts), dated (UK lawyers out from 2021) |
 
+2. **Paused again in sub-task 2 for PT-M19d (the product manager, 2026-12-01, option B).** After `pt-m19c-done`, lane A merged `main` and began sub-task 2 as data only (commit `6ee359f`: the `eu` region and its names pool; the `fr`, `de` and `be` jurisdictions with their bars, the `de_206` and `be_blist` registration bars, the Paris, Frankfurt and Brussels scales, courts and cities). Brexit (sub-task 3) and Brussels's staffing rule cannot be expressed without frame hooks, and those gaps are shared by all three regions, so PT-M19d adds them once, alone. The gaps lane A reported:
+   - **G1:** the rules are checked only when an office opens (F13).
+   - **G2:** matters have no governing law, so "EU law" cannot be told from local law.
+   - **G3:** a city has one jurisdiction, so Brussels cannot be both Belgium and the EU institutions.
+   - **G4:** admissions are shaped for England and Wales, with undated registration and no provider hook for who may lead (F9, F10, F21).
+   - **G5:** there is no local advocate, for courts that admit a group of jurisdictions (F22).
+   - **G6:** there is no regional demand after 2025, and no region-only driver (F17).
+
+   Meanwhile lane A closes the dossier's gaps (unsourced rules, market sizes, rates and local firms' revenue) and does not edit the frame. After `pt-m19d-done` it merges `main`, re-reads this brief and PT-M19d's ADR amendment, and continues from sub-task 2 with its hooks. If a need still has no hook, lane A stops and lists it.
+
 ## Follow-ups
 
 (The session records follow-ups here.)

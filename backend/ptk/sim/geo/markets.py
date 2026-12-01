@@ -75,12 +75,15 @@ def local_factor(
     practice: PracticeDef, city: CityDef, ym: tuple[int, int], data: GameData
 ) -> float:
     """The city's size, mix and its region's multiplier on the practice's index (regions.yaml
-    `macro`; none for the home region)."""
+    `macro`; none for the home region). PT-M19d: a city's own series (cities.yaml `macro`)
+    replaces its region's, and a region's `drivers` name the value a practice follows."""
     size = city.demand * city.mix.get(practice.key, 1.0)
-    series = data.regions.get(city.region).macro
+    region = data.regions.get(city.region)
+    series = city.macro or region.macro  # PT-M19d: a city's own series wins
     if series is None:
         return size
-    return size * region_multiplier(data.macro, series, practice.index, ym)
+    value = region.drivers.get(practice.key, practice.index)  # PT-M19d: a region-only driver
+    return size * region_multiplier(data.macro, series, value, ym)
 
 
 def city_demand(

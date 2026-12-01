@@ -24,6 +24,10 @@ from simcore.kernel import dmath
 from simcore.kernel.fastcopy import replace
 
 from ptk.sim.data_models import Balance, GameData, MatterKindDef, PracticeDef
+from ptk.sim.geo.jurisdictions import JurisdictionDef
+from ptk.sim.geo.law import draw_law
+from ptk.sim.geo.models import Office
+from ptk.sim.geo.presence import flow_refusal, take_refusal
 from ptk.sim.interfaces import practice_leader_effect
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters import formulas as fx
@@ -276,6 +280,8 @@ def intake(
         return 1.0 - tiers(p, client.id) / (market_idx * tiers.reference(client.id))
 
     local = local_terms(state, firm_id, data, balance)  # PT-M11: each city's market
+    rules = local_rules(state, firm_id, data)  # PT-M19d: each office's rules at intake
+    refused: dict[int, tuple[int, str]] = {}  # office id -> (matters refused, first reason)
     for rel in [r for r in market.relationships if r.firm_id == firm_id]:
         client = state.market.client(rel.client_id)
         if adverse_to(state.market, firm_id, client.id):
@@ -283,10 +289,16 @@ def intake(
         market_demand, reach, rate_f, forums = (
             local(client.city) if client.city else (demand, 0.0, 1.0, NO_FORUMS)
         )
+        office, jur = rules(client.city)
         gen = rng.stream(turn, "intake", client.id)
         threshold = balance.matters.key_named_min_cents if client.id in key else named_min
         instructed = False
+        drawn = 0  # PT-M19d: the client's named matters this month (the law stream's key)
         for p in rel.practices:
+            if office is not None and (why := flow_refusal(state, office, p, data)):
+                count, first = refused.get(office.id, (0, why))
+                refused[office.id] = (count + 1, first)
+                continue
             practice = data.practice(p)
             fees = shares.wallet(client.id, keys.index(p), market_demand) * player_share(
                 client, rel, p, reps[p], False, data, balance, appeals, price(p, client), reach
@@ -325,6 +337,15 @@ def intake(
                         tiers(p, client.id) * rate_f,
                         forums,
                     )
+                    if jur is not None:  # PT-M19d: its governing law, and the office's rules
+                        law = draw_law(rng, turn, drawn, matter, client, jur, data, balance)
+                        drawn += 1
+                        if law:
+                            matter = replace(matter, law=law)
+                    if office is not None and (why := take_refusal(state, office, matter, data)):
+                        count, first = refused.get(office.id, (0, why))
+                        refused[office.id] = (count + 1, first)
+                        continue
                     index = conflict_index(state.market, firm_id, turn, balance, shared)
                     state, items = open_checked(state, matter, index, data, balance, key)
                     logs.extend(items)
@@ -337,6 +358,21 @@ def intake(
                 state,
                 market=with_relationship(state.market, replace(current, last_instructed_turn=turn)),
             )
+    for oid, (count, why) in sorted(refused.items()):  # PT-M19d: one line an office
+        office_row = state.geo.office(oid)
+        assert office_row is not None
+        logs.append(
+            inbox_item(
+                turn,
+                firm_id,
+                "matter_refused",
+                link_kind="offices",
+                link_id=oid,
+                city=data.geo.city(office_row.city).label,
+                count=count,
+                reason=why,
+            )
+        )
     flow_tenths = {
         (cid, p): round(
             f * fx.TENTHS / fx.blended_rate(data.practice(p), data.market.flow_tasks, data)
@@ -349,6 +385,30 @@ def intake(
 type LocalTerms = tuple[tuple[int, ...], float, float, Forums]
 
 
+def local_rules(
+    state: GameState, firm_id: int, data: GameData
+) -> Callable[[str], tuple[Office | None, JurisdictionDef | None]]:
+    """PT-M19d: for a client's city (\"\" the home market), the firm's office there (None: the
+    home office) and the jurisdiction whose law shares its matters draw from (None: no
+    jurisdictions data)."""
+    from ptk.sim.geo.cities import office_in
+    from ptk.sim.geo.jurisdictions import of_office
+    from ptk.sim.geo.regions import home_bar
+
+    if not data.world.jurisdictions:
+        return lambda _city: (None, None)
+    home = data.world.of_bar(home_bar(data, state.save_meta.scenario_id))
+    cache: dict[str, tuple[Office | None, JurisdictionDef | None]] = {}
+
+    def look(city: str) -> tuple[Office | None, JurisdictionDef | None]:
+        if city not in cache:
+            office = office_in(state, firm_id, city) if city and state.geo.offices else None
+            cache[city] = (office, of_office(data, office) if office is not None else home)
+        return cache[city]
+
+    return look
+
+
 def local_terms(
     state: GameState, firm_id: int, data: GameData, balance: Balance
 ) -> Callable[[str], LocalTerms]:
@@ -357,7 +417,7 @@ def local_terms(
     from ptk.sim.firmorg.seats import effect as seat_effect
     from ptk.sim.geo.cities import office_in
     from ptk.sim.geo.formulas import rate_factor
-    from ptk.sim.geo.jurisdictions import local_forums
+    from ptk.sim.geo.jurisdictions import local_forums, office_forums
     from ptk.sim.geo.local import city_rate_index, month_of
     from ptk.sim.mergers.verein import member_city_counts
 
@@ -381,7 +441,7 @@ def local_terms(
                 state.geo.city_demand(city) or zeros,
                 reach,
                 rate_factor(cdef, city_rate_index(data, city, month_of(state))),
-                local_forums(data, cdef.key),
+                office_forums(data, office) if office is not None else local_forums(data, cdef.key),
             )
         return cache[city]
 

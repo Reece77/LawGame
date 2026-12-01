@@ -25,6 +25,14 @@ History is pinned to December 2025 (`macro_history.yaml`, `salary_scale.yaml`); 
   steps since `step_years_from`) chosen at random; bonuses move with it. Stream `scale_seed`
   keyed `(1,)`.
 
+- PT-M19d: **regional series** listed in `macro.seeded.regional.series` (a region's or a
+  city's `macro_history.yaml regions` key) are carried into the world with seeded paths: each
+  value an AR(1) in logs fitted to its July history (as an index, without recessions, which the
+  home indices carry), reverting to its `mean_years` mean; held at history's last value to
+  December 2025. Stream `region_seed` (162), keyed (the series' position in the list, the
+  value's position in its sorted value keys). A series not listed does not reach the world,
+  as before PT-M19d.
+
 `world_data(data, balance, seed)` returns the save's own `GameData` (memoised), its `macro`
 and `salary_scale` extended to December 2034 and (PT-M19) its exchange rates' seeded paths
 (`ptk.sim.geo.fx.seeded_paths`, stream fx_seed, linked to the same recessions); everything
@@ -45,7 +53,14 @@ from simcore.kernel import dmath
 
 from ptk.sim.data_models import Balance, BonusRow, GameData, SalaryScale, ScaleRow
 from ptk.sim.geo.fx import seeded_paths
-from ptk.sim.macro_data import SERIES, V1_SERIES, MacroData, MacroPoint, SeededBalance
+from ptk.sim.macro_data import (
+    SERIES,
+    V1_SERIES,
+    MacroData,
+    MacroPoint,
+    RegionPoint,
+    SeededBalance,
+)
 from ptk.sim.streams import RngFactory
 
 MONTHS = 12  # tunable-exempt: months in a year
@@ -239,6 +254,59 @@ def seeded_rate_rises(
     return out
 
 
+def fit_region(macro: MacroData, series: str, value: str, cfg: SeededBalance) -> Fit:
+    """A regional value's AR(1) about its `mean_years` mean, from its July history."""
+    from ptk.sim.geo.markets import region_multiplier
+
+    first, last = cfg.fit_years
+    years = list(range(first, last + 1))
+    logs = [dmath.log(region_multiplier(macro, series, value, (y, JULY))) for y in years]
+    lo, hi = cfg.mean_years
+    window = [v for y, v in zip(years, logs, strict=True) if lo <= y <= hi]
+    mean = sum(window) / len(window)
+    phi_a, sd_a = _ar1([v - mean for v in logs], [_in_episode(y, cfg) for y in years])
+    phi_a = min(max(phi_a, cfg.phi_range[0]), cfg.phi_range[1])
+    phi = dmath.pow(phi_a, 1 / MONTHS) if phi_a > 0 else 0.0
+    ratio = (1 - phi * phi) / (1 - phi_a * phi_a) if phi_a < 1 else 1.0
+    return Fit(mean, 0.0, phi, sd_a * math.sqrt(ratio) * cfg.noise_scale, ())
+
+
+def seeded_regions(
+    macro: MacroData, cfg: SeededBalance, rng: RngFactory
+) -> dict[str, tuple[RegionPoint, ...]]:
+    """The listed regional series: history to December 2025 (held from its last point), then
+    monthly seeded points to `cfg.until` (stream region_seed, keyed (series n, value n))."""
+    from ptk.sim.geo.markets import region_multiplier
+
+    out: dict[str, tuple[RegionPoint, ...]] = {}
+    end = _ym(_m(cfg.start) - 1)
+    months = range(_m(cfg.start), _m(cfg.until) + 1)
+    for n, key in enumerate(cfg.regional.series):
+        if key not in macro.regions:
+            raise ValueError(f"macro.seeded.regional: no macro_history.yaml series {key!r}")
+        history = tuple(p for p in macro.regions.get(key, ()) if p.ym < cfg.start)
+        values = sorted({v for p in history for v in p.values})
+        held = {v: region_multiplier(macro, key, v, end) for v in values}
+        paths: dict[str, list[float]] = {}
+        for k, value in enumerate(values):
+            fit = fit_region(macro, key, value, cfg)
+            gen = rng.stream(STREAM_TURN, "region_seed", n, k)
+            dev = dmath.log(held[value]) - fit.mean
+            path = []
+            for _ in months:
+                dev = fit.phi * dev + fit.sigma * float(gen.standard_normal())
+                path.append(dmath.exp(fit.mean + dev))
+            paths[value] = path
+        if history and history[-1].ym != end:
+            history = (*history, RegionPoint(ym=end, values=held, note="history held"))
+        seeded = tuple(
+            RegionPoint(ym=_ym(m), values={v: round(paths[v][i], 6) for v in values}, note="seeded")
+            for i, m in enumerate(months)
+        )
+        out[key] = (*history, *seeded)
+    return out
+
+
 def _steps(scale: SalaryScale, cfg: SeededBalance) -> tuple[float, ...]:
     """History's first-year steps (ratios less one) since `step_years_from`."""
     out = []
@@ -321,6 +389,7 @@ def world_data(data: GameData, balance: Balance, seed: int) -> GameData:
         rate_rise=rises,
         shocks=history.shocks,
         seed=seed,
+        regions=seeded_regions(history, cfg, rng),  # PT-M19d: the listed series only
     )
     scale = seeded_scale(data.salary_scale, macro, rises, cfg, rng)
     update: dict[str, object] = {"macro": macro, "salary_scale": scale}

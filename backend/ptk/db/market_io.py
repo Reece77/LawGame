@@ -217,6 +217,10 @@ def _matter_data(m: Matter) -> str:
     d["settlement"] = None if s is None else [s.fraction_bp, s.made_turn, s.expires_turn]
     a = m.assessment  # PT-M7a
     d["assessment"] = None if a is None else [a.turn, a.lo, a.hi]
+    if m.law:  # PT-M19d: written only when set (a matter under local law is as before)
+        d["law"] = m.law
+    if m.advocate is not None:
+        d["advocate"] = m.advocate
     return json.dumps(d)
 
 

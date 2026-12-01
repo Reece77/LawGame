@@ -193,6 +193,10 @@ class Matter:
     closed_turn: int | None = None
     quality: float | None = None  # 1-20: the team's craft on the result
     assessment: MeritsAssessment | None = None  # PT-M7a: early case assessment (revealed)
+    # PT-M19d (ADR PT-0022 13, 16): its governing law (a jurisdictions.yaml key; "": local law,
+    # the office's jurisdiction's), and the bar of the local advocate leading it in court, if any
+    law: str = ""
+    advocate: str | None = None
 
     @property
     def pro_bono(self) -> bool:

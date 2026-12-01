@@ -163,6 +163,16 @@ class ScaleSeedBalance(_Strict):
     fallback_step: float = Field(gt=0)  # the step when history gives none
 
 
+class RegionalSeedBalance(_Strict):
+    """balance.yaml `macro.seeded.regional:` (PT-M19d; ADR PT-0022 18): the regional series
+    (macro_history.yaml `regions` keys, a region's or a city's) carried into a save's world and
+    seeded after history, each value an AR(1) in logs fitted as the home indices are (no
+    recessions: the home indices carry them). Appended only: a series' position is its stream
+    key. Empty: no regional series reaches the world (as before PT-M19d)."""
+
+    series: tuple[str, ...] = ()
+
+
 class SeededBalance(_Strict):
     """balance.yaml `macro.seeded:` (PT-M10, ptk.sim.macro_seed): the world after history."""
 
@@ -178,6 +188,7 @@ class SeededBalance(_Strict):
     recession_gap_months: int = Field(ge=1)  # the least time between two recessions' starts
     rate_range: tuple[float, float]  # a seeded rate rise is held in this range
     scale: ScaleSeedBalance
+    regional: RegionalSeedBalance = Field(default_factory=RegionalSeedBalance)  # PT-M19d
 
     @model_validator(mode="after")
     def _check(self) -> SeededBalance:

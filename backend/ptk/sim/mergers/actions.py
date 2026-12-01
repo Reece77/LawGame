@@ -18,13 +18,15 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from simcore.hiring.actions import acting_entity, spend_energy
+
 from ptk.sim.data_models import COMP_SYSTEMS, Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.log import inbox_item
 from ptk.sim.mergers.models import Deal, Terms, with_cooldown, with_deal
 from ptk.sim.mergers.talks import approach, book_for, eligible, put_mergers
 from ptk.sim.partnership.common import require_mp
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -87,7 +89,7 @@ def _err(msg: str) -> InvalidActionError:
 
 
 def _mp(state: GameState, actor_id: int) -> int:
-    firm_id = acting_firm(state, actor_id)
+    firm_id = acting_entity(state, actor_id)
     if firm_id != state.player.id:
         raise _err("only the player's firm makes merger moves")
     require_mp(state, firm_id, actor_id)
@@ -124,7 +126,9 @@ def approach_firm(
 
         if not data.regions.has(rival_region(data, firm.hq)):  # PT-M19c: regions.yaml
             raise _err("a verein member must sit in a region the game models")
-    state = spend_energy(state, a.actor_id, "merger_approach", balance)
+    state = spend_energy(
+        state, a.actor_id, "merger_approach", balance.energy.cost["merger_approach"]
+    )
     state, _deal_made, log = approach(state, firm, a.form, rng, data, balance)
     return Outcome(state, (), log)
 
@@ -170,7 +174,7 @@ def put_terms(state: GameState, a: PutTerms, balance: Balance, data: GameData) -
             raise _err(f"unknown comp system {a.comp_system!r}")
         if deal.diligence_due_turn is not None:
             raise _err("diligence is still running")
-    state = spend_energy(state, a.actor_id, "merger_terms", balance)
+    state = spend_energy(state, a.actor_id, "merger_terms", balance.energy.cost["merger_terms"])
     terms = Terms(
         our_share_bp=a.our_share_bp,
         name=a.name,
@@ -205,7 +209,9 @@ def apply_merger_action(
 
         _mp(state, action.actor_id)
         deal = _deal(state, action.deal_id)
-        state = spend_energy(state, action.actor_id, "merger_diligence", balance)
+        state = spend_energy(
+            state, action.actor_id, "merger_diligence", balance.energy.cost["merger_diligence"]
+        )
         return commission(state, deal, rng, balance, data)
     if isinstance(action, PutTerms):
         return put_terms(state, action, balance, data)

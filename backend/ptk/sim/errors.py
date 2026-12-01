@@ -10,6 +10,12 @@ them and a sim-core error is caught as PT's.
 from __future__ import annotations
 
 from simcore.kernel.errors import (
+    InsufficientEnergyError as InsufficientEnergyError,
+)
+from simcore.kernel.errors import (
+    InterviewRequiredError as InterviewRequiredError,
+)
+from simcore.kernel.errors import (
     InvalidActionError as InvalidActionError,
 )
 from simcore.kernel.errors import (
@@ -31,13 +37,28 @@ from simcore.kernel.errors import (
     NotFoundError as NotFoundError,
 )
 from simcore.kernel.errors import (
+    OfferExistsError as OfferExistsError,
+)
+from simcore.kernel.errors import (
     SimError as SimError,
 )
 from simcore.kernel.errors import (
     UnbalancedEntryError as UnbalancedEntryError,
 )
 from simcore.kernel.errors import (
+    UnknownCandidateError as UnknownCandidateError,
+)
+from simcore.kernel.errors import (
     UnknownKnowledgeActionError as UnknownKnowledgeActionError,
+)
+from simcore.kernel.errors import (
+    UnknownOfferError as UnknownOfferError,
+)
+from simcore.kernel.errors import (
+    UnknownPersonError as UnknownPersonError,
+)
+from simcore.kernel.errors import (
+    UnknownSearchError as UnknownSearchError,
 )
 from simcore.kernel.errors import (
     UnknownStreamError as UnknownStreamError,
@@ -80,25 +101,12 @@ class InvalidFounderError(SimError):
     code = "invalid_founder"
 
 
-# --- Hiring and actions (PT-M1b; TST's names) ---------------------------------------------
-
-
-class InsufficientEnergyError(SimError):
-    code = "insufficient_energy"
+# --- Hiring and actions (PT-M1b; TST's names). PT-M19d (sim-core 0.4, SC-0015): the errors
+# hiring's lifted actions raise are sim-core's, re-exported above (the same codes).
 
 
 class InsufficientCashError(SimError):
     code = "insufficient_cash"
-
-
-class InterviewRequiredError(SimError):
-    """An offer needs an interview first (ADR-0016)."""
-
-    code = "interview_required"
-
-
-class OfferExistsError(SimError):
-    code = "offer_exists"
 
 
 class CampusSeasonError(SimError):
@@ -107,24 +115,8 @@ class CampusSeasonError(SimError):
     code = "campus_season"
 
 
-class UnknownPersonError(NotFoundError):
-    code = "unknown_person"
-
-
 class UnknownRoleError(SimError):
     code = "unknown_role"
-
-
-class UnknownSearchError(NotFoundError):
-    code = "unknown_search"
-
-
-class UnknownCandidateError(NotFoundError):
-    code = "unknown_candidate"
-
-
-class UnknownOfferError(NotFoundError):
-    code = "unknown_offer"
 
 
 # --- Org (PT-M2) -------------------------------------------------------------------------------

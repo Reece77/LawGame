@@ -6,6 +6,9 @@ from dataclasses import replace
 
 import pytest
 from simcore.hiring.formulas import acceptance_probability, offer_score
+from simcore.hiring.phases import resolve_offers
+from simcore.hiring.records import with_person_states
+from simcore.hiring.rules import offer_preview
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import (
@@ -25,9 +28,7 @@ from ptk.sim.recruitment.actions import (
     WithdrawOffer,
 )
 from ptk.sim.recruitment.costs import recruiter_fee_cents
-from ptk.sim.recruitment.phases import resolve_offers
-from ptk.sim.recruitment.rules import offer_preview
-from ptk.sim.state import with_person_states
+from ptk.sim.recruitment.phases import PTRecruiting
 from ptk.sim.streams import RngFactory
 from tests.hiring_helpers import Game, start
 
@@ -84,11 +85,19 @@ def test_acceptance_criterion_measured(data: GameData, balance: Balance) -> None
             s = state
             for c in cands:
                 offer = MakeOffer(game.founder_id, c.person_id, int(c.ask_cents * ratio))
-                from ptk.sim.recruitment.actions import make_offer
+                from simcore.hiring.actions import make_offer
 
-                s = make_offer(s, offer, balance).state
+                s = make_offer(
+                    s,
+                    PTRecruiting(balance, data),
+                    offer.actor_id,
+                    offer.candidate_id,
+                    offer.salary_cents,
+                ).state
             s = replace(s, turn=s.turn + 1)
-            s, _, _ = resolve_offers(s, RngFactory(seed), balance, data)
+            s, _, _ = resolve_offers(
+                s, RngFactory(seed), PTRecruiting(balance, data), stream="hiring"
+            )
             accepted[ratio] += sum(1 for o in s.offers if o.status == "accepted")
     gap = (accepted[1.10] - accepted[0.95]) / total
     assert total > 150
@@ -176,7 +185,7 @@ def test_tier_filter_and_lowball(data: GameData, balance: Balance) -> None:
     assert cands and {game.state.person(c.person_id).tier for c in cands} == {"t14"}
     c = cands[0]
     game.act(Interview(game.founder_id, c.person_id))
-    preview = offer_preview(game.state, c, int(c.ask_cents * 0.8), balance, data)
+    preview = offer_preview(game.state, PTRecruiting(balance, data), c, int(c.ask_cents * 0.8))
     assert preview.hint == "unlikely" and preview.floor_cents == -(-c.ask_cents * 85 // 100)
     game.act(MakeOffer(game.founder_id, c.person_id, int(c.ask_cents * 0.8)))
     game.advance()

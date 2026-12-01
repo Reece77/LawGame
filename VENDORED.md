@@ -155,9 +155,9 @@ Changes in ported files:
 - `backend/data/tags.yaml` (PT-M1a): PT's seven new tags appended; the `negative` flag (ADR PT-0013).
 - `backend/data/names.yaml` (PT-M1a): one `us` pool (TST's north_america list); rival names dropped.
 - `backend/data/backgrounds.yaml` (PT-M1a): PT's five founding-partner backgrounds; TST's presets as is.
-- `backend/ptk/sim/recruitment/rules.py` (PT-M1b): no option pool or mission; the campus calendar; the hint from revealed ranges with prestige.
-- `backend/ptk/sim/recruitment/phases.py` (PT-M1b): campus pools, summer months and a September start; payroll to PT's accounts with December bonuses; the scale raises associates in phase 9; PT's morale terms and bonus timing; no rivals, options, offices, divisions, free agents, relocation or retirement.
-- `backend/ptk/sim/recruitment/actions.py` (PT-M1b): PT's channels and campus months; scouting and the pay policy as actions; no firing, equity, poach, exec, interest or city searches.
+- `backend/ptk/sim/recruitment/rules.py` (PT-M1b): no option pool or mission; the campus calendar; the hint from revealed ranges with prestige. PT-M19d: the fit count, pitch, floor and hint are sim-core's `simcore.hiring.rules`; the prestige term and the campus calendar stay.
+- `backend/ptk/sim/recruitment/phases.py` (PT-M1b): campus pools, summer months and a September start; payroll to PT's accounts with December bonuses; the scale raises associates in phase 9; PT's morale terms and bonus timing; no rivals, options, offices, divisions, free agents, relocation or retirement. PT-M19d (sim-core 0.4, SC-0015): the steps are sim-core's `simcore.hiring.phases`; the file keeps `PTRecruiting`, Partner Track's recruiting context (scales, offices, overheads, summer pay, the COO's rent, the campus calendar, its accounts and words).
+- `backend/ptk/sim/recruitment/actions.py` (PT-M1b): PT's channels and campus months; scouting and the pay policy as actions; no firing, equity, poach, exec, interest or city searches. PT-M19d: the bodies are sim-core's `simcore.hiring.actions`; the action types and the dispatcher stay.
 - `backend/ptk/sim/player_actions.py` (PT-M1b, from `actions/__init__.py`): PT's action kinds; decision_log payloads. From PT-M19b the dispatcher is sim-core's `ActionRegistry`, with PT's handlers registered.
 - `backend/ptk/db/inbox.py` (PT-M1b): firms; no archive, bookmarks, digest or event links.
 - `backend/data/inbox_templates.yaml` (PT-M1b): PT's hiring templates only.

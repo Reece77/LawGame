@@ -23,6 +23,7 @@ from dataclasses import asdict, dataclass, field, replace
 from fractions import Fraction
 
 import numpy as np
+from simcore.hiring.hook import CandidateView
 from simcore.kernel.money import BP_DENOMINATOR, Cents
 from simcore.kernel.scale import PRIMARY_WEIGHT, SECONDARY_WEIGHT
 from simcore.org.models import HiringPlan, PlanActivity, PlanFocus
@@ -34,7 +35,6 @@ from ptk.sim.errors import SimError
 from ptk.sim.firmorg.actions import pause_unqualified_plans, place, with_plan
 from ptk.sim.firmorg.kinds import POTENTIAL_LEVELS
 from ptk.sim.interfaces import (
-    CandidateView,
     CloseSearchRequest,
     DelegateHiringHook,
     HiringChannel,

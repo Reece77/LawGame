@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.hiring.actions import spend_energy
 from simcore.people.models import Person
 from simcore.people.reveal import revealed_range
 
@@ -44,7 +45,6 @@ from ptk.sim.firmorg.seat_models import (
     SeatHolder,
 )
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.recruitment.actions import spend_energy
 from ptk.sim.state import GameState
 
 type FitBand = Literal["weak", "fair", "good", "strong", "unknown"]
@@ -412,7 +412,9 @@ def appoint(state: GameState, action: AppointSeat, balance: Balance, data: GameD
                 raise SeatRuleError("a person holds at most one seat besides the committee")
         elif any(h.seat == EXCO for h in state.leadership.seats_of(new)):
             raise SeatRuleError("they already sit on the executive committee")
-    state = spend_energy(state, action.actor_id, "appoint_seat", balance)
+    state = spend_energy(
+        state, action.actor_id, "appoint_seat", balance.energy.cost["appoint_seat"]
+    )
     if seat.key == PGL:
         state = _set_group_leader(state, action.actor_id, action.slot, new, balance, data)
     else:
@@ -475,7 +477,9 @@ def set_authority(
     current = state.leadership.authority(firm, seat.key, action.slot)
     if current is not None:
         rails = {**dict(current.guardrails), **rails}
-    state = spend_energy(state, action.actor_id, "seat_authority", balance)
+    state = spend_energy(
+        state, action.actor_id, "seat_authority", balance.energy.cost["seat_authority"]
+    )
     record = SeatAuthority(
         firm, seat.key, action.slot, action.enabled, tuple(sorted(rails.items()))
     )
@@ -489,7 +493,7 @@ def propose_exco_term(
     current = state.leadership.firm(firm)
     if exco_elected(state, firm, balance, data) == action.elected and current.exco_proposed is None:
         raise SeatRuleError("the agreement already says so")
-    state = spend_energy(state, action.actor_id, "exco_term", balance)
+    state = spend_energy(state, action.actor_id, "exco_term", balance.energy.cost["exco_term"])
     return SeatOutcome(with_firm_leadership(state, replace(current, exco_proposed=action.elected)))
 
 

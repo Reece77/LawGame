@@ -34,6 +34,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final
 
+from simcore.hiring.records import with_reveals
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.fastcopy import replace
 from simcore.kernel.money import BP_DENOMINATOR, pct_of, round_half_even, times
@@ -92,7 +93,7 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.macro import bankrupt_by, collections_stress, crisis_factor, crisis_stress
 from ptk.sim.matters.rates import client_indexes
 from ptk.sim.risk.models import Audit, keep_audits
-from ptk.sim.state import GameState, with_reveals
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 _BILL_PAID = CHART.bridge(BILL_PAID)  # PT-M19a: client money -> the firm for a bill

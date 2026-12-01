@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.hiring.models import PersonState
+from simcore.hiring.records import with_employment, with_person_states, with_reveals
 from simcore.kernel.money import exact
 from simcore.people.formulas import clamp_strain
 
@@ -36,13 +37,7 @@ from ptk.sim.events.modifiers import start as start_modifier
 from ptk.sim.ledger import CASH, FEES, GENERAL_ADMIN, LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import bump, with_matter
-from ptk.sim.state import (
-    GameState,
-    with_employment,
-    with_person,
-    with_person_states,
-    with_reveals,
-)
+from ptk.sim.state import GameState, with_person
 
 MORALE_MAX = 100.0  # tunable-exempt: morale scale 0-100
 PERCENT = 100  # tunable-exempt: percent, as an integer for exact money

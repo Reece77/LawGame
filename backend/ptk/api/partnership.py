@@ -792,9 +792,10 @@ def _debug_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
             if kind == "candidate":
                 from dataclasses import replace as _replace
 
+                from simcore.hiring.records import with_people
+
                 from ptk.sim.interfaces import HookResult
                 from ptk.sim.partnership.models import with_partner
-                from ptk.sim.state import with_people
 
                 pid = body.person_id or next(
                     e.person_id

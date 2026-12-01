@@ -10,6 +10,7 @@ from dataclasses import replace
 from typing import Any
 
 import pytest
+from simcore.hiring.records import with_people
 from simcore_llm.offline import MockLLMAdapter, TemplateAdapter
 from simcore_llm.settings import LLMSettings
 
@@ -19,7 +20,7 @@ from ptk.events.validator import Rejection, ValidatedEvent, validate_event
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.events.director import eligible_targets
 from ptk.sim.events.models import GameEvent, with_event
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from tests.events_support import played
 
 BAD = {"title": "x", "body": "y", "choices": [{"label": "only one", "effects": []}]}

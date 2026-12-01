@@ -495,7 +495,7 @@ def answer_pitch(
     data: GameData,
     balances: LedgerBalances,
 ) -> PitchOutcome:
-    from ptk.sim.recruitment.actions import spend_energy
+    from simcore.hiring.actions import spend_energy
 
     firm = org_actions.acting_firm(state, a.actor_id)
     if a.actor_id != managing_partner(state, firm):
@@ -505,7 +505,7 @@ def answer_pitch(
         raise UnknownPitchError(f"no pitch {a.pitch_id}")
     if pitch.status != "pending":
         raise SeatRuleError(f"that pitch is {pitch.status}")
-    state = spend_energy(state, a.actor_id, "answer_pitch", b)
+    state = spend_energy(state, a.actor_id, "answer_pitch", b.energy.cost["answer_pitch"])
     if a.answer == "decline":
         state = _with_pitch(state, replace(pitch, status="declined", resolved_turn=state.turn))
         ego = state.person(pitch.person_id).personality["ego"]
@@ -643,8 +643,7 @@ def execute(
 
 def _keep_energy(state: GameState, before: object) -> GameState:
     from simcore.hiring.models import PersonState
-
-    from ptk.sim.state import with_person_states
+    from simcore.hiring.records import with_person_states
 
     assert isinstance(before, PersonState)
     return with_person_states(state, [before])

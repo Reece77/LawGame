@@ -4,15 +4,18 @@ Associates (class years 1-8, senior associates as class 8) are paid on the marke
 `salary_scale.yaml` for the month, times the firm's pay policy. Counsel, income partners,
 paralegals and business services are paid from a band, times the city's multiplier. Equity
 partners take a share of profit (PT-M4) and have no salary. Pure; money in integer cents.
+PT-M19d (sim-core 0.4): the policy's share and a part-year's proration are sim-core's
+(`simcore.hiring.formulas.policy_pay_cents`, `prorated`).
 """
 
 from __future__ import annotations
 
 from typing import Final
 
+from simcore.hiring.formulas import policy_pay_cents
 from simcore.hiring.models import PayPolicy
 from simcore.kernel.calendar import YearMonth
-from simcore.kernel.money import Cents, pct_of, round_half_even
+from simcore.kernel.money import Cents, pct_of
 
 from ptk.sim.data_models import SCALE_LEVELS, Balance, GameData
 from ptk.sim.geo.jurisdictions import local_scale
@@ -77,11 +80,6 @@ def local_pay_cents(data: GameData, level: str, ym: YearMonth, city: str) -> Cen
     return None
 
 
-def policy_pay_cents(market_cents: Cents, policy: PayPolicy) -> Cents:
-    """The market amount times the firm's policy (match, lag or lead)."""
-    return pct_of(market_cents, policy.pct_bp)
-
-
 def firm_scale_cents(data: GameData, ym: YearMonth, level: str, policy: PayPolicy) -> Cents:
     return policy_pay_cents(market_scale_cents(data, ym, level), policy)
 
@@ -106,10 +104,3 @@ def market_bonus_cents(
     if index is not None:
         return data.salary_scale.market_bonuses(year)[index]
     return pct_of(salary_cents, balance.pay.discretionary_bonus_bp.get(level, 0))
-
-
-def prorated(amount: Cents, months: int, months_in_year: int) -> Cents:
-    """amount x months / months_in_year, rounded half to even (a part-year's bonus)."""
-    if months >= months_in_year:
-        return amount
-    return round_half_even(amount * max(months, 0), months_in_year)

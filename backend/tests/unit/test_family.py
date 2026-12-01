@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from simcore.hiring.records import with_people
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import FamilyError
@@ -15,7 +16,6 @@ from ptk.sim.family.phase import family_month, head_active
 from ptk.sim.family.setup import FamilySpec, start_family
 from ptk.sim.founder.actions import ChooseEducation, JoinFirm, SetFamilyTime
 from ptk.sim.founder.models import INVESTMENTS, PERSONAL_CASH, PersonalBook, PersonalEntry
-from ptk.sim.state import with_people
 from ptk.sim.streams import RngFactory
 from tests.founder_support import set_age, start_life
 

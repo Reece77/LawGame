@@ -39,6 +39,7 @@ from dataclasses import asdict, dataclass, replace
 from typing import Final
 
 import numpy as np
+from simcore.hiring.records import with_person_states
 from simcore.kernel.calendar import turn_to_ym
 from simcore.people.models import fam_key
 from simcore.people.reveal import revealed_range
@@ -62,7 +63,7 @@ from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy, apply_matter_acti
 from ptk.sim.matters.intake import key_clients
 from ptk.sim.rivals.actions import PitchRfp, apply_rival_action
 from ptk.sim.rivals.rfp import PITCH_SKILLS
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 type Act = CreatePlan | SeekWaiver | WriteDownMatter | PitchRfp | SetRatePolicy

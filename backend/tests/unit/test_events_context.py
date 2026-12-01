@@ -10,6 +10,7 @@ import json
 from dataclasses import replace
 
 import pytest
+from simcore.hiring.records import with_people
 
 from ptk.events.context import build_prompt, person_context
 from ptk.events.service import kpis_of
@@ -18,7 +19,7 @@ from ptk.sim.events.director import eligible_targets
 from ptk.sim.events.models import GameEvent
 from ptk.sim.matters.intake import with_matter
 from ptk.sim.matters.models import MeritsAssessment
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from tests.events_support import played
 
 MERITS = 1.23456789

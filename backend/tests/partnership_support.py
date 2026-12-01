@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 
+from simcore.hiring.records import with_people, with_reveals
 from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
 from simcore.people.reveal import new_reveal_state
@@ -21,7 +22,7 @@ from ptk.sim.partnership.models import FirmPartnership
 from ptk.sim.player_actions import Action, apply_action
 from ptk.sim.setup import new_game
 from ptk.sim.staff import new_person
-from ptk.sim.state import GameState, with_people, with_reveals
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
 

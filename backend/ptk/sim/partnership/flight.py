@@ -17,6 +17,7 @@ from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
+from simcore.hiring.records import with_employment
 from simcore.people.models import EndReason
 
 from ptk.sim.data_models import Balance, GameData
@@ -65,7 +66,7 @@ from ptk.sim.partnership.models import (
     with_sponsor,
     without_partner,
 )
-from ptk.sim.state import GameState, with_employment
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 type Draws = Callable[[], np.random.Generator]

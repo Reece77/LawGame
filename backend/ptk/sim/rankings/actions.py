@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.hiring.actions import acting_entity, spend_energy
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance
@@ -18,7 +19,7 @@ from ptk.sim.errors import InvalidActionError
 from ptk.sim.interfaces import bump_relationship, relationship_score
 from ptk.sim.log import inbox_item
 from ptk.sim.rankings.models import Submission
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState
 
 MATTER_SHARE: Final = 0.7  # tunable-exempt: the submission's matters against its referees
@@ -63,7 +64,7 @@ def strength(state: GameState, a: MakeSubmission, firm_id: int, balance: Balance
 
 def make_submission(state: GameState, a: MakeSubmission, balance: Balance) -> Outcome:
     db = balance.rankings.directory
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     year, month = turn_to_ym(state.turn, state.save_meta.start_ym)
     lo, hi = db.submission_months
     if not lo <= month <= hi:
@@ -78,7 +79,7 @@ def make_submission(state: GameState, a: MakeSubmission, balance: Balance) -> Ou
     if len(set(a.matter_ids)) != len(a.matter_ids) or len(set(a.referee_ids)) != len(a.referee_ids):
         raise InvalidActionError("a matter or referee is named twice")
     value = strength(state, a, firm, balance)
-    state = spend_energy(state, a.actor_id, "submission", balance)
+    state = spend_energy(state, a.actor_id, "submission", balance.energy.cost["submission"])
     for cid in a.referee_ids:
         state = bump_relationship(state, cid, firm, -db.referee_cost)
     record = Submission(

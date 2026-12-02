@@ -75,6 +75,28 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
 
    Meanwhile lane A closes the dossier's gaps (unsourced rules, market sizes, rates and local firms' revenue) and does not edit the frame. After `pt-m19d-done` it merges `main`, re-reads this brief and PT-M19d's ADR amendment, and continues from sub-task 2 with its hooks. If a need still has no hook, lane A stops and lists it.
 
+3. **Resumed at `pt-m19d-done` (2026-12-02); sub-tasks 2-3 on the hooks.** Every need had a hook; no frame file was edited. Europe's rules are data plus one provider, `europe` (`ptk/sim/geo/rules/europe.py`), shared by France, Germany, Belgium and the EU institutions:
+   - **Who leads local and EU law (`may_staff`).** A matter under local law, or the law of any jurisdiction the provider governs, is led only by a lawyer qualified in the region. That is a full admission in a bar of one of the region's countries (not a registration), or an admission that a registration bar lists in `registration_until` with its date not passed. A US registrant (s206, the B-list, an EU-law registration) leads only work under other law.
+   - **EU work needs an EU office (`may_take`).** A matter under another governed jurisdiction's law is taken only by a firm with an open office under that jurisdiction, so EU competition work needs a Brussels office under the EU institutions.
+   - **A moving partner's route (`admission_route`).** A partner registers only where the registration takes them now. An EU registration does not take a US lawyer, so a US partner in Paris sits Art. 100. The data's default would try to register and fail.
+   - **Brussels is two jurisdictions.** `be` (Belgian law, the Brussels Enterprise Court) and `eu` (the EU institutions, the General Court of the EU with `court_access`: the EU bars, and `ew` to December 2020). Both bill in euros on the Brussels scale.
+   - **One registration bar a jurisdiction.** The frame finds one registration bar for each jurisdiction (`registration_for`), so Germany's s206 and EuRAG registrations are one bar, `de_reg`, and Belgium's B- and E-lists one, `be_list`. The provider tells a US registrant from an EU one by their admissions. This replaces `de_206` and `be_blist` from commit `6ee359f`.
+   - **Brexit.** Every EU registration lists `ew` with `registration_until: {ew: [2020, 12]}`. After 2020 a UK-only solicitor's German registration lapses with the rest, though in reality s206 would still register them for English law [A]. They could lead nothing local either way.
+   - **The Irish roll.** `ie` admits a solicitor of England and Wales on motion (`motion_years: 0`, two months, EUR 560 = $697) [S] europe.md E1 gap 8. The player's SeekAdmission offers exam, motion and register, so the roll is a motion.
+   - **France's Art. 100.** An `admission.aptitude` test, per the brief: from the US bars and `ew`, 8 months, pass 6000 bp [A]. The player cannot enter a lawyer for it by SeekAdmission, whose routes do not include `aptitude` (`ptk/sim/geo/actions.py:110`, a frame file). A partner who moves to Paris takes it through the provider. **Frame follow-up for the balance milestone:** add `aptitude` to SeekAdmission's routes.
+   - **Governing law (`laws`).** Each jurisdiction's shares of matters under US, English or EU law, in bp [A] europe.md B s1.4. No split by law was found, so the values are design assumptions.
+   - **The dossier's gap pass applied (Part E5).** Belgium's and the EU office's tax is 2500 bp (a US LLP's Belgian branch [A] E3 B10); France and Germany stay at 0 (Germany [S] BFH I R 50/14). France's ownership changes from August 2015 and Belgium's from November 2017 [S]. Brussels's associates are 7000 bp of New York from 2016 [D] E3 B4.
+   - **Golden snapshots unchanged.** The new courts are appended to `courts.yaml`, so the existing judges keep their streams, and the golden seeds replay identically. No re-record.
+
+4. **Sub-task 4, demand (europe.md part C s8).**
+   - **Index multipliers.** Continental Europe's series `macro_history.yaml regions.eu` carries 8a's multipliers on the home indices (`ma`, `lending`, `issuance`, `real_estate`, `cycle`).
+   - **Region-only drivers** (`regions.yaml drivers`): `eu_competition` for antitrust, `eu_restructuring` for restructuring and `eu_sovereign` for financial regulation (sovereign, bank-rescue and resolution work).
+   - **Why each driver is a ratio [D].** A driver multiplies the home index's demand term, so each point is part C s8b's European level L turned into a multiplier on the home driver: (1 + beta_scale |beta| (L' - 1)) / (1 + beta_scale beta (I - 1)), floored as `demand_factor` floors it. I is the home index at the month. L' = L, except for `eu_sovereign`, where L' = sqrt L because its 2005 base is small (damped as the home volume indices are). Each row's comment gives L and I; the script is in the session's scratchpad, and the arithmetic is reproducible from the comments.
+   - **What it gives.** Brussels's restructuring factor goes from 0.014 (July 2007) to 0.018-0.019 (2011-12), and its financial-regulation factor from 0.174 to 0.190 (March 2012). Its antitrust factor peaks in 2007 and 2018.
+   - **Seeded after 2025.** `eu` is listed in `balance.yaml macro.seeded.regional.series`, so it reaches the world and is seeded after 2025 (stream `region_seed`, 162).
+   - **Real clients.** Continental Europe's real clients (`clients.yaml regional_clients.eu`): 45 of the region's largest companies by sector, with 2005 revenue [A] (general knowledge, the Fortune Global 500 2006 order). Deutsche Bank, BNP Paribas and Unilever are already global clients.
+
 ## Follow-ups
 
-(The session records follow-ups here.)
+1. SeekAdmission's routes lack `aptitude` (decision 3): a frame change for the balance milestone.
+2. Germany's s206 for UK solicitors after 2020 (decision 3) needs a second registration bar per jurisdiction, or dated `registration_from`.

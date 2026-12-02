@@ -491,3 +491,54 @@ regional_clients:
     - { name: "Terra Firma", sector: private_equity, revenue_bn: 2, country: uk }
     - { name: "Cinven", sector: private_equity, revenue_bn: 2, country: uk }
     - { name: "BC Partners", sector: private_equity, revenue_bn: 2, country: uk }
+  # PT-M20: continental Europe's real clients (docs/research/europe.md part B; the region's
+  # largest companies by sector), made when a firm first opens in Paris, Frankfurt or
+  # Brussels. revenue_bn: 2005 revenue in USD bn, rounded [A] from general knowledge (Fortune
+  # Global 500 2006 order); private equity as about 1% of assets [A]. Deutsche Bank, BNP Paribas
+  # and Unilever are already global clients above.
+  eu:
+    - { name: "Societe Generale", sector: banking, revenue_bn: 55, country: eu }
+    - { name: "Credit Agricole", sector: banking, revenue_bn: 50, country: eu }
+    - { name: "Commerzbank", sector: banking, revenue_bn: 30, country: eu }
+    - { name: "Dexia", sector: banking, revenue_bn: 25, country: eu }
+    - { name: "Fortis", sector: banking, revenue_bn: 70, country: eu }
+    - { name: "KBC Group", sector: banking, revenue_bn: 20, country: eu }
+    - { name: "ING Group", sector: banking, revenue_bn: 95, country: eu }
+    - { name: "AXA", sector: insurance, revenue_bn: 90, country: eu }
+    - { name: "Allianz", sector: insurance, revenue_bn: 120, country: eu }
+    - { name: "Munich Re", sector: insurance, revenue_bn: 55, country: eu }
+    - { name: "Ardian (AXA Private Equity)", sector: private_equity, revenue_bn: 1, country: eu }
+    - { name: "Eurazeo", sector: private_equity, revenue_bn: 1, country: eu }
+    - { name: "PAI Partners", sector: private_equity, revenue_bn: 1, country: eu }
+    - { name: "SAP", sector: technology, revenue_bn: 11, country: eu }
+    - { name: "Sanofi-Aventis", sector: pharma_health, revenue_bn: 35, country: eu }
+    - { name: "Bayer", sector: pharma_health, revenue_bn: 35, country: eu }
+    - { name: "UCB", sector: pharma_health, revenue_bn: 3, country: eu }
+    - { name: "Total", sector: energy, revenue_bn: 180, country: eu }
+    - { name: "E.ON", sector: energy, revenue_bn: 70, country: eu }
+    - { name: "RWE", sector: energy, revenue_bn: 50, country: eu }
+    - { name: "Electricite de France", sector: energy, revenue_bn: 65, country: eu }
+    - { name: "Suez", sector: energy, revenue_bn: 50, country: eu }
+    - { name: "Siemens", sector: industrials, revenue_bn: 95, country: eu }
+    - { name: "BASF", sector: industrials, revenue_bn: 55, country: eu }
+    - { name: "ThyssenKrupp", sector: industrials, revenue_bn: 55, country: eu }
+    - { name: "Arcelor", sector: industrials, revenue_bn: 40, country: eu }
+    - { name: "Solvay", sector: industrials, revenue_bn: 11, country: eu }
+    - { name: "EADS", sector: industrials, revenue_bn: 42, country: eu }
+    - { name: "Carrefour", sector: consumer_retail, revenue_bn: 100, country: eu }
+    - { name: "LVMH", sector: consumer_retail, revenue_bn: 17, country: eu }
+    - { name: "Danone", sector: consumer_retail, revenue_bn: 17, country: eu }
+    - { name: "InBev", sector: consumer_retail, revenue_bn: 15, country: eu }
+    - { name: "Delhaize Group", sector: consumer_retail, revenue_bn: 23, country: eu }
+    - { name: "Ahold", sector: consumer_retail, revenue_bn: 55, country: eu }
+    - { name: "Deutsche Telekom", sector: telecom_media, revenue_bn: 75, country: eu }
+    - { name: "France Telecom", sector: telecom_media, revenue_bn: 62, country: eu }
+    - { name: "Vivendi Universal", sector: telecom_media, revenue_bn: 25, country: eu }
+    - { name: "Bertelsmann", sector: telecom_media, revenue_bn: 22, country: eu }
+    - { name: "Belgacom", sector: telecom_media, revenue_bn: 7, country: eu }
+    - { name: "DaimlerChrysler", sector: autos_transport, revenue_bn: 185, country: eu }
+    - { name: "Volkswagen", sector: autos_transport, revenue_bn: 120, country: eu }
+    - { name: "Renault", sector: autos_transport, revenue_bn: 50, country: eu }
+    - { name: "Deutsche Lufthansa", sector: autos_transport, revenue_bn: 23, country: eu }
+    - { name: "Deutsche Post", sector: autos_transport, revenue_bn: 55, country: eu }
+    - { name: "Unibail", sector: real_estate, revenue_bn: 1, country: eu }

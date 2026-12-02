@@ -20,11 +20,13 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo import jurisdictions as gj
 from ptk.sim.geo.actions import OpenOffice
 from ptk.sim.geo.admissions import admitted_for, court_ok, start_admission
+from ptk.sim.geo.models import Office
 from ptk.sim.geo.rules.europe import EuropeRules, region_qualified
 from ptk.sim.player_actions import apply_action
 from ptk.sim.state import GameState, with_person
@@ -66,7 +68,7 @@ def _organic(
     ).state
 
 
-def _office(state: GameState, city: str):  # type: ignore[no-untyped-def]
+def _office(state: GameState, city: str) -> Office:
     return next(o for o in state.geo.offices if o.city == city and o.is_open)
 
 
@@ -154,7 +156,7 @@ def test_a_moving_partner_takes_the_local_route(
     assert route in held
 
 
-def _lawyer(state: GameState, *bars: str):  # type: ignore[no-untyped-def]
+def _lawyer(state: GameState, *bars: str) -> Person:
     person = next(p for p in state.people if p.admissions)
     return replace(person, admissions=bars)
 
@@ -255,3 +257,35 @@ def test_brussels_is_eu_competition_work(data: GameData) -> None:
     assert max(brussels.mix, key=brussels.mix.__getitem__) == "antitrust"
     assert brussels.mix["financial_regulation"] > 3
     assert data.world.get("be").laws["antitrust"]["eu"] > 5000
+
+
+def _brussels_factor(world: GameData, practice: str, ym: tuple[int, int]) -> float:
+    from ptk.sim.geo.markets import local_factor
+
+    pdef = next(p for p in world.practices if p.key == practice)
+    return local_factor(pdef, world.geo.city("brussels"), ym, world)
+
+
+def test_the_euro_crisis_and_merger_control_show_in_demand(
+    data: GameData, balance: Balance
+) -> None:
+    """Sub-task 4 (europe.md part C s8): restructuring and sovereign work above their 2007
+    levels in 2011-2012; EU competition work following merger control (2007 and 2018 peaks
+    over 2010 and 2013 troughs); the series carried into a save and seeded after 2025."""
+    from ptk.sim.macro_seed import world_data
+
+    world = world_data(data, balance, 3)
+    for practice in ("restructuring", "financial_regulation"):
+        calm = _brussels_factor(world, practice, (2007, 7))
+        for ym in ((2011, 10), (2012, 3)):
+            assert _brussels_factor(world, practice, ym) > calm, (practice, ym)
+    comp = {y: _brussels_factor(world, "antitrust", (y, 7)) for y in (2007, 2010, 2013, 2018)}
+    assert comp[2007] > comp[2010] and comp[2018] > comp[2013]
+    after = [_brussels_factor(world, "antitrust", (y, 7)) for y in (2027, 2030, 2034)]
+    assert len(set(after)) > 1  # seeded, not held
+
+
+def test_european_real_clients_join_the_market(data: GameData, balance: Balance) -> None:
+    state = _organic(data, balance, "paris")
+    names = {c.name for c in state.market.clients if c.real and c.country == "eu"}
+    assert {"Total", "Siemens", "AXA"} <= names

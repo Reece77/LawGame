@@ -37,6 +37,8 @@ regions:
     label: Continental Europe
     countries: [fr, de, be, ie]
     hub: paris
+    macro: eu # macro_history.yaml regions.eu (europe.md part C s8)
+    drivers: { antitrust: eu_competition, restructuring: eu_restructuring, financial_regulation: eu_sovereign } # PT-M20: region-only drivers (ADR PT-0022 18)
     names: eu
     schools: us # campus searches hire into the home office only (PT-M19c follow-up)
     src: "[A] europe.md part B s1.3 (Paris the largest of the three markets)"

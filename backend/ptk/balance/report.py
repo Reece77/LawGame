@@ -22,6 +22,7 @@ from typing import Final
 from simcore.kernel.calendar import ym_to_turn
 
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
+from ptk.balance.europe import europe_rows
 from ptk.balance.game import PLAYER, Game, Month, start_game
 from ptk.balance.known_misses import known_miss, verdict
 from ptk.balance.seats import fill_seats
@@ -38,7 +39,13 @@ FINAL_YEAR: Final = 2015  # "year 11"
 YEAR_5: Final = 2009
 DIFFICULTY_RUNS: Final = (("steady", "easy"), ("steady", "hard"))  # T5
 # T9, T8; PT-M12: the specialist and full-service strategies (ptk/balance/practices.py)
-VARIANT_RUNS: Final = ("lateral-rocket-heeded", "restructuring", "specialist", "full-service")
+VARIANT_RUNS: Final = (
+    "lateral-rocket-heeded",
+    "restructuring",
+    "specialist",
+    "full-service",
+    "europe",  # PT-M20: Brussels in 2008, Paris in 2012 (ptk/balance/europe.py)
+)
 # PT-M10: steady played to December 2034 (360 turns): T11 at 2020 and 2025, the 2020 shock,
 # and the 30-year steady run printed for information (PT-M18 sets 30-year targets)
 LONG_RUN: Final = "steady-30y"
@@ -427,6 +434,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_t17(results),
         *_t18(readings),
         *_pt_m12(results),
+        *europe_rows(results),  # PT-M20 (ptk/balance/europe.py)
     ]
 
 

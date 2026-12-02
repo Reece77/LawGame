@@ -29,10 +29,18 @@ V2: Final = (
     "mass_torts",
 )
 # files whose mappings and lists may name a practice (beyond practices.yaml and roles.yaml)
-MENTIONS: Final = ("clients.yaml", "cities.yaml", "firms.yaml", "balance.yaml", "notables.yaml")
+MENTIONS: Final = (
+    "clients.yaml",
+    "cities.yaml",
+    "firms.yaml",
+    "balance.yaml",
+    "notables.yaml",
+    "regions.yaml",  # PT-M20: drivers by practice
+    "jurisdictions.yaml",  # PT-M20: other-law shares by practice
+)
 
 
-PRACTICE_MAPS: Final = ("mix", "strong", "demand", "hours")  # keys whose values name practices
+PRACTICE_MAPS: Final = ("mix", "strong", "demand", "hours", "drivers", "laws")  # name practices
 
 
 def _strip(node: Any, inside: bool = False) -> Any:

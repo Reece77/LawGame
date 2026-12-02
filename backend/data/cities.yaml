@@ -121,6 +121,7 @@ cities:
     label: Frankfurt
     region: eu
     jurisdiction: de
+    aliases: [munich, stuttgart] # PT-M20: German rivals' headquarters (firms.yaml hq)
     demand: 0.085 # [D/A] europe.md part B s1.3 (x New York's 2005 large-firm market)
     mix: { corporate_ma: 1.2, private_equity: 1.1, capital_markets: 1.6, banking_finance: 1.7, restructuring: 1.0, commercial_litigation: 0.8, white_collar: 0.5, ip: 0.7, employment: 0.9, real_estate: 1.2, international_arbitration: 0.8, tax: 1.0, antitrust: 0.9, financial_regulation: 1.0, healthcare: 0.5, energy: 0.9, technology_privacy: 0.7, private_client: 0.6, insurance: 0.8, mass_torts: 0.2 } # [A] part B s1.4 (banking and capital markets: the ECB, Deutsche Boerse, the banks)
     rate_bp: 8500 # [D/A] part B s2 (rate-card multipliers)
@@ -133,6 +134,7 @@ cities:
     region: eu
     jurisdiction: be
     jurisdictions: [eu] # PT-M20: an office chooses Belgian law or the EU institutions (ADR PT-0022 12)
+    aliases: [amsterdam, rotterdam] # PT-M20: Benelux rivals' headquarters (one Benelux market for panels)
     demand: 0.045 # [D/A] europe.md part B s1.3 (x New York's 2005 large-firm market)
     mix: { corporate_ma: 0.4, private_equity: 0.2, capital_markets: 0.2, banking_finance: 0.3, restructuring: 0.3, commercial_litigation: 0.6, white_collar: 0.4, ip: 0.6, employment: 0.5, real_estate: 0.4, international_arbitration: 0.6, tax: 0.6, antitrust: 4.0, financial_regulation: 3.5, healthcare: 1.0, energy: 1.2, technology_privacy: 1.5, private_client: 0.3, insurance: 0.4, mass_torts: 0.1 } # [A] part B s1.4 (DG COMP and the EU institutions)
     rate_bp: 8000 # [D/A] part B s2 (rate-card multipliers)

@@ -96,6 +96,15 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
    - **Seeded after 2025.** `eu` is listed in `balance.yaml macro.seeded.regional.series`, so it reaches the world and is seeded after 2025 (stream `region_seed`, 162).
    - **Real clients.** Continental Europe's real clients (`clients.yaml regional_clients.eu`): 45 of the region's largest companies by sector, with 2005 revenue [A] (general knowledge, the Fortune Global 500 2006 order). Deutsche Bank, BNP Paribas and Unilever are already global clients.
 
+5. **Sub-task 5, rivals (europe.md part D, E4).**
+   - **Who.** Fourteen real firms, the national champions with published or estimated revenue: in Paris, Bredin Prat, Darrois Villey, Gide, De Pardieu Brocas Maffei, August Debouzy and CMS Francis Lefebvre; in Germany, Hengeler Mueller (Frankfurt), Gleiss Lutz (Stuttgart), Noerr (Munich) and CMS Hasche Sigle (Stuttgart); in the Benelux, De Brauw, Loyens & Loeff, NautaDutilh and Stibbe. The Magic Circle's and US firms' European offices are not new rivals: they are already modelled as global firms.
+   - **Region by alias.** Munich and Stuttgart are aliases of Frankfurt, and Amsterdam and Rotterdam are aliases of Brussels (`cities.yaml aliases`), so the German and Benelux firms are rivals in region `eu` without new cities. The player cannot open an office in those four cities.
+   - **Revenue in dollars [D].** Each EUR figure from the dossier (part D and E4) is converted at that year's average EUR/USD in `macro_history.yaml fx_history`, rounded to $10k. A point is `S` only where its EUR source is `S`, so T11 pins only those points. Profit per equity partner is a 40% margin over equity partners [A] where none is published.
+   - **History.** None of the fourteen merged with another modelled firm from 2005 to 2025. Noerr's 2010 change of name (from Nörr Stiefenhofer Lutz) is a `rename` event [S F14; month A]. Office openings and closures (the dossier's table in part D) are not modelled: the rivals model has no office events, so each firm keeps its 2005 office count.
+   - **T11 for Europe** (`tests/balance/test_pt_m20.py`, nightly): seed 1 checks 23 sourced points with a worst gap of 5.1% (band 15%) and no misses. Seeds 1-40 are read in sub-task 6.
+   - **Golden snapshots and the state cache re-recorded.** The new rivals join the world at setup and draw on the rival streams, so every seed's world changes from turn 0. The reason is in `CHANGELOG.md`.
+   - **The v1 practice strip** (`tests/pt_m12_support.py`) also drops the v2 practices from `regions.yaml drivers` and `jurisdictions.yaml laws`, the first data to name practices there. `test_pt_m19d`'s defaults check now covers the US and UK regions only: Europe's rows use the hooks by design.
+
 ## Follow-ups
 
 1. SeekAdmission's routes lack `aptitude` (decision 3): a frame change for the balance milestone.

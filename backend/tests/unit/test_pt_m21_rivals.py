@@ -39,22 +39,23 @@ def test_every_region_has_local_rivals_and_no_notables() -> None:
     assert not {n.firm for n in data.rivals.people.notables} & set(keys)  # firm-level only
 
 
-def test_the_combinations_are_dated_events() -> None:
+def test_the_combinations_are_dated_renames() -> None:
+    """Each combination keeps the firm practising in its region under its new name: no merger
+    or absorption moves people or queues a press moment in another region's game."""
     data, _ = _loaded()
-    events = {e.key: e for e in data.rivals.firms.events}
-    kwm = events["kwm_merger"]
-    assert (kwm.ym, kwm.firm, kwm.other, kwm.into) == ((2012, 3), "king_wood", "mallesons", "kwm")
-    successor = next(f for f in data.rivals.firms.firms if f.key == "kwm")
-    assert successor.start_ym == (2012, 3)
-    for key, firm, other, ym in (
-        ("freehills_herbert_smith", "freehills", "herbert_smith", (2012, 10)),
-        ("blake_dawson_ashurst", "blake_dawson", "ashurst", (2013, 11)),
-        ("jsm_mayer_brown", "jsm", "mayer_brown", (2008, 1)),
+    keys = set(_region_firms(data))
+    events = {e.key: e for e in data.rivals.firms.events if e.firm in keys}
+    assert all(e.kind == "rename" for e in events.values())
+    for key, firm, name, ym in (
+        ("kwm_king_wood", "king_wood", "King & Wood Mallesons", (2012, 3)),
+        ("kwm_mallesons", "mallesons", "King & Wood Mallesons (Australia)", (2012, 3)),
+        ("freehills_herbert_smith", "freehills", "Herbert Smith Freehills (Australia)", (2012, 10)),
+        ("blake_dawson_ashurst_rename", "blake_dawson", "Ashurst Australia", (2012, 3)),
+        ("jsm_mayer_brown", "jsm", "Mayer Brown JSM", (2008, 1)),
+        ("allens_linklaters", "allens", "Allens", (2012, 5)),
     ):
         e = events[key]
-        # the absorbers' own paths already carry these people: the exits move no one
-        assert (e.kind, e.firm, e.other, e.ym, e.share) == ("absorbed", firm, other, ym, 0.0)
-    assert events["allens_linklaters"].kind == "rename"  # an alliance: no change of scale
+        assert (e.firm, e.name, e.ym) == (firm, name, ym)
 
 
 @pytest.mark.nightly  # 252 months

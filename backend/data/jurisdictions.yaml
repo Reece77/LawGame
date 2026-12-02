@@ -75,7 +75,7 @@ jurisdictions:
       "*": { ew: 2000, us: 1000 }
     src: "[S] asia-pacific dossier s1.4, s4"
   - key: cn
-    label: Mainland China
+    label: PRC
     currency: CNY
     bar: [cn, cn_rep]
     presence:
@@ -96,7 +96,7 @@ jurisdictions:
       "*": { us: 2500, ew: 1500, hk: 1500 }
     src: "[S] asia-pacific dossier s1.1, s4"
   - key: cn_ftz
-    label: Shanghai Free Trade Zone
+    label: PRC (Shanghai Free Trade Zone)
     currency: CNY
     bar: [cn_ftz]
     presence:

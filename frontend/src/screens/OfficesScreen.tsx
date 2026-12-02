@@ -185,6 +185,39 @@ function CitiesTable({ o }: { o: Offices }) {
   );
 }
 
+// PT-M21: each city's presence types now, in each of its jurisdictions, with their limits
+function PresenceLimits({ o }: { o: Offices }) {
+  const shown = o.cities.filter(
+    (c) =>
+      !c.is_home &&
+      (c.options ?? []).some((x) => x.limits.length > 0 || (c.options ?? []).length > 1),
+  );
+  if (shown.length === 0) return null;
+  return (
+    <div className="tst-panel" data-testid="presence-limits">
+      <h3 className="tst-ptitle">Presence and limits</h3>
+      <Stack gap={4}>
+        {shown.map((c) => (
+          <div key={c.key} data-testid={`limits-${c.key}`}>
+            <Text size="sm" fw={600}>
+              {c.label}
+            </Text>
+            {(c.options ?? []).map((x) => (
+              <Text size="sm" key={`${x.jurisdiction}-${x.type}`} ml="sm">
+                {humanize(x.type)}
+                {(c.jurisdictions ?? []).length > 1 && ` (${x.jurisdiction_label})`}
+                {x.limits.length > 0 ? `: ${x.limits.join('; ')}` : ': no limits'}
+                {x.licence_cost_cents !== null &&
+                  ` (licence ${formatMoneyShort(x.licence_cost_cents)})`}
+              </Text>
+            ))}
+          </div>
+        ))}
+      </Stack>
+    </div>
+  );
+}
+
 function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const open = useOpenOffice(slug);
   const practices = usePracticeMarket(slug).data ?? [];
@@ -197,7 +230,13 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const [partner, setPartner] = useState<string | null>(null);
   const [partners, setPartners] = useState<number>(2);
   const [associates, setAssociates] = useState<number>(4);
+  const [jurisdiction, setJurisdiction] = useState<string | null>(null);
+  const [presence, setPresence] = useState<string | null>(null);
   const chosen = o.cities.find((c) => c.key === city);
+  const cityJurisdictions = chosen?.jurisdictions ?? [];
+  const options = (chosen?.options ?? []).filter(
+    (x) => x.jurisdiction === (jurisdiction ?? cityJurisdictions[0]),
+  );
   const partnersHere = o.lawyers.filter(
     (l) => l.office_id === 0 && (l.level === 'equity partner' || l.level === 'income partner'),
   );
@@ -209,9 +248,38 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
           label="City"
           data={cities.map((c) => ({ value: c.key, label: c.label }))}
           value={city}
-          onChange={setCity}
+          onChange={(v) => {
+            setCity(v);
+            setJurisdiction(null);
+            setPresence(null);
+          }}
           data-testid="open-city"
         />
+        {cityJurisdictions.length > 1 && (
+          <Select
+            label="Jurisdiction"
+            data={cityJurisdictions.map((j) => ({
+              value: j,
+              label:
+                (chosen?.options ?? []).find((x) => x.jurisdiction === j)?.jurisdiction_label ?? j,
+            }))}
+            value={jurisdiction ?? cityJurisdictions[0]}
+            onChange={(v) => {
+              setJurisdiction(v);
+              setPresence(null);
+            }}
+            data-testid="open-jurisdiction"
+          />
+        )}
+        {options.length > 0 && (
+          <Select
+            label="Presence"
+            data={options.map((x) => ({ value: x.type, label: humanize(x.type) }))}
+            value={presence ?? options[options.length - 1]?.type ?? null}
+            onChange={setPresence}
+            data-testid="open-presence"
+          />
+        )}
         <Select
           label="How"
           data={[
@@ -289,6 +357,8 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
               partner_id: how === 'organic' && partner ? Number(partner) : null,
               partners,
               associates,
+              presence: (presence ?? options[options.length - 1]?.type ?? null) as never,
+              jurisdiction: jurisdiction,
             })
           }
         >
@@ -474,6 +544,13 @@ function Rules({ o }: { o: Offices }) {
             <Text size="sm" data-testid={`presence-${r.jurisdiction}`}>
               Foreign firms may open as: {r.presence.map(humanize).join(', ') || 'none'}
             </Text>
+            {(r.options ?? [])
+              .filter((x) => x.limits.length > 0)
+              .map((x) => (
+                <Text size="sm" key={x.type} data-testid={`limits-${r.jurisdiction}-${x.type}`}>
+                  {humanize(x.type)}: {x.limits.join('; ')}
+                </Text>
+              ))}
             <Text size="sm">Tax on offices&apos; profit: {r.tax_pct}%</Text>
             {r.insurance_min_cents !== null && (
               <Text size="sm">
@@ -509,6 +586,7 @@ export function OfficesScreen() {
       <OfficeActions o={o} slug={slug} />
       <OpenForm o={o} slug={slug} />
       <CitiesTable o={o} />
+      <PresenceLimits o={o} />
       <Rules o={o} />
       <UkPath o={o} />
       <LawyersTable o={o} slug={slug} />

@@ -13653,6 +13653,14 @@
             "type": "array",
             "title": "Jurisdictions",
             "default": []
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/PresenceOut"
+            },
+            "type": "array",
+            "title": "Options",
+            "default": []
           }
         },
         "type": "object",
@@ -22532,6 +22540,75 @@
         ],
         "title": "PracticeScreenOut"
       },
+      "PresenceOut": {
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "jurisdiction_label": {
+            "type": "string",
+            "title": "Jurisdiction Label"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "local_law": {
+            "type": "boolean",
+            "title": "Local Law"
+          },
+          "practices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Practices"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          },
+          "licence_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Months"
+          },
+          "licence_cost_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Cost Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jurisdiction",
+          "jurisdiction_label",
+          "type",
+          "local_law",
+          "practices",
+          "limits",
+          "licence_months",
+          "licence_cost_cents"
+        ],
+        "title": "PresenceOut",
+        "description": "PT-M21: a presence type open now in one of a city's jurisdictions, and its limits."
+      },
       "PressOut": {
         "properties": {
           "credibility": {
@@ -24017,6 +24094,14 @@
           "tax_pct": {
             "type": "number",
             "title": "Tax Pct"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/PresenceOut"
+            },
+            "type": "array",
+            "title": "Options",
+            "default": []
           }
         },
         "type": "object",

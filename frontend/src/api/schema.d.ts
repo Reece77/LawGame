@@ -3136,6 +3136,11 @@ export interface components {
              * @default []
              */
             jurisdictions?: string[];
+            /**
+             * Choices
+             * @default []
+             */
+            choices?: components["schemas"]["JurisdictionChoiceOut"][];
         };
         /** CityRivalOut */
         CityRivalOut: {
@@ -4172,6 +4177,24 @@ export interface components {
             era: string;
             /** Subscription Bp */
             subscription_bp: number;
+        };
+        /**
+         * JurisdictionChoiceOut
+         * @description PT-M22: one jurisdiction an office in the city may choose (ADR PT-0022 12).
+         */
+        JurisdictionChoiceOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Presence */
+            presence: string[];
+            /** Court */
+            court: string | null;
+            /** Arbitration */
+            arbitration: string | null;
+            /** Advocate */
+            advocate: boolean;
         };
         /** KeyPersonOut */
         KeyPersonOut: {
@@ -5225,6 +5248,11 @@ export interface components {
              * @default
              */
             jurisdiction?: string;
+            /**
+             * Jurisdiction Label
+             * @default
+             */
+            jurisdiction_label?: string;
             local: components["schemas"]["LocalOut"] | null;
         };
         /** OfficesOut */

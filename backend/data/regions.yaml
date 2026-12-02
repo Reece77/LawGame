@@ -31,3 +31,37 @@ regions:
     names: us # no UK pool yet: London's generated names are the US pool, as since PT-M11
     schools: us
     src: "[S] PT-M11 dossier (docs/research/london-and-us-cities.md)"
+  # PT-M22: the Gulf (docs/research/gulf.md), one region a country, so each country's real
+  # clients sit in its own cities (a region's real clients are made in every city of the
+  # region) and its rivals compete there: the UAE (Dubai, Abu Dhabi; hub Dubai), Saudi Arabia
+  # (Riyadh) and Qatar (Doha). Each reads the Gulf series; Riyadh and Doha carry their own
+  # (cities.yaml macro). Sovereign funds' and state companies' deal work is a region-only
+  # driver: private equity's demand there follows the series' `sovereign` value, not the
+  # buyout index (ADR PT-0022 18). Campus searches visit US schools, as London's.
+  - key: uae
+    label: United Arab Emirates
+    countries: [ae]
+    hub: dubai
+    macro: gulf
+    names: gulf
+    schools: us
+    drivers: { private_equity: sovereign }
+    src: "[S·snip] gulf.md s2.2-s2.4, s5"
+  - key: saudi
+    label: Saudi Arabia
+    countries: [sa]
+    hub: riyadh
+    macro: gulf
+    names: gulf
+    schools: us
+    drivers: { private_equity: sovereign }
+    src: "[S·snip] gulf.md s2.5, s5"
+  - key: qatar
+    label: Qatar
+    countries: [qa]
+    hub: doha
+    macro: gulf
+    names: gulf
+    schools: us
+    drivers: { private_equity: sovereign }
+    src: "[S·snip] gulf.md s2.6, s5"

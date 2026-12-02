@@ -21,6 +21,17 @@ courts:
   # PT-M11: London's forums (a London office's cases; docs/research/london-and-us-cities.md) [A]
   - { key: ew_commercial, label: Commercial Court (London), kind: state, pace: 1.1, trial_bp: 2000, judges: 5 }
   - { key: lcia, label: LCIA arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 5 }
+  # PT-M22: the Gulf's forums (docs/research/gulf.md s2) [A]: the centres' courts small and
+  # quick, the onshore courts slower (Arabic, written procedure). DIFC-LCIA's cases pass to DIAC
+  # on 20 September 2021 (one seat for the game, s2.2); the SCCA is Saudi Arabia's seat.
+  - { key: difc_courts, label: DIFC Courts, kind: state, pace: 0.8, trial_bp: 2000, judges: 4 }
+  - { key: adgm_courts, label: ADGM Courts, kind: state, pace: 0.8, trial_bp: 2000, judges: 3 }
+  - { key: qicdrc, label: QICDRC (Qatar International Court), kind: state, pace: 0.9, trial_bp: 2000, judges: 3 }
+  - { key: uae_courts, label: UAE courts (onshore), kind: state, pace: 1.4, trial_bp: 3000, judges: 5 }
+  - { key: saudi_courts, label: Saudi courts, kind: state, pace: 1.5, trial_bp: 3000, judges: 5 }
+  - { key: qatar_courts, label: Qatari courts (onshore), kind: state, pace: 1.4, trial_bp: 3000, judges: 3 }
+  - { key: difc_lcia, label: DIFC-LCIA arbitration (DIAC from 2021), kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 4 }
+  - { key: scca, label: SCCA arbitration (Riyadh), kind: arbitration, pace: 1.1, trial_bp: 4000, judges: 3 }
 
 # Judges' procedural traits (1-20), in draw order (append-only).
 judge_traits:

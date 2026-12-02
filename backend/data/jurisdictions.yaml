@@ -87,13 +87,13 @@ jurisdictions:
     rate_bp: 7500
     tax_bp: 2500 # [S] dossier s4: 25% from 2008 (33% before, the provider's)
     provider: prc_rules
-    laws: # the rest is PRC law, which the provider refuses
+    laws: # the rest is PRC law, which the provider refuses; a large client's shares x 1.5 leave it 10-40% outside capital markets
       capital_markets: { us: 5000, hk: 3000, ew: 1000 }
-      corporate_ma: { us: 3000, ew: 2000, hk: 2000 }
-      private_equity: { us: 3500, hk: 2500, ew: 1500 }
-      banking_finance: { ew: 3500, us: 2000, hk: 2000 }
-      international_arbitration: { ew: 3000, us: 2000, hk: 2000 }
-      "*": { us: 2500, ew: 1500, hk: 1500 }
+      corporate_ma: { us: 2500, ew: 1500, hk: 1500 }
+      private_equity: { us: 3000, hk: 2000, ew: 1000 }
+      banking_finance: { ew: 3000, us: 1500, hk: 1500 }
+      international_arbitration: { ew: 2500, us: 1500, hk: 1500 }
+      "*": { us: 2000, ew: 1000, hk: 1000 }
     src: "[S] asia-pacific dossier s1.1, s4"
   - key: cn_ftz
     label: PRC (Shanghai Free Trade Zone)
@@ -110,11 +110,11 @@ jurisdictions:
     provider: prc_rules
     laws: # the rest is PRC law, which the provider refuses
       capital_markets: { us: 5000, hk: 3000, ew: 1000 }
-      corporate_ma: { us: 3000, ew: 2000, hk: 2000 }
-      private_equity: { us: 3500, hk: 2500, ew: 1500 }
-      banking_finance: { ew: 3500, us: 2000, hk: 2000 }
-      international_arbitration: { ew: 3000, us: 2000, hk: 2000 }
-      "*": { us: 2500, ew: 1500, hk: 1500 }
+      corporate_ma: { us: 2500, ew: 1500, hk: 1500 }
+      private_equity: { us: 3000, hk: 2000, ew: 1000 }
+      banking_finance: { ew: 3000, us: 1500, hk: 1500 }
+      international_arbitration: { ew: 2500, us: 1500, hk: 1500 }
+      "*": { us: 2000, ew: 1000, hk: 1000 }
     src: "[S] asia-pacific dossier s1.1: a zone of Shanghai's (cities.yaml shanghai `jurisdictions`)"
   - key: sg
     label: Singapore

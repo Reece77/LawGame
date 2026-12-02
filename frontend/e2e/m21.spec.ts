@@ -5,7 +5,7 @@ import { advanceMonths, answerBlocking } from './helpers.js';
 // city's presence types and their limits (a PRC representative office: no PRC-law work). Open
 // a Beijing representative office (a team lifted from Jun He); in December 2008, when
 // Singapore's licences open, open Singapore as a licensed firm (a team lifted from Allen &
-// Gledhill). Play into 2009: the Beijing office's licence is granted and the PRC's rules
+// Gledhill). Play to mid-2010: the Beijing office's licence is granted and the PRC's rules
 // refuse its PRC-law instructions, one inbox line a month.
 const SAVE = 'm21-asia';
 
@@ -38,7 +38,7 @@ test('open Beijing and Singapore under their rules; PRC-law work is refused', as
   await expect(limits.getByTestId('limits-hong_kong')).toContainText('no Hong Kong-law work');
 
   // Beijing: a representative office, the only presence the PRC allows a foreign firm
-  await openOffice(page, 'Beijing', /Capital markets/, 'Jun He');
+  await openOffice(page, 'Beijing', /Corporate/, 'Jun He');
   const beijing = page.getByTestId('offices-table').getByTestId('office-row').filter({
     hasText: 'Beijing',
   });
@@ -62,8 +62,9 @@ test('open Beijing and Singapore under their rules; PRC-law work is refused', as
   await expect(singapore).toContainText('Licensed firm');
   await expect(page.getByTestId('limits-sg-licensed_firm')).toContainText('a licence');
 
-  // into 2009: Beijing's licence (9 months) is granted; its PRC-law instructions are refused
-  await advanceMonths(page, SAVE, 8);
+  // to mid-2010: Beijing's licence (9 months) is granted in March 2009; from then its PRC-law
+  // instructions are refused (until then every refusal is the pending licence's)
+  await advanceMonths(page, SAVE, 20);
   await answerBlocking(page, SAVE);
   const inbox = await (await page.request.get(`/api/saves/${SAVE}/inbox`)).json();
   const refused = inbox.filter(

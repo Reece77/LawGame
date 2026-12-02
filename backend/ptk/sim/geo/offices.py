@@ -210,8 +210,9 @@ def office_lawyers(state: GameState, firm_id: int, office_id: int, data: GameDat
 def insurance_entry(state: GameState, office: Office, data: GameData) -> tuple[LedgerEntry, ...]:
     """Compulsory indemnity insurance where the office's jurisdiction requires it (England and
     Wales: spec 11.1): a twelfth of max(minimum premium, lawyers x premium a lawyer)."""
-    city = data.geo.city(office.city)
-    rules = data.geo.rules(city.jurisdiction)
+    from ptk.sim.geo.jurisdictions import office_bar  # PT-M19d: the bar it chose
+
+    rules = data.geo.rules(office_bar(data, office))
     if rules is None or not rules.insurance.compulsory:
         return ()
     ins = rules.insurance

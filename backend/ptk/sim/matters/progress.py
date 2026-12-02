@@ -200,6 +200,14 @@ def advance_phases(
     return replace(matter, phase_index=index, phase_progress=progress), finished, done
 
 
+def case_merits(matter: Matter, balance: Balance) -> float:
+    """A case's merits (hidden logit points), with a local advocate's small effect where one
+    leads it in court (PT-M19d; `geo.advocate_merits`)."""
+    if matter.advocate is None:
+        return matter.merits
+    return matter.merits + balance.geo.advocate_merits
+
+
 def resolve(
     matter: Matter,
     prep: float,
@@ -220,7 +228,9 @@ def resolve(
         bm = lead.hidden["big_moments"] if lead is not None else 10.0
         q = fx.case_quality(craft_mean, prep, bm, out)
         return (
-            "won" if u < fx.p_win(q, matter.opposing_quality, matter.merits, out) else "lost"
+            "won"
+            if u < fx.p_win(q, matter.opposing_quality, case_merits(matter, balance), out)
+            else "lost"
         ), q
     if kind.outcome == "deal":
         q = craft_mean - out.prep * max(0.0, 1.0 - prep)
@@ -487,7 +497,7 @@ def settle(
     lead = people.get(matter.lead_id) if matter.lead_id is not None else None
     bm = lead.hidden["big_moments"] if lead is not None else 10.0
     q = fx.case_quality(craft_mean, 1.0, bm, balance.outcomes)
-    true_p = fx.p_win(q, matter.opposing_quality, matter.merits, balance.outcomes)
+    true_p = fx.p_win(q, matter.opposing_quality, case_merits(matter, balance), balance.outcomes)
     gain = matter.settlement.fraction_bp / 10000 - true_p
     closed = replace(
         matter, status="closed", outcome="settled", quality=q, closed_turn=turn, settlement=None

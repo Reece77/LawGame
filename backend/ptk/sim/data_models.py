@@ -73,7 +73,7 @@ from ptk.sim.firmorg.seat_data import (
 from ptk.sim.founder.config import FamilyBalance, FounderLifeBalance, SuccessionBalance
 from ptk.sim.geo.data import GeoBalance, GeoData
 from ptk.sim.geo.fx import FxBalance, FxData
-from ptk.sim.geo.jurisdictions import JurisdictionsData
+from ptk.sim.geo.jurisdictions import ANY_PRACTICE, JurisdictionsData
 from ptk.sim.geo.regions import RegionsData
 from ptk.sim.ledger import REPORTING
 from ptk.sim.macro_data import SERIES as MACRO_SERIES
@@ -1717,8 +1717,17 @@ class GameData(_Strict):
                 raise ValueError(f"region {r.key}: its hub {r.hub} is in another region")
             if r.macro is not None and r.macro not in self.macro.regions:
                 raise ValueError(f"region {r.key}: no macro_history.yaml series {r.macro!r}")
-        if bad := sorted(set(self.macro.regions) - {r.macro for r in self.regions.regions}):
-            raise ValueError(f"macro_history.yaml: series no region uses {bad}")
+        used = {r.macro for r in self.regions.regions} | {c.macro for c in self.geo.cities}
+        if bad := sorted(set(self.macro.regions) - used):
+            raise ValueError(f"macro_history.yaml: series no region or city uses {bad}")
+        for c in self.geo.cities:  # PT-M19d: a city's own series
+            if c.macro is not None and c.macro not in self.macro.regions:
+                raise ValueError(f"city {c.key}: unknown macro series {c.macro!r}")
+        for r in self.regions.regions:  # PT-M19d: region-only drivers
+            if bad := sorted(set(r.drivers) - set(self.practice_keys)):
+                raise ValueError(f"region {r.key}: drivers for unknown practices {bad}")
+            if r.drivers and r.macro is None:
+                raise ValueError(f"region {r.key}: drivers need the region's macro series")
         if bad := sorted(set(self.clients.regional_clients) - regions):
             raise ValueError(f"clients.yaml regional_clients: unknown regions {bad}")
         if bad := sorted({t.region for t in self.school_tiers} - regions):
@@ -1757,6 +1766,31 @@ class GameData(_Strict):
         for c in self.geo.cities:
             if self.world.of_bar(c.jurisdiction) is None:
                 raise ValueError(f"city {c.key}: its bar {c.jurisdiction} is in no jurisdiction")
+            # PT-M19d (ADR PT-0022 12): a city's further bars are each in another jurisdiction,
+            # and its jurisdictions agree on what is the city's rather than the office's
+            # (currency, pay scale, career path)
+            homes = [self.world.of_bar(b) for b in (c.jurisdiction, *c.jurisdictions)]
+            if any(j is None for j in homes):
+                raise ValueError(f"city {c.key}: a bar of {c.jurisdictions} is in no jurisdiction")
+            keys = [j.key for j in homes if j is not None]
+            if len(keys) != len(set(keys)):
+                raise ValueError(f"city {c.key}: two bars in one jurisdiction")
+            shared = {(j.currency, j.scale, j.career_path) for j in homes if j is not None}
+            if len(shared) > 1:
+                raise ValueError(
+                    f"city {c.key}: its jurisdictions differ in currency, scale or career path"
+                )
+        from ptk.sim.geo.jurisdictions import provider_names  # PT-M19d: providers registered
+
+        names = provider_names()
+        for j in self.world.jurisdictions:
+            if j.provider not in names:
+                raise ValueError(f"jurisdiction {j.key}: no rules provider {j.provider!r}")
+            laws = {law for shares in j.laws.values() for law in shares}
+            if bad := sorted(laws - {w.key for w in self.world.jurisdictions}):
+                raise ValueError(f"jurisdiction {j.key}: laws of unknown jurisdictions {bad}")
+            if bad := sorted(set(j.laws) - {*self.practice_keys, ANY_PRACTICE}):
+                raise ValueError(f"jurisdiction {j.key}: laws for unknown practices {bad}")
         return self
 
     @model_validator(mode="after")

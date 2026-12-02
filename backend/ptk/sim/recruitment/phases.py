@@ -172,6 +172,12 @@ def city_jurisdiction(state: GameState, city: str, data: GameData, home: str) ->
     scenario's (home) one in the home city."""
     if city == "" or city == state.player.home_city or not data.geo.has_city(city):
         return home
+    from ptk.sim.geo.cities import office_in  # PT-M19d: the bar of the jurisdiction it chose
+    from ptk.sim.geo.jurisdictions import office_bar
+
+    office = office_in(state, state.player.id, city)
+    if office is not None and office.jurisdiction:
+        return office_bar(data, office)
     return data.geo.city(city).jurisdiction
 
 
@@ -618,6 +624,14 @@ class PTRecruiting:
             raise CampusSeasonError(
                 f"campus offers go out in month {self.balance.campus.offer_month} (spec 5.7)"
             )
+        if state.geo.offices and self.data.world.jurisdictions:  # PT-M19d: an office's cap
+            from ptk.sim.geo.cities import office_in
+            from ptk.sim.geo.presence import breach_if
+
+            person = state.person(candidate.person_id)
+            office = office_in(state, state.player.id, person.city)
+            if office is not None and (reason := breach_if(state, office, self.data, (person,))):
+                raise InvalidActionError(reason)
 
     def check_lay_off(self, state: GameState, person: Person) -> None:
         """Partners leave through the partnership's own actions, never a lay-off."""

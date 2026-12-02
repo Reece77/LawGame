@@ -22,7 +22,7 @@ from simcore.kernel.currency import Consolidated, TranslationHistory, consolidat
 from simcore.kernel.money import Cents, pct_of
 
 from ptk.sim.data_models import GameData
-from ptk.sim.geo.jurisdictions import of_city, provider
+from ptk.sim.geo.jurisdictions import of_office, provider
 from ptk.sim.geo.local import month_of
 from ptk.sim.geo.offices import office_pnl
 from ptk.sim.ledger import (
@@ -159,7 +159,7 @@ def local_tax_entries(
     for office in state.geo.offices:
         if not office.is_open or office.firm_id not in by_firm:
             continue
-        jur = of_city(data, office.city)
+        jur = of_office(data, office)  # PT-M19d: the jurisdiction it chose
         bp = provider(jur).tax_bp(jur, ym)
         if bp <= 0:
             continue

@@ -70,6 +70,8 @@ class CityOut(BaseModel):
     presence: list[str]  # the presence types a foreign firm may take now, by reach
     fx_index_pct: int  # local prices' dollar value now as % of 2005's (100 in dollars)
     training_contracts: bool = False  # PT-M19c: its offices offer training contracts
+    # PT-M19d (ADR PT-0022 12): the jurisdictions an office there may choose, its default first
+    jurisdictions: list[str] = []
 
 
 class PnlOut(BaseModel):
@@ -109,6 +111,7 @@ class OfficeOut(BaseModel):
     pnl: PnlOut  # US dollars, each line at the rate it was posted at
     currency: str  # PT-M19: the office's functional currency
     presence: str  # PT-M19: how the firm is there (ADR PT-0022)
+    jurisdiction: str = ""  # PT-M19d: the jurisdiction it chose ("": its city's default)
     local: LocalOut | None  # PT-M19: an office abroad's figures in its own currency
 
 
@@ -197,6 +200,8 @@ class OpenOfficeIn(BaseModel):
         ]
         | None
     ) = None
+    # PT-M19d: one of the city's jurisdictions (CityOut.jurisdictions); None: its default
+    jurisdiction: str | None = None
 
 
 class ContractsIn(BaseModel):
@@ -338,6 +343,9 @@ def offices_out(
                 else ["full_practice"],
                 fx_index_pct=round(city_rate_index(data, c.key, ym) * 100),
                 training_contracts=gj.trains_by_contract(data, c.key),
+                jurisdictions=[j.key for j in gj.city_jurisdictions(data, c.key)]
+                if data.world.jurisdictions
+                else [],
             )
         )
     pnl = _pnl(path, fid, state.turn, data)
@@ -420,6 +428,7 @@ def offices_out(
             ),
             currency=code,
             presence=o.presence if o is not None else "home",
+            jurisdiction=o.jurisdiction if o is not None else "",
             local=local_out,
         )
 
@@ -554,6 +563,7 @@ def make_offices_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                     partners=body.partners,
                     associates=body.associates,
                     presence=body.presence,
+                    jurisdiction=body.jurisdiction,
                 ),
             )
         )

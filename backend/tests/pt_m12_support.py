@@ -96,4 +96,12 @@ def v1_data_dir(dest: Path) -> Path:
     doc = yaml.safe_load(path.read_text())
     doc["roles"] = [r for r in doc["roles"] if r.get("practice") not in V2]
     path.write_text(yaml.safe_dump(doc, sort_keys=False))
+    # PT-M22: a jurisdiction's other-law shares by practice (jurisdictions.yaml laws) mention
+    # practices too; the v2 rows go with them (no US-only firm draws a governing law)
+    path = dest / "jurisdictions.yaml"
+    doc = yaml.safe_load(path.read_text())
+    for j in doc["jurisdictions"]:
+        if "laws" in j:
+            j["laws"] = {k: v for k, v in j["laws"].items() if k not in V2}
+    path.write_text(yaml.safe_dump(doc, sort_keys=False))
     return dest

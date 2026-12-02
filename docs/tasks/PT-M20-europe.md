@@ -118,6 +118,16 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
 
 9. **Merged with PT-M22 (2026-12-02).** Both regions' data are kept, the Gulf's rows first, so its courts and judges keep `main`'s ids. `macro.seeded.regional.series` is `[gulf, gulf_riyadh, gulf_doha, eu]`. The Offices screen and API take PT-M22's jurisdiction and presence choice, which replaces this branch's `jurisdiction_labels`. Golden snapshots and the state cache were re-recorded for the combined world (`CHANGELOG.md`). One integration fix in PT-M22's file, by CLAUDE.md 9 rule 8 (its lane has merged): `test_gulf.py` asserted the whole seeded-series list; it now asserts that the Gulf's three lead it, in order.
 
+10. **Stopped at the nightly (rule 4, 2026-12-02): T13 is worse than `main`.** Every other check run on `e1118b9` passed, the nightly's other shards included (Europe's T11 on seeds 1-40: 23 sourced points a seed, worst gap 4.6-6.5%, no misses). T13 (`test_pt_m13.py`, band 10-20%):
+
+    | Build | Seeds merged (of 40) | Median partners lost in 24 months |
+    |---|---|---|
+    | `main` (PT-M22's last nightly, `080bae9`) | 31 | 19.2% |
+    | this branch before the merger script kept to the home region (`d491a89`) | not read | 26% |
+    | this branch, merged with `main` (`e1118b9`) | 23 | 25.0% |
+
+    Europe's fourteen rivals change who the `merger` script approaches and when. With them in the world it approached a Paris firm for a full merger (seed 4). Keeping it to the home region (decision 6) did not bring T13 back: 8 fewer seeds merge, and those that do lose more partners. `main`'s reading is itself 0.8 points inside the band. The keys that would move T13 (`balance.mergers`, PT-M13's) belong to the next balance milestone, not to lane A (CLAUDE.md 12.6). Brought to the product manager.
+
 ## Follow-ups
 
 1. SeekAdmission's routes lack `aptitude` (decision 3): a frame change for the balance milestone.

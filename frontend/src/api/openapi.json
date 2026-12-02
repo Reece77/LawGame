@@ -13645,6 +13645,14 @@
             "type": "boolean",
             "title": "Training Contracts",
             "default": false
+          },
+          "jurisdictions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Jurisdictions",
+            "default": []
           }
         },
         "type": "object",
@@ -19638,6 +19646,11 @@
             "type": "string",
             "title": "Presence"
           },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction",
+            "default": ""
+          },
           "local": {
             "anyOf": [
               {
@@ -19850,6 +19863,17 @@
               }
             ],
             "title": "Presence"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction"
           }
         },
         "type": "object",

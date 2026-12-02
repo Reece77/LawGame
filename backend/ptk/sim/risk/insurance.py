@@ -24,6 +24,7 @@ from dataclasses import replace
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo.jurisdictions import office_bar
 from ptk.sim.risk import formulas as fx
 from ptk.sim.risk.common import Books, lawyers, practice_of, with_risk
 from ptk.sim.risk.config import Insurer
@@ -97,7 +98,7 @@ def compulsory_limit_cents(state: GameState, firm_id: int, data: GameData) -> in
     for office in state.geo.offices:
         if office.firm_id != firm_id or not office.is_open:
             continue
-        rules = data.geo.rules(data.geo.city(office.city).jurisdiction)
+        rules = data.geo.rules(office_bar(data, office))  # PT-M19d: the bar it chose
         if rules is not None and rules.insurance.compulsory:
             ins = rules.insurance
             need = max(need, ins.llp_min_cover_cents if rules.llp else ins.min_cover_cents)

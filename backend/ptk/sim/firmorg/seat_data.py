@@ -1,8 +1,10 @@
 """Schemas for seats.yaml and balance's `seats`, `authority` and `pitches` sections (PT-M8;
 spec 9.1-9.3; TST formulas.md 18.3, 24, 27.1). Invalid data fails at load (ADR-0008).
 
-Kept beside the seats so `ptk.sim.data_models` only imports them (as it does PT-M5's and
-PT-M7's data). Every number here has its unit and intent in balance.yaml.
+sim-core 0.4 (SC-0017): the seat schema, its authority and guardrails are sim-core's
+(`simcore.org.seats`); `SeatDef` narrows it to Partner Track's words. Kept beside the seats
+so `ptk.sim.data_models` only imports them (as it does PT-M5's and PT-M7's data). Every
+number here has its unit and intent in balance.yaml.
 """
 
 from __future__ import annotations
@@ -10,6 +12,7 @@ from __future__ import annotations
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from simcore.org.seats import SeatSchema, SeatsSchema
 
 type SeatWho = Literal["player", "partner", "business_services"]
 type SeatSlots = Literal["one", "per_group", "per_office", "committee"]
@@ -36,73 +39,25 @@ PITCH_KINDS: Final[tuple[PitchKind, ...]] = (
 REPORTING_SEATS: Final = frozenset(
     {"general_counsel", "cfo", "coo", "cmo", "chro", "pricing_director", "cko"}
 )
-WEIGHT_TOLERANCE: Final = 1e-6  # tunable-exempt: float sum check
 
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
-class Guardrail(_Strict):
-    key: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
-    label: str = Field(min_length=1)
-    default: int
-    min: int
-    max: int
+class SeatDef(SeatSchema):
+    """A seats.yaml seat: sim-core's schema (SC-0017) narrowed to Partner Track's eligibility
+    classes, slot rules, stages and pitch kinds, with `income`."""
 
-    @model_validator(mode="after")
-    def _range(self) -> Guardrail:
-        if not self.min <= self.default <= self.max:
-            raise ValueError(f"guardrail {self.key}: default outside [min, max]")
-        return self
-
-
-class AuthorityDef(_Strict):
-    does: str
-    guardrails: tuple[Guardrail, ...] = ()
-
-
-class SeatDef(_Strict):
-    key: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
-    label: str = Field(min_length=1)
-    short: str = Field(min_length=1)
     stage: int = Field(ge=0, le=5)
     who: SeatWho
     income: bool = False  # an income partner may sit (partner seats)
     slots: SeatSlots
-    weights: dict[str, float]
-    effect: str
-    authority: AuthorityDef
     pitches: tuple[PitchKind, ...] = ()
 
-    @model_validator(mode="after")
-    def _weights(self) -> SeatDef:
-        if abs(sum(self.weights.values()) - 1.0) > WEIGHT_TOLERANCE:
-            raise ValueError(f"seat {self.key}: weights must add up to 1")
-        if any(w <= 0 for w in self.weights.values()):
-            raise ValueError(f"seat {self.key}: weights must be positive")
-        return self
 
-    @property
-    def has_authority(self) -> bool:
-        return bool(self.authority.does)
-
-    def guardrail(self, key: str) -> Guardrail:
-        for g in self.authority.guardrails:
-            if g.key == key:
-                return g
-        raise KeyError(f"seat {self.key} has no guardrail {key!r}")
-
-
-class SeatsData(_Strict):
+class SeatsData(SeatsSchema):
     seats: tuple[SeatDef, ...] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def _unique(self) -> SeatsData:
-        keys = [s.key for s in self.seats]
-        if len(keys) != len(set(keys)):
-            raise ValueError("duplicate seat keys")
-        return self
 
 
 # --- Balance --------------------------------------------------------------------------------

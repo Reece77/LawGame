@@ -25,6 +25,7 @@ from dataclasses import dataclass, field, replace
 from typing import Final
 
 import numpy as np
+from simcore.hiring.records import with_person_states
 from simcore.kernel.money import Cents
 
 from ptk.sim.automation import limits, owners
@@ -48,7 +49,7 @@ from ptk.sim.ledger import (
     reported,
 )
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 STREAM: Final = "auto_quality"
@@ -95,7 +96,7 @@ def _apply(
     """One action through its own system's apply function (as `ptk.sim.player_actions.apply_action`,
     with the area's draws instead of the player's `actions` stream)."""
     from ptk.sim.billing.actions import BILLING_ACTION_TYPES, apply_billing_action
-    from ptk.sim.events.actions import EVENT_ACTION_TYPES, apply_event_action
+    from ptk.sim.firmevents.actions import EVENT_ACTION_TYPES, apply_event_action
     from ptk.sim.firmorg.actions import OrgAction, apply_org_action
     from ptk.sim.matters.actions import MATTER_ACTION_TYPES, apply_matter_action
     from ptk.sim.partnership.actions import PARTNERSHIP_ACTION_TYPES, apply_partnership_action

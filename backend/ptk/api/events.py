@@ -1,7 +1,7 @@
 """Events, read-only texts and the LLM settings and meter (PT-M6; ADR-0005, ADR-0009).
 
 What the player sees of an event: its words, its choices and each choice's effects in words
-and numbers (ptk.sim.events.describe), never a trigger's strength, a cap or a hidden value (a
+and numbers (ptk.sim.firmevents.describe), never a trigger's strength, a cap or a hidden value (a
 case's merits shift is shown in words). Answering is one action in its own transaction
 (`saves.run_action`, ADR-0014). The settings and the meter live beside the saves, not in one
 (ADR-0005 sections 6 and 7); the API key is never stored or returned.
@@ -13,6 +13,10 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
+from simcore.events.describe import choice_texts
+from simcore.events.effects import critical_open
+from simcore.events.models import GameEvent
+from simcore.events.render import full_name
 from simcore.kernel.calendar import format_turn
 from simcore_llm.settings import load_settings, month_key, month_spend, reset_date, save_settings
 from sqlalchemy import select
@@ -23,11 +27,8 @@ from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.models import LLMTextRow
 from ptk.sim.errors import UnknownEventError
-from ptk.sim.events.actions import ChooseEvent
-from ptk.sim.events.describe import choice_texts
-from ptk.sim.events.effects import critical_open
-from ptk.sim.events.models import GameEvent
-from ptk.sim.events.render import full_name
+from ptk.sim.firmevents.actions import ChooseEvent
+from ptk.sim.firmevents.describe import effect_text
 from ptk.sim.state import GameState
 
 RECENT = 60  # tunable-exempt: events listed (open ones always)
@@ -109,9 +110,9 @@ def event_view(state: GameState, event: GameEvent) -> EventOut:
     known = {p.id: p for p in state.people}
     story = state.events.storyline(event.storyline_id) if event.storyline_id else None
     client = None
-    if event.client_id is not None:
-        client = EventRefOut(id=event.client_id, name=state.market.client(event.client_id).name)
-    matter_row = state.market.matter(event.matter_id) if event.matter_id is not None else None
+    if event.party_id is not None:
+        client = EventRefOut(id=event.party_id, name=state.market.client(event.party_id).name)
+    matter_row = state.market.matter(event.project_id) if event.project_id is not None else None
     return EventOut(
         id=event.id,
         turn=event.turn,
@@ -122,7 +123,11 @@ def event_view(state: GameState, event: GameEvent) -> EventOut:
         title=event.title or "(being written)",
         body=event.body,
         choices=[
-            EventChoiceOut(key=c.key, label=c.label, effects=choice_texts(state, event, c, balance))
+            EventChoiceOut(
+                key=c.key,
+                label=c.label,
+                effects=choice_texts(c, lambda e: effect_text(state, event, e, balance)),
+            )
             for c in event.choices
         ],
         chosen=event.chosen,
@@ -138,7 +143,7 @@ def event_view(state: GameState, event: GameEvent) -> EventOut:
 
 def blocking_event_id(state: GameState) -> int | None:
     """The written critical event that blocks Continue, if any (spec 15)."""
-    waiting = critical_open(state)
+    waiting = critical_open(state.events, state.player.id)
     return waiting[0].id if waiting else None
 
 
@@ -168,7 +173,7 @@ def make_events_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     )
     def list_events(slug: str) -> list[EventOut]:
         state = _state(slug)
-        mine = [e for e in state.events.events if e.firm_id == state.player.id]
+        mine = [e for e in state.events.events if e.entity_id == state.player.id]
         closed = [e for e in reversed(mine) if not e.is_open][:RECENT]
         return [event_view(state, e) for e in [e for e in mine if e.is_open] + closed]
 
@@ -181,7 +186,7 @@ def make_events_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     def get_event(slug: str, event_id: int) -> EventOut:
         state = _state(slug)
         event = state.events.event(event_id)
-        if event is None or event.firm_id != state.player.id:
+        if event is None or event.entity_id != state.player.id:
             raise UnknownEventError(f"no event {event_id}")
         return event_view(state, event)
 

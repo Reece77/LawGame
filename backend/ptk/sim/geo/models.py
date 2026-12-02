@@ -18,8 +18,8 @@ from ptk.sim.geo.jurisdictions import PresenceType
 
 type OfficeStatus = Literal["open", "closed"]
 type OpenHow = Literal["organic", "lateral_group", "team_lift", "merger"]  # PT-M13: assumed
-type AdmissionHow = Literal["home", "exam", "motion", "qualified", "rfl", "hire"]
-type ExamKind = Literal["exam", "motion"]
+type AdmissionHow = Literal["home", "exam", "motion", "qualified", "rfl", "hire", "aptitude"]
+type ExamKind = Literal["exam", "motion", "aptitude"]  # PT-M19d: an aptitude test
 
 HOME_OFFICE_ID = 0  # the home city's office: implicit, v1's rent per head
 
@@ -42,6 +42,9 @@ class Office:
     status: OfficeStatus = "open"
     closed_turn: int | None = None
     presence: PresenceType = "full_practice"  # PT-M19 (ADR PT-0022 2): how the firm is there
+    # PT-M19d (ADR PT-0022 12): the jurisdiction it chose in a city with more than one
+    # (jurisdictions.yaml key); "": the city's default
+    jurisdiction: str = ""
 
     @property
     def is_open(self) -> bool:

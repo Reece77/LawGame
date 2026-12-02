@@ -63,12 +63,22 @@ _FIELDS: dict[type, tuple[str, ...]] = {}
 # change to any of its values or fields still does. One class to one recorded name; a test
 # checks each side is unique, each class exists and no live ptk class has a recorded name.
 LIFTED: Final[Mapping[str, str]] = {
-    "ptk.sim.firmorg.seat_models.FirmLeadership": "ptk.sim.org.seat_models.FirmLeadership",
-    "ptk.sim.firmorg.seat_models.LeadershipState": "ptk.sim.org.seat_models.LeadershipState",
-    "ptk.sim.firmorg.seat_models.Pitch": "ptk.sim.org.seat_models.Pitch",
-    "ptk.sim.firmorg.seat_models.SeatAuthority": "ptk.sim.org.seat_models.SeatAuthority",
-    "ptk.sim.firmorg.seat_models.SeatDecision": "ptk.sim.org.seat_models.SeatDecision",
-    "ptk.sim.firmorg.seat_models.SeatHolder": "ptk.sim.org.seat_models.SeatHolder",
+    "simcore.org.seat_models.EntityLeadership": "ptk.sim.org.seat_models.FirmLeadership",
+    "simcore.org.seat_models.LeadershipState": "ptk.sim.org.seat_models.LeadershipState",
+    "simcore.org.seat_models.Pitch": "ptk.sim.org.seat_models.Pitch",
+    "simcore.org.seat_models.SeatAuthority": "ptk.sim.org.seat_models.SeatAuthority",
+    "simcore.org.seat_models.SeatDecision": "ptk.sim.org.seat_models.SeatDecision",
+    "simcore.org.seat_models.SeatHolder": "ptk.sim.org.seat_models.SeatHolder",
+    "simcore.events.models.ColleaguePair": "ptk.sim.events.models.ColleaguePair",
+    "simcore.events.models.Effect": "ptk.sim.events.models.Effect",
+    "simcore.events.models.EventChoice": "ptk.sim.events.models.EventChoice",
+    "simcore.events.models.EventRequest": "ptk.sim.events.models.EventRequest",
+    "simcore.events.models.EventsState": "ptk.sim.events.models.EventsState",
+    "simcore.events.models.GameEvent": "ptk.sim.events.models.GameEvent",
+    "simcore.events.models.Modifier": "ptk.sim.events.models.Modifier",
+    "simcore.events.models.QueuedEvent": "ptk.sim.events.models.QueuedEvent",
+    "simcore.events.models.Storyline": "ptk.sim.events.models.Storyline",
+    "simcore.events.models.TextRequest": "ptk.sim.events.models.TextRequest",
     "simcore.org.models.HiringPlan": "ptk.sim.org.models.HiringPlan",
     "simcore.org.models.Membership": "ptk.sim.org.models.Membership",
     "simcore.org.models.MoraleNudge": "ptk.sim.org.models.MoraleNudge",
@@ -93,6 +103,17 @@ LIFTED: Final[Mapping[str, str]] = {
 }
 _LABELS: dict[type, bytes] = {}
 
+# PT-M19d (ADR PT-0022 17): fields added after the fixture was recorded whose default means
+# "the hook is not used". A field listed here is left out of its object's digest while it holds
+# its default, and digested (after the recorded fields, by name) once it holds anything else, so
+# a run that never uses a hook hashes exactly as recorded while any use of one changes the hash.
+# A test checks each entry names a real field with a default.
+DEFAULT_OMITTED: Final[Mapping[str, tuple[str, ...]]] = {
+    "ptk.sim.geo.models.Office": ("jurisdiction",),
+    "ptk.sim.matters.models.Matter": ("law", "advocate"),
+}
+_UNSET: Final = object()
+
 
 def class_label(cls: type) -> bytes:
     """A dataclass's name in the digest: its recorded name if lifted, else module.qualname."""
@@ -106,9 +127,25 @@ def class_label(cls: type) -> bytes:
 def _fields(cls: type) -> tuple[str, ...]:
     names = _FIELDS.get(cls)
     if names is None:
-        names = tuple(f.name for f in dataclasses.fields(cls) if f.compare)
+        omitted = set(DEFAULT_OMITTED.get(f"{cls.__module__}.{cls.__qualname__}", ()))
+        names = tuple(
+            f.name for f in dataclasses.fields(cls) if f.compare and f.name not in omitted
+        )
         _FIELDS[cls] = names
     return names
+
+
+_OMITTED: dict[type, tuple[tuple[str, object], ...]] = {}
+
+
+def omitted_defaults(cls: type) -> tuple[tuple[str, object], ...]:
+    """(name, default) of the class's DEFAULT_OMITTED fields, in their listed order."""
+    out = _OMITTED.get(cls)
+    if out is None:
+        names = DEFAULT_OMITTED.get(f"{cls.__module__}.{cls.__qualname__}", ())
+        by_name = {f.name: f for f in dataclasses.fields(cls)}
+        out = _OMITTED[cls] = tuple((n, by_name[n].default) for n in names)
+    return out
 
 
 class Digester:
@@ -154,6 +191,10 @@ class Digester:
             parts += [
                 self.digest(getattr(value, name)) for name in _fields(cls) if name not in left_out
             ]
+            for name, default in omitted_defaults(cls):  # PT-M19d: only once used
+                got = getattr(value, name, _UNSET)
+                if got != default and name not in left_out:
+                    parts.append(f"set:{name}".encode() + self.digest(got))
             return b"|".join(parts)
         if isinstance(value, tuple | list):
             return b"seq:" + b"".join(self.digest(v) for v in value)

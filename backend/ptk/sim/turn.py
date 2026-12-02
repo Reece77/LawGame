@@ -13,7 +13,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Final, cast
 
+from simcore.events.effects import check_continue
+from simcore.events.models import EventRequest, TextRequest
+from simcore.events.modifiers import expire
+from simcore.hiring import phases as hiring
 from simcore.kernel.fastcopy import replace
+from simcore.org.seat_models import SeatDecision
 from simcore.people.models import WorkMonth
 from simcore.turn import Phase as CorePhase
 from simcore.turn import PhaseRegistry
@@ -28,13 +33,12 @@ from ptk.sim.billing.phase import billing_month
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import GameOverError
-from ptk.sim.events import colleagues, director, effects
-from ptk.sim.events import modifiers as event_modifiers
-from ptk.sim.events.models import EventRequest, TextRequest
+from ptk.sim.firmevents import colleagues, director
+from ptk.sim.firmevents.content import CONTENT
+from ptk.sim.firmevents.effects import resolver
 from ptk.sim.firmorg.delegates import DelegateAction, available_hook, run_delegates
 from ptk.sim.firmorg.phase import clear_nudges
 from ptk.sim.firmorg.rules import growth_multipliers
-from ptk.sim.firmorg.seat_models import SeatDecision
 from ptk.sim.firmorg.seat_phase import phase_twelve, phase_two
 from ptk.sim.founder import phase as founder_life
 from ptk.sim.founder.models import PersonalEntry
@@ -48,7 +52,7 @@ from ptk.sim.macro_seed import world_data
 from ptk.sim.matters import phase as matters
 from ptk.sim.mergers import phase as mergers
 from ptk.sim.partnership import phase as partnership
-from ptk.sim.recruitment import phases as hiring
+from ptk.sim.recruitment.phases import PTRecruiting
 from ptk.sim.reputation import turn_hooks as standing
 from ptk.sim.risk import phase as risk
 from ptk.sim.rivals import phase as rival_phase
@@ -138,13 +142,18 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
         ctx.state, ctx.rng, ctx.balance, ctx.data
     )  # PT-M9
     ctx = replace(ctx, state=state).post(*routine).log(*routine_log)
-    state, answered, answer_log = effects.auto_resolve(
-        ctx.state, ctx.balance, ctx.data, critical=ctx.answer_critical
+    state, answered, answer_log = resolver(ctx.balance, ctx.data).auto_resolve(
+        ctx.state,
+        ctx.state.player.id,
+        ctx.state.turn,
+        critical=ctx.answer_critical,
+        content=CONTENT.bind(ctx.state),
     )
     ctx = replace(ctx, state=state).post(*answered).log(*answer_log)
-    state, left = hiring.end_notices(ctx.state)
-    state, entries, resolved = hiring.resolve_offers(state, ctx.rng, ctx.balance, ctx.data)
-    state, started = hiring.start_signed(state, ctx.balance, ctx.data)
+    recruiting = PTRecruiting(ctx.balance, ctx.data)
+    state, left = hiring.end_notices(ctx.state, recruiting, recruiting.text)
+    state, entries, resolved = hiring.resolve_offers(state, ctx.rng, recruiting, stream="hiring")
+    state, started = hiring.start_signed(state, recruiting)
     talks = mergers.before_votes(state, ctx.rng, ctx.data, ctx.balance)  # PT-M13: answers
     state, voted, votes = partnership.votes_and_offers(talks.state, ctx.rng, ctx.balance, ctx.data)
     closed = mergers.after_votes(state, ctx.rng, ctx.data, ctx.balance)  # PT-M13: closings
@@ -206,7 +215,7 @@ def work_and_billing(ctx: TurnContext) -> TurnContext:
 def payroll_and_operating_costs(ctx: TurnContext) -> TurnContext:
     """6. Salaries, benefits, rent per head, recruiting; December bonuses (PT-M1b); the
     offices' leases (PT-M11); risk: claims, the insurance policy and its premium (PT-M15)."""
-    entries, logs = hiring.payroll(ctx.state, ctx.balance, ctx.data)
+    entries, logs = hiring.payroll(ctx.state, PTRecruiting(ctx.balance, ctx.data))
     state, leases, _ = geo.phase_six(ctx.state, ctx.balance, ctx.data)  # PT-M11: offices
     shared = mergers.phase_six(state, ctx.balances, ctx.balance)  # PT-M13: the verein's costs
     ctx = replace(ctx, state=shared.state).post(*entries, *leases, *shared.entries).log(*logs)
@@ -238,10 +247,11 @@ def people_updates(ctx: TurnContext) -> TurnContext:
     books (PT-M4)."""
     mentoring = growth_multipliers(ctx.state, ctx.balance)  # TST 13.5, before anyone grows
     state = people_phase(ctx.state, ctx.rng, ctx.data, ctx.balance, ctx.work, mentoring)
+    recruiting = PTRecruiting(ctx.balance, ctx.data)
     state, departures = hiring.morale_and_departures(
-        state, ctx.rng, ctx.balance, ctx.data, ctx.work
+        state, ctx.rng, recruiting, ctx.work, morale_stream="morale", resign_stream="resign"
     )
-    state, tags = hiring.monthly_tag_reveals(state, ctx.rng, ctx.balance, ctx.data)
+    state, tags = hiring.monthly_tag_reveals(state, ctx.rng, recruiting, stream="tags")
     state, flight, moves = partnership.people_month(
         state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
@@ -256,7 +266,8 @@ def people_updates(ctx: TurnContext) -> TurnContext:
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:
     """9. The salary scale moves (PT-M1b: history to 2015); rivals' dated history, collapses
     and boutiques (PT-M5); legal demand and rates (PT-M7)."""
-    ctx = replace(ctx, state=hiring.apply_scale(ctx.state, ctx.data))
+    scale_pay = PTRecruiting(ctx.balance, ctx.data).scale_pay
+    ctx = replace(ctx, state=hiring.apply_scale(ctx.state, scale_pay))
     ctx = ctx.take(rival_phase.market(ctx.state, ctx.rng, ctx.data, ctx.balance))
     step = mergers.phase_nine(ctx.state, ctx.rng, ctx.data, ctx.balance)  # PT-M13
     ctx = replace(ctx, state=step.state, rival_moves=ctx.rival_moves + step.moves)
@@ -295,12 +306,13 @@ def event_director_requests(ctx: TurnContext) -> TurnContext:
     """12. Candidates leave; lateral batches, the campus pools and the summer programme
     (PT-M1b); modifiers expire, colleagues' relationships move, then events for next month
     and this month's read-only texts (PT-M6); the automation digest (PT-M9)."""
+    recruiting = PTRecruiting(ctx.balance, ctx.data)
     state = hiring.expire_candidates(ctx.state)
-    state, batches = hiring.lateral_batches(state, ctx.rng, ctx.balance, ctx.data)
-    state, pools = hiring.campus_pools(state, ctx.rng, ctx.balance, ctx.data)
-    state = hiring.summer_month(state, ctx.balance, ctx.data)
-    state, _expired = event_modifiers.expire(state)
-    state = colleagues.colleagues_month(state, ctx.balance.colleagues)
+    state, batches = hiring.lateral_batches(state, ctx.rng, recruiting, stream="people_gen")
+    state, pools = hiring.intake_pools(state, ctx.rng, recruiting, stream="campus")
+    state = hiring.trial_scouting(state, recruiting)
+    events, _expired = expire(state.events, state.turn)
+    state = colleagues.month(replace(state, events=events), ctx.balance.colleagues)
     cash = reported(ctx.balances, state.player.id, CASH)
     state, requests = director.direct(
         state, ctx.start or ctx.state, ctx.rng, ctx.balance, ctx.data, cash
@@ -390,7 +402,7 @@ def advance_turn(
     if state.ended:
         raise GameOverError(f"the game is over ({state.save_meta.game_state.replace('_', ' ')})")
     if not answer_critical:
-        effects.check_continue(state)
+        check_continue(state.events, state.player.id)
     # PT-M18 (T12): the cyclic collector is paused for the turn. A turn builds no reference
     # cycles (frozen dataclasses and tuples), but it allocates hundreds of thousands of
     # objects, and each gen-2 collection walked the whole live game (~10% of a 2025 turn).
@@ -447,7 +459,9 @@ def _resolve(
     if ctx.snapshot is None:
         raise RuntimeError("snapshot phase did not run")
     # The founding partner's energy resets after phase 12 for the new month (ADR-0014).
-    next_state = hiring.reset_energy(replace(ctx.state, turn=state.turn + 1), balance)
+    next_state = hiring.reset_energy(
+        replace(ctx.state, turn=state.turn + 1), balance.energy.per_month
+    )
     next_state = founder_life.month_start(next_state, balance)  # PT-M17: committee, family time
     next_state = close_at_campaign_end(next_state, balance)
     return TurnResult(

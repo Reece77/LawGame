@@ -28,12 +28,13 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import OrgActionError, OrgRuleError
 from ptk.sim.ledger import LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
@@ -89,7 +90,7 @@ def _group(
 def enter_practice(
     state: GameState, a: EnterPractice, rng: RngFactory, balance: Balance, data: GameData
 ) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     if a.practice not in data.practice_keys:
         raise OrgActionError(f"unknown practice {a.practice!r}")
     if a.route not in ROUTES:
@@ -171,6 +172,6 @@ def _retrain(
     person = state.person(a.person_id)
     if person.level not in PARTNER_LEVELS:
         raise OrgRuleError("only a partner can retrain into a new practice")
-    state = spend_energy(state, a.actor_id, "enter_practice", balance)
+    state = spend_energy(state, a.actor_id, "enter_practice", balance.energy.cost["enter_practice"])
     role = data.practice_role(a.practice)
     return with_person(state, replace(person, role=role.key))

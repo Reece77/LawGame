@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from simcore.events.director import queue_event
 
 from ptk.api.app import create_app
 from ptk.db import saves
@@ -14,7 +15,6 @@ from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.state_io import load_state, write_turn
 from ptk.holiday import run_holiday, stop_reason
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.director import queue_engine_event
 from ptk.sim.matters.intake import with_matter
 from ptk.sim.matters.models import SettlementOffer
 from ptk.sim.partnership.models import (
@@ -150,7 +150,8 @@ def test_a_critical_event_stops_and_refuses_a_holiday(
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session, session.begin():
         state = load_state(session)
-        state = queue_engine_event(state, "covenant_breach", state.turn + 1)
+        es = queue_event(state.events, state.player.id, "covenant_breach", state.turn + 1)
+        state = replace(state, events=es)
         write_turn(session, state, (), (), TurnSnapshot(turn=-1, firms=()))
     result = run_holiday(path, balance, data, months=12)
     assert result.reason == "critical_event" and result.months_played <= 2

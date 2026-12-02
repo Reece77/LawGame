@@ -358,6 +358,15 @@ templates:
   office_closed:
     title: "The {city} office closes"
     body: "The lease in {city} is broken and its people move to the home office."
+  office_order: # PT-M19d: a rules provider's order, announced
+    title: "The {city} office must {order} in {months} months"
+    body: "{reason}. The office must {order} in {months} months; plan its people and work before then."
+  office_order_applied: # PT-M19d
+    title: "The {city} office: {order}"
+    body: "{reason}. The order has taken effect."
+  matter_refused: # PT-M19d: the office's local rules refused work at intake
+    title: "{count} instructions refused in {city}"
+    body: "The {city} office could not take {count} instructions this month (new matters or a practice's work for a client): {reason}."
   bar_admitted:
     title: "{name} is admitted in {jurisdiction}"
     body: "{name} may now lead matters in {jurisdiction}."

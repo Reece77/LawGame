@@ -12,10 +12,10 @@ section 10). The API shows bands and labels built from them by explicit view fun
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Literal
 
-from simcore.kernel.hidden import HIDDEN_KEY, hidden_field
+from simcore.kernel.hidden import hidden_field
 from simcore.people.models import AttrSet, Personality
 
 type SizeClass = Literal["large", "mid"]
@@ -43,7 +43,7 @@ class GeneralCounsel:
     first_name: str
     last_name: str
     birth_turn: int
-    personality: Personality = field(metadata={HIDDEN_KEY: True})  # hidden from the API
+    personality: Personality = hidden_field()  # hidden from the API
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,6 +193,10 @@ class Matter:
     closed_turn: int | None = None
     quality: float | None = None  # 1-20: the team's craft on the result
     assessment: MeritsAssessment | None = None  # PT-M7a: early case assessment (revealed)
+    # PT-M19d (ADR PT-0022 13, 16): its governing law (a jurisdictions.yaml key; "": local law,
+    # the office's jurisdiction's), and the bar of the local advocate leading it in court, if any
+    law: str = ""
+    advocate: str | None = None
 
     @property
     def pro_bono(self) -> bool:
@@ -213,7 +217,7 @@ class Judge:
     court: str
     first_name: str
     last_name: str
-    traits: JudgeTraits = field(metadata={HIDDEN_KEY: True})  # hidden: procedural only
+    traits: JudgeTraits = hidden_field()  # hidden: procedural only
     real: bool = False  # real judges arrive with PT-M5 (ADR PT-0013)
     from_turn: int = 0  # PT-M5: first turn on the bench
     until_turn: int | None = None  # PT-M5: first turn off it (None: never leaves)

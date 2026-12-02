@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import typer
+from simcore.events.effects import critical_open
 from simcore.kernel.calendar import format_turn
 from simcore.kernel.money import cents, format_money
 
@@ -12,8 +13,7 @@ from ptk import loader
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.errors import SimError
-from ptk.sim.events.actions import ChooseEvent
-from ptk.sim.events.effects import critical_open
+from ptk.sim.firmevents.actions import ChooseEvent
 from ptk.sim.founding import FounderSpec
 from ptk.sim.ledger import CASH, reported
 from ptk.sim.matters.actions import (
@@ -111,7 +111,7 @@ def advance(
         state, _balances = saves.read_state(path)
         if state.ended:
             break
-        waiting = critical_open(state)
+        waiting = critical_open(state.events, state.player.id)
         if waiting and not answer_first:
             typer.echo(
                 f"Stopped: answer the critical event {waiting[0].title!r} (id {waiting[0].id})"
@@ -132,12 +132,19 @@ def events(save: str = typer.Option(...)) -> None:
     """The month's open events and their choices (PT-M6)."""
     path = saves.open_save(get_settings().resolved_save_dir(), save)
     state, _ = saves.read_state(path)
-    from ptk.sim.events.describe import choice_texts
+    from functools import partial
 
+    from simcore.events.describe import choice_texts
+
+    from ptk.sim.firmevents.describe import effect_text
+
+    balance = loader.balance()
     for event in state.events.open_events(state.player.id):
         typer.echo(f"[{event.id}] {event.severity}: {event.title}")
         for choice in event.choices:
-            effects = "; ".join(choice_texts(state, event, choice, loader.balance()))
+            effects = "; ".join(
+                choice_texts(choice, partial(effect_text, state, event, balance=balance))
+            )
             typer.echo(f"   {choice.key}. {choice.label} ({effects})")
 
 

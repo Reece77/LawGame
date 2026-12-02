@@ -39,6 +39,10 @@ class RegionDef(_Strict):
     macro: str | None = None  # macro_history.yaml `regions` key; None: no multiplier
     names: str = Field(pattern=_KEY)  # names.yaml pool for its generated people and clients
     schools: str | None = None  # the region whose school tiers its campus visits (None: its own)
+    # PT-M19d (ADR PT-0022 18): region-only demand drivers: a practice's demand in the region's
+    # cities follows this value of its series (macro_history.yaml `regions`) instead of the
+    # practice's home index (EU competition, sovereign work), without a new global practice
+    drivers: dict[str, str] = Field(default_factory=dict)
     src: str = ""
 
     @property

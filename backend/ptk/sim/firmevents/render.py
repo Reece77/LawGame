@@ -4,24 +4,20 @@ matter's name, a practice's and a court's labels, a sum and a count of months.
 
 Ported from backend/tst/sim/events/render.py @ 02fba2aa (Tech Startup Tycoon); changed: law
 placeholders (client, gc, matter, practice, court) replace product, segment, rival and loan.
+PT-M19e: `render` and `full_name` are sim-core's (`simcore.events.render`); PT keeps the names.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
+from simcore.events.director import Subject
+from simcore.events.models import GameEvent
+from simcore.events.render import full_name
 from simcore.kernel.money import format_money
-from simcore.people.models import Person
 
 from ptk.sim.data_models import GameData
-from ptk.sim.events.data import PLACEHOLDER_RE
 from ptk.sim.state import GameState
 
 PARTNERSHIP = "the partnership"
-
-
-def full_name(person: Person) -> str:
-    return f"{person.first_name} {person.last_name}"
 
 
 def placeholder_names(
@@ -31,9 +27,9 @@ def placeholder_names(
     *,
     person_ids: tuple[int, ...] = (),
     unit_id: int | None = None,
-    client_id: int | None = None,
-    matter_id: int | None = None,
-    practice: str | None = None,
+    party_id: int | None = None,
+    project_id: int | None = None,
+    area: str | None = None,
     months: int | None = None,
     amount_cents: int | None = None,
 ) -> dict[str, str]:
@@ -53,7 +49,8 @@ def placeholder_names(
     # The firm root has no unit row: its {unit} is the firm.
     unit = state.org.unit(unit_id) if unit_id is not None else None
     names["unit"] = unit.name if unit is not None else firm.name
-    matter = state.market.matter(matter_id) if matter_id is not None else None
+    client_id, practice = party_id, area
+    matter = state.market.matter(project_id) if project_id is not None else None
     if matter is not None:
         names["matter"] = matter.name
         client_id = client_id if client_id is not None else matter.client_id
@@ -73,6 +70,19 @@ def placeholder_names(
     return names
 
 
-def render(text: str, names: Mapping[str, str]) -> str:
-    """Fill {placeholders}; an unknown one is left as written (templates are checked at load)."""
-    return PLACEHOLDER_RE.sub(lambda m: names.get(m.group(1), m.group(0)), text)
+def subject_names(
+    state: GameState, data: GameData, firm_id: int, subject: Subject | GameEvent
+) -> dict[str, str]:
+    """The placeholder names for a director's subject or a stored event (its slots)."""
+    return placeholder_names(
+        state,
+        data,
+        firm_id,
+        person_ids=subject.person_ids,
+        unit_id=subject.unit_id,
+        party_id=subject.party_id,
+        project_id=subject.project_id,
+        area=subject.area,
+        months=subject.months,
+        amount_cents=subject.amount_cents,
+    )

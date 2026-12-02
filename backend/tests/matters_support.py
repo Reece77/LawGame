@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.hiring.models import PersonState
+from simcore.hiring.phases import starting_pay
+from simcore.hiring.records import with_person_states
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
@@ -16,10 +18,11 @@ from ptk.sim.ledger import BalanceKey, apply_entries
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
 from ptk.sim.matters.models import Relationship
-from ptk.sim.recruitment.phases import firm_pay_cents, starting_pay
+from ptk.sim.recruitment.pay import firm_pay_cents
+from ptk.sim.recruitment.phases import PTRecruiting
 from ptk.sim.setup import new_game
 from ptk.sim.staff import new_person
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
 
@@ -131,7 +134,7 @@ def grown_firm(
             employments.append(Employment(id=pid, person_id=pid, entity_id=firm, start_turn=0))
         n += 1
     state = replace(state, people=tuple(people), employments=tuple(employments))
-    state = starting_pay(state, balance, data)
+    state = starting_pay(state, PTRecruiting(balance, data))
     # panels worth the firm's capacity (about $750k a lawyer a year at standard value)
     target = lawyers * per_lawyer_cents
     demand = base_monthly_demand(data)

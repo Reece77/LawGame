@@ -15,9 +15,11 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from simcore.hiring.actions import acting_entity
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import RiskActionError
-from ptk.sim.recruitment.actions import Outcome, acting_firm
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.risk import claims as cl
 from ptk.sim.risk import discipline as dc
 from ptk.sim.risk import inquiries as iq
@@ -99,7 +101,7 @@ def apply_risk_action(
     data: GameData,
     cash: int,
 ) -> Outcome:
-    firm = acting_firm(state, action.actor_id)
+    firm = acting_entity(state, action.actor_id)
     if not balance.risk.enabled:
         raise RiskActionError("risk is switched off")
     books = _books(state, firm, cash)

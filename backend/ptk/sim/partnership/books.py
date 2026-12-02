@@ -22,6 +22,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
+from simcore.events.director import queue_event
 from simcore.kernel.money import pct_of, round_half_even
 
 from ptk.sim.data_models import Balance, GameData
@@ -47,11 +48,11 @@ from ptk.sim.log import LinkKind, LogItem, inbox_item
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import (
     cash,
+    crisis_slot_free,
     cumulative_pnl,
     last_month_costs,
     profit_12m,
     put,
-    queue_event,
     revenue_12m,
     ym,
 )
@@ -343,7 +344,10 @@ def _revolver(
         if breached:
             fp = replace(fp, breach_months=fp.breach_months + 1)
             if fp.breach_months == 1:
-                books.state = queue_event(books.state, firm, "covenant_breach", balance)
+                if crisis_slot_free(books.state, firm, balance):
+                    due = books.state.turn + 1
+                    es = queue_event(books.state.events, firm, "covenant_breach", due)
+                    books.state = replace(books.state, events=es)
                 books.logs.append(
                     inbox_item(
                         turn,

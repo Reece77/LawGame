@@ -6,6 +6,7 @@ from __future__ import annotations
 from dataclasses import asdict, replace
 
 import pytest
+from simcore.events.models import Effect, EventChoice, GameEvent
 
 from ptk.sim.automation import owners
 from ptk.sim.automation.actions import (
@@ -20,7 +21,6 @@ from ptk.sim.automation.events import choice_value, ranked
 from ptk.sim.automation.run import overload, owner_quality, quality, with_automation
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import AutomationError, NotManagingPartnerError
-from ptk.sim.events.models import Effect, EventChoice, GameEvent
 from ptk.sim.firmorg.actions import CreatePlan
 from ptk.sim.firmorg.seats import ProposeExcoTerm
 from ptk.sim.matters.actions import SeekWaiver, SetRatePolicy
@@ -367,8 +367,9 @@ def test_owners_act_every_month_with_a_digest_and_replay_identically(  # type: i
 def test_a_routine_event_goes_to_the_area_owner_and_critical_ones_never(  # type: ignore[no-untyped-def]
     automated, data: GameData
 ) -> None:
+    from simcore.events.models import EventsState
+
     from ptk.sim.automation.events import answer_routine_events
-    from ptk.sim.events.models import EventsState
 
     state, b = automated
     firm = state.player.id
@@ -376,7 +377,7 @@ def test_a_routine_event_goes_to_the_area_owner_and_critical_ones_never(  # type
     best = EventChoice("B", "Talk to them", (Effect("morale_delta", f"firm:{firm}", 3.0),))
     nothing = EventChoice("C", "Do nothing", (), do_nothing=True)
     base = GameEvent(
-        id=901, firm_id=firm, turn=state.turn, template_id="t", category="client",
+        id=901, entity_id=firm, turn=state.turn, template_id="t", category="client",
         severity="minor", trigger="x", strength=1.0, status="open", title="A client asks",
         choices=(good, best, nothing),
     )  # fmt: skip

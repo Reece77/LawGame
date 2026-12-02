@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
 
 from ptk.sim.billing import books as bk
 from ptk.sim.billing import funding
@@ -26,7 +27,7 @@ from ptk.sim.errors import BillingActionError, UnknownBillError, UnknownMatterEr
 from ptk.sim.interfaces import bump_relationship, relationship_score
 from ptk.sim.ledger import CASH, FEES, FUNDER_ADVANCES, RECEIVABLES, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -70,7 +71,7 @@ def _with_billing(state: GameState, billing: BillingState) -> GameState:
 
 
 def write_down(state: GameState, a: WriteDownMatter, balance: Balance) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     e = state.billing.engagement(a.matter_id)
     if e is None or e.firm_id != firm or e.closed:
         raise UnknownMatterError(f"no open engagement for matter {a.matter_id}")
@@ -80,7 +81,7 @@ def write_down(state: GameState, a: WriteDownMatter, balance: Balance) -> Outcom
         raise BillingActionError(
             f"a write-down is 0 to {balance.billing.writedown_max_bp} bp, got {a.bp}"
         )
-    state = spend_energy(state, a.actor_id, "write_down", balance)
+    state = spend_energy(state, a.actor_id, "write_down", balance.energy.cost["write_down"])
     engagements = tuple(
         replace(x, writedown_bp=a.bp) if x.matter_id == a.matter_id else x
         for x in state.billing.engagements
@@ -95,7 +96,7 @@ def respond_dispute(
     balance: Balance,
     data: GameData | None = None,
 ) -> Outcome:
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     if a.choice not in DISPUTE_CHOICES:
         raise BillingActionError(f"a dispute is answered by {DISPUTE_CHOICES}, got {a.choice!r}")
     bill = state.billing.bill(a.bill_id)
@@ -103,7 +104,7 @@ def respond_dispute(
         raise UnknownBillError(f"no bill {a.bill_id}")
     if bill.dispute is None:
         raise BillingActionError(f"bill {a.bill_id} is not disputed")
-    state = spend_energy(state, a.actor_id, "dispute", balance)
+    state = spend_energy(state, a.actor_id, "dispute", balance.energy.cost["dispute"])
     gen = draws() if a.choice == "hold" else None
     u = float(gen.random()) if gen is not None else 0.0
     rel = relationship_score(state, bill.client_id, firm)
@@ -140,7 +141,7 @@ def respond_dispute(
 
 def accept_funding(state: GameState, a: AcceptFunding, rng: RngFactory, b: Balance) -> Outcome:
     """PT-M12: the firm takes the funder's offer; the WIP to date is advanced at once."""
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     e = state.billing.engagement(a.matter_id)
     if e is None or e.firm_id != firm or e.closed:
         raise UnknownMatterError(f"no open engagement for matter {a.matter_id}")

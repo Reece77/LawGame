@@ -39,7 +39,7 @@ from ptk.sim.billing.actions import (
 )
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import GameOverError
-from ptk.sim.events.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
+from ptk.sim.firmevents.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
 from ptk.sim.firmorg.pitches import AnswerPitch, answer_pitch
 from ptk.sim.firmorg.practices import ENTER_ACTION_TYPES, EnterPractice, enter_practice
 from ptk.sim.firmorg.seats import SEAT_ACTION_TYPES, SeatAction, apply_seat_action

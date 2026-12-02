@@ -23,6 +23,7 @@ from __future__ import annotations
 import statistics
 from dataclasses import dataclass, replace
 
+from simcore.events.director import queue_event
 from simcore.kernel.money import BP_DENOMINATOR
 
 from ptk.sim.data_models import Balance, GameData
@@ -31,11 +32,11 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import (
     book_cents,
+    crisis_slot_free,
     firm_partnership,
     home_practice,
     profit_12m,
     put,
-    queue_event,
 )
 from ptk.sim.partnership.models import (
     FirmPartnership,
@@ -102,8 +103,11 @@ def confidence_month(state: GameState, balance: Balance) -> GameState:
         low = bool(confs) and statistics.fmean(confs) < cfg.petition_below
         fp = replace(fp, low_confidence_months=fp.low_confidence_months + 1 if low else 0)
         state = put(state, fp)
-        if fp.low_confidence_months == cfg.petition_months:
-            state = queue_event(state, fp.firm_id, "no_confidence_petition", balance)
+        if fp.low_confidence_months == cfg.petition_months and crisis_slot_free(
+            state, fp.firm_id, balance
+        ):
+            es = queue_event(state.events, fp.firm_id, "no_confidence_petition", state.turn + 1)
+            state = replace(state, events=es)
     return state
 
 

@@ -38,6 +38,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Final, Literal, Protocol
 
+from simcore.hiring.hook import CandidateView, HireView, SearchView
+
 from ptk.sim.ledger import LedgerBalances, reported
 
 if TYPE_CHECKING:
@@ -108,47 +110,8 @@ type HiringRequest = (
 )
 
 
-# --- What a delegate can see ------------------------------------------------------------------
-
-
-@dataclass(frozen=True, slots=True)
-class SearchView:
-    search_id: int
-    firm_id: int
-    role: str
-    channel: HiringChannel
-    opened_turn: int
-    plan_id: int | None
-
-
-@dataclass(frozen=True, slots=True)
-class CandidateView:
-    """An open candidate as the firm sees it. Rank candidates by the firm's revealed ranges
-    (`simcore.people.reveal.revealed_range` on `state.reveal(firm_id, candidate_id)`)."""
-
-    candidate_id: int  # person id
-    search_id: int
-    role: str
-    level: str
-    channel: HiringChannel
-    ask_cents: int  # the salary they expect (shown exactly, TST 7)
-    interviewed: bool  # by anyone at the firm (ADR-0016)
-    pending_offer_id: int | None
-    offer_allowed: bool  # False for a campus candidate outside the offer month
-    plan_id: int | None  # the plan of the search that found them
-
-
-@dataclass(frozen=True, slots=True)
-class HireView:
-    """An offer accepted in phase 1: the person joins now, or at `start_turn` (campus)."""
-
-    offer_id: int
-    person_id: int
-    firm_id: int
-    plan_id: int | None
-    unit_id: int | None
-    accepted_turn: int
-    start_turn: int
+# --- What a delegate can see: sim-core's views (`simcore.hiring.hook`, SC-0015) --------------
+# `SearchView`, `CandidateView` and `HireView` carry the firm as `entity_id` (PT-M19e).
 
 
 @dataclass(frozen=True, slots=True)
@@ -248,8 +211,9 @@ def set_salary(state: GameState, person_id: int, salary: int) -> GameState:
     """The state with an employee's annual salary changed, from the next payroll (TST 13.8)."""
     from dataclasses import replace
 
+    from simcore.hiring.records import with_employment
+
     from ptk.sim.errors import OrgRuleError
-    from ptk.sim.state import with_employment
 
     for e in state.employments:
         if e.person_id == person_id and e.counts_as_staff:
@@ -1378,27 +1342,32 @@ def run_seat_rule(
     """Run PT-M8's rule for `seat_key` once with `right` (the area's quality draw) and the
     area's guardrails; `act(state, action, text, mistake) -> (taken, new_state)` is called for
     each action the rule would take. Returns the state after the rule."""
-    from dataclasses import dataclass as _dc
+    from simcore.org.authority import HolderMonth
+    from simcore.org.seat_models import SeatAuthority
 
-    from ptk.sim.firmorg.authority import RULES, _Holder
-    from ptk.sim.firmorg.seat_models import SeatAuthority
+    from ptk.sim.firmorg.authority import RULES, Act, authority_kinds
+    from ptk.sim.firmorg.seat_data import SeatDef
+    from ptk.sim.ledger import LedgerEntry
+    from ptk.sim.log import LogItem
+    from ptk.sim.state import GameState
 
     rule = RULES.get(seat_key)
     if rule is None:
         return state
 
-    @_dc
-    class _AreaHolder(_Holder):
+    class _AreaHolder(HolderMonth[GameState, Act, LedgerEntry, LogItem, SeatDef]):
+        """sim-core's holder month, with every act passed to the area's own `act`."""
+
         def act(self, action: object, text: str, mistake: bool = False) -> bool:
             taken, self.state = act(self.state, action, text, mistake)
             return taken
 
     auth = SeatAuthority(firm_id, seat_key, slot, True, guardrails)
     h = _AreaHolder(
-        state, firm_id, data.seat(seat_key), slot, person_id, auth, right, gen, balance, data,
-        [], [], [],
+        state, state.turn, firm_id, data.seat(seat_key), slot, person_id, auth, right, gen,
+        authority_kinds(balance, data),
     )  # fmt: skip
-    rule(h)
+    rule(h, balance, data)
     return h.state
 
 

@@ -12,7 +12,10 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
+from simcore.hiring.formulas import policy_pay_cents
 from simcore.hiring.models import Candidate
+from simcore.hiring.phases import bonus_cents, monthly_cost_lines
+from simcore.hiring.rules import offer_preview
 from simcore.kernel.calendar import MONTH_ABBR, format_turn, turn_to_ym
 
 from ptk import loader
@@ -26,7 +29,6 @@ from ptk.sim.interfaces import HiringChannel
 from ptk.sim.macro_seed import world_data
 from ptk.sim.player_actions import Action
 from ptk.sim.recruitment.actions import (
-    LATERAL_PARTNER_LEVELS,
     CloseSearch,
     Interview,
     MakeOffer,
@@ -37,13 +39,12 @@ from ptk.sim.recruitment.actions import (
     WithdrawOffer,
 )
 from ptk.sim.recruitment.channels import CHANNELS
-from ptk.sim.recruitment.pay import market_scale_cents, policy_pay_cents
-from ptk.sim.recruitment.phases import bonus_cents, monthly_cost_lines
+from ptk.sim.recruitment.pay import market_scale_cents
+from ptk.sim.recruitment.phases import LATERAL_PARTNER_LEVELS, PTRecruiting
 from ptk.sim.recruitment.rules import (
     campus_offers_open,
     campus_registration_open,
     offer_allowed,
-    offer_preview,
 )
 from ptk.sim.state import GameState
 
@@ -395,9 +396,10 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
 def payroll_view(state: GameState, data: GameData, balance: Balance) -> PayrollOut:
     data = world_data(data, balance, state.save_meta.master_seed)  # PT-M10: the save's world
     firm = state.player
-    lines = monthly_cost_lines(state, firm.id, balance, data)
+    recruiting = PTRecruiting(balance, data)
+    lines = monthly_cost_lines(state, recruiting, firm.id)
     staff = state.staff(firm.id)
-    bonus = sum(bonus_cents(state, e, state.person(e.person_id), balance, data)[0] for e in staff)
+    bonus = sum(bonus_cents(state, recruiting, e, state.person(e.person_id))[0] for e in staff)
     return PayrollOut(
         date_label=_label(state.turn, state),
         headcount=len(staff),
@@ -505,9 +507,8 @@ def make_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         cand = state.candidate(candidate_id)
         if cand is None or cand.entity_id != state.player.id or cand.status != "open":
             raise NotFoundError(f"no open candidate {candidate_id}")
-        p = offer_preview(
-            state, cand, salary_cents, loader.balance(), loader.game_data(), _founder(state)
-        )
+        recruiting = PTRecruiting(loader.balance(), loader.game_data())
+        p = offer_preview(state, recruiting, cand, salary_cents, _founder(state))
         return OfferPreviewOut(
             hint=p.hint, ratio=round(p.ratio, 4), floor_cents=p.floor_cents, ask_cents=p.ask_cents
         )

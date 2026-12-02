@@ -4,16 +4,17 @@ no hidden value in any events schema or response. All writing uses MockLLMAdapte
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from fastapi.testclient import TestClient
+from simcore.events.director import queue_event
 
 from ptk.api.app import create_app
 from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.state_io import load_state, write_turn
-from ptk.sim.events.director import queue_engine_event
 from ptk.sim.snapshot import TurnSnapshot
 from tests.integration.test_matters_api import FORBIDDEN
 from tests.integration.test_people_api import _keys, _schema_closure
@@ -67,7 +68,8 @@ def test_critical_event_blocks_continue(save_dir: Path) -> None:
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session, session.begin():  # a later milestone's engine queues one
         state = load_state(session)
-        state = queue_engine_event(state, "covenant_breach", state.turn + 1)
+        es = queue_event(state.events, state.player.id, "covenant_breach", state.turn + 1)
+        state = replace(state, events=es)
         write_turn(session, state, (), (), TurnSnapshot(turn=-1, firms=()))
     assert client.post(f"/api/saves/{SLUG}/advance").status_code == 200
     game = client.get(f"/api/saves/{SLUG}/game").json()

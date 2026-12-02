@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.records import with_people
 from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
@@ -36,7 +37,7 @@ from ptk.sim.rivals.people import (
     person_of,
     update_member,
 )
-from ptk.sim.state import GameState, with_people
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 JANUARY = 1  # tunable-exempt

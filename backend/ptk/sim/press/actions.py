@@ -7,13 +7,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
+from simcore.hiring.actions import acting_entity, spend_energy
+
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.press import claims, moments
 from ptk.sim.press.config import TONES
 from ptk.sim.rankings.actions import MakeSubmission, make_submission
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.state import GameState
 
 
@@ -38,7 +40,7 @@ STANDING_ACTION_TYPES: dict[str, type[StandingAction]] = {
 
 
 def answer_press(state: GameState, a: AnswerPress, balance: Balance, data: GameData) -> Outcome:
-    acting_firm(state, a.actor_id)
+    acting_entity(state, a.actor_id)
     moment = moments.press_of(state).moment(a.moment_id)
     if moment is None or moment.status != "open" or moment.due_turn != state.turn:
         raise InvalidActionError(f"press moment {a.moment_id} is not open to answer")
@@ -46,7 +48,7 @@ def answer_press(state: GameState, a: AnswerPress, balance: Balance, data: GameD
         raise InvalidActionError(f"a tone is one of {TONES}")
     if a.claim is not None and a.tone == "deflect":
         raise InvalidActionError("a claim is made with a bold or measured answer")
-    state = spend_energy(state, a.actor_id, "press_answer", balance)
+    state = spend_energy(state, a.actor_id, "press_answer", balance.energy.cost["press_answer"])
     logs: list[LogItem] = []
     if a.claim is not None:  # checked first, so a refused claim changes nothing
         state, claim = claims.make(

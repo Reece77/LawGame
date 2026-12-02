@@ -17,12 +17,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Final
 
+from simcore.events.models import EventChoice, GameEvent
+
 from ptk.sim.automation import owners
 from ptk.sim.automation.models import AreaDecision, AreaOwner
 from ptk.sim.automation.run import owner_quality, remember
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
-from ptk.sim.events.models import EventChoice, GameEvent
 from ptk.sim.ledger import LedgerEntry
 from ptk.sim.log import LogItem
 from ptk.sim.state import GameState
@@ -81,18 +82,18 @@ def answerer(state: GameState, event: GameEvent, b: Balance) -> AreaOwner | None
         slot = 0
         if owners.area_def(b, area).seat == "practice_group_leader":
             slot = event.unit_id or _group_of(state, event) or -1
-        o = auto.owner(event.firm_id, area, slot)
+        o = auto.owner(event.entity_id, area, slot)
         if o is not None and o.answer_events:
             return o
-    o = auto.owner(event.firm_id, EVENTS_AREA, 0)
+    o = auto.owner(event.entity_id, EVENTS_AREA, 0)
     return o if o is not None and o.answer_events else None
 
 
 def _group_of(state: GameState, event: GameEvent) -> int | None:
-    if event.practice is None:
+    if event.area is None:
         return None
-    for u in state.org.entity_units(event.firm_id):
-        if u.kind == "practice_group" and u.area == event.practice:
+    for u in state.org.entity_units(event.entity_id):
+        if u.kind == "practice_group" and u.area == event.area:
             return u.id
     return None
 
@@ -101,7 +102,8 @@ def answer_routine_events(
     state: GameState, rng: RngFactory, b: Balance, data: GameData
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
     """Phase 1, before PT-M6's auto-resolve."""
-    from ptk.sim.events.effects import choose
+    from ptk.sim.firmevents.content import CONTENT
+    from ptk.sim.firmevents.effects import resolver
 
     if state.ended or not state.automation.owners:
         return state, (), ()
@@ -109,6 +111,7 @@ def answer_routine_events(
     logs: list[LogItem] = []
     lines: list[AreaDecision] = []
     firm = state.player.id
+    events = resolver(b, data)
     start = sum(1 for d in state.automation.decisions if d.turn == state.turn)
     for event in state.events.open_events(firm):
         if event.severity == "critical" or event.status != "open" or not event.choices:
@@ -121,7 +124,9 @@ def answer_routine_events(
         right = u < owner_quality(state, o, b, data)
         pick = options[0] if right or len(options) == 1 else options[1]
         try:
-            state, posted, logged = choose(state, event.id, pick.key, b, data)
+            state, posted, logged = events.choose(
+                state, firm, event.id, pick.key, state.turn, content=CONTENT.bind(state)
+            )
         except SimError:
             continue
         entries += posted

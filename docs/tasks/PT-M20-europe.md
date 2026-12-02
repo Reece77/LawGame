@@ -112,7 +112,7 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
 
 7. **One region a country market (the product manager, 2026-12-01, from PT-M22's findings).** A region's real clients are made in every city of the region (`make_city_clients` has no home city), so one `eu` region would have put all 45 champions in each of Paris, Frankfurt and Brussels. Europe is three regions, as PT-M22 split the Gulf: `france` (Paris), `germany` (Frankfurt) and `benelux` (Brussels), each reading Continental Europe's series and drivers (`macro: eu`), with the real clients by home country (18, 16 and 11; EADS with France) and the rivals by headquarters (6, 4 and 4). Ireland is listed in each region for the Irish roll. The `europe` provider's lawyers qualify across the three (its area: the countries of every region with a city it governs), as the Establishment Directive lets an EU lawyer practise in any member state.
    - **The US-only guard** (`test_us_only`) failed on the branch from 2026: free rival mergers draw buyers from every region. The product manager's ruling: PT-M22 makes it compare the fixture's firms through December 2025; this branch takes it by merging `main`.
-   - **Golden snapshots and the state cache re-recorded again** after the split (new courts shift real judges' ids; reason in `CHANGELOG.md`).
+   - **The state cache re-recorded again** after the split (reason in `CHANGELOG.md`); the golden snapshots, already re-recorded with the new courts and rivals (decision 5), replayed unchanged.
 
 ## Follow-ups
 

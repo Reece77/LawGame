@@ -39,6 +39,8 @@ regions:
     label: Hong Kong
     countries: [hk]
     hub: hong_kong
+    macro: hk # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { capital_markets: listings }
     names: hk
     schools: us
     src: "[S] asia-pacific dossier s1.4"
@@ -46,6 +48,8 @@ regions:
     label: Mainland China
     countries: [cn]
     hub: beijing
+    macro: cn # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { capital_markets: listings, corporate_ma: outbound }
     names: cn
     schools: us
     src: "[S] asia-pacific dossier s1.1"
@@ -53,6 +57,8 @@ regions:
     label: Singapore
     countries: [sg]
     hub: singapore
+    macro: sg # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { international_arbitration: arbitration }
     names: sg
     schools: us
     src: "[S] asia-pacific dossier s1.2"
@@ -60,6 +66,8 @@ regions:
     label: Japan
     countries: [jp]
     hub: tokyo
+    macro: jp # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { corporate_ma: outbound }
     names: jp
     schools: us
     src: "[S] asia-pacific dossier s1.3"
@@ -67,6 +75,8 @@ regions:
     label: Australia
     countries: [au]
     hub: sydney
+    macro: au # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { energy: resources }
     names: au
     schools: us
     src: "[S] asia-pacific dossier s1.5"

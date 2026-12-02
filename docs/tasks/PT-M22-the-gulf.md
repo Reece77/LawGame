@@ -184,6 +184,22 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
       | 2 | +$3.0m in 2008, losses from 2010 | small profits from 2022 | alive in 2025 |
       | 3 | −$0.4m in 2008, −$1.0m in 2009 | not opened | dissolved February 2010, in the crash |
 
+14. **The product manager's decisions (Reece, 2026-12-01).**
+    - **Option 1 for decision 10.** `tests/balance/test_us_only.py` compares the firms its fixture holds, through December 2025: `us_only.LAST_YM`, `compared` and `fixture_months`. A new region's rivals are excluded by key.
+      - The change, its reason and the date are in the test's and the module's docstrings. The check is not listed in `docs/balance-targets.md`, so it is recorded here.
+      - The fixture is not re-recorded. Currency correctness after 2025 stays covered by PT-M19's property tests.
+      - A unit test checks that a new firm's rows are left out and that a change to a held firm is still found.
+    - **Approved:** one region a country (decision 11), entry by team lift, and `gulf` kept out of T2's and T17's field (decision 13).
+    - **Condition, met.** `test_gulf.py::test_the_gulf_data_sets_each_hook_as_the_dossier_says` is the companion of the narrowed PT-M19d test. For the Gulf's six jurisdictions, their bars, courts, cities, regions and seeded series, it asserts every hook they use at the dossier's value and every hook they leave at its default.
+
 ## Follow-ups
 
-(The session records follow-ups here.)
+For PT-M23 (the product manager, 2026-12-01):
+
+1. **Real clients need a home city.** `ptk/sim/geo/markets.py` `make_city_clients` makes a region's real clients in every city of the region, because `clients.yaml regional_clients` has no city. In the UAE, ADNOC is a client in Dubai and in Abu Dhabi.
+2. **New courts shift real judges' ids.** `ptk/sim/rivals/setup.py` `bench` numbers real judges after the generated ones, so every court a region adds moves the state hash, though no value changes.
+3. **Saudi Arabia's regional-headquarters rule has no hook.** From 2024, a firm without a Riyadh office loses Saudi government clients' new matters; no hook gates a client's matters on the firm's offices. It is folded into Riyadh's series for now.
+4. **The `gulf` strategy dissolves on seed 3** (February 2010, in the crash after Dubai's 2008 opening), and **Dubai loses money on seed 2** from 2010 (decision 13).
+5. **Cross-region rival mergers.** Free play's merger target may be in any region, and the collapse hazard acts on every region's firms (decision 10).
+6. **Missing rivals.** Habib Al Mulla (a combination and a re-founding) and Clyde & Co (a UK row) are not modelled, and international firms' Gulf offices are absent because rivals sit only in their headquarters' region (decision 9).
+7. **Two dossier dates the frame cannot hold.** The QICDRC's first sittings (about 2010) and the ADGM Courts' (June 2016) are not modelled: a court has no start date (decision 7).

@@ -79,7 +79,9 @@ def test_the_cities_and_their_jurisdictions() -> None:
     for key in ("uae", "saudi", "qatar"):  # one region a country, each on the Gulf series
         r = data.regions.get(key)
         assert r.macro == "gulf" and r.drivers == {"private_equity": "sovereign"}
-    real = {r: {c.name for c in data.clients.regional_clients[r]} for r in ("uae", "saudi", "qatar")}
+    real = {
+        r: {c.name for c in data.clients.regional_clients[r]} for r in ("uae", "saudi", "qatar")
+    }
     assert "Saudi Aramco" in real["saudi"] and "Saudi Aramco" not in real["uae"]
 
 
@@ -366,3 +368,87 @@ def test_riyadh_and_doha_read_their_own_series_and_pe_follows_sovereign_work() -
     assert region_multiplier(data.macro, "gulf", "real_estate", (2010, 1)) < 0.5
     # PT-M12's energy index is read, never retuned: the Gulf's energy value is its size path
     assert region_multiplier(data.macro, "gulf", "energy", (2012, 1)) == pytest.approx(1.0)
+
+
+GULF_JURISDICTIONS = frozenset({"ae", "ae_difc", "ae_adgm", "sa", "qa_qfc", "qa"})
+GULF_REGIONS = frozenset({"uae", "saudi", "qatar"})
+
+
+def test_the_gulf_data_sets_each_hook_as_the_dossier_says() -> None:
+    """PT-M22, the companion of test_pt_m19d's real-data test (which reads the US's and England
+    and Wales's rows): every hook the Gulf's rows use, with the value the dossier gives, and
+    every hook they leave at its default (the product manager, 2026-12-01)."""
+    data, balance = loaded()
+    world = {j.key: j for j in data.world.jurisdictions if j.key in GULF_JURISDICTIONS}
+    assert set(world) == GULF_JURISDICTIONS
+    providers = {k: j.provider for k, j in world.items()}
+    assert providers == {
+        "ae": "uae_onshore", "ae_difc": "uae_centre", "ae_adgm": "uae_centre",
+        "sa": "saudi_licensing", "qa_qfc": "data", "qa": "qatar_onshore",
+    }  # fmt: skip
+    # presence rows: dated, licensed, the Saudi association's end and notice, the joint
+    # venture's Saudi partners; no foreign cap or practice list anywhere
+    rows = {k: [(p.type, p.from_ym, p.to_ym) for p in j.presence] for k, j in world.items()}
+    assert rows["ae_difc"] == [("licensed_firm", (2006, 1), None)]
+    assert rows["ae_adgm"] == [("licensed_firm", (2015, 10), None)]
+    assert rows["qa_qfc"] == [("licensed_firm", (2006, 1), None)]
+    assert rows["ae"] == [("licensed_firm", (2005, 1), None)]
+    assert rows["qa"] == [("association", (2005, 1), None)]
+    assert rows["sa"] == [
+        ("association", (2005, 1), (2023, 12)),
+        ("joint_venture", (2006, 1), None),
+        ("licensed_firm", (2023, 3), None),
+    ]
+    for key, j in world.items():
+        for p in j.presence:
+            assert p.foreign_cap is None and not p.practices
+            assert (p.licence is not None) == (p.type == "licensed_firm"), (key, p.type)
+            assert p.local_law == (p.type != "association"), (key, p.type)
+            assert p.local_partner_bp == (2500 if p.type == "joint_venture" else 0)
+            assert p.notice_months == (16 if p.to_ym is not None else None)
+    # other-law shares: only where an association needs foreign-law work, within the whole
+    assert {k for k, j in world.items() if j.laws} == {"sa", "qa"}
+    for j in world.values():
+        for shares in j.laws.values():
+            assert sum(shares.values()) <= BP and set(shares) <= {"us", "ew"}
+    # bars: onshore advocates (mandatory in the UAE and Qatar), the centres' registers by
+    # motion, the consultants' registrations; no aptitude, dated right or court group
+    bars = {b: data.geo.rules(b) for j in world.values() for b in j.bar}
+    assert all(r is not None for r in bars.values())
+    advocates = {
+        b: (r.local_advocate.fee_bp, r.local_advocate.required)
+        for b, r in bars.items()
+        if r is not None and r.local_advocate is not None
+    }
+    assert advocates == {"ae": (1500, True), "sa": (1500, False), "qa": (1500, True)}
+    for b in ("ae_difc", "ae_adgm", "qa_qfc"):
+        r = bars[b]
+        assert r is not None and r.admission.motion_years == 0 and not r.admission.exam
+    regs = {b: r.registration_of for b, r in bars.items() if r is not None and r.registration_of}
+    assert regs == {"ae_lc": "ae", "sa_fl": "sa", "qa_fl": "qa"}
+    for r in bars.values():
+        assert r is not None and r.admission.aptitude is None and r.registration_until == {}
+        assert r.registration_cost_cents is None
+    gulf_courts = {c for c, b in data.geo.courts.items() if b in bars}
+    assert gulf_courts == {
+        "difc_courts",
+        "adgm_courts",
+        "qicdrc",
+        "uae_courts",
+        "saudi_courts",
+        "qatar_courts",
+    }
+    assert not set(data.geo.court_access) & gulf_courts
+    # cities: a centre beside onshore law in three; Riyadh's and Doha's own series
+    cities = {c.key: c for c in data.geo.cities if c.region in GULF_REGIONS}
+    assert {k: c.jurisdictions for k, c in cities.items()} == {
+        "dubai": ("ae_difc",), "abu_dhabi": ("ae_adgm",), "riyadh": (), "doha": ("qa_qfc",),
+    }  # fmt: skip
+    assert {k: c.macro for k, c in cities.items()} == {
+        "dubai": None, "abu_dhabi": None, "riyadh": "gulf_riyadh", "doha": "gulf_doha",
+    }  # fmt: skip
+    # regions: the sovereign driver; the three series seeded after 2025, in order
+    for key in GULF_REGIONS:
+        assert data.regions.get(key).drivers == {"private_equity": "sovereign"}
+    assert balance.macro.seeded is not None
+    assert balance.macro.seeded.regional.series == ("gulf", "gulf_riyadh", "gulf_doha")

@@ -2,8 +2,10 @@
 
 1. No foreign firm does PRC-law work in any month to December 2034: a property over 30-year
    runs of a firm with a Beijing representative office (2006) and a Hong Kong office (2007);
-   the same runs hold the Hong Kong dollar inside its peg's band every month, and the Hong Kong
-   office keeps its books in it (PT-M19's peg test, extended to the region's offices' books).
+   the same runs hold the Hong Kong dollar inside its peg's band every seeded month (2026-2034,
+   as PT-M19's test; history is the Fed's H.10 averages, three of whose months sit 0.0001-0.0003
+   below the band's 7.75: October and November 2009, October 2015), and the Hong Kong office
+   keeps its books in it (PT-M19's peg test, extended to the region's offices' books).
 2. T11 for the region's rivals: every sourced point to 2025 within +-15% of history, on seeds
    1-40 (nightly; `check`'s T11 in test_pt_m5.py checks every pinned rival, these included).
 3. The `asia` strategy (Hong Kong 2007, Singapore 2010) on seeds 1-40 to December 2015, beside
@@ -108,7 +110,8 @@ def test_no_prc_law_work_and_the_hkd_peg_hold_to_2034(
         fill_seats(g)
         _beijing_then_asia(g)
         g.turn()
-        assert lo <= g.data.fx.average("HKD", g.ym) <= hi, g.ym
+        if g.ym >= (2026, 1):  # as PT-M19's test: history is the Fed's own series (below)
+            assert lo <= g.data.fx.average("HKD", g.ym) <= hi, g.ym
         for m in g.state.market.matters:
             if m.firm_id != 1:
                 continue
@@ -120,6 +123,8 @@ def test_no_prc_law_work_and_the_hkd_peg_hold_to_2034(
         hk_books = hk_books or any(ln.currency == "HKD" for e in g.month_entries for ln in e.lines)
     print(f"\nseed {seed}: to {g.ym}, Beijing office {beijing}, HKD books {hk_books}")
     assert beijing
+    if any(o.city == "hong_kong" for o in g.state.geo.firm_offices(1)):
+        assert hk_books
 
 
 @pytest.mark.nightly

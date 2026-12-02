@@ -71,6 +71,7 @@ jurisdictions:
   - { key: hk_rfl, label: Registered foreign lawyer (Hong Kong) }
   - { key: cn, label: PRC (lawyer) }
   - { key: cn_rep, label: Representative of a foreign law firm (PRC) }
+  - { key: cn_ftz, label: "PRC (lawyer, Shanghai Free Trade Zone)" }
   - { key: sg, label: Singapore (advocate and solicitor) }
   - { key: sg_fl, label: Registered foreign lawyer (Singapore) }
   - { key: jp, label: Japan (bengoshi) }

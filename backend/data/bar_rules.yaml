@@ -114,10 +114,10 @@ jurisdictions:
     label: Registered foreign lawyer (Hong Kong)
     country: hk
     regulator: Law Society of Hong Kong
-    admission: { exam: false, exam_months: [1], results_months: 3 }
+    admission: { exam: false, exam_months: [1], results_months: 1 }
     registration_of: hk
     registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
-    src: "[S] dossier s1.4: Legal Practitioners Ordinance Part IIIA; months to register [A]"
+    src: "[S] dossier s1.4, s8.2: Legal Practitioners Ordinance Part IIIA; about 4 weeks to register"
   - key: sg
     label: Singapore (advocate and solicitor)
     country: sg
@@ -166,6 +166,14 @@ jurisdictions:
     registration_of: cn
     registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
     src: "[S] dossier s1.1: 2 years' practice outside China (3 for the chief representative), 6 months' residence a year; the MOJ decides within 6 months (3 months used) [A]"
+  - key: cn_ftz
+    label: PRC (lawyer, Shanghai Free Trade Zone)
+    country: cn
+    regulator: Shanghai Municipal Bureau of Justice
+    admission: { exam: false, exam_months: [9], results_months: 3 }
+    foreign_lawyers: "A joint operation of a foreign firm's representative office with a PRC firm: the PRC firm's lawyers do the PRC-law work; the foreign firm still does none."
+    foreign_lead: true
+    src: "[S] dossier s1.1: the Shanghai measures of 18 Nov 2014; the zone's bar is the PRC's, kept apart so the zone can be its own jurisdiction [A]"
   - key: au_nsw
     label: New South Wales (solicitor)
     country: au
@@ -197,6 +205,17 @@ courts:
   icc: null
   ew_commercial: ew
   lcia: null
+  # PT-M21: Asia-Pacific
+  hk_cfi: hk
+  hkiac: null
+  cn_ipc: cn
+  cietac: null
+  sg_hc: sg
+  siac: null
+  jp_tokyo: jp
+  jcaa: null
+  nsw_sc: au_nsw
+  acica: null
 
 # Local pay scales by key (PT-M19c: jurisdictions.yaml `scale`; the home scale is
 # salary_scale.yaml's own). london: the London trainee and associate scale (spec 5.2, 5.4;

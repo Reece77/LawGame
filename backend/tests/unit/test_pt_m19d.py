@@ -79,18 +79,29 @@ def test_the_real_data_leaves_every_hook_at_its_default() -> None:
     """The US and England and Wales: no dated presence row, condition, other-law share, local
     advocate, court group, second jurisdiction, city series, driver or seeded regional series."""
     data, balance = _loaded()
-    for j in data.world.jurisdictions:
+    # PT-M21: the region lanes' rows use the hooks, so the check is scoped to v1's world (the
+    # US and England and Wales, their bars, cities and regions), as this docstring says
+    v1 = [data.world.get("us"), data.world.get("ew")]
+    bars = {b for j in v1 for b in j.bar}
+    for j in v1:
         assert j.laws == {} and j.provider == "data"
         for p in j.presence:
             assert p.to_ym is None and p.licence is None and p.foreign_cap is None
             assert p.local_partner_bp == 0 and p.local_law and not p.practices
     for r in data.geo.jurisdictions:
+        if r.key not in bars:
+            continue
         assert r.local_advocate is None and r.registration_until == {}
         assert r.admission.aptitude is None and r.registration_cost_cents is None
     assert data.geo.court_access == {}
-    assert all(not c.jurisdictions and c.macro is None for c in data.geo.cities)
-    assert all(not r.drivers for r in data.regions.regions)
-    assert balance.macro.seeded is not None and balance.macro.seeded.regional.series == ()
+    cities = [c for c in data.geo.cities if c.jurisdiction in bars]
+    assert cities and all(not c.jurisdictions and c.macro is None for c in cities)
+    regions = {c.region for c in cities}
+    assert all(not r.drivers for r in data.regions.regions if r.key in regions)
+    assert balance.macro.seeded is not None
+    assert not set(balance.macro.seeded.regional.series) & {
+        r.macro for r in data.regions.regions if r.key in regions
+    }
 
 
 def test_the_data_rules_give_no_order_to_an_undated_office() -> None:

@@ -46,22 +46,33 @@ jurisdictions:
     tax_bp: 0
     provider: data
     src: "[S] PT-M11 dossier part A s6 (foreign firms practise through solicitors and RFLs); dossier s4-s5"
-  # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s1, s4). `provider: data` until the frame
-  # lets a provider be registered and consulted at intake (brief, Decisions made 3); the PRC's,
-  # Singapore's and Japan's providers follow then. Local courts and seats: see Decisions made 4.
+  # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s1, s4). Providers in
+  # ptk/sim/geo/rules/asia_pacific.py: `prc_rules` (no PRC-law work, ever), `singapore_rules` (a row's
+  # practices are its permitted areas of Singapore law), `japan_rules` (Japanese-law work by bengoshi)
+  # and `hong_kong_rules` (1:1). `laws` are the other-law shares of each office's work (bp; the rest is
+  # local law), all [A] (brief, Decisions made): a foreign-law-only office takes only those.
   - key: hk
     label: Hong Kong
     currency: HKD
     bar: [hk, hk_rfl]
     presence:
       - { type: association, from_ym: [2005, 1], local_law: true, src: "[S] dossier s1.4: a registered association with a Hong Kong firm, whose solicitors do the Hong Kong-law work" }
-      - { type: licensed_firm, from_ym: [2005, 1], licence: { months: 3, cost_cents: 2000000 }, local_law: false, src: "[S] dossier s1.4: a registered foreign firm, foreign law only; months and cost [A]" }
+      - { type: licensed_firm, from_ym: [2005, 1], licence: { months: 3, cost_cents: 450000 }, local_law: false, src: "[S] dossier s1.4, s8.2: a registered foreign firm, foreign law only; HK$35,000 to register (about $4,500); 3 months [A]" }
       - { type: full_practice, from_ym: [2005, 1], local_law: true, src: "[S] dossier s1.4: a Hong Kong firm with its own solicitors (1:1 registered foreign lawyers, not expressible as data)" }
     scale: new_york
     career_path: us_associate
+    court: hk_cfi
+    arbitration: hkiac
     rate_bp: 9000
     tax_bp: 1500 # [S] dossier s4: unincorporated businesses 16% to 2007/08, 15% from 2008/09 (the later rate)
-    provider: data
+    provider: hong_kong_rules
+    laws:
+      capital_markets: { us: 4000, ew: 2000 }
+      banking_finance: { ew: 4000, us: 1500 }
+      corporate_ma: { ew: 2500, us: 2000 }
+      private_equity: { us: 2500, ew: 2500 }
+      international_arbitration: { ew: 3500, us: 1500 }
+      "*": { ew: 2000, us: 1000 }
     src: "[S] asia-pacific dossier s1.4, s4"
   - key: cn
     label: Mainland China
@@ -69,13 +80,42 @@ jurisdictions:
     bar: [cn, cn_rep]
     presence:
       - { type: representative_office, from_ym: [2005, 1], licence: { months: 9, cost_cents: 2500000 }, practices: [corporate_ma, capital_markets, private_equity, banking_finance, international_arbitration, energy, restructuring], local_law: false, src: "[S] dossier s1.1: the 2002 regulations (3 + 6 months to approve; foreign law only); practices [A]; cost [A]" }
-      - { type: association, from_ym: [2014, 12], practices: [corporate_ma, capital_markets, private_equity, banking_finance, international_arbitration, energy, restructuring], local_law: false, src: "[S] dossier s1.1: Shanghai FTZ joint operation from 18 Nov 2014 (Shanghai only; a provider's rule); the PRC firm's lawyers do the PRC-law work" }
     scale: new_york
     career_path: us_associate
+    court: cn_ipc
+    arbitration: cietac
     rate_bp: 7500
-    tax_bp: 2500 # [S] dossier s4: 25% from 2008 (33% before; a provider can date it)
-    provider: data
+    tax_bp: 2500 # [S] dossier s4: 25% from 2008 (33% before, the provider's)
+    provider: prc_rules
+    laws: # the rest is PRC law, which the provider refuses
+      capital_markets: { us: 5000, hk: 3000, ew: 1000 }
+      corporate_ma: { us: 3000, ew: 2000, hk: 2000 }
+      private_equity: { us: 3500, hk: 2500, ew: 1500 }
+      banking_finance: { ew: 3500, us: 2000, hk: 2000 }
+      international_arbitration: { ew: 3000, us: 2000, hk: 2000 }
+      "*": { us: 2500, ew: 1500, hk: 1500 }
     src: "[S] asia-pacific dossier s1.1, s4"
+  - key: cn_ftz
+    label: Shanghai Free Trade Zone
+    currency: CNY
+    bar: [cn_ftz]
+    presence:
+      - { type: association, from_ym: [2014, 12], practices: [corporate_ma, capital_markets, private_equity, banking_finance, international_arbitration, energy, restructuring], local_law: false, src: "[S] dossier s1.1: the joint operation (Shanghai measures of 18 Nov 2014, Art. 9), for a firm whose PRC representative office has run 3 years (the provider's); the PRC firm's lawyers do the PRC-law work" }
+    scale: new_york
+    career_path: us_associate
+    court: cn_ipc
+    arbitration: cietac
+    rate_bp: 7500
+    tax_bp: 2500 # [S] dossier s4: as the PRC
+    provider: prc_rules
+    laws: # the rest is PRC law, which the provider refuses
+      capital_markets: { us: 5000, hk: 3000, ew: 1000 }
+      corporate_ma: { us: 3000, ew: 2000, hk: 2000 }
+      private_equity: { us: 3500, hk: 2500, ew: 1500 }
+      banking_finance: { ew: 3500, us: 2000, hk: 2000 }
+      international_arbitration: { ew: 3000, us: 2000, hk: 2000 }
+      "*": { us: 2500, ew: 1500, hk: 1500 }
+    src: "[S] asia-pacific dossier s1.1: a zone of Shanghai's (cities.yaml shanghai `jurisdictions`)"
   - key: sg
     label: Singapore
     currency: SGD
@@ -83,12 +123,19 @@ jurisdictions:
     presence:
       - { type: representative_office, from_ym: [2005, 1], licence: { months: 3, cost_cents: 1500000 }, local_law: false, src: "[S] dossier s1.2: a foreign law practice, foreign law only (the frame's foreign-law-only tier); months and cost [A]" }
       - { type: joint_venture, from_ym: [2005, 1], local_partner_bp: 5000, local_law: true, src: "[S] dossier s1.2: a joint law venture with a Singapore practice (2000); the local share [A]" }
-      - { type: licensed_firm, from_ym: [2008, 12], licence: { months: 6, cost_cents: 5000000 }, practices: [corporate_ma, capital_markets, private_equity, banking_finance, restructuring, international_arbitration, antitrust, financial_regulation, energy, technology_privacy, ip, tax, insurance], local_law: true, src: "[S] dossier s1.2: the QFLP licence (6 in 2008, 4 in 2013), Singapore law in the permitted areas only; the practice mapping and cost [A]" }
+      - { type: licensed_firm, from_ym: [2008, 12], licence: { months: 6, cost_cents: 5000000 }, practices: [corporate_ma, capital_markets, private_equity, banking_finance, restructuring, international_arbitration, antitrust, financial_regulation, energy, technology_privacy, ip, tax, insurance], local_law: true, src: "[S] dossier s1.2: the QFLP licence (6 in 2008, 4 in 2013), Singapore law in the permitted areas only (the provider reads `practices` as those areas; foreign-law work is open in every practice); the practice mapping and cost [A]" }
     scale: new_york
     career_path: us_associate
+    court: sg_hc
+    arbitration: siac
     rate_bp: 8500
     tax_bp: 0 # [S] dossier s4: partnerships transparent
-    provider: data
+    provider: singapore_rules
+    laws:
+      capital_markets: { us: 3500, ew: 3000 }
+      banking_finance: { ew: 4500, us: 1500 }
+      international_arbitration: { ew: 4000, us: 2000 }
+      "*": { ew: 3000, us: 1500 }
     src: "[S] asia-pacific dossier s1.2, s4"
   - key: jp
     label: Japan
@@ -99,9 +146,16 @@ jurisdictions:
       - { type: licensed_firm, from_ym: [2005, 4], licence: { months: 4, cost_cents: 1000000 }, local_law: true, src: "[S] dossier s1.3: from 1 April 2005 a gaiben may employ bengoshi, who do the Japanese-law work (a provider's rule: only with bengoshi in the office)" }
     scale: new_york
     career_path: us_associate
+    court: jp_tokyo
+    arbitration: jcaa
     rate_bp: 9000
     tax_bp: 0 # [A] dossier s4: transparency, as ADR PT-0022 5 (a permanent establishment's tax is a candidate for later)
-    provider: data
+    provider: japan_rules
+    laws:
+      capital_markets: { us: 5000, ew: 1500 }
+      corporate_ma: { us: 3500, ew: 1500 }
+      banking_finance: { us: 2500, ew: 2500 }
+      "*": { us: 2500, ew: 1000 }
     src: "[S] asia-pacific dossier s1.3, s4"
   - key: au
     label: Australia
@@ -111,7 +165,12 @@ jurisdictions:
       - { type: full_practice, from_ym: [2005, 1], src: "[S] dossier s1.5: open; Australian-law work by Australian practitioners" }
     scale: new_york
     career_path: us_associate
+    court: nsw_sc
+    arbitration: acica
     rate_bp: 6500
     tax_bp: 0 # [A] dossier s4: partnerships transparent
     provider: data
+    laws:
+      capital_markets: { us: 2500, ew: 1000 }
+      "*": { us: 1000, ew: 1000 }
     src: "[S] asia-pacific dossier s1.5, s4"

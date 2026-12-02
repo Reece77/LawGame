@@ -7,5 +7,8 @@ registering it under the name its jurisdictions give as `provider`:
     from ptk.sim.geo.rules import asia_pacific  # registers "prc", "singapore", "japan"
 
 The loader checks every jurisdiction names a registered provider, so a missing import fails at
-start-up, not when an office opens. None yet: the US and England and Wales use `DataRules`.
+start-up, not when an office opens. The US and England and Wales use `DataRules`.
 """
+
+# PT-M21: registers "prc_rules", "singapore_rules", "japan_rules" and "hong_kong_rules"
+from ptk.sim.geo.rules import asia_pacific  # noqa: F401

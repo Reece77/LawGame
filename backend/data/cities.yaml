@@ -155,6 +155,7 @@ cities:
     label: Shanghai
     region: cn
     jurisdiction: cn
+    jurisdictions: [cn_ftz] # [S] dossier s1.1: the free-trade zone's joint operations, from December 2014
     demand: 0.07 # [A] dossier s2.3
     mix: { capital_markets: 2.0, corporate_ma: 1.4, private_equity: 1.0, banking_finance: 0.9, international_arbitration: 0.8, energy: 0.6, restructuring: 0.4, real_estate: 0.4, commercial_litigation: 0.3, white_collar: 0.2, employment: 0.2, private_client: 0.2, mass_torts: 0.2, insurance: 0.2, healthcare: 0.2 } # [A] dossier s2.4
     rate_bp: 7500 # [A] dossier s3.1
@@ -168,7 +169,7 @@ cities:
     jurisdiction: au_nsw
     demand: 0.20 # [A] dossier s2.3: an open market against local champions
     mix: { capital_markets: 0.9, corporate_ma: 1.0, private_equity: 0.9, banking_finance: 1.2, international_arbitration: 0.6, energy: 2.5, restructuring: 0.9, real_estate: 1.2, commercial_litigation: 1.1, white_collar: 0.8, employment: 0.8, private_client: 0.8, mass_torts: 0.8, insurance: 0.8, healthcare: 0.8 } # [A] dossier s2.4
-    rate_bp: 6500 # [A] dossier s3.1
+    rate_bp: 7000 # [A] dossier s8.4: Sydney's 2016 rates against New York's
     pay_bp: 4500 # [A] dossier s3.2: Sydney's first-years about 41% of New York's (2006)
     rent_per_seat_cents: 300000 # [A] dossier s3.4: 0.74 x New York's asking rent
     clients: 15

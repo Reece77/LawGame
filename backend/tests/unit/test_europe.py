@@ -36,6 +36,7 @@ from tests.matters_support import game
 
 EUROPE = ("paris", "frankfurt", "brussels")
 JURISDICTIONS = {"paris": "fr", "frankfurt": "de", "brussels": "be"}
+REGIONS = {"paris": "france", "frankfurt": "germany", "brussels": "benelux"}
 TAG = re.compile(r"\[(S|D|A|D/A|S/A|S·snip)\]")
 RULES = EuropeRules()
 
@@ -87,7 +88,7 @@ def test_rows_cite_their_source(data: GameData) -> None:
             assert reg.registration_until == {"ew": (2020, 12)}, bar  # Brexit
     for city in EUROPE:
         c = data.geo.city(city)
-        assert c.region == "eu" and TAG.search(c.src), city
+        assert c.region == REGIONS[city] and TAG.search(c.src), city
         assert c.mix.keys() == {p.key for p in data.practices}, city
         rows = data.geo.scales[gj.of_city(data, city).scale]
         assert rows and all(TAG.search(r.src) for r in rows), city
@@ -122,7 +123,7 @@ def test_a_us_firm_opens_each_city(city: str, data: GameData, balance: Balance) 
     assert data.geo.city(city).jurisdiction == JURISDICTIONS[city]
     local = [c for c in state.market.clients if c.city == city]
     assert len(local) >= data.geo.city(city).clients
-    assert all(c.country == "eu" for c in local if not c.real)
+    assert all(c.country == REGIONS[city] for c in local if not c.real)
 
 
 def test_brussels_offers_the_eu_institutions(data: GameData, balance: Balance) -> None:
@@ -285,10 +286,22 @@ def test_the_euro_crisis_and_merger_control_show_in_demand(
     assert len(set(after)) > 1  # seeded, not held
 
 
-def test_european_real_clients_join_the_market(data: GameData, balance: Balance) -> None:
-    state = _organic(data, balance, "paris")
-    names = {c.name for c in state.market.clients if c.real and c.country == "eu"}
-    assert {"Total", "Siemens", "AXA"} <= names
+@pytest.mark.parametrize(
+    ("city", "home", "away"),
+    [
+        ("paris", {"Total", "AXA", "Carrefour"}, {"Siemens", "ING Group"}),
+        ("frankfurt", {"Siemens", "Allianz", "SAP"}, {"Total", "ING Group"}),
+        ("brussels", {"ING Group", "Solvay", "InBev"}, {"Total", "Siemens"}),
+    ],
+)
+def test_european_real_clients_sit_in_their_own_country(
+    city: str, home: set[str], away: set[str], data: GameData, balance: Balance
+) -> None:
+    """One region a country market: an office's city gets its own country's champions, not
+    the others' (a region's real clients are made in every city of the region)."""
+    state = _organic(data, balance, city)
+    names = {c.name for c in state.market.clients if c.real and c.city == city}
+    assert home <= names and not names & away
 
 
 def test_the_europe_strategy_opens_brussels_for_eu_work(data: GameData, balance: Balance) -> None:

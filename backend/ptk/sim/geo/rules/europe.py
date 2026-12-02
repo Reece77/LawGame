@@ -6,8 +6,9 @@ EU courts' access, the laws an office's matters fall under); this module says th
 data cannot:
 
 - **Who may lead local and EU law.** A matter under the law of the office's jurisdiction, or of
-  any jurisdiction this provider governs, is led only by a lawyer qualified in the region: a
-  full admission in a bar of one of the region's countries (not a registration), or an
+  any jurisdiction this provider governs, is led only by a lawyer qualified in its area (the
+  countries of every region with a city it governs: France, Germany and the Benelux are a
+  region each, one area): a full admission in a bar of one of them (not a registration), or an
   admission a registration bar lists with a date that has not passed (`registration_until`: a
   UK solicitor to December 2020). A US lawyer registered under s206 BRAO, on the B-list or as an
   EU-law adviser leads only work under other laws (part A s2-s4). With a dated right, a UK-only
@@ -59,19 +60,30 @@ def regional_law(matter: Matter, jurisdiction: JurisdictionDef, data: GameData) 
     return matter.law == LOCAL_LAW or matter.law in _governed(jurisdiction, data)
 
 
+def area(jurisdiction: JurisdictionDef, data: GameData) -> frozenset[str]:
+    """The countries of every region with a city under a jurisdiction this provider governs:
+    one region a country market (France, Germany, the Benelux), one area of practice rights
+    (the Establishment Directive)."""
+    from ptk.sim.geo.jurisdictions import city_jurisdictions
+
+    governed = _governed(jurisdiction, data)
+    regions = {
+        c.region
+        for c in data.geo.cities
+        if any(j.key in governed for j in city_jurisdictions(data, c.key))
+    }
+    return frozenset(x for r in regions for x in data.regions.get(r).countries)
+
+
 def region_qualified(
     person: Person, office: Office, jurisdiction: JurisdictionDef, data: GameData, ym: YM
 ) -> bool:
-    """A full admission in a bar of one of the office's region's countries, or an admission a
+    """A full admission in a bar of one of the provider's area's countries, or an admission a
     registration bar of the jurisdiction lists with a date not yet passed (Brexit)."""
-    region = data.regions.get(data.geo.city(office.city).region)
+    countries = area(jurisdiction, data)
     for bar in person.admissions:
         rules = data.geo.rules(bar)
-        if (
-            rules is not None
-            and rules.registration_of is None
-            and rules.country in region.countries
-        ):
+        if rules is not None and rules.registration_of is None and rules.country in countries:
             return True
     for bar in jurisdiction.bar:
         rules = data.geo.rules(bar)

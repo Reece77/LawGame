@@ -16,12 +16,12 @@ from ptk.sim.geo.cities import rival_region
 from tests.balance.test_pt_m5 import CHECK_YEARS, _pinned
 from tests.rivals_support import play_until, start, turn_of
 
-REGION = "eu"
+REGIONS = ("france", "germany", "benelux")  # one region a country market
 
 
 def europe_t11(seed: int, data: GameData, balance: Balance) -> tuple[int, float, list[str]]:
     band = balance.rivals.pin.band
-    europe = {f.key for f in data.rivals.firms.firms if rival_region(data, f.hq) == REGION}
+    europe = {f.key for f in data.rivals.firms.firms if rival_region(data, f.hq) in REGIONS}
     state = start(data, balance, seed)
     state, _ = play_until(state, data, balance, turn_of(state, CHECK_YEARS[-1] + 1, 1), seed)
     worst, misses, checked = 0.0, [], 0

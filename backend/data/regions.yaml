@@ -31,14 +31,38 @@ regions:
     names: us # no UK pool yet: London's generated names are the US pool, as since PT-M11
     schools: us
     src: "[S] PT-M11 dossier (docs/research/london-and-us-cities.md)"
-  # PT-M20 (docs/research/europe.md): Paris, Frankfurt and Brussels, one market for panels,
-  # macro and names. Ireland is listed for the Irish roll (bar_rules.yaml `ie`, sub-task 3).
-  - key: eu
-    label: Continental Europe
-    countries: [fr, de, be, ie]
+  # PT-M20 (docs/research/europe.md): one region a country market, so each country's real
+  # clients sit in its own city (a region's real clients are made in every city of the region;
+  # the product manager, 2026-12-01, after PT-M22) and its champions compete there: France
+  # (Paris), Germany (Frankfurt; Munich and Stuttgart as aliases) and the Benelux (Brussels;
+  # Amsterdam and Rotterdam as aliases). Each reads Continental Europe's series and its
+  # region-only drivers (macro_history.yaml regions.eu, europe.md part C s8; ADR PT-0022 18).
+  # Ireland is listed in each for the Irish roll (bar_rules.yaml `ie`, sub-task 3); the
+  # `europe` provider's lawyers qualify across all three (the Establishment Directive).
+  - key: france
+    label: France
+    countries: [fr, ie]
     hub: paris
-    macro: eu # macro_history.yaml regions.eu (europe.md part C s8)
-    drivers: { antitrust: eu_competition, restructuring: eu_restructuring, financial_regulation: eu_sovereign } # PT-M20: region-only drivers (ADR PT-0022 18)
+    macro: eu
+    drivers: { antitrust: eu_competition, restructuring: eu_restructuring, financial_regulation: eu_sovereign }
     names: eu
     schools: us # campus searches hire into the home office only (PT-M19c follow-up)
-    src: "[A] europe.md part B s1.3 (Paris the largest of the three markets)"
+    src: "[A] europe.md part B s1.3"
+  - key: germany
+    label: Germany
+    countries: [de, ie]
+    hub: frankfurt
+    macro: eu
+    drivers: { antitrust: eu_competition, restructuring: eu_restructuring, financial_regulation: eu_sovereign }
+    names: eu
+    schools: us
+    src: "[A] europe.md part B s1.3"
+  - key: benelux
+    label: Benelux and the EU institutions
+    countries: [be, nl, lu, ie]
+    hub: brussels
+    macro: eu
+    drivers: { antitrust: eu_competition, restructuring: eu_restructuring, financial_regulation: eu_sovereign }
+    names: eu
+    schools: us
+    src: "[A] europe.md part B s1.3"

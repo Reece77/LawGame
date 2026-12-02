@@ -111,7 +111,7 @@ cities:
   # London's (G14); rents [A] s4 (no office-rent source reached).
   - key: dubai
     label: Dubai
-    region: gulf
+    region: uae
     jurisdiction: ae
     jurisdictions: [ae_difc]
     demand: 0.035 # [D] s3: 249 Global 200 partners in 2017 (G25), regional firms a fifth more
@@ -123,7 +123,7 @@ cities:
     src: "[D] gulf.md s3-s4"
   - key: abu_dhabi
     label: Abu Dhabi
-    region: gulf
+    region: uae
     jurisdiction: ae
     jurisdictions: [ae_adgm]
     demand: 0.011 # [D] s3: 82 Global 200 partners in 2017 (G25)
@@ -135,7 +135,7 @@ cities:
     src: "[D] gulf.md s3-s4"
   - key: riyadh
     label: Riyadh
-    region: gulf
+    region: saudi
     jurisdiction: sa
     macro: gulf_riyadh
     demand: 0.008 # [A] s3: about 0.7 of Abu Dhabi before the reforms (no census row)
@@ -147,7 +147,7 @@ cities:
     src: "[A] gulf.md s3-s4"
   - key: doha
     label: Doha
-    region: gulf
+    region: qatar
     jurisdiction: qa
     jurisdictions: [qa_qfc]
     macro: gulf_doha

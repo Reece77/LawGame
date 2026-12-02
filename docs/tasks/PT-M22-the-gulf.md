@@ -77,7 +77,7 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
      - The onshore bars (`ae`, `sa`, `qa`) admit nationals only: no exam and no motion. An office's local hires (lateral groups, lifts) are admitted there.
      - A US firm's own lawyers register as legal consultants (`ae_lc`, `sa_fl`, `qa_fl`, from the US bars and `ew`). `foreign_lead` lets them lead non-contentious work.
      - The centres' registers of practitioners (`ae_difc`, `ae_adgm`, `qa_qfc`) are a motion with no qualifying years from the US bars and `ew`, at $1,000 [A]. A firm's lawyers there are fully admitted and lead the centre's court work.
-   - **Providers are registered by name, one per rule set:** `uae_onshore`, `uae_centre`, `saudi` and `qatar_onshore`, all in `ptk/sim/geo/rules/gulf.py`; the QFC uses `data`. The frame-literal guard scans `ptk/sim/geo/rules/` too, so a provider may not name a jurisdiction key. The sourced rules are module constants with their tags; they are rules, not tunables.
+   - **Providers are registered by name, one per rule set:** `uae_onshore`, `uae_centre`, `saudi_licensing` and `qatar_onshore`, all in `ptk/sim/geo/rules/gulf.py`; the QFC uses `data`. The frame-literal guard scans `ptk/sim/geo/rules/` too, so a provider may not name a jurisdiction key. The sourced rules are module constants with their tags; they are rules, not tunables.
    - **Onshore court work.** The onshore bars' `local_advocate` is 1500 bp. It is `required` in the UAE and Qatar. In Saudi Arabia it is not required, because a Saudi lawyer of the firm may appear.
      - Every case in `uae_courts` or `qatar_courts` goes through an advocate, whoever leads it.
      - The providers' `may_take` refers out a case when no lawyer in the onshore office is admitted there: a consultant may not lead contentious work (`admitted_for`), so the case could never be staffed.
@@ -85,7 +85,7 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
    - **Saudi Arabia.**
      - The association runs 2005-01 to 2023-12 with `local_law: false`; its notice is 16 months [D: from the August 2022 regulation to January 2024]. The data's orders then convert it to the March 2023 licence (licence 9 months, $60,000 [A]).
      - The joint venture runs from 2006-01 with `local_partner_bp` 2500.
-     - The 2022 regulation's conditions bind a joint venture or a licensed firm from March 2023 (`saudi.may_take`): at least 50% Saudi lawyers; at least two partners in the office; and at most 30% referred abroad. The referral cap is read as at most 30% of the office's open matters under a foreign law [A].
+     - The 2022 regulation's conditions bind a joint venture or a licensed firm from March 2023 (`saudi_licensing.may_take`): at least 50% Saudi lawyers; at least two partners in the office; and at most 30% referred abroad. The referral cap is read as at most 30% of the office's open matters under a foreign law [A].
      - `laws` (other-law shares by practice) are set for `sa` and `qa` so that an association has foreign-law work to take [A: finance and project documents are mostly under English law].
    - **The UAE.** The 20% nationals rule binds onshore offices from January 2023, and the 9% tax applies from June 2023 to all three UAE jurisdictions (provider `tax_bp`).
    - **Saudi tax.** It is a flat 2000 bp on the office's profit: `tax_bp(jurisdiction, ym)` has no state, so it cannot net off the Saudi partners' share [A].
@@ -145,6 +145,28 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
       | 3 | none | all 360 months identical over the fixture's firms |
 
     The judges' id shift (decision 7) does not reach it (no value moves). PT-M20 and PT-M21 will meet the same when they add rivals. Whether to compare only the fixture's firms, stop at December 2025, keep free play within a region, or re-record is a change to how an earlier milestone's check is measured, so it is the product manager's or Reece's.
+
+11. **One region a country (2026-12-02; amends decision 7).**
+    - **The problem.** A region's real clients are made in every city of the region (`ptk/sim/geo/markets.py` `make_city_clients`: `regional_clients` has no city), and a client's wallet weight is its revenue to the power 0.7. With one `gulf` region, Saudi Aramco ($200bn) was a Dubai client with 24.7% of Dubai's litigation wallet, and the 21 Gulf giants held 79% of it. Small generated clients, the ones a lifted team knows, drew almost nothing: five lifted litigators in the DIFC from `pt-2008` drew no named matter in 72 months, and the strategy's offices earned no fees for years.
+    - **The change.** The Gulf is now three regions in `regions.yaml`: `uae` (Dubai, Abu Dhabi; hub Dubai), `saudi` (Riyadh) and `qatar` (Doha). Each reads the `gulf` series and has the `sovereign` driver; Riyadh and Doha keep their own city series. Each country's real clients are listed under its region (`clients.yaml regional_clients`), and rivals compete in their own country.
+    - **The effect.**
+      - Dubai's real clients now hold 59.5% of its litigation wallet; ADNOC is the largest, at 22.6%, and it is still duplicated in Abu Dhabi.
+      - The same DIFC team draws a commercial case for ADNOC in the DIFC Courts after 16 months (October 2009), with DIFC-LCIA arbitrations and dispute advice.
+      - The Saudi provider is renamed `saudi_licensing`, because `saudi` is now a region key and the literal guard reads every frame key.
+    - **A frame limit, listed for Reece:** a two-city region's real clients are made in both cities (ADNOC in Dubai and in Abu Dhabi).
+12. **Sub-task 6: screens** (`ptk/api/offices.py`, `frontend/src/screens/OfficesScreen.tsx`, `frontend/e2e/m22.spec.ts`; PT-M19d follow-up 6).
+    - **The API.**
+      - Each city's `choices` lists its jurisdictions with the presence types open now, the court and seat labels, and whether its courts need a local advocate.
+      - Each office row gains `jurisdiction_label`.
+      - The rules panel follows the bar the office chose (`office_bar`). It read the city's default bar, so a DIFC office showed onshore UAE's rules.
+    - **The Offices screen.**
+      - The office table gains a Jurisdiction column.
+      - The open form offers the jurisdiction (in a city with more than one) and the presence type (where more than one is open).
+      - A Jurisdictions panel lists every city whose rules are more than a plain full practice.
+    - **The e2e.**
+      - From `pt-2008`, open Dubai in the DIFC (a two-partner litigation team lifted from Al Tamimi), then play a month at a time until a case in the DIFC Courts arrives and open it.
+      - From `pt-2016`, open Riyadh as an association, by team lift from Zamakhchary.
+      - Tests: `tests/integration/test_gulf_api.py`.
 
 ## Follow-ups
 

@@ -111,7 +111,7 @@ jurisdictions:
     rate_bp: 7000
     tax_bp: 2000
     rivals: [zamakhchary]
-    provider: saudi
+    provider: saudi_licensing
     laws:
       banking_finance: { ew: 4000, us: 1000 }
       capital_markets: { us: 2500, ew: 1500 }

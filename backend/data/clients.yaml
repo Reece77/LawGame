@@ -491,29 +491,31 @@ regional_clients:
     - { name: "Terra Firma", sector: private_equity, revenue_bn: 2, country: uk }
     - { name: "Cinven", sector: private_equity, revenue_bn: 2, country: uk }
     - { name: "BC Partners", sector: private_equity, revenue_bn: 2, country: uk }
-  # PT-M22: the Gulf's real clients (docs/research/gulf.md s5.4): state companies, sovereign
-  # funds (as private_equity: their wallets lean to M&A, finance and funds) and the region's
-  # banks, by their 2005 names; revenue_bn [A] (2005, USD billions; a fund's is a wallet proxy,
-  # not its assets). Companies only (ADR PT-0013).
-  gulf:
-    - { name: "Saudi Aramco", sector: energy, revenue_bn: 200, country: gulf }
-    - { name: "ADNOC", sector: energy, revenue_bn: 60, country: gulf }
-    - { name: "Qatar Petroleum", sector: energy, revenue_bn: 30, country: gulf }
-    - { name: "SABIC", sector: industrials, revenue_bn: 23, country: gulf }
-    - { name: "Saudi Electricity", sector: energy, revenue_bn: 5, country: gulf }
-    - { name: "Saudi Telecom", sector: telecom_media, revenue_bn: 9, country: gulf }
-    - { name: "Etisalat", sector: telecom_media, revenue_bn: 5, country: gulf }
-    - { name: "Emirates", sector: autos_transport, revenue_bn: 8, country: gulf }
-    - { name: "Qatar Airways", sector: autos_transport, revenue_bn: 3, country: gulf }
-    - { name: "DP World", sector: autos_transport, revenue_bn: 2, country: gulf }
-    - { name: "Dubai World", sector: industrials, revenue_bn: 5, country: gulf }
-    - { name: "Emaar Properties", sector: real_estate, revenue_bn: 2, country: gulf }
-    - { name: "Abu Dhabi Investment Authority", sector: private_equity, revenue_bn: 10, country: gulf }
-    - { name: "Mubadala", sector: private_equity, revenue_bn: 3, country: gulf }
-    - { name: "Qatar Investment Authority", sector: private_equity, revenue_bn: 5, country: gulf }
-    - { name: "Public Investment Fund", sector: private_equity, revenue_bn: 5, country: gulf }
-    - { name: "National Commercial Bank", sector: banking, revenue_bn: 3, country: gulf }
-    - { name: "National Bank of Abu Dhabi", sector: banking, revenue_bn: 1.5, country: gulf }
-    - { name: "First Gulf Bank", sector: banking, revenue_bn: 1, country: gulf }
-    - { name: "Emirates Bank International", sector: banking, revenue_bn: 2, country: gulf }
-    - { name: "Qatar National Bank", sector: banking, revenue_bn: 1.5, country: gulf }
+  # PT-M22: the Gulf's real clients (docs/research/gulf.md s5.4), under each country's region
+  # (regions.yaml uae, saudi, qatar): state companies, sovereign funds (as private_equity: their
+  # wallets lean to M&A, finance and funds) and the banks, by their 2005 names; revenue_bn [A]
+  # (2005, USD billions; a fund's is a wallet proxy, not its assets). Companies only (ADR PT-0013).
+  uae:
+    - { name: "ADNOC", sector: energy, revenue_bn: 60, country: uae }
+    - { name: "Etisalat", sector: telecom_media, revenue_bn: 5, country: uae }
+    - { name: "Emirates", sector: autos_transport, revenue_bn: 8, country: uae }
+    - { name: "DP World", sector: autos_transport, revenue_bn: 2, country: uae }
+    - { name: "Dubai World", sector: industrials, revenue_bn: 5, country: uae }
+    - { name: "Emaar Properties", sector: real_estate, revenue_bn: 2, country: uae }
+    - { name: "Abu Dhabi Investment Authority", sector: private_equity, revenue_bn: 10, country: uae }
+    - { name: "Mubadala", sector: private_equity, revenue_bn: 3, country: uae }
+    - { name: "National Bank of Abu Dhabi", sector: banking, revenue_bn: 1.5, country: uae }
+    - { name: "First Gulf Bank", sector: banking, revenue_bn: 1, country: uae }
+    - { name: "Emirates Bank International", sector: banking, revenue_bn: 2, country: uae }
+  saudi:
+    - { name: "Saudi Aramco", sector: energy, revenue_bn: 200, country: saudi }
+    - { name: "SABIC", sector: industrials, revenue_bn: 23, country: saudi }
+    - { name: "Saudi Electricity", sector: energy, revenue_bn: 5, country: saudi }
+    - { name: "Saudi Telecom", sector: telecom_media, revenue_bn: 9, country: saudi }
+    - { name: "Public Investment Fund", sector: private_equity, revenue_bn: 5, country: saudi }
+    - { name: "National Commercial Bank", sector: banking, revenue_bn: 3, country: saudi }
+  qatar:
+    - { name: "Qatar Petroleum", sector: energy, revenue_bn: 30, country: qatar }
+    - { name: "Qatar Airways", sector: autos_transport, revenue_bn: 3, country: qatar }
+    - { name: "Qatar Investment Authority", sector: private_equity, revenue_bn: 5, country: qatar }
+    - { name: "Qatar National Bank", sector: banking, revenue_bn: 1.5, country: qatar }

@@ -45,6 +45,7 @@ def test_each_seed_shows_the_restructuring_spikes() -> None:
         assert t[2010] > t[2008] and t[2016] > t[2014], (seed, t)
 
 
+GULF_REGIONS = frozenset({"uae", "saudi", "qatar"})  # regions.yaml, one a country
 GULF_T11_TO = 2025  # tunable-exempt: ADR PT-0008 2's pin runs to December 2025
 
 
@@ -52,7 +53,7 @@ def gulf_points(data: GameData) -> dict[tuple[str, int], int]:
     """(firm key, year) -> the path's revenue for each Gulf rival, 2005 to 2025."""
     out = {}
     for f in data.rivals.firms.firms:
-        if rival_region(data, f.hq) != "gulf":
+        if rival_region(data, f.hq) not in GULF_REGIONS:
             continue
         points = [f.fy2005, *f.path] if f.fy2005 is not None else list(f.path)
         for p in points:

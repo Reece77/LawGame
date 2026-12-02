@@ -74,8 +74,13 @@ def test_the_cities_and_their_jurisdictions() -> None:
         "doha": ["qa", "qa_qfc"],
     }
     assert [j.key for j in city_jurisdictions(data, "riyadh")] == ["sa"]
-    for city in ("dubai", "abu_dhabi", "riyadh", "doha"):
-        assert data.regions.get(data.geo.city(city).region).key == "gulf"
+    regions = {c: data.geo.city(c).region for c in ("dubai", "abu_dhabi", "riyadh", "doha")}
+    assert regions == {"dubai": "uae", "abu_dhabi": "uae", "riyadh": "saudi", "doha": "qatar"}
+    for key in ("uae", "saudi", "qatar"):  # one region a country, each on the Gulf series
+        r = data.regions.get(key)
+        assert r.macro == "gulf" and r.drivers == {"private_equity": "sovereign"}
+    real = {r: {c.name for c in data.clients.regional_clients[r]} for r in ("uae", "saudi", "qatar")}
+    assert "Saudi Aramco" in real["saudi"] and "Saudi Aramco" not in real["uae"]
 
 
 @pytest.mark.parametrize("key", sorted(CENTRES))

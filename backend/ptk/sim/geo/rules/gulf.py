@@ -12,7 +12,7 @@ field says (PT-M19d follow-up 2), through `may_take` and `tax_bp`:
   onshore to prepare it, the local advocate arguing it (rights of audience are nationals').
 - **uae_centre** (the DIFC and the ADGM): the UAE's 9% corporate tax from June 2023 (a law
   firm's income from onshore clients is not qualifying free-zone income, s7 [A]).
-- **saudi** (Saudi Arabia): an association takes no court work (its Saudi associate does,
+- **saudi_licensing** (Saudi Arabia): an association takes no court work (its Saudi associate does,
   s2.5); from the March 2023 licensing regulation, a joint venture or a licensed firm needs at
   least 50% Saudi lawyers, at least two partners resident in the office, and refers at most 30%
   of its work abroad (read as: at most 30% of its open matters under a foreign law) (G1-G3).
@@ -183,5 +183,5 @@ class QatarOnshoreRules(DataRules):
 
 register_provider("uae_centre", UaeCentreRules)
 register_provider("uae_onshore", UaeOnshoreRules)
-register_provider("saudi", SaudiRules)
+register_provider("saudi_licensing", SaudiRules)
 register_provider("qatar_onshore", QatarOnshoreRules)

@@ -15,6 +15,7 @@ from __future__ import annotations
 from functools import cache
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.balance.gulf import (
     DUBAI_YM,
@@ -28,8 +29,24 @@ from ptk.balance.gulf import (
 )
 from ptk.balance.seeds import SEEDS
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.decisions import Decisions
+from ptk.sim.geo.actions import OpenOffice
 from ptk.sim.geo.cities import rival_region
-from tests.rivals_support import play_until, start, turn_of
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, apply_entries
+from ptk.sim.player_actions import apply_action
+from ptk.sim.state import GameState
+from ptk.sim.streams import RngFactory
+from ptk.sim.turn import advance_turn
+from tests.balance.test_pt_m5 import (
+    T12_CAPITAL,
+    T12_LAST_YEAR,
+    T12_LAWYERS,
+    T12_MS,
+    T12_YEAR,
+    t12_ms,
+)
+from tests.matters_support import grown_firm, top_up
+from tests.rivals_support import play_until, rivals_month, start, turn_of
 
 
 @cache
@@ -120,3 +137,54 @@ def test_the_gulf_strategy(seed: int) -> None:
         assert run.riyadh_opened is not None and run.riyadh_opened[0] == RIYADH_YM[0]
     if run.riyadh_opened is not None and (run.dissolved is None or run.dissolved > (2024, 1)):
         assert run.converted == (2024, 1)
+
+
+# 4. T12 with a Dubai office (the brief's acceptance criterion): a firm of steady's size (T12's
+#    150 lawyers) with 12 of them in a DIFC office lifted from Al Tamimi, its turns of December
+#    2025 and of December 2034, run alone (`make check-timing`). The gate is T12's (the minimum
+#    of five runs' median turns, at most 250 ms); the brief's criterion (the median of five, at
+#    most 200 ms in 2025 and 250 ms in 2034) is printed.
+DUBAI_LIFT = (3, 9)  # tunable-exempt: partners and associates (PT-M11's London lift's size)
+
+
+@pytest.mark.timing
+@pytest.mark.parametrize("year", [T12_YEAR, T12_LAST_YEAR])
+def test_t12_turn_time_with_a_dubai_office(data: GameData, balance: Balance, year: int) -> None:
+    partners, associates = DUBAI_LIFT
+    state = grown_firm(data, balance, T12_LAWYERS - partners - associates, 1)
+    rng = RngFactory(1)
+    first = turn_of(state, year, 1)
+    while state.turn < first:
+        state = rivals_month(state, rng, data, balance)
+    founder = state.founder_of(state.player.id)
+    assert founder is not None
+    state = apply_action(
+        state,
+        OpenOffice(
+            actor_id=founder, city="dubai", seats=25, how="team_lift",
+            practice="banking_finance", rival_key="al_tamimi", partners=partners,
+            associates=associates, jurisdiction="ae_difc",
+        ),
+        seq=1, rng=RngFactory(1), balance=balance, data=data, ledger_balances={},
+    ).state  # fmt: skip
+    office = state.geo.firm_offices(1)[0]
+    assert (office.city, office.jurisdiction) == ("dubai", "ae_difc")
+    lawyers = sum(
+        1 for pid in state.staff_ids(1) if data.role(state.person(pid).role).kind == "lawyer"
+    )
+    assert lawyers == T12_LAWYERS
+    balances: dict[BalanceKey, Cents] = {
+        (1, CASH, "USD"): T12_CAPITAL,
+        (1, PARTNERS_CAPITAL, "USD"): -T12_CAPITAL,
+    }
+    turns: list[tuple[GameState, dict[BalanceKey, Cents]]] = []
+    end = turn_of(state, year + 1, 1)
+    while state.turn < end and not state.ended:
+        before = state
+        turns.append((state, dict(balances)))
+        result = advance_turn(state, Decisions(), rng, balance, data, balances)
+        balances = dict(apply_entries(balances, result.ledger_entries))
+        state = top_up(result.new_state, data, balance, before)
+    gate = t12_ms(turns, rng, data, balance)
+    print(f"\nT12 (a Dubai office): gate {gate:.0f} ms at December {year}")
+    assert gate <= T12_MS

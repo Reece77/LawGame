@@ -16,7 +16,16 @@ from functools import cache
 
 import pytest
 
-from ptk.balance.gulf import EPISODES, Table, demand_reading, episodes, seed_demand
+from ptk.balance.gulf import (
+    DUBAI_YM,
+    EPISODES,
+    RIYADH_YM,
+    Table,
+    demand_reading,
+    episodes,
+    gulf_run,
+    seed_demand,
+)
 from ptk.balance.seeds import SEEDS
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.cities import rival_region
@@ -85,3 +94,29 @@ def test_t11_gulf_rivals_hold_history(seed: int, data: GameData, balance: Balanc
             misses.append(f"{key} {year}: {gap:+.0%}")
     print(f"\nT11 (Gulf) seed {seed}: {len(points)} points, worst gap {worst:.1%}, misses {misses}")
     assert not misses
+
+
+# 3. The `gulf` strategy (sub-task 5): steady, Dubai in the DIFC in 2008 and Riyadh through an
+#    association in 2017 (`ptk.balance.gulf`), on seeds 1-40 (nightly; printed). On every seed
+#    whose firm is alive then, each office opens in its year, and an association still open in
+#    December 2023 is converted to the licence in January 2024 by the data's orders. T1-T19 are
+#    read by the nightly's balance runner with the strategy registered (the brief, decision 13).
+@pytest.mark.nightly
+@pytest.mark.parametrize("seed", SEEDS)
+def test_the_gulf_strategy(seed: int) -> None:
+    run = gulf_run(seed)
+    years = {
+        city: {y: round(v / 100 / 1000) for y, v in sorted(p.items())}
+        for city, p in run.profit.items()
+    }
+    print(
+        f"\ngulf seed {seed}: Dubai {run.dubai_opened}, Riyadh {run.riyadh_opened}, "
+        f"converted {run.converted}, Saudi share Jan 2024 {run.saudi_share}, "
+        f"dissolved {run.dissolved}; profit $k {years}"
+    )
+    if run.dissolved is None or run.dissolved > DUBAI_YM:
+        assert run.dubai_opened is not None and run.dubai_opened[0] == DUBAI_YM[0]
+    if run.dissolved is None or run.dissolved > RIYADH_YM:
+        assert run.riyadh_opened is not None and run.riyadh_opened[0] == RIYADH_YM[0]
+    if run.riyadh_opened is not None and (run.dissolved is None or run.dissolved > (2024, 1)):
+        assert run.converted == (2024, 1)

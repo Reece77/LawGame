@@ -168,6 +168,22 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
       - From `pt-2016`, open Riyadh as an association, by team lift from Zamakhchary.
       - Tests: `tests/integration/test_gulf_api.py`.
 
+13. **Sub-task 5: the `gulf` strategy** (`ptk/balance/gulf.py`, registered in `ptk/balance/strategies.py` VARIANTS; `tests/balance/test_pt_m22.py::test_the_gulf_strategy`, nightly on seeds 1-40).
+    - **What it does.** It plays steady and opens Dubai in the DIFC in January 2008, and Riyadh as an association in January 2017. Each is a team lift of one partner and two associates (banking and finance) from the city's champion (Al Tamimi, then Zamakhchary) into a five-seat lease. Each office hires locally when busy.
+    - **Preparing for the 2024 conversion.** From the conversion's notice (September 2022), the Riyadh office takes a second partner from home and hires Saudi lawyers while fewer than half its lawyers are Saudi, so the licence it becomes in January 2024 meets the 2022 regulation.
+    - **Entries tried and dropped** (CLAUDE.md §9, rule 2: a sensible player's script):
+      - A lateral group of six into a 21-lawyer firm in 2008 dissolved seed 1 in the crash.
+      - An organic start is introduced to no local clients (`geo.organic_clients` 0, PT-M11 decision 5), and Dubai's organic office earned nothing in 17 years.
+    - **Not in T2's or T17's field.** `gulf` is a variant like PT-M11's London strategies, not one of T2's competing `STRATEGIES`: adding it would change how T2 and T17 are measured, which is Reece's decision.
+    - **T1-T19** are read by the nightly on this branch.
+    - **Office profit to December 2025** (office P&L: the office's clients' fees, whoever works them):
+
+      | Seed | Dubai | Riyadh | Firm |
+      | --- | --- | --- | --- |
+      | 1 | −$0.4m in 2008, +$0.5m in 2009 (through the standstill), $0.4m-$3.3m a year to 2025 | $0.1m-$1.5m a year 2017-2024, −$0.8m in 2025 | alive in 2025 |
+      | 2 | +$3.0m in 2008, losses from 2010 | small profits from 2022 | alive in 2025 |
+      | 3 | −$0.4m in 2008, −$1.0m in 2009 | not opened | dissolved February 2010, in the crash |
+
 ## Follow-ups
 
 (The session records follow-ups here.)

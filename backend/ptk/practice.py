@@ -5,6 +5,11 @@ candidate in December 2008 (the brief's manual check: get the firm through the c
 decide the firm's AI strategy. `pt-risk` (PT-M15) is `pt-2008` with a malpractice claim whose
 claimant has just offered to settle, a second claim about to surface, and a client-account
 shortfall found at the month's reconciliation (its critical event arrives next month).
+`pt-brussels` (PT-M20) is `pt-2008` with a Brussels office under the EU institutions (a
+competition team lifted from Stibbe, through the engine's own OpenOffice action) and an EU
+merger filing open there for one of Brussels's clients, made through intake's own calls
+(`new_matter`, `open_checked`). It tests the path, not the market: no seed reaches a Brussels
+competition matter by normal play (PT-M20 decision 8; a frame defect owned by PT-M23).
 
 Built, not hand-written: the biglaw spin-out plays from January 2005 to June 2008 over the pure
 sim (critical events take their first choice, events written with the mock adapter), so the
@@ -121,6 +126,7 @@ class PracticeSave:
     fees_per_lawyer_cents: int  # the panels the firm is given, a year per lawyer at standard
     copies: int = 1  # PT-M14: the GROWTH table hired this many times (pt-2022: stage 3)
     risk_demo: bool = False  # PT-M15: stage a claim, a second on its way and a shortfall
+    brussels_demo: bool = False  # PT-M20: a Brussels office with an EU merger filing open
 
 
 PRACTICE_SAVES: Final = {
@@ -147,6 +153,19 @@ PRACTICE_SAVES: Final = {
         lateral_book_cents=250_000_000,  # tunable-exempt: as pt-2008
         fees_per_lawyer_cents=80_000_000,  # tunable-exempt: as pt-2008
         risk_demo=True,
+    ),
+    # PT-M20 (the e2e): staff an EU merger filing in a Brussels office (the path, not the market)
+    "pt-brussels": PracticeSave(
+        key="pt-brussels",
+        label="June 2008: a Brussels office with an EU merger filing to staff",
+        seed=2008,
+        scenario="biglaw_spinout",
+        until_ym=(2008, 6),
+        capital_cents=1_500_000_000,  # tunable-exempt: as pt-2008
+        lateral_comp_cents=150_000_000,  # tunable-exempt: as pt-2008
+        lateral_book_cents=250_000_000,  # tunable-exempt: as pt-2008
+        fees_per_lawyer_cents=80_000_000,  # tunable-exempt: as pt-2008
+        brussels_demo=True,
     ),
     # PT-M19 (the e2e): open London a month before the referendum and watch sterling fall
     "pt-2016": PracticeSave(
@@ -407,6 +426,9 @@ def create_practice_save(
     if spec.risk_demo:
         state, more, book = risk_demo(state, spec, data, balance, entries)
         entries += more
+    if spec.brussels_demo:
+        state, more = brussels_demo(state, spec, data, balance, entries)
+        entries += more
     meta = replace(state.save_meta, name=slug or spec.key)
     state = replace(state, save_meta=meta)
     save_dir.mkdir(parents=True, exist_ok=True)
@@ -498,3 +520,111 @@ def risk_demo(
     shortfall = balance.model_copy(update={"risk": r.model_copy(update={"trust": t})})
     state, made_good, _ = trust.reconcile(state, rng, books, shortfall, data)
     return state, list(books.entries), (*deposit.entries(), *made_good)
+
+
+# PT-M20: the Brussels demo's office (a team lifted from the Benelux's competition champion)
+BRUSSELS: Final = {
+    "city": "brussels",
+    "jurisdiction": "eu",  # the EU institutions (cities.yaml jurisdictions)
+    "rival_key": "stibbe",
+    "practice": "antitrust",
+    "kind": "merger_clearance",
+}
+BRUSSELS_SEATS: Final = 10  # tunable-exempt: the demo's lease
+BRUSSELS_TEAM: Final = (2, 3)  # tunable-exempt: partners and associates lifted
+
+
+def brussels_demo(
+    state: GameState,
+    spec: PracticeSave,
+    data: GameData,
+    balance: Balance,
+    entries: list[LedgerEntry],
+) -> tuple[GameState, list[LedgerEntry]]:
+    """PT-M20's demo, through the engine's own calls: open Brussels under the EU institutions
+    by a team lifted from Stibbe in competition (`apply_action(OpenOffice)`), give the lifted
+    lead partner Brussels's largest competition client, then open an EU merger filing for it
+    with intake's own `new_matter` and `open_checked` (the conflicts check and the default
+    staffing included). Nothing is written to the state by hand but the relationship, as
+    `_panels` gives every practice save its clients."""
+    from ptk.sim.geo.actions import OpenOffice
+    from ptk.sim.geo.cities import office_in
+    from ptk.sim.matters.conflicts import conflict_index
+    from ptk.sim.matters.intake import key_clients, new_matter, open_checked
+    from ptk.sim.matters.market import client_weight
+    from ptk.sim.mergers.verein import verein_clients
+    from ptk.sim.player_actions import apply_action
+
+    rng = RngFactory(spec.seed)
+    firm = state.player.id
+    founder = state.founder_of(firm)
+    assert founder is not None
+    partners, associates = BRUSSELS_TEAM
+    balances = dict(apply_entries({}, entries))
+    out = apply_action(
+        state,
+        OpenOffice(
+            actor_id=founder,
+            city=BRUSSELS["city"],
+            seats=BRUSSELS_SEATS,
+            how="team_lift",
+            practice=BRUSSELS["practice"],
+            rival_key=BRUSSELS["rival_key"],
+            partners=partners,
+            associates=associates,
+            jurisdiction=BRUSSELS["jurisdiction"],
+        ),
+        seq=1,
+        rng=rng,
+        balance=balance,
+        data=data,
+        ledger_balances=balances,
+    )
+    state, more = out.state, list(out.entries)
+    office = office_in(state, firm, BRUSSELS["city"])
+    assert office is not None
+    practice = data.practice(BRUSSELS["practice"])
+    lead = min(
+        (
+            p
+            for p in state.people
+            if p.city == BRUSSELS["city"]
+            and p.level == "equity_partner"
+            and state.employment_of(p.id) is not None
+        ),
+        key=lambda p: p.id,
+    )
+    client = max(
+        (c for c in state.market.clients if c.city == BRUSSELS["city"]),
+        key=lambda c: (client_weight(c, practice.key, data, balance), -c.id),
+    )
+    rel = state.market.relationship(client.id, firm)
+    rel = Relationship(
+        client_id=client.id,
+        firm_id=firm,
+        score=55.0,
+        partner_id=lead.id,
+        practices=tuple(sorted({*(rel.practices if rel else ()), practice.key})),
+        since_turn=state.turn,
+        last_instructed_turn=state.turn,
+    )
+    state = replace(state, market=with_relationship(state.market, rel))
+    kind = next(k for k in practice.matter_kinds if k.key == BRUSSELS["kind"])
+    matter = new_matter(
+        state.market.next_matter_id,
+        firm,
+        client,
+        rel,
+        practice,
+        kind,
+        kind.median_cents,
+        rng.stream(state.turn, "misc", client.id),
+        state.market,
+        state.turn,
+        data,
+        balance,
+    )
+    key = key_clients(state.market, firm, balance)
+    index = conflict_index(state.market, firm, state.turn, balance, verein_clients(state, firm))
+    state, _ = open_checked(state, matter, index, data, balance, key)
+    return state, more

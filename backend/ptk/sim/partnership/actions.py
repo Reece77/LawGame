@@ -13,6 +13,8 @@ from dataclasses import dataclass, fields, replace
 from typing import Any, Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
+from simcore.hiring.records import with_people, with_person_states
 
 from ptk.sim.data_models import COMP_SYSTEMS, Balance, GameData
 from ptk.sim.errors import PartnershipError, UnknownPersonError, UnknownVoteError
@@ -31,8 +33,8 @@ from ptk.sim.partnership.models import (
     with_sponsor,
     with_vote,
 )
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
-from ptk.sim.state import GameState, with_people, with_person_states
+from ptk.sim.recruitment.actions import Outcome
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 type Draws = Callable[[], np.random.Generator]
@@ -292,10 +294,11 @@ def apply_partnership_action(
     ledger_balances: LedgerBalances,
 ) -> Outcome:
     a = action
-    firm = acting_firm(state, a.actor_id)
+    firm = acting_entity(state, a.actor_id)
     if a.kind not in ANY_PARTNER:
         require_mp(state, firm, a.actor_id)
-    state = spend_energy(state, a.actor_id, ENERGY[a.kind], balance)
+    key = ENERGY[a.kind]
+    state = spend_energy(state, a.actor_id, key, balance.energy.cost[key])
     entries: tuple[LedgerEntry, ...] = ()
     fp = firm_partnership(state, firm)
     if isinstance(a, ProposeTerms):
@@ -330,8 +333,9 @@ def apply_partnership_action(
             )
             vote_id = vote.id
         elif a.track == "counsel":
+            from simcore.hiring.records import with_employment
+
             from ptk.sim.recruitment.pay import band_cents
-            from ptk.sim.state import with_employment
 
             person = state.person(a.person_id)
             state = with_people(state, [replace(person, level="counsel")])

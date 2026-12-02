@@ -84,6 +84,11 @@ def office_jurisdiction(state: GameState, firm_id: int, office_id: int, data: Ga
     city's (cities.yaml), or the scenario's home jurisdiction for the home office."""
     city = city_def(data, office_city(state, firm_id, office_id))
     if office_id != HOME_OFFICE_ID and city is not None:
+        office = state.geo.office(office_id)
+        if office is not None and office.jurisdiction:  # PT-M19d: the jurisdiction it chose
+            from ptk.sim.geo.jurisdictions import office_bar
+
+            return office_bar(data, office)
         return city.jurisdiction
     scenario = data.scenario(state.save_meta.scenario_id)
     return scenario.home_jurisdiction if scenario is not None else data.jurisdictions[0].key

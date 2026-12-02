@@ -17,6 +17,8 @@ from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
+from simcore.events.director import queue_event
+from simcore.hiring.records import with_employment
 from simcore.people.models import EndReason
 
 from ptk.sim.data_models import Balance, GameData
@@ -45,11 +47,11 @@ from ptk.sim.matters.intake import with_relationship
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import (
     book_cents,
+    crisis_slot_free,
     firm_partnership,
     home_practice,
     name,
     put,
-    queue_event,
 )
 from ptk.sim.partnership.governance import median_book
 from ptk.sim.partnership.models import (
@@ -65,7 +67,7 @@ from ptk.sim.partnership.models import (
     with_sponsor,
     without_partner,
 )
-from ptk.sim.state import GameState, with_employment
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 type Draws = Callable[[], np.random.Generator]
@@ -527,15 +529,20 @@ def depart_partner(
         for d in fp.departures
         if d.equity and d.practice == practice and turn - d.turn < GROUP_EXIT_MONTHS
     ]
-    if p.equity and len(group) >= 2:  # tunable-exempt: a group is two or more
-        state = queue_event(
-            state,
+    if (
+        p.equity
+        and len(group) >= 2  # tunable-exempt: a group is two or more
+        and crisis_slot_free(state, firm, balance)
+    ):
+        es = queue_event(
+            state.events,
             firm,
             "partner_group_exit",
-            balance,
+            state.turn + 1,
             person_ids=tuple(group),
-            practice=practice,
+            area=practice,
         )
+        state = replace(state, events=es)
     e = state.employment_of(person_id)
     if e is not None:
         state = with_employment(

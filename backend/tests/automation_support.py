@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from simcore.hiring.records import with_person_states
 from simcore.kernel.money import Cents
 
 from ptk.sim.automation import owners
@@ -12,7 +13,7 @@ from ptk.sim.automation.actions import AnswerProposal, GiveArea, apply_automatio
 from ptk.sim.automation.run import AutoRun, area_gen
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import BalanceKey
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from tests.seats_support import funded, led_firm, mp
 

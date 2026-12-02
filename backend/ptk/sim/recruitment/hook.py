@@ -2,22 +2,25 @@
 
 Each request becomes the same hiring action the player takes, with the delegate as actor,
 so energy, the interview rule (ADR-0016), campus months and the offer pitch all apply
-(ADR-0015). Views carry what the firm can see only.
+(ADR-0015). Views carry what the firm can see only. PT-M19e (sim-core 0.4, SC-0015): the
+views and their reads are sim-core's (`simcore.hiring.hook`); the requests, their actions and
+the energy keys stay Partner Track's.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
 
 import numpy as np
+from simcore.hiring import hook
+from simcore.hiring.hook import CandidateView, HireView, SearchView
+from simcore.hiring.records import with_person_states
+from simcore.kernel.fastcopy import replace
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.interfaces import (
-    CandidateView,
     CloseSearchRequest,
     DelegateHiringHook,
-    HireView,
     HiringRequest,
     HookResult,
     InterviewRequest,
@@ -25,7 +28,6 @@ from ptk.sim.interfaces import (
     OpenSearchRequest,
     ReferenceCheckRequest,
     ScoutRequest,
-    SearchView,
 )
 from ptk.sim.ledger import LedgerBalances
 from ptk.sim.recruitment.actions import (
@@ -39,7 +41,7 @@ from ptk.sim.recruitment.actions import (
     apply_hiring,
 )
 from ptk.sim.recruitment.costs import energy_cost
-from ptk.sim.state import GameState, with_person_states
+from ptk.sim.state import GameState
 
 
 def _energy_key(request: HiringRequest) -> str:
@@ -92,53 +94,19 @@ class HiringHook:
         return energy_cost(_energy_key(request), balance)
 
     def energy_left(self, state: GameState, person_id: int) -> int | None:
-        return state.person_state(person_id).energy
+        return hook.energy_left(state, person_id)
 
     def set_energy(self, state: GameState, person_id: int, energy: int) -> GameState:
         return with_person_states(state, [replace(state.person_state(person_id), energy=energy)])
 
     def searches(self, state: GameState, firm_id: int) -> tuple[SearchView, ...]:
-        return tuple(
-            SearchView(
-                search_id=s.id,
-                firm_id=s.entity_id,
-                role=s.role,
-                channel=s.channel,  # type: ignore[arg-type]  # PT channels (simcore: str)
-                opened_turn=s.opened_turn,
-                plan_id=s.plan_id,
-            )
-            for s in state.searches
-            if s.entity_id == firm_id and s.status == "open"
-        )
+        return hook.search_views(state, firm_id)
 
     def candidates(
         self, state: GameState, firm_id: int, role: str | None = None
     ) -> tuple[CandidateView, ...]:
-        out = []
-        for c in state.candidates:
-            if c.entity_id != firm_id or c.status != "open":
-                continue
-            person = state.person(c.person_id)
-            if role is not None and person.role != role:
-                continue
-            search = state.search(c.search_id)
-            pending = state.pending_offer_for(c.person_id)
-            out.append(
-                CandidateView(
-                    candidate_id=c.person_id,
-                    search_id=c.search_id,
-                    role=person.role,
-                    level=person.level,
-                    channel=c.channel,  # type: ignore[arg-type]  # PT channels (simcore: str)
-                    ask_cents=c.ask_cents,
-                    interviewed=c.interviewed_turn is not None,
-                    pending_offer_id=pending.id if pending is not None else None,
-                    # a campus candidate's last month is the offer month (campus_pools)
-                    offer_allowed=c.channel != "campus" or state.turn == c.expires_turn,
-                    plan_id=search.plan_id if search is not None else None,
-                )
-            )
-        return tuple(out)
+        # a campus candidate's last month is the offer month (the campus pool's expiry)
+        return hook.candidate_views(state, firm_id, _is_campus, role)
 
     def apply(
         self,
@@ -155,19 +123,11 @@ class HiringHook:
         return HookResult(state=out.state, entries=out.entries, log=out.log)
 
     def hires(self, state: GameState, firm_id: int, turn: int) -> tuple[HireView, ...]:
-        return tuple(
-            HireView(
-                offer_id=o.id,
-                person_id=o.candidate_id,
-                firm_id=o.entity_id,
-                plan_id=o.plan_id,
-                unit_id=o.unit_id,
-                accepted_turn=turn,
-                start_turn=o.start_turn,
-            )
-            for o in state.offers
-            if o.entity_id == firm_id and o.status == "accepted" and o.resolved_turn == turn
-        )
+        return hook.hire_views(state, firm_id, turn)
+
+
+def _is_campus(channel: str) -> bool:
+    return channel == "campus"
 
 
 HIRING_HOOK: DelegateHiringHook = HiringHook()

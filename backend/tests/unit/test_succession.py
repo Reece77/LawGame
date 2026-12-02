@@ -133,9 +133,8 @@ def _weak_candidate(g: LifeGame, data: GameData, balance: Balance) -> tuple[int,
         else:
             p = replace(p, personality=p.personality.updated({"ambition": 1.0}))
         people.append(p)
+    from simcore.hiring.records import with_people, with_reveals
     from simcore.people.reveal import new_reveal_state
-
-    from ptk.sim.state import with_people, with_reveals
 
     g.state = with_people(g.state, people)
     g.state = with_reveals(
@@ -272,7 +271,7 @@ def test_health_never_asks_a_real_person(data: GameData, balance: Balance) -> No
     g.advance(1)
     you = g.founder
     real = replace(g.state.person(you), real=True)
-    from ptk.sim.state import with_people
+    from simcore.hiring.records import with_people
 
     state = set_age(with_people(g.state, [real]), you, 80)
     for t in range(0, 120, 12):  # ten Januaries
@@ -287,7 +286,7 @@ def test_a_month_with_no_player_partner_runs(data: GameData, balance: Balance) -
     g.advance(2)
     e = g.state.employment_of(g.founder)
     assert e is not None
-    from ptk.sim.state import with_employment
+    from simcore.hiring.records import with_employment
 
     gone = with_employment(g.state, replace(e, status="ended", end_turn=g.state.turn))
     assert gone.founder_of(1) is None

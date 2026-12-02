@@ -19,7 +19,7 @@ From PT-M19a Partner Track depends on **sim-core** (`Reece77/sim-core`, read-onl
 | `ptk/db/session.py`, `backup.py`, `migrate.py` | `simcore_db` (TST's newest), bound to PT's suffix, sync variable and migrations in `ptk/db/core.py` |
 | purity, call-site and `--update-golden` plumbing in `backend/tests` | `simcore_testing` (`purity`, `call_sites`, `plugin`) |
 
-**The UI shell.** `frontend/src/core/` is sim-core's `ui/` at the pinned tag (`v0.3.0` from PT-M19; the shell is unchanged since `v0.2.0`), unchanged, with its `MANIFEST.json`; `tools/check_vendored.py` pins the manifest's SHA-256 (taken from the tag) and checks every file against it. From 0.2 the shell carries PT's `formatHours` and `formatBpShort`, ranges as `{lo, hi}` and the strain band, so PT's own `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` are deleted and the screens import `src/core/` (PT-M19b).
+**The UI shell.** `frontend/src/core/` is sim-core's `ui/` at the pinned tag (`v0.4.0` from PT-M19e, whose only change is `toSaveSlug(name)`'s parameter name), unchanged, with its `MANIFEST.json`; `tools/check_vendored.py` pins the manifest's SHA-256 (taken from the tag) and checks every file against it. From 0.2 the shell carries PT's `formatHours` and `formatBpShort`, ranges as `{lo, hi}` and the strain band, so PT's own `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` are deleted and the screens import `src/core/` (PT-M19b).
 
 ## sim-core 0.2 (PT-M19b, ADR PT-0020)
 
@@ -37,6 +37,17 @@ From PT-M19b Partner Track pins **`v0.2.0`** (`4e005c8`). The lifted modules are
 ## sim-core 0.3 (PT-M19, ADR PT-0021)
 
 From PT-M19 Partner Track pins **`v0.3.0`** (`520374d`), adding `simcore.kernel.currency` (SC-0013). PT's `LedgerEntry` and `LedgerLine` (`ptk/sim/ledger.py`) are sim-core's types with PT's constructor words (PT-M19a's cuts 1-2: `entity_id` read as `firm_id`, practice and office as `dims`); balances are keyed by currency. No file is copied: nothing new is vendored.
+
+## sim-core 0.4 (PT-M19e)
+
+From PT-M19e Partner Track pins **`v0.4.0`** (ADR PT-0023). The events framework (`simcore.events`, SC-0014), org with seats, authority and pitches (`simcore.org`, SC-0017) and hiring's phases and actions (`simcore.hiring`, SC-0015) are sim-core's, and PT's copies are deleted; what stays PT's events package is renamed so no PT path shadows sim-core's `events`. No file is copied.
+
+| Was (PT) | Now |
+| --- | --- |
+| `ptk/sim/events/models.py`, `formulas.py`; the machinery of `director.py`, `effects.py`, `modifiers.py`, `colleagues.py`, `render.py`, `describe.py`; the schema and checks of `data.py` | `simcore.events.*` (subject slots named generally: `entity_id`, `party_id`, `project_id`, `area`); PT's vocabulary, balance and `LawTemplate` in `ptk/sim/firmevents/data.py`, its world, triggers, effect handlers, placeholder names, effect words and text requests in the rest of `ptk/sim/firmevents/`, ADR PT-0013's rules in `firmevents/content.py` |
+| `ptk/events/validator.py`, `ptk/events/drafts.py` | `simcore.events.validate` (`validate_draft`, `template_draft`), held to PT's catalog by `ptk.events.service.draft_rules` |
+| The machinery of `ptk/sim/firmorg/seat_models.py`, `seats.py`, `authority.py`, `pitches.py`, `reports.py`, `rules.py`, `phase.py`, `actions.py`, `delegates.py`; `seat_data.py`'s `Guardrail` and `AuthorityDef` | `simcore.org.*` (`FirmLeadership` an alias of `EntityLeadership`); PT's seats' eligibility, slots and rule bodies, pitch kinds and execution, report facts, action dataclasses and `PTDelegation` stay in `ptk/sim/firmorg/` |
+| The steps of `ptk/sim/recruitment/phases.py`, the functions of `actions.py`, `rules.py`'s offer preview, `pay.py`'s `policy_pay_cents` and `prorated`; `state.py`'s people and hiring upserts; `interfaces.py`'s hook views | `simcore.hiring.phases`, `actions`, `rules`, `formulas`, `records`, `hook`, called with `PTRecruiting` (`ptk/sim/recruitment/phases.py`, PT's recruiting context) |
 
 ## Tech Startup Tycoon
 
@@ -75,19 +86,15 @@ From PT-M19 Partner Track pins **`v0.3.0`** (`520374d`), adding `simcore.kernel.
 | `backend/ptk/sim/firmorg/rules.py` | `backend/tst/sim/org/rules.py` | ported | — |
 | `backend/ptk/sim/firmorg/actions.py` | `backend/tst/sim/actions/org.py` | ported | — |
 | `backend/ptk/sim/firmorg/delegates.py` | `backend/tst/sim/org/delegates.py` | ported | — |
-| `backend/ptk/sim/events/data.py` | `backend/tst/sim/events/data.py` | ported | — |
-| `backend/ptk/sim/events/models.py` | `backend/tst/sim/events/models.py` | ported | — |
-| `backend/ptk/sim/events/formulas.py` | `backend/tst/sim/events/formulas.py` | ported | — |
-| `backend/ptk/sim/events/modifiers.py` | `backend/tst/sim/events/modifiers.py` | ported | — |
-| `backend/ptk/sim/events/render.py` | `backend/tst/sim/events/render.py` | ported | — |
-| `backend/ptk/sim/events/triggers.py` | `backend/tst/sim/events/triggers.py` | ported | — |
-| `backend/ptk/sim/events/director.py` | `backend/tst/sim/events/director.py` | ported | — |
-| `backend/ptk/sim/events/effects.py` | `backend/tst/sim/events/effects.py` | ported | — |
-| `backend/ptk/sim/events/describe.py` | `backend/tst/sim/events/describe.py` | ported | — |
-| `backend/ptk/sim/events/colleagues.py` | `backend/tst/sim/people/relationships.py` | ported | — |
-| `backend/ptk/sim/events/actions.py` | `backend/tst/sim/actions/events.py` | ported | — |
-| `backend/ptk/events/validator.py` | `backend/tst/events/validator.py` | ported | — |
-| `backend/ptk/events/drafts.py` | `backend/tst/events/drafts.py` | ported | — |
+| `backend/ptk/sim/firmevents/data.py` | `backend/tst/sim/events/data.py` | ported | — |
+| `backend/ptk/sim/firmevents/modifiers.py` | `backend/tst/sim/events/modifiers.py` | ported | — |
+| `backend/ptk/sim/firmevents/render.py` | `backend/tst/sim/events/render.py` | ported | — |
+| `backend/ptk/sim/firmevents/triggers.py` | `backend/tst/sim/events/triggers.py` | ported | — |
+| `backend/ptk/sim/firmevents/director.py` | `backend/tst/sim/events/director.py` | ported | — |
+| `backend/ptk/sim/firmevents/effects.py` | `backend/tst/sim/events/effects.py` | ported | — |
+| `backend/ptk/sim/firmevents/describe.py` | `backend/tst/sim/events/describe.py` | ported | — |
+| `backend/ptk/sim/firmevents/colleagues.py` | `backend/tst/sim/people/relationships.py` | ported | — |
+| `backend/ptk/sim/firmevents/actions.py` | `backend/tst/sim/actions/events.py` | ported | — |
 | `backend/ptk/events/context.py` | `backend/tst/events/context.py` | ported | — |
 | `backend/ptk/events/service.py` | `backend/tst/events/service.py` | ported | — |
 | `frontend/src/lib/table.ts` | `frontend/src/lib/table.ts` | AS IS | ba4074bf9854c56cf8b945b9b83a369484a5b3e37b56345e87126c1f0c88dcfb |
@@ -108,7 +115,6 @@ From PT-M19 Partner Track pins **`v0.3.0`** (`520374d`), adding `simcore.kernel.
 | `backend/ptk/sim/partnership/governance.py` | `backend/tst/sim/finance/board.py` | ported | — |
 | `backend/ptk/sim/partnership/formulas.py` | `backend/tst/sim/finance/formulas.py` | ported | — |
 | `backend/ptk/sim/firmorg/seats.py` | `backend/tst/sim/org/executives.py` | ported | — |
-| `backend/ptk/sim/firmorg/seat_models.py` | `backend/tst/sim/org/models.py` | ported | — |
 | `backend/ptk/sim/firmorg/authority.py` | `backend/tst/sim/org/authority.py` | ported | — |
 | `backend/ptk/sim/firmorg/pitches.py` | `backend/tst/sim/org/pitches.py` | ported | — |
 | `backend/ptk/sim/firmorg/reports.py` | `backend/tst/sim/org/reports.py` | ported | — |
@@ -146,7 +152,7 @@ Changes in ported files:
 - `backend/ptk/sim/errors.py`: generic errors only; from PT-M19a the base and kernel errors are sim-core's, re-exported.
 - `backend/migrations/env.py` (PT-M19a): the engine from `ptk.db.core` (sim-core's `simcore_db`).
 - `backend/ptk/sim/ledger.py`: PT chart; practice and office dimensions; client book apart.
-- `backend/ptk/sim/log.py`: link kinds; firm_id.
+- `backend/ptk/sim/log.py`: link kinds; firm_id. PT-M19e: only `LinkKind` stays; `LogItem` and `inbox_item` are sim-core's (`simcore.kernel.log`, `entity_id`).
 - `backend/ptk/sim/snapshot.py`: PT KPIs.
 - `backend/tests/unit/test_sim_purity.py`: package rename; from PT-M19a the scanner is `simcore_testing.purity`.
 - `backend/tests/unit/test_rng_call_sites.py`: known names a parameter; from PT-M19a the scanner is `simcore_testing.call_sites`.
@@ -155,28 +161,24 @@ Changes in ported files:
 - `backend/data/tags.yaml` (PT-M1a): PT's seven new tags appended; the `negative` flag (ADR PT-0013).
 - `backend/data/names.yaml` (PT-M1a): one `us` pool (TST's north_america list); rival names dropped.
 - `backend/data/backgrounds.yaml` (PT-M1a): PT's five founding-partner backgrounds; TST's presets as is.
-- `backend/ptk/sim/recruitment/rules.py` (PT-M1b): no option pool or mission; the campus calendar; the hint from revealed ranges with prestige.
-- `backend/ptk/sim/recruitment/phases.py` (PT-M1b): campus pools, summer months and a September start; payroll to PT's accounts with December bonuses; the scale raises associates in phase 9; PT's morale terms and bonus timing; no rivals, options, offices, divisions, free agents, relocation or retirement.
-- `backend/ptk/sim/recruitment/actions.py` (PT-M1b): PT's channels and campus months; scouting and the pay policy as actions; no firing, equity, poach, exec, interest or city searches.
+- `backend/ptk/sim/recruitment/rules.py` (PT-M1b): no option pool or mission; the campus calendar; the hint from revealed ranges with prestige. PT-M19e: the fit count, pitch, floor and hint are sim-core's `simcore.hiring.rules`; the prestige term and the campus calendar stay.
+- `backend/ptk/sim/recruitment/phases.py` (PT-M1b): campus pools, summer months and a September start; payroll to PT's accounts with December bonuses; the scale raises associates in phase 9; PT's morale terms and bonus timing; no rivals, options, offices, divisions, free agents, relocation or retirement. PT-M19e (sim-core 0.4, SC-0015): the steps are sim-core's `simcore.hiring.phases`; the file keeps `PTRecruiting`, Partner Track's recruiting context (scales, offices, overheads, summer pay, the COO's rent, the campus calendar, its accounts and words).
+- `backend/ptk/sim/recruitment/actions.py` (PT-M1b): PT's channels and campus months; scouting and the pay policy as actions; no firing, equity, poach, exec, interest or city searches. PT-M19e: the bodies are sim-core's `simcore.hiring.actions`; the action types and the dispatcher stay.
 - `backend/ptk/sim/player_actions.py` (PT-M1b, from `actions/__init__.py`): PT's action kinds; decision_log payloads. From PT-M19b the dispatcher is sim-core's `ActionRegistry`, with PT's handlers registered.
-- `backend/ptk/db/inbox.py` (PT-M1b): firms; no archive, bookmarks, digest or event links.
+- `backend/ptk/db/inbox.py` (PT-M1b): firms; no archive, bookmarks, digest or event links. PT-M19e: rendering is `simcore_db.inbox`'s (`render`, `render_items`); rows and queries stay PT's.
 - `backend/data/inbox_templates.yaml` (PT-M1b): PT's hiring templates only.
 - `backend/ptk/sim/firmorg/rules.py` (PT-M2): units and membership from `GameState.org`; the root's leader is the player's founding partner; no teammate-tag morale, work policy or memo cache; growth multipliers and the practice-group gate added.
 - `backend/ptk/sim/firmorg/actions.py` (PT-M2, from `actions/org.py`): practice groups (one per practice, from 10 lawyers) and teams; co-founding partners may lead; ADR PT-0006 promotions (accelerated class years, no partnership); raises through `interfaces.salary_cents`/`set_salary`; plan owners lead a unit or are recruiting managers; campus targets per group; no founder energy, divisions or policies; one-off morale as nudges.
 - `backend/ptk/sim/firmorg/delegates.py` (PT-M2): every step is a request through PT-M1b's delegate hook (`ptk.sim.interfaces`); energy given and spent through the hook; hires placed from accepted offers; per-search scouting; campus plans; no executives' reuse.
-- `backend/ptk/sim/events/data.py` (PT-M6): spec 15's eight categories; Partner Track's triggers (people, clients, matters, partnership, market, regulatory, technology), matter draws, crises (a key exit, a key client walking, a key matter's trial) and engine-queued criticals; law effect types (client relationship, colleague pair, cash, reputation placeholder, a matter's hours, strain, WIP write-down, merits shift, confidence placeholder) and placeholders; a `restricted` flag (ADR PT-0013); every category needs every severity; the events and colleagues balance models live here.
-- `backend/ptk/sim/events/models.py` (PT-M6): firms; events name a client, a matter and a practice; `ColleaguePair`; one `EventsState` with its own id counters; spec 15's text kinds.
-- `backend/ptk/sim/events/formulas.py` (PT-M6): the cash base from monthly fees; no loan effects; `above_strength`.
-- `backend/ptk/sim/events/modifiers.py` (PT-M6): people, units and the firm; the stats are a person's morale target and strain gain (`person_factor`).
-- `backend/ptk/sim/events/render.py` (PT-M6): client, GC, matter, practice and court placeholders.
-- `backend/ptk/sim/events/triggers.py` (PT-M6): Partner Track's triggers and crises; matter draws on the events stream.
-- `backend/ptk/sim/events/director.py` (PT-M6): matter and client cooldowns; restricted templates never name a real person; engine-queued events; read-only text requests; no press, persona or public names.
-- `backend/ptk/sim/events/effects.py` (PT-M6): law effects; WIP write-downs, reputation and confidence through `ptk.sim.interfaces` hooks (write-downs through PT-M3b's next-bill write-down; reputation and confidence no-ops until PT-M5 and PT-M4); Continue blocked by critical events only; restricted effects never touch a real person.
-- `backend/ptk/sim/events/describe.py` (PT-M6): law effects in words; a merits shift only in words.
-- `backend/ptk/sim/events/colleagues.py` (PT-M6, from `people/relationships.py` and the monthly step of `org/relationships.py`): pairs form on matter teams; no W_rel morale term yet.
-- `backend/ptk/sim/events/actions.py` (PT-M6, the choose_event action of `actions/events.py`): Partner Track's effects.
-- `backend/ptk/events/validator.py` (PT-M6): law effects and targets; no engine steps; drafts that resign a real person or reveal one's tag are rejected (ADR PT-0013).
-- `backend/ptk/events/drafts.py` (PT-M6): law target words; restricted effects on a real person left out.
+- `backend/ptk/sim/firmevents/data.py` (PT-M6): spec 15's eight categories; Partner Track's triggers (people, clients, matters, partnership, market, regulatory, technology), matter draws, crises (a key exit, a key client walking, a key matter's trial) and engine-queued criticals; law effect types (client relationship, colleague pair, cash, reputation placeholder, a matter's hours, strain, WIP write-down, merits shift, confidence placeholder) and placeholders; a `restricted` flag (ADR PT-0013); every category needs every severity; the events and colleagues balance models live here.
+- `backend/ptk/sim/firmevents/modifiers.py` (PT-M6): people, units and the firm; the stats are a person's morale target and strain gain (`person_factor`).
+- `backend/ptk/sim/firmevents/render.py` (PT-M6): client, GC, matter, practice and court placeholders.
+- `backend/ptk/sim/firmevents/triggers.py` (PT-M6): Partner Track's triggers and crises; matter draws on the events stream.
+- `backend/ptk/sim/firmevents/director.py` (PT-M6): matter and client cooldowns; restricted templates never name a real person; engine-queued events; read-only text requests; no press, persona or public names.
+- `backend/ptk/sim/firmevents/effects.py` (PT-M6): law effects; WIP write-downs, reputation and confidence through `ptk.sim.interfaces` hooks (write-downs through PT-M3b's next-bill write-down; reputation and confidence no-ops until PT-M5 and PT-M4); Continue blocked by critical events only; restricted effects never touch a real person.
+- `backend/ptk/sim/firmevents/describe.py` (PT-M6): law effects in words; a merits shift only in words.
+- `backend/ptk/sim/firmevents/colleagues.py` (PT-M6, from `people/relationships.py` and the monthly step of `org/relationships.py`): pairs form on matter teams; no W_rel morale term yet.
+- `backend/ptk/sim/firmevents/actions.py` (PT-M6, the choose_event action of `actions/events.py`): Partner Track's effects.
 - `backend/ptk/events/context.py` (PT-M6): legal state (people as revealed words, public matter facts, clients by relationship score, GCs by name only); the real-person rule in the system prompt; spec 15's text asks.
 - `backend/ptk/events/service.py` (PT-M6): KPIs and text kinds for law; the real-person rule; no lender, public or press cases; `write_pending_events` for in-memory runs.
 - `backend/ptk/sim/recruitment/phases.py` (PT-M6): event modifiers multiply a person's morale target.
@@ -203,7 +205,6 @@ PT-M7 (balance and v1 close) ported TST's balance runner framework from upstream
 
 PT-M8 (seats, authority and pitches) ported TST's executives from upstream commit **`121d318aa2aa413ea21b90871482ce8cb1f4032b`** (2026-11-19, TST at M44), not the commit above: each file's header names it and what changed.
 - `backend/ptk/sim/firmorg/seats.py` (from `org/executives.py` and the seat functions of `org/formulas.py`): seats from `seats.yaml` with a stage each; partner and business-services eligibility; the MP's seat is the partnership's MP and a practice group leader's is PT-M2's unit leader; the executive committee's slots and mean effect; appointing moves a partner holder's confidence by ambition (no exec salary); appoint, authority and exco-term actions.
-- `backend/ptk/sim/firmorg/seat_models.py` (the seat, authority, decision and pitch records of `org/models.py`): slots; Partner Track's pitch kinds with integer cases; the firm's committee mode; one `LeadershipState`.
 - `backend/ptk/sim/firmorg/authority.py` (from `org/authority.py`): Partner Track's seat rules through the player's actions; its own energy budget; stream `seat_act` (45) keyed (seat index, firm, slot); spec 9.4's one-offs refused.
 - `backend/ptk/sim/firmorg/pitches.py` (from `org/pitches.py`): Partner Track's kinds; stream `pitch` (46) keyed (firm, person); the committee's effect on quality; no Holiday auto-approval; follow-through against the central case.
 - `backend/ptk/sim/firmorg/reports.py` (from `org/reports.py` and `org/voices.py`): reports through PT-M6's read-only texts; the voice from revealed traits and tags; the partners' meeting and the committee's December.

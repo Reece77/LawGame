@@ -22,13 +22,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal
 
+from simcore.events.effects import check_continue, critical_open
 from simcore.kernel.calendar import turn_to_ym
 from simcore_llm.base import LLMAdapter
 
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
-from ptk.sim.events.effects import check_continue, critical_open
 from ptk.sim.partnership.careers import eligible
 from ptk.sim.state import GameState
 
@@ -85,7 +85,7 @@ def stop_reason(
     firm = state.player.id
     if state.ended:
         return "game_over"
-    if critical_open(state):
+    if critical_open(state.events, state.player.id):
         return "critical_event"
     if vote_waiting(state, balance):
         return "vote"
@@ -128,7 +128,7 @@ def run_holiday(
         raise HolidayError(f"continue until a month after now and within {limit} months")
     if state.ended:
         raise HolidayError("the game is over")
-    check_continue(state)  # a critical event waits: 409, as Continue
+    check_continue(state.events, state.player.id)  # a critical event waits: 409, as Continue
     played = 0
     while True:
         saves.run_turn(path, balance, data, adapter=adapter)

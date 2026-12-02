@@ -548,7 +548,7 @@ def write_log(
 ) -> None:
     """The turn log, and the player firm's templated items as inbox rows."""
     session.add_all(
-        TurnLogRow(turn=i.turn, firm_id=i.firm_id, kind=i.kind, message=i.message)
+        TurnLogRow(turn=i.turn, firm_id=i.entity_id, kind=i.kind, message=i.message)
         for i in log_items
     )
     if templates is not None:

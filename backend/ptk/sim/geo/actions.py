@@ -28,6 +28,8 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
+from simcore.hiring.records import with_employment, with_people, with_person_states, with_reveals
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
 from simcore.people.models import Employment, Person
 from simcore.people.reveal import new_reveal_state
@@ -37,7 +39,14 @@ from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo import formulas as gf
 from ptk.sim.geo.admissions import start_admission
 from ptk.sim.geo.cities import office_in, rival_region
-from ptk.sim.geo.jurisdictions import PresenceType, of_city, provider
+from ptk.sim.geo.jurisdictions import (
+    DataRules,
+    PresenceType,
+    city_jurisdictions,
+    of_city,
+    office_bar,
+    provider,
+)
 from ptk.sim.geo.local import month_of
 from ptk.sim.geo.markets import make_city_clients
 from ptk.sim.geo.models import HOME_OFFICE_ID, Office, OpenHow, with_office
@@ -48,17 +57,10 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import with_relationship
 from ptk.sim.matters.market import client_weight
 from ptk.sim.matters.models import Relationship
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.recruitment.pay import firm_pay_cents
 from ptk.sim.staff import new_person
-from ptk.sim.state import (
-    GameState,
-    with_employment,
-    with_people,
-    with_person,
-    with_person_states,
-    with_reveals,
-)
+from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
 type Draws = Callable[[], np.random.Generator]
@@ -79,6 +81,9 @@ class OpenOffice:
     partners: int = 1  # lateral group and team lift: partners in the team
     associates: int = 0  # ... and associates
     presence: PresenceType | None = None  # PT-M19: the presence type (None: the widest open)
+    # PT-M19d (ADR PT-0022 12): the jurisdiction, in a city with more than one (None: the
+    # city's default)
+    jurisdiction: str | None = None
     kind: Literal["open_office"] = "open_office"
 
 
@@ -234,7 +239,7 @@ def build_team(
 
     gb, lc = balance.geo, balance.partnership.lateral
     firm_id, city = office.firm_id, office.city
-    cdef = data.geo.city(city)
+    bar = office_bar(data, office) if data.world.jurisdictions else data.geo.city(city).jurisdiction
     role = data.practice_role(practice)
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
@@ -256,7 +261,7 @@ def build_team(
             "equity_partner",
             person_id=pid,
             city=city,
-            jurisdiction=cdef.jurisdiction,
+            jurisdiction=bar,
         )
         blo, bhi = lc.book_cents
         book = round(math.exp(gen.uniform(math.log(blo), math.log(bhi))))
@@ -316,7 +321,7 @@ def build_team(
             level,
             person_id=pid,
             city=city,
-            jurisdiction=cdef.jurisdiction,
+            jurisdiction=bar,
         )
         state = with_people(state, [person])
         state = _know(state, firm_id, person, rng, data, balance)
@@ -338,7 +343,7 @@ def build_team(
 def open_office(
     state: GameState, a: OpenOffice, rng: RngFactory, balance: Balance, data: GameData
 ) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     firm = state.firm(firm_id)
     if not data.geo.has_city(a.city):
         raise _err(f"unknown city {a.city!r}")
@@ -352,6 +357,11 @@ def open_office(
     # PT-M19 (ADR PT-0022): the jurisdiction's presence types and its rules provider
     ym = month_of(state)
     jur = of_city(data, cdef.key)
+    if a.jurisdiction is not None:  # PT-M19d: one of the city's jurisdictions
+        choices = {j.key: j for j in city_jurisdictions(data, cdef.key)}
+        if a.jurisdiction not in choices:
+            raise _err(f"{cdef.label} has no jurisdiction {a.jurisdiction!r}")
+        jur = choices[a.jurisdiction]
     presence = a.presence or jur.best_presence(ym)
     if presence is None:
         raise _err(f"{jur.label} allows no foreign firm's office now")
@@ -382,7 +392,6 @@ def open_office(
             raise _err(f"no active rival {a.rival_key!r}")
         if rival_region(data, rival.hq) != cdef.region:
             raise _err(f"{rival.name} has no team to lift in {cdef.label}")
-    state = spend_energy(state, a.actor_id, "open_office", balance)
     oid = state.geo.next_office_id
     rent = gf.lease_rent_cents(a.seats, cdef)
     office = Office(
@@ -397,12 +406,23 @@ def open_office(
         fit_out_cents=gf.fit_out_cents(a.seats, balance.geo),
         lease_start_turn=state.turn,
         presence=presence,
+        jurisdiction="" if jur.key == of_city(data, cdef.key).key else jur.key,
     )
+    if partner is not None:  # PT-M19d: the moving partner within the row's cap and share
+        from ptk.sim.geo.presence import breach_if
+
+        trial = replace(state, geo=with_office(state.geo, office))
+        if reason := breach_if(trial, office, data, joining=(partner,)):
+            raise _err(reason)
+    state = spend_energy(state, a.actor_id, "open_office", balance.energy.cost["open_office"])
     state = replace(state, geo=with_office(state.geo, office))
     state = make_city_clients(state, cdef.key, rng, data, balance)
+    from ptk.sim.geo.presence import licence_entries
+
     entries: list[LedgerEntry] = list(
         signing_entries(office, state.turn, lease_money(state, data, office))
     )
+    entries.extend(licence_entries(state, office, data))  # PT-M19d: once, at opening
     logs: list[LogItem] = []
     if partner is not None:
         state = _relocate(state, partner, cdef.key)
@@ -443,19 +463,29 @@ def open_office(
 def _admit_where(
     state: GameState, person_id: int, city: str, data: GameData, balance: Balance
 ) -> tuple[GameState, tuple[LedgerEntry, ...], tuple[LogItem, ...]]:
-    """A partner who moves seeks admission there: registration in London, a motion where they
-    qualify, else the bar exam (nothing where already admitted)."""
+    """A partner who moves seeks admission there by the route the office's rules provider
+    chooses (PT-M19d; the data's: registration where one exists, as London's RFL, else an
+    aptitude test where they qualify, else a motion where they qualify, else the bar exam;
+    nothing where already admitted)."""
+    office = office_in(state, state.player.id, city)
     j = data.geo.city(city).jurisdiction
+    if office is not None and data.world.jurisdictions:
+        j = office_bar(data, office)
     person = state.person(person_id)
     if j in person.admissions:
         return state, (), ()
-    reg = data.geo.registration_for(j)  # PT-M19c: where a registration exists (London's RFL)
-    if reg is not None:
+    jur = data.world.of_bar(j) if data.world.jurisdictions else None
+    rules = provider(jur) if jur is not None else DataRules()
+    route = rules.admission_route(state, person, j, data, month_of(state))
+    reg = data.geo.registration_for(j)
+    if route == "register" and reg is not None:
         return start_admission(state, person_id, reg.key, "register", data, balance)
-    try:
-        return start_admission(state, person_id, j, "motion", data, balance)
-    except ValueError:
-        return start_admission(state, person_id, j, "exam", data, balance)
+    if route in ("aptitude", "motion"):
+        try:
+            return start_admission(state, person_id, j, route, data, balance)
+        except ValueError:
+            pass
+    return start_admission(state, person_id, j, "exam", data, balance)
 
 
 def _introductions(
@@ -493,11 +523,11 @@ def _introductions(
 
 
 def close_office(state: GameState, a: CloseOffice, balance: Balance, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     office = state.geo.office(a.office_id)
     if office is None or office.firm_id != firm_id or not office.is_open:
         raise _err(f"no open office {a.office_id}")
-    state = spend_energy(state, a.actor_id, "close_office", balance)
+    state = spend_energy(state, a.actor_id, "close_office", balance.energy.cost["close_office"])
     entries = closing_entries(office, state.turn, balance, lease_money(state, data, office))
     home = state.firm(firm_id).home_city
     for pid in state.staff_ids(firm_id):
@@ -518,7 +548,7 @@ def close_office(state: GameState, a: CloseOffice, balance: Balance, data: GameD
 
 
 def move_lawyer(state: GameState, a: MoveLawyer, balance: Balance, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     if a.person_id not in state.staff_ids(firm_id):
         raise _err(f"person {a.person_id} is not on the firm's books")
     if a.office_id == HOME_OFFICE_ID:
@@ -528,16 +558,31 @@ def move_lawyer(state: GameState, a: MoveLawyer, balance: Balance, data: GameDat
         if office is None or office.firm_id != firm_id or not office.is_open:
             raise _err(f"no open office {a.office_id}")
         city = office.city
+    if data.world.jurisdictions:  # PT-M19d: a transfer within both offices' caps and shares
+        from ptk.sim.geo.cities import office_in as _office_in
+        from ptk.sim.geo.presence import breach_if
+
+        person = state.person(a.person_id)
+        target = state.geo.office(a.office_id) if a.office_id != HOME_OFFICE_ID else None
+        source = _office_in(state, firm_id, person.city)
+        checks = (
+            (source, breach_if(state, source, data, leaving=(person.id,)) if source else None),
+            (target, breach_if(state, target, data, joining=(person,)) if target else None),
+        )
+        if source is not target:
+            for _office, reason in checks:
+                if reason:
+                    raise _err(reason)
     return Outcome(_relocate(state, state.person(a.person_id), city))
 
 
 def seek_admission(state: GameState, a: SeekAdmission, balance: Balance, data: GameData) -> Outcome:
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     if a.person_id not in state.staff_ids(firm_id):
         raise _err(f"person {a.person_id} is not on the firm's books")
     if data.role(state.person(a.person_id).role).kind != "lawyer":
         raise _err("only lawyers are admitted")
-    state = spend_energy(state, a.actor_id, "bar_admission", balance)
+    state = spend_energy(state, a.actor_id, "bar_admission", balance.energy.cost["bar_admission"])
     rules = data.geo.rules(a.jurisdiction)
     route = "register" if rules is not None and rules.registration_of is not None else a.route
     try:

@@ -176,7 +176,7 @@ Billing's books beside the ledger (ADR PT-0003 §2–§3, §7; ADR PT-0005). `en
 
 ## Schema v7 (`0007_events`, PT-M6)
 
-Events, storylines, queued events, modifiers, colleague pairs and the id counters are current state, rewritten each turn, after each answer and after the event service writes a turn's events. `llm_text` and `llm_call_log` are append-only (a text's words are filled in once, after its turn commits). JSON payload columns hold the rest of each frozen sim model (`ptk/sim/events/models.py`). A colleague pair's value is hidden (the player sees a label); an event row never stores a trigger's hidden cause, only who and what it is about.
+Events, storylines, queued events, modifiers, colleague pairs and the id counters are current state, rewritten each turn, after each answer and after the event service writes a turn's events. `llm_text` and `llm_call_log` are append-only (a text's words are filled in once, after its turn commits). JSON payload columns hold the rest of each frozen sim model (sim-core's `simcore.events.models` from PT-M19e; the save keeps PT's names: `firm_id` columns for `entity_id`, and the JSON keys `client_id`, `matter_id` and `practice` for `party_id`, `project_id` and `area`, written by `ptk/db/events_io.py`). A colleague pair's value is hidden (the player sees a label); an event row never stores a trigger's hidden cause, only who and what it is about.
 
 | Table | Column | Type | Meaning |
 | --- | --- | --- | --- |
@@ -376,3 +376,20 @@ Seed data:
 - `salary_scale.yaml`: new `key` (`new_york`), the home scale's key.
 - `clients.yaml`: `uk_clients` becomes `regional_clients: {uk: [...]}`, real clients by region key; a real client's `country` may be omitted (its list's region).
 - `schools.yaml`: a tier's `country` becomes `region` (a regions.yaml key).
+
+## PT-M19d: the frame's hooks (no schema change; ADR PT-0022 12-18)
+
+No table or column changes, and no migration: the new fields live in existing JSON columns and are written only when set, so a save that uses no hook is written as before.
+
+- `matter.data_json` gains `law` (a jurisdictions.yaml key: the matter's governing law when it is not local law; absent: local law, the law of its office's jurisdiction) and `advocate` (the bar key of the local advocate leading the case in court; absent: none).
+- `geo.data_json`'s office rows (`offices[]`) gain `jurisdiction` (the jurisdictions.yaml key the office chose in a city with more than one; `""` and in older saves: the city's default). Exams (`exams[]`) may have `kind` `aptitude`, and admissions (`admissions[]`) `how` `aptitude`.
+- `inbox_item` gains templates `office_order` (a rules provider's order announced: city, order convert/shrink/close, reason, months), `office_order_applied` and `matter_refused` (an office's instructions refused at intake this month: city, count, the first reason).
+- `decision_log`'s `open_office` gains an optional `jurisdiction`. The API's cities gain `jurisdictions` (the keys an office there may choose, the default first), its offices `jurisdiction`, and `openOffice` an optional `jurisdiction`.
+
+Seed data:
+
+- `cities.yaml`: optional `jurisdictions` (further bar keys, each in another jurisdiction that agrees with the city's default on currency, scale and career path) and `macro` (the city's own `macro_history.yaml regions` series, replacing its region's).
+- `jurisdictions.yaml`: a presence row gains `notice_months` (the notice of the order that ends it; omitted: `geo.order_notice_months`); `licence`, `local_partner_bp`, `foreign_cap`, `practices` and `local_law` are now enforced. A jurisdiction gains `laws` (practice or `*` -> {jurisdiction key: share in bp}: its offices' matters under another jurisdiction's law; the rest is local law). `provider` must name a registered provider (`ptk/sim/geo/rules/`).
+- `bar_rules.yaml`: a bar gains `admission.aptitude` (`from_bars`, `months`, `cost_cents`, `study_hours`, `pass_bp`), `registration_until` (registration-from bar -> the last month that admission supports the registration), `registration_cost_cents` (omitted: `geo.rfl_cost_cents`) and `local_advocate` (`fee_bp` of a case's expected fees, `required`); new top-level `court_access` (court -> rows of `bars`, `from_ym`, `to_ym`: a court open to a group of bars, dated).
+- `regions.yaml`: a region gains `drivers` (practice -> the value of its series the practice's demand follows in its cities).
+- `balance.yaml`: `geo.order_notice_months`, `geo.law_large_factor`, `geo.advocate_merits`; `macro.seeded.regional.series` (the regional series carried into a save's world and seeded after 2025; empty).

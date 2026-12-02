@@ -15,7 +15,7 @@ dependencies = [
     "typer>=0.12",
     "anthropic>=0.40",
     # ADR PT-0019 (PT-M19a): the shared kernel, by tag only (tests/unit/test_core_pin.py)
-    "simcore[db,llm] @ git+https://github.com/Reece77/sim-core@v0.3.0",
+    "simcore[db,llm] @ git+https://github.com/Reece77/sim-core@v0.4.0",
 ]
 
 [project.scripts]
@@ -46,6 +46,10 @@ extend-exclude = ["migrations/versions"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+# sim-core 0.4: a hidden true value without a default is `hidden_field()` (SC-0008)
+extend-immutable-calls = ["simcore.kernel.hidden.hidden_field"]
 
 [tool.mypy]
 python_version = "3.12"

@@ -13,13 +13,13 @@ an owner decides and are never shown: the player sees fit bands from displayed r
 from __future__ import annotations
 
 from simcore.kernel.money import BP_DENOMINATOR, Cents
+from simcore.org.seats import FitBand
 from simcore.people.reveal import revealed_range
 
 from ptk.sim.automation.config import AreaDef
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.firmorg.seat_models import EXCO, PGL
 from ptk.sim.firmorg.seats import (
-    FitBand,
     displayed_score,
     fit_band,
     in_play,

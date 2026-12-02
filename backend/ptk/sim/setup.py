@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+from simcore.hiring.phases import starting_pay
 from simcore.kernel.money import BP_DENOMINATOR, pct_of
 from simcore.people.generator import people_gen_stream
 from simcore.people.models import Employment, Person, RevealState
@@ -24,7 +25,7 @@ from ptk.sim.macro_seed import world_data
 from ptk.sim.matters.rates import starting_card
 from ptk.sim.matters.setup import new_market
 from ptk.sim.partnership.setup import founding_partnership
-from ptk.sim.recruitment.phases import starting_pay
+from ptk.sim.recruitment.phases import PTRecruiting
 from ptk.sim.reputation.phase import seed as seed_reputation
 from ptk.sim.rivals.setup import new_rivals
 from ptk.sim.staff import new_person, starting_strain
@@ -96,7 +97,7 @@ def new_game(
         employments=employments,
         reveals=reveals,
     )
-    state = starting_pay(state, balance, data)  # PT-M1b: salaries, morale, energy
+    state = starting_pay(state, PTRecruiting(balance, data))  # PT-M1b: salaries, morale, energy
     # PT-M3a: the client universe, judges and the founding partners' clients
     state = replace(
         state, market=new_market(state, firm.id, RngFactory(master_seed), data, balance)

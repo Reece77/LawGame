@@ -18,6 +18,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 import numpy as np
+from simcore.hiring.actions import acting_entity, spend_energy
+from simcore.hiring.records import with_employment, with_people, with_person_states, with_reveals
 from simcore.kernel.calendar import MONTHS_PER_YEAR, turn_to_ym, ym_to_turn
 from simcore.people.models import Employment
 from simcore.people.reveal import new_reveal_state
@@ -29,17 +31,10 @@ from ptk.sim.geo.jurisdictions import local_scale, trains_by_contract
 from ptk.sim.geo.models import Trainee, TrainingContract
 from ptk.sim.ledger import CASH, RECRUITING, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.recruitment.actions import Outcome, acting_firm, spend_energy
+from ptk.sim.recruitment.actions import Outcome
 from ptk.sim.recruitment.pay import firm_pay_cents, local_pay_cents
 from ptk.sim.staff import new_person
-from ptk.sim.state import (
-    GameState,
-    with_employment,
-    with_people,
-    with_person,
-    with_person_states,
-    with_reveals,
-)
+from ptk.sim.state import GameState, with_person
 from ptk.sim.streams import RngFactory
 
 TRAINEE = "trainee"
@@ -65,7 +60,7 @@ def offer_training_contracts(
     from ptk.sim.geo.actions import OfferTrainingContracts
 
     assert isinstance(a, OfferTrainingContracts)
-    firm_id = acting_firm(state, a.actor_id)
+    firm_id = acting_entity(state, a.actor_id)
     gb = balance.geo
     office = state.geo.office(a.office_id)
     if office is None or office.firm_id != firm_id or not is_uk_office(state, a.office_id, data):
@@ -80,7 +75,9 @@ def offer_training_contracts(
         for c in state.geo.contracts
     ):
         raise InvalidActionError("this office has offered its training contracts this year")
-    state = spend_energy(state, a.actor_id, "training_contracts", balance)
+    state = spend_energy(
+        state, a.actor_id, "training_contracts", balance.energy.cost["training_contracts"]
+    )
     start = ym_to_turn(start_year, gb.qualify_month, state.save_meta.start_ym)
     geo = state.geo
     contract = TrainingContract(

@@ -10,16 +10,16 @@ import json
 from dataclasses import replace
 
 import pytest
+from simcore.events.models import GameEvent
+from simcore.hiring.records import with_people
 
 from ptk.events.context import build_prompt, person_context
 from ptk.events.service import kpis_of
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.events.director import eligible_targets
-from ptk.sim.events.models import GameEvent
 from ptk.sim.matters.intake import with_matter
 from ptk.sim.matters.models import MeritsAssessment
-from ptk.sim.state import GameState, with_people
-from tests.events_support import played
+from ptk.sim.state import GameState
+from tests.events_support import played, targets_of
 
 MERITS = 1.23456789
 OPPOSING = 17.6543
@@ -72,7 +72,7 @@ def _events_for_every_template(state: GameState, data: GameData) -> list[GameEve
         out.append(
             GameEvent(
                 id=10_000 + i,
-                firm_id=state.player.id,
+                entity_id=state.player.id,
                 turn=state.turn,
                 template_id=template.id,
                 category=template.category,
@@ -80,9 +80,9 @@ def _events_for_every_template(state: GameState, data: GameData) -> list[GameEve
                 trigger=template.trigger,
                 strength=0.6,
                 person_ids=tuple(staff[:2]),
-                client_id=matter.client_id,
-                matter_id=matter.id,
-                practice=matter.practice,
+                party_id=matter.client_id,
+                project_id=matter.id,
+                area=matter.practice,
                 months=24,
                 amount_cents=16_000_000,
                 cash_base_cents=50_000_000,
@@ -103,7 +103,7 @@ def test_prompts_never_carry_hidden_values(
     for event in _events_for_every_template(planted, data):
         template = data.event_template(event.template_id)
         system, user = build_prompt(
-            planted, event, template, eligible_targets(planted, event), kpis, balance, data
+            planted, event, template, targets_of(planted, event), kpis, balance, data
         )
         text = system + user
         for marker in (MERITS, OPPOSING, PORTABILITY, POTENTIAL, HIDDEN, RANGE_LO, RANGE_HI):
@@ -161,7 +161,7 @@ def test_real_people_bring_the_business_only_rule(
         state,
         event,
         template,
-        eligible_targets(state, event),
+        targets_of(state, event),
         kpis_of(state, 0, data),
         balance,
         data,

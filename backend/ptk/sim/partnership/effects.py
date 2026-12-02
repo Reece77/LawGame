@@ -6,6 +6,7 @@ import statistics
 from dataclasses import replace
 
 import numpy as np
+from simcore.hiring.records import with_employment, with_people
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import (
@@ -28,7 +29,7 @@ from ptk.sim.partnership.models import (
     with_capital_return,
     with_partner,
 )
-from ptk.sim.state import GameState, with_employment, with_people
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 EQUITY = "equity_partner"

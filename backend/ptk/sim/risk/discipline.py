@@ -252,7 +252,7 @@ def _leave(
         books.entries.extend(res.entries)
         books.logs.extend(res.log)
         return res.state
-    from ptk.sim.state import with_employment
+    from simcore.hiring.records import with_employment
 
     return with_employment(
         state, replace(e, status="notice", end_turn=books.turn + 1, end_reason="fired")
@@ -268,8 +268,9 @@ def case_month(
     data: GameData,
     balances: LedgerBalances,
 ) -> GameState:
+    from simcore.hiring.records import with_person_states
+
     from ptk.sim.reputation.formulas import apply_pulse
-    from ptk.sim.state import with_person_states
 
     d = balance.risk.discipline
     turn = books.turn

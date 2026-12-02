@@ -38,25 +38,43 @@ Follow-through (TST 27.1): `record_months` after approval each approved pitch is
 (at or above its central case) or miss; a hit moves the holder's morale up and a partner
 holder's confidence up, a miss down; a decline costs the holder morale once (more at high
 ego).
+
+sim-core 0.4 (SC-0017): the cycle is sim-core's (`simcore.org.pitches`: `draw_month_pitches`,
+`settle_pitch`, `decline_pitch`, `score_due_pitches`, with `PitchCandidate`, the chance, the
+spread and the record); Partner Track keeps its kinds, their candidates, what approval does,
+what follow-through measures, the running cost programme and the inbox items.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
-import numpy as np
+from simcore.events.models import Modifier, with_modifier
 from simcore.kernel.calendar import format_turn, turn_to_ym
 from simcore.kernel.money import format_money
+from simcore.org.authority import Draws, right_chance
+from simcore.org.pitches import (
+    PitchAnswer,
+    PitchCandidate,
+    best_first,
+    decline_drop,
+    decline_pitch,
+    draw_month_pitches,
+    pitch_record,
+    put_pitch,
+    quarter_start,
+    score_due_pitches,
+    settle_pitch,
+)
+from simcore.org.seat_models import LeadershipState, Pitch
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import InvalidActionError, SeatRuleError, SimError, UnknownPitchError
-from ptk.sim.events.models import Modifier, with_modifier
+from ptk.sim.errors import InvalidActionError, SeatRuleError, UnknownPitchError
 from ptk.sim.firmorg import actions as org_actions
-from ptk.sim.firmorg.authority import _lawyer_role, _members, quality, utilisation_bp
-from ptk.sim.firmorg.seat_data import PitchKind, SeatDef
-from ptk.sim.firmorg.seat_models import EXCO, Pitch
+from ptk.sim.firmorg.authority import _lawyer_role, _members, utilisation_bp
+from ptk.sim.firmorg.seat_data import PITCH_KINDS, PitchKind, SeatDef
+from ptk.sim.firmorg.seat_models import EXCO
 from ptk.sim.firmorg.seats import (
     displayed_score,
     effect,
@@ -71,8 +89,6 @@ from ptk.sim.streams import RngFactory
 
 MARKETING: Final[AccountCode] = "6400_marketing"
 PPE: Final[AccountCode] = "1500_ppe"
-QUARTER: Final = 3  # tunable-exempt: calendar
-DRAWS: Final = 2  # tunable-exempt: uniforms a draw month: whether, then which (27.1)
 BP: Final = 10_000  # tunable-exempt: basis points
 MORALE_SCALE: Final = 10  # tunable-exempt: fit_out's case unit (morale points x 10)
 DEFAULT_BOOK_CENTS: Final = 100_000_000  # tunable-exempt: $1M, a book with no partners to judge by
@@ -85,19 +101,27 @@ CASE_UNIT: Final[dict[PitchKind, Literal["cents", "people", "bp", "morale"]]] = 
     "fit_out": "morale",
     "cost_programme": "cents",
 }
-type Draws = Callable[[], np.random.Generator]
 
 
-@dataclass(frozen=True, slots=True)
-class Candidate:
-    score: float  # higher is better (the kind's 24-month value, comparable within a seat)
-    kind: PitchKind
-    title: str
-    why: str
-    cost_cents: int
-    central: int
-    params: tuple[tuple[str, int], ...]
-    baseline: int = 0
+def pitch_kind(p: Pitch) -> PitchKind:
+    """The pitch's kind as one of Partner Track's (a pitch's kind is a `str` in sim-core)."""
+    for kind in PITCH_KINDS:
+        if kind == p.kind:
+            return kind
+    raise UnknownPitchError(f"pitch {p.id} has no Partner Track kind {p.kind!r}")
+
+
+class _Access:
+    """sim-core's `LeadershipAccess` on the game state."""
+
+    def leadership(self, state: GameState) -> LeadershipState:
+        return state.leadership
+
+    def with_leadership(self, state: GameState, leadership: LeadershipState) -> GameState:
+        return with_leadership(state, leadership)
+
+
+ACCESS: Final = _Access()
 
 
 # --- What the firm can see ---------------------------------------------------------------------
@@ -155,7 +179,9 @@ def _rent_month(state: GameState, firm_id: int, b: Balance) -> int:
 # --- Candidates by kind ------------------------------------------------------------------------
 
 
-def _lateral(state: GameState, firm: int, slot: int, b: Balance, data: GameData) -> list[Candidate]:
+def _lateral(
+    state: GameState, firm: int, slot: int, b: Balance, data: GameData
+) -> list[PitchCandidate]:
     unit = state.org.unit(slot)
     if unit is None or unit.area is None:
         return []
@@ -167,7 +193,7 @@ def _lateral(state: GameState, firm: int, slot: int, b: Balance, data: GameData)
     )
     label = data.practice(unit.area).label
     return [
-        Candidate(
+        PitchCandidate(
             score=float(book) * util / BP,
             kind="lateral_partner",
             title=f"a lateral {label} partner with a book",
@@ -180,7 +206,7 @@ def _lateral(state: GameState, firm: int, slot: int, b: Balance, data: GameData)
     ]
 
 
-def _new_groups(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
+def _new_groups(state: GameState, firm: int, b: Balance, data: GameData) -> list[PitchCandidate]:
     grouped = {u.area for u in state.org.entity_units(firm) if u.kind == "practice_group"}
     out = []
     for i, p in enumerate(data.practice_keys):
@@ -192,7 +218,7 @@ def _new_groups(state: GameState, firm: int, b: Balance, data: GameData) -> list
         central = round(n * b.pitches.kinds["new_group"].central)
         label = data.practice(p).label
         out.append(
-            Candidate(
+            PitchCandidate(
                 score=float(n) * 10**6,
                 kind="new_group",
                 title=f"a {label} practice group",
@@ -206,7 +232,7 @@ def _new_groups(state: GameState, firm: int, b: Balance, data: GameData) -> list
     return out
 
 
-def _campus(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
+def _campus(state: GameState, firm: int, b: Balance, data: GameData) -> list[PitchCandidate]:
     out = []
     plans = state.org.entity_plans(firm)
     for unit in state.org.entity_units(firm):
@@ -219,7 +245,7 @@ def _campus(state: GameState, firm: int, b: Balance, data: GameData) -> list[Can
             continue
         step = b.pitches.campus_step
         out.append(
-            Candidate(
+            PitchCandidate(
                 score=float(util),
                 kind="campus_size",
                 title=f"{step} more first-years for {unit.name}",
@@ -232,7 +258,7 @@ def _campus(state: GameState, firm: int, b: Balance, data: GameData) -> list[Can
     return out
 
 
-def _rate(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
+def _rate(state: GameState, firm: int, b: Balance, data: GameData) -> list[PitchCandidate]:
     from ptk.sim.matters.rates import market_rise_bp
 
     people = tuple(e.person_id for e in state.staff(firm))
@@ -246,7 +272,7 @@ def _rate(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candi
         return []
     central = round(rise * b.pitches.kinds["rate_move"].central)
     return [
-        Candidate(
+        PitchCandidate(
             score=float(util),
             kind="rate_move",
             title=f"a {rise / 100:+.1f}% rate rise next January",
@@ -260,7 +286,7 @@ def _rate(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candi
     ]
 
 
-def _panel(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
+def _panel(state: GameState, firm: int, b: Balance, data: GameData) -> list[PitchCandidate]:
     rels = sorted(
         (r for r in state.market.relationships if r.firm_id == firm and r.fees_12m > 0),
         key=lambda r: (-r.fees_12m, r.client_id),
@@ -272,7 +298,7 @@ def _panel(state: GameState, firm: int, b: Balance, data: GameData) -> list[Cand
     names = ", ".join(state.market.client(r.client_id).name for r in named)
     params = tuple((f"client_{i}", r.client_id) for i, r in enumerate(named))
     return [
-        Candidate(
+        PitchCandidate(
             score=float(fees),
             kind="panel_push",
             title=f"a panel push on {names}",
@@ -286,14 +312,14 @@ def _panel(state: GameState, firm: int, b: Balance, data: GameData) -> list[Cand
     ]
 
 
-def _fit_out(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
+def _fit_out(state: GameState, firm: int, b: Balance, data: GameData) -> list[PitchCandidate]:
     heads = len(state.staff(firm))
     morale = _staff_morale(state, firm)
     if heads == 0:
         return []
     base = round(morale * MORALE_SCALE)
     return [
-        Candidate(
+        PitchCandidate(
             score=float(heads),
             kind="fit_out",
             title="a fit-out of the office",
@@ -307,14 +333,14 @@ def _fit_out(state: GameState, firm: int, b: Balance, data: GameData) -> list[Ca
     ]
 
 
-def _cost(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candidate]:
+def _cost(state: GameState, firm: int, b: Balance, data: GameData) -> list[PitchCandidate]:
     rent = _rent_month(state, firm, b)
     saving = rent * b.pitches.cost_saving_bp // BP
     if saving <= 0:
         return []
     total = saving * b.pitches.cost_months
     return [
-        Candidate(
+        PitchCandidate(
             score=float(total),
             kind="cost_programme",
             title=f"a cost programme saving {format_money(saving)} a month",
@@ -328,9 +354,9 @@ def _cost(state: GameState, firm: int, b: Balance, data: GameData) -> list[Candi
 
 def candidates(
     state: GameState, firm: int, seat: SeatDef, slot: int, b: Balance, data: GameData
-) -> list[Candidate]:
+) -> list[PitchCandidate]:
     """A seat's candidates, best first (ties by title)."""
-    out: list[Candidate] = []
+    out: list[PitchCandidate] = []
     for kind in seat.pitches:
         match kind:
             case "lateral_partner":
@@ -347,26 +373,14 @@ def candidates(
                 out += _fit_out(state, firm, b, data)
             case "cost_programme":
                 out += _cost(state, firm, b, data)
-    return sorted(out, key=lambda c: (-c.score, c.title))
+    return best_first(out)
 
 
 # --- Making pitches ----------------------------------------------------------------------------
 
 
-def chance(ambition: float, b: Balance) -> float:
-    p = b.pitches
-    lo, hi = p.chance_clamp
-    return max(lo, min(hi, p.base + p.per_ambition * (ambition - 10)))
-
-
-def spread(shown: float, b: Balance) -> float:
-    p = b.pitches
-    lo, hi = p.spread_clamp
-    return max(lo, min(hi, p.spread_base + p.spread_per_point * (15 - shown)))
-
-
 def is_draw_month(state: GameState) -> bool:
-    return (turn_to_ym(state.turn, state.save_meta.start_ym)[1] - 1) % QUARTER == 0
+    return quarter_start(turn_to_ym(state.turn, state.save_meta.start_ym)[1])
 
 
 def _name(state: GameState, pid: int) -> str:
@@ -375,7 +389,7 @@ def _name(state: GameState, pid: int) -> str:
 
 
 def pitch_text(state: GameState, p: Pitch) -> str:
-    unit = CASE_UNIT[p.kind]
+    unit = CASE_UNIT[pitch_kind(p)]
 
     def show(v: int) -> str:
         if unit == "cents":
@@ -394,11 +408,7 @@ def pitch_text(state: GameState, p: Pitch) -> str:
 
 
 def _with_pitch(state: GameState, pitch: Pitch) -> GameState:
-    ls = state.leadership
-    rest = [p for p in ls.pitches if p.id != pitch.id]
-    merged = tuple(sorted([*rest, pitch], key=lambda p: p.id))
-    nxt = max(ls.next_pitch_id, pitch.id + 1)
-    return with_leadership(state, replace(ls, pitches=merged, next_pitch_id=nxt))
+    return put_pitch(state, ACCESS, pitch)
 
 
 def draw_pitches(
@@ -408,49 +418,29 @@ def draw_pitches(
     `force` (the e2e suite's debug route only): every holder pitches now."""
     from ptk.sim.firmorg.authority import acting_holders
 
-    logs: list[LogItem] = []
     if not state.firms or not (force or is_draw_month(state)):
-        return state, logs
+        return state, []
     firm = state.player.id
     exco_bonus = b.seats.effects.exco_quality * effect(state, firm, EXCO, b, data)
-    for seat, slot, pid, _auth in acting_holders(state, firm, b, data):
-        if not seat.pitches:
-            continue
-        for p in state.leadership.pitches:
-            if p.firm_id == firm and p.person_id == pid and p.status == "pending":
-                state = _with_pitch(state, replace(p, status="lapsed", resolved_turn=state.turn))
-                logs.append(_item(state, p, "pitch_lapsed"))
-        gen = rng.stream(state.turn, "pitch", firm, pid)
-        u_pitch, u_pick = (float(gen.random()) for _ in range(DRAWS))
-        person = state.person(pid)
-        if not force and u_pitch >= chance(person.personality["ambition"], b):  # true, unshown
-            continue
-        ranked = candidates(state, firm, seat, slot, b, data)
-        if not ranked:
-            continue
-        q = quality(true_score(person, seat), b, exco_bonus)
-        pick = ranked[0] if u_pick < q or len(ranked) == 1 else ranked[1]
-        s = spread(displayed_score(state, firm, pid, seat, b), b)
-        pitch = Pitch(
-            id=state.leadership.next_pitch_id,
-            firm_id=firm,
-            seat=seat.key,
-            slot=slot,
-            person_id=pid,
-            kind=pick.kind,
-            title=pick.title,
-            why=pick.why,
-            made_turn=state.turn,
-            cost_cents=pick.cost_cents,
-            low=round(pick.central * (1 - s)),
-            central=pick.central,
-            high=round(pick.central * (1 + s)),
-            params=pick.params,
-            baseline=pick.baseline,
-        )
-        state = _with_pitch(state, pitch)
-        logs.append(_item(state, pitch, "pitch", detail=pitch_text(state, pitch)))
-    return state, logs
+    return draw_month_pitches(
+        state,
+        turn=state.turn,
+        entity_id=firm,
+        holders=acting_holders(state, firm, b, data),
+        access=ACCESS,
+        rng=rng,
+        stream="pitch",
+        terms=b.pitches,
+        ambition=lambda s, pid: s.person(pid).personality["ambition"],  # true, unshown
+        candidates=lambda s, h: candidates(s, firm, h.seat, h.slot, b, data),
+        pick_quality=lambda s, h: right_chance(
+            true_score(s.person(h.person_id), h.seat), b.authority.quality, exco_bonus
+        ),
+        shown_score=lambda s, h: displayed_score(s, firm, h.person_id, h.seat, b),
+        lapsed_log=lambda s, p: _item(s, p, "pitch_lapsed"),
+        made_log=lambda s, p: _item(s, p, "pitch", detail=pitch_text(s, p)),
+        force=force,
+    )
 
 
 def _item(state: GameState, p: Pitch, template: str, **extra: str | int) -> LogItem:
@@ -459,7 +449,7 @@ def _item(state: GameState, p: Pitch, template: str, **extra: str | int) -> LogI
         "what": p.title,
         **extra,
     }
-    return inbox_item(state.turn, p.firm_id, template, link_kind="pitch", link_id=p.id, **params)
+    return inbox_item(state.turn, p.entity_id, template, link_kind="pitch", link_id=p.id, **params)
 
 
 # --- Answering (a player action) ----------------------------------------------------------------
@@ -471,7 +461,7 @@ class AnswerPitch:
 
     actor_id: int
     pitch_id: int
-    answer: Literal["approve", "modify", "decline"]
+    answer: PitchAnswer
     value: int | None = None  # modify: the new size (people) or rise (bp)
     kind: Literal["answer_pitch"] = "answer_pitch"
 
@@ -483,7 +473,7 @@ class PitchOutcome:
     log: tuple[LogItem, ...] = ()
 
 
-MODIFIABLE: Final[dict[PitchKind, str]] = {"campus_size": "size", "rate_move": "rise_bp"}
+MODIFIABLE: Final[dict[str, str]] = {"campus_size": "size", "rate_move": "rise_bp"}
 
 
 def answer_pitch(
@@ -495,25 +485,20 @@ def answer_pitch(
     data: GameData,
     balances: LedgerBalances,
 ) -> PitchOutcome:
-    from ptk.sim.recruitment.actions import spend_energy
+    from simcore.hiring.actions import spend_energy
 
     firm = org_actions.acting_firm(state, a.actor_id)
     if a.actor_id != managing_partner(state, firm):
         raise SeatRuleError("only the managing partner answers pitches")
     pitch = state.leadership.pitch(a.pitch_id)
-    if pitch is None or pitch.firm_id != firm:
+    if pitch is None or pitch.entity_id != firm:
         raise UnknownPitchError(f"no pitch {a.pitch_id}")
     if pitch.status != "pending":
         raise SeatRuleError(f"that pitch is {pitch.status}")
-    state = spend_energy(state, a.actor_id, "answer_pitch", b)
+    state = spend_energy(state, a.actor_id, "answer_pitch", b.energy.cost["answer_pitch"])
     if a.answer == "decline":
-        state = _with_pitch(state, replace(pitch, status="declined", resolved_turn=state.turn))
-        ego = state.person(pitch.person_id).personality["ego"]
-        drop = (
-            b.pitches.decline_morale_high_ego
-            if ego >= b.pitches.high_ego
-            else b.pitches.decline_morale
-        )
+        state = decline_pitch(state, ACCESS, pitch, state.turn)
+        drop = decline_drop(state.person(pitch.person_id).personality["ego"], b.pitches)
         state = org_actions.nudge(state, pitch.person_id, -drop, "pitch declined")
         item = _item(state, pitch, "pitch_answered", outcome="declined", detail="Declined.")
         return PitchOutcome(state, (), (item,))
@@ -527,20 +512,22 @@ def answer_pitch(
             raise InvalidActionError("a class size is 1 to 30")
         if key == "rise_bp" and not b.rates.rise_min_bp <= a.value <= b.rates.rise_max_bp:
             raise InvalidActionError("that rate rise is outside the policy's range")
-        params = tuple(sorted({**dict(pitch.params), key: a.value}.items()))
-        pitch = replace(pitch, params=params)
-    try:
-        state, entries, logs = execute(state, pitch, a.actor_id, rng, draws, b, data, balances)
-    except SimError as exc:
-        failed = replace(pitch, status="failed", resolved_turn=state.turn)
-        state = _with_pitch(state, failed)
-        item = _item(state, pitch, "pitch_answered", outcome="could not go ahead", detail=str(exc))
+        pitch = pitch.with_param(key, a.value)
+    settled = settle_pitch(
+        state,
+        ACCESS,
+        pitch,
+        state.turn,
+        lambda s, p: execute(s, p, a.actor_id, rng, draws, b, data, balances),
+    )
+    state, done = settled.state, settled.pitch
+    if settled.error is not None:
+        item = _item(
+            state, pitch, "pitch_answered", outcome="could not go ahead", detail=settled.error
+        )
         return PitchOutcome(state, (), (item,))
-    current = state.leadership.pitch(pitch.id) or pitch  # execute may record what it made
-    done = replace(current, status="approved", resolved_turn=state.turn)
-    state = _with_pitch(state, done)
     item = _item(state, done, "pitch_answered", outcome="approved", detail=pitch_text(state, done))
-    return PitchOutcome(state, entries, (*logs, item))
+    return PitchOutcome(state, settled.entries, (*settled.log, item))
 
 
 def execute(
@@ -557,21 +544,21 @@ def execute(
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
     if p.cost_cents:
-        cash = reported(balances, p.firm_id, CASH)
+        cash = reported(balances, p.entity_id, CASH)
         if cash < p.cost_cents:
             raise SeatRuleError(f"the firm lacks the {format_money(p.cost_cents)} it needs")
         debit = PPE if p.kind == "fit_out" else MARKETING
         entries.append(
             LedgerEntry.transfer(
                 turn=state.turn,
-                firm_id=p.firm_id,
+                firm_id=p.entity_id,
                 memo=f"Pitch: {p.title}",
                 debit=debit,
                 credit=CASH,
                 amount=p.cost_cents,
             )
         )
-    match p.kind:
+    match pitch_kind(p):
         case "lateral_partner":
             from ptk.sim.partnership.actions import LateralSearch, apply_partnership_action
 
@@ -594,7 +581,7 @@ def execute(
                 data,
             )
             state = o.state
-            p = replace(p, params=tuple(sorted({**dict(p.params), "unit": o.unit_id or 0}.items())))
+            p = p.with_param("unit", o.unit_id or 0)
             state = _with_pitch(state, p)
         case "campus_size":
             unit = state.org.unit(p.param("unit"))
@@ -615,7 +602,7 @@ def execute(
                 data,
             )
             state = o.state
-            p = replace(p, params=tuple(sorted({**dict(p.params), "plan": o.plan_id or 0}.items())))
+            p = p.with_param("plan", o.plan_id or 0)
             state = _with_pitch(state, p)
         case "rate_move":
             from ptk.sim.matters.actions import SetRatePolicy, apply_matter_action
@@ -629,22 +616,21 @@ def execute(
 
             for key, client in p.params:
                 if key.startswith("client_"):
-                    state = bump_relationship(state, client, p.firm_id, b.pitches.panel_bump)
+                    state = bump_relationship(state, client, p.entity_id, b.pitches.panel_bump)
         case "fit_out":
             state = _firm_modifier(
-                state, p.firm_id, b.pitches.fit_out_morale_pct, b.pitches.fit_out_months
+                state, p.entity_id, b.pitches.fit_out_morale_pct, b.pitches.fit_out_months
             )
         case "cost_programme":
             state = _firm_modifier(
-                state, p.firm_id, b.pitches.cost_morale_pct, b.pitches.cost_months
+                state, p.entity_id, b.pitches.cost_morale_pct, b.pitches.cost_months
             )
     return state, tuple(entries), tuple(logs)
 
 
 def _keep_energy(state: GameState, before: object) -> GameState:
     from simcore.hiring.models import PersonState
-
-    from ptk.sim.state import with_person_states
+    from simcore.hiring.records import with_person_states
 
     assert isinstance(before, PersonState)
     return with_person_states(state, [before])
@@ -654,7 +640,7 @@ def _firm_modifier(state: GameState, firm: int, pct: float, months: int) -> Game
     es = state.events
     mod = Modifier(
         id=es.next_modifier_id,
-        firm_id=firm,
+        entity_id=firm,
         event_id=None,
         target=f"firm:{firm}",
         stat="morale_target",
@@ -671,11 +657,13 @@ def _firm_modifier(state: GameState, firm: int, pct: float, months: int) -> Game
 def measure(state: GameState, p: Pitch, data: GameData) -> int:
     """What the pitch's central case is scored against (its unit), from the firm's own books."""
     since = p.resolved_turn if p.resolved_turn is not None else p.made_turn
-    match p.kind:
+    match pitch_kind(p):
         case "lateral_partner":
             unit = state.org.unit(p.param("unit"))
             practice = unit.area if unit is not None and unit.area else ""
-            return _joined_partner_books(state, p.firm_id, practice, since, data) if practice else 0
+            if not practice:
+                return 0
+            return _joined_partner_books(state, p.entity_id, practice, since, data)
         case "new_group":
             unit = state.org.unit(p.param("unit"))
             if unit is None or unit.status != "active":
@@ -685,16 +673,16 @@ def measure(state: GameState, p: Pitch, data: GameData) -> int:
             plan = state.org.plan(p.param("plan"))
             return plan.hired if plan is not None else 0
         case "rate_move":
-            return round(state.firm(p.firm_id).rate_index * BP - p.baseline)
+            return round(state.firm(p.entity_id).rate_index * BP - p.baseline)
         case "panel_push":
             total = 0
             for key, client in p.params:
                 if key.startswith("client_"):
-                    rel = state.market.relationship(client, p.firm_id)
+                    rel = state.market.relationship(client, p.entity_id)
                     total += int(rel.fees_12m) if rel is not None else 0
             return total
         case "fit_out":
-            return round(_staff_morale(state, p.firm_id) * MORALE_SCALE)
+            return round(_staff_morale(state, p.entity_id) * MORALE_SCALE)
         case "cost_programme":
             return p.param("saved_cents")
 
@@ -703,62 +691,61 @@ def follow_through(
     state: GameState, b: Balance, data: GameData, balances: LedgerBalances
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     """Running cost programmes save; approved pitches record_months old are scored."""
-    entries: list[LedgerEntry] = []
-    logs: list[LogItem] = []
-    for p in state.leadership.pitches:
+
+    def running(s: GameState, p: Pitch) -> tuple[GameState, Pitch, tuple[LedgerEntry, ...]]:
         start = p.resolved_turn
-        if p.status != "approved" or p.outcome is not None or start is None:
-            continue
-        if p.kind == "cost_programme" and state.turn - start < b.pitches.cost_months:
-            saving = p.param("saving_cents")
-            if saving > 0:
-                entries.append(
-                    LedgerEntry.transfer(
-                        turn=state.turn,
-                        firm_id=p.firm_id,
-                        memo=f"Cost programme: {p.title}",
-                        debit=CASH,
-                        credit=RENT,
-                        amount=saving,
-                    )
-                )
-                saved = p.param("saved_cents") + saving
-                p = replace(
-                    p, params=tuple(sorted({**dict(p.params), "saved_cents": saved}.items()))
-                )
-                state = _with_pitch(state, p)
-        if state.turn < start + b.pitches.record_months:
-            continue
-        value = measure(state, p, data)
-        hit = value >= p.central
-        done = replace(p, outcome="hit" if hit else "miss", outcome_turn=state.turn, measured=value)
-        state = _with_pitch(state, done)
-        if state.employer_of(p.person_id) == p.firm_id:
-            state = org_actions.nudge(
-                state,
-                p.person_id,
+        assert start is not None
+        if p.kind != "cost_programme" or s.turn - start >= b.pitches.cost_months:
+            return s, p, ()
+        saving = p.param("saving_cents")
+        if saving <= 0:
+            return s, p, ()
+        entry = LedgerEntry.transfer(
+            turn=s.turn,
+            firm_id=p.entity_id,
+            memo=f"Cost programme: {p.title}",
+            debit=CASH,
+            credit=RENT,
+            amount=saving,
+        )
+        p = p.with_param("saved_cents", p.param("saved_cents") + saving)
+        return _with_pitch(s, p), p, (entry,)
+
+    def scored(s: GameState, done: Pitch, hit: bool, value: int) -> tuple[GameState, LogItem]:
+        if s.employer_of(done.person_id) == done.entity_id:
+            s = org_actions.nudge(
+                s,
+                done.person_id,
                 b.pitches.hit_morale if hit else b.pitches.miss_morale,
                 "pitch record",
             )
             points = b.pitches.hit_confidence if hit else b.pitches.miss_confidence
-            state = _confidence_points(state, p.firm_id, p.person_id, points)
-        made = format_turn(p.made_turn, state.save_meta.start_ym)
-        logs.append(
-            _item(
-                state,
-                done,
-                "pitch_scored",
-                outcome="hit" if hit else "miss",
-                made_label=made,
-                central=_show(done, done.central),
-                measured=_show(done, value),
-            )
+            s = _confidence_points(s, done.entity_id, done.person_id, points)
+        made = format_turn(done.made_turn, s.save_meta.start_ym)
+        item = _item(
+            s,
+            done,
+            "pitch_scored",
+            outcome="hit" if hit else "miss",
+            made_label=made,
+            central=_show(done, done.central),
+            measured=_show(done, value),
         )
-    return state, entries, logs
+        return s, item
+
+    return score_due_pitches(
+        state,
+        turn=state.turn,
+        access=ACCESS,
+        record_months=b.pitches.record_months,
+        measure=lambda s, p: measure(s, p, data),
+        scored=scored,
+        running=running,
+    )
 
 
 def _show(p: Pitch, v: int) -> str:
-    unit = CASE_UNIT[p.kind]
+    unit = CASE_UNIT[pitch_kind(p)]
     if unit == "cents":
         return format_money(v)
     if unit == "bp":
@@ -781,10 +768,7 @@ def _confidence_points(state: GameState, firm: int, pid: int, points: float) -> 
 
 def record(state: GameState, person_id: int) -> tuple[int, int]:
     """(hits, misses) of a holder's scored pitches (shown on the panel)."""
-    scored = [p for p in state.leadership.pitches if p.person_id == person_id and p.outcome]
-    return sum(1 for p in scored if p.outcome == "hit"), sum(
-        1 for p in scored if p.outcome == "miss"
-    )
+    return pitch_record(state.leadership.pitches, person_id)
 
 
 def pitches_month(

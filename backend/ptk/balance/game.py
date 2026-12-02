@@ -192,11 +192,15 @@ class Game:
             state = write_pending_events(state, self.cash, self._writer, self.balance, self.data)
         self.state = state
         self.logs = list(result.log_items)
-        if any(i.kind in BANK_WARNINGS for i in self.logs if i.firm_id == PLAYER):
+        if any(i.kind in BANK_WARNINGS for i in self.logs if i.entity_id == PLAYER):
             self.warned_turn = result.snapshot.turn
         year = turn_to_ym(result.snapshot.turn, self.state.save_meta.start_ym)[0]
         for item in self.logs:
-            if item.kind == "class_started" and item.firm_id == PLAYER and item.link_id is not None:
+            if (
+                item.kind == "class_started"
+                and item.entity_id == PLAYER
+                and item.link_id is not None
+            ):
                 self.hired_classes[year] = (*self.hired_classes.get(year, ()), item.link_id)
         snap = next((f for f in result.snapshot.firms if f.firm_id == PLAYER), None)
         self._record(result.snapshot.turn, snap, seconds)

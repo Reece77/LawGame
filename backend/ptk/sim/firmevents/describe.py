@@ -4,30 +4,23 @@ are what the choice applies; caps and trigger strengths are never shown, and a c
 are described only in words (hidden value, CLAUDE.md section 10).
 
 Ported from backend/tst/sim/events/describe.py @ 02fba2aa (Tech Startup Tycoon); changed: law
-effects; no loan, press or industry step texts.
+effects; no loan, press or industry step texts. PT-M19e: the number words, the possessive, a
+modifier's sentence and a choice's lines are sim-core's (`simcore.events.describe`); PT keeps
+each effect's words (`effect_text`, given to `choice_texts`).
 """
 
 from __future__ import annotations
 
+from simcore.events.describe import EVERYONE, modifier_text, possessive, signed
+from simcore.events.models import Effect, GameEvent, Modifier
+from simcore.events.render import full_name
+
 from ptk.sim.data_models import Balance
-from ptk.sim.events.data import STAT_LABELS
-from ptk.sim.events.models import Effect, EventChoice, GameEvent, Modifier
-from ptk.sim.events.render import full_name
+from ptk.sim.firmevents.data import SCHEME, STAT_LABELS
 from ptk.sim.state import GameState
 
 CENTS_PER_DOLLAR = 100  # tunable-exempt: unit conversion
-PCT = 100  # tunable-exempt: percent
-MINUS = chr(0x2212)  # tunable-exempt: a real minus sign
-DO_NOTHING = "Do nothing: no effect"
-WHOLE = 0.05  # tunable-exempt: display rounding, shown without decimals below this
 PAIR = 2  # tunable-exempt: two people
-
-
-def signed(x: float) -> str:
-    """+5, -10, +2.5: whole numbers without decimals, others to one decimal place."""
-    whole = abs(x - round(x)) < WHOLE
-    text = f"{abs(x):.0f}" if whole else f"{abs(x):.1f}"
-    return f"{'+' if x >= 0 else MINUS}{text}"
 
 
 def dollars(cents: float) -> str:
@@ -59,26 +52,19 @@ def who(state: GameState, target: str) -> str:
     if kind == "matter" and ids:
         matter = state.market.matter(ids[0])
         return matter.name if matter else "the matter"
-    return "everyone"
+    return EVERYONE
 
 
-def _possessive(name: str) -> str:
-    if name == "everyone":
-        return "Everyone's"
-    return f"{name}'" if name.endswith("s") else f"{name}'s"
-
-
-def modifier_text(state: GameState, stat: str, target: str, value_pct: float, months: int) -> str:
+def _modifier(state: GameState, stat: str, target: str, value_pct: float, months: int) -> str:
     """'+5% morale target for Priya Shah for 6 months'."""
-    name = who(state, target)
     label = STAT_LABELS.get(stat, stat.replace("_", " "))
-    span = f"{months} month{'s' if months != 1 else ''}"
-    place = " across the firm" if target.startswith("firm") else f" for {name}"
-    return f"{signed(value_pct)}% {label}{place} for {span}"
+    entity = target.startswith(SCHEME.entity)
+    place = " across the firm" if entity else f" for {who(state, target)}"
+    return modifier_text(label, place, value_pct, months)
 
 
 def running_text(state: GameState, m: Modifier) -> str:
-    return modifier_text(state, m.stat, m.target, m.value_pct, m.end_turn - state.turn)
+    return _modifier(state, m.stat, m.target, m.value_pct, m.end_turn - state.turn)
 
 
 def _merits_words(value: float, balance: Balance, severity: str) -> str:
@@ -96,9 +82,9 @@ def effect_text(state: GameState, event: GameEvent, effect: Effect, balance: Bal
     name = who(state, effect.target)
     match effect.type:
         case "morale_delta":
-            return f"{_possessive(name)} morale {signed(v)}"
+            return f"{possessive(name)} morale {signed(v)}"
         case "strain_delta":
-            return f"{_possessive(name)} strain {signed(v)}"
+            return f"{possessive(name)} strain {signed(v)}"
         case "relationship_delta":
             return f"{name} relationship {signed(v)}"
         case "pair_delta":
@@ -112,7 +98,7 @@ def effect_text(state: GameState, event: GameEvent, effect: Effect, balance: Bal
         case "hours_pct":
             return f"{signed(v)}% hours still needed on {name}"
         case "wip_writedown":
-            return f"writes off {v:g}% of {_possessive(name)} unbilled time"
+            return f"writes off {v:g}% of {possessive(name)} unbilled time"
         case "merits_shift":
             return f"{name}: {_merits_words(v, balance, event.severity)}"
         case "growth_boost":
@@ -128,13 +114,5 @@ def effect_text(state: GameState, event: GameEvent, effect: Effect, balance: Bal
         case "follow_up":
             return "a follow-up decision comes next month"
         case "modifier":
-            return modifier_text(state, effect.stat, effect.target, v, effect.months)
+            return _modifier(state, effect.stat, effect.target, v, effect.months)
     return effect.type.replace("_", " ")
-
-
-def choice_texts(
-    state: GameState, event: GameEvent, choice: EventChoice, balance: Balance
-) -> list[str]:
-    if not choice.effects:
-        return [DO_NOTHING] if choice.do_nothing else []
-    return [effect_text(state, event, e, balance) for e in choice.effects]

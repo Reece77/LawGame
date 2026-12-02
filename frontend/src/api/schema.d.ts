@@ -3131,6 +3131,11 @@ export interface components {
              * @default false
              */
             training_contracts?: boolean;
+            /**
+             * Jurisdictions
+             * @default []
+             */
+            jurisdictions?: string[];
         };
         /** CityRivalOut */
         CityRivalOut: {
@@ -5215,6 +5220,11 @@ export interface components {
             currency: string;
             /** Presence */
             presence: string;
+            /**
+             * Jurisdiction
+             * @default
+             */
+            jurisdiction?: string;
             local: components["schemas"]["LocalOut"] | null;
         };
         /** OfficesOut */
@@ -5276,6 +5286,8 @@ export interface components {
             associates?: number;
             /** Presence */
             presence?: ("representative_office" | "association" | "joint_venture" | "licensed_firm" | "full_practice") | null;
+            /** Jurisdiction */
+            jurisdiction?: string | null;
         };
         /** OpenSearchIn */
         OpenSearchIn: {

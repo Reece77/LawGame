@@ -8,23 +8,24 @@ from collections import Counter
 
 import pytest
 from pydantic import ValidationError
+from simcore.events.models import SEVERITIES
+from simcore.events.templates import template_problems
 
 from ptk.sim.data_models import GameData
-from ptk.sim.events.data import (
+from ptk.sim.firmevents.data import (
+    CATALOG,
     CATEGORIES,
     CRISIS_TRIGGERS,
     ENGINE_QUEUED,
     MATTER_DRAWS,
-    SEVERITIES,
     TRIGGERS,
-    EventTemplate,
-    template_problems,
 )
+from ptk.sim.firmevents.data import LawTemplate as EventTemplate
 
 
 def test_at_least_forty_templates(data: GameData) -> None:
     assert len(data.event_templates) >= 40  # tunable-exempt: the brief
-    assert template_problems(data.event_templates) == []
+    assert template_problems(data.event_templates, CATALOG) == []
 
 
 @pytest.mark.parametrize("category", CATEGORIES)
@@ -133,4 +134,4 @@ def test_bad_templates_fail(change: dict[str, object], message: str) -> None:
 
 def test_critical_only_for_critical_triggers() -> None:
     template = EventTemplate.model_validate(BASE | {"severities": ["critical"]})
-    assert any("may be critical" in p for p in template_problems((template,)))
+    assert any("may be critical" in p for p in template_problems((template,), CATALOG))

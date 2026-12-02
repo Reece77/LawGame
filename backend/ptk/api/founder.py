@@ -779,9 +779,10 @@ def _debug_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         """Set the player's age (e2e: retire the founder at 65 without playing 15 years)."""
         from dataclasses import replace
 
+        from simcore.hiring.records import with_people
+
         from ptk.db.core import make_sessionmaker, shared_engine
         from ptk.db.state_io import load_state, write_people
-        from ptk.sim.state import with_people
 
         path = _path(slug)
         with make_sessionmaker(shared_engine(path))() as session, session.begin():

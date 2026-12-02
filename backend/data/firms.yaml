@@ -3167,6 +3167,567 @@ firms:
     equity_partners: 20
     pep_cents: 150000000
     src: 'rev A; lawyers A; EP A; PEP A (practices-v2 s8: a plaintiff mass-tort and class-action firm)'
+# PT-M21: Asia-Pacific's rivals (docs/research/asia-pacific.md s6-s8.5; firm-level facts only,
+# ADR PT-0013). Australian fiscal years end in June and are recorded at their closing year, at
+# FRED's fiscal-year average AUD rate; CNY at the calendar year's. Hong Kong, Singapore and Japan
+# publish no revenue: lawyers x the dossier's revenue per lawyer, tagged A (not pinned by T11).
+- key: mallesons
+  name: Mallesons Stephen Jaques
+  short: Mallesons
+  personality: regional_champion
+  hq: sydney
+  ny_office: false
+  offices: 8
+  comp: lockstep [A]
+  strong: [corporate_ma, banking_finance, capital_markets, energy]
+  fy2005:
+    year: 2005
+    revenue_cents: 35506000000
+    lawyers: 850
+    equity_partners: 170
+    src: "rev S AU-REV FY2005-06 A$475m at 0.7475; lawyers A; EP A (about 170 partners in 2011, AU-DEALS)"
+  path:
+  - year: 2009
+    revenue_cents: 41229000000
+    src: "rev S LAWCOM FY2008-09 A$552.6m at 0.7461"
+  src: "asia-pacific dossier s6.1, s8.5"
+- key: freehills
+  name: Freehills
+  short: Freehills
+  personality: regional_champion
+  hq: sydney
+  ny_office: false
+  offices: 6
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, energy, employment]
+  fy2005:
+    year: 2005
+    revenue_cents: 34759000000
+    lawyers: 800
+    equity_partners: 190
+    src: "rev S AU-REV FY2005-06 A$465m at 0.7475; lawyers A (about 800 in 2012, AU-DEALS); EP A"
+  path:
+  - year: 2009
+    revenue_cents: 36686000000
+    src: "rev S LAWCOM FY2008-09 A$491.7m at 0.7461"
+  src: "asia-pacific dossier s6.1, s8.5"
+- key: minter_ellison
+  name: Minter Ellison
+  short: Minter Ellison
+  personality: regional_champion
+  hq: sydney
+  ny_office: false
+  offices: 10
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, real_estate, insurance]
+  fy2005:
+    year: 2005
+    revenue_cents: 30648000000
+    lawyers: 950
+    equity_partners: 230
+    src: "rev S AU-REV FY2005-06 A$410m at 0.7475; lawyers A; EP A"
+  path:
+  - year: 2009
+    revenue_cents: 36783000000
+    src: "rev S LAWCOM FY2008-09 A$493m at 0.7461"
+  - year: 2012
+    revenue_cents: 43282000000
+    src: "rev S AU-REV FY2011-12 A$419.2m at 1.0325"
+  - year: 2014
+    revenue_cents: 38393000000
+    src: "rev S FY2013-14 A$418m at 0.9185"
+  - year: 2022
+    revenue_cents: 42340000000
+    src: "rev S AL-2024 (US$, Global 200)"
+  src: "asia-pacific dossier s6.1, s8.5"
+- key: clayton_utz
+  name: Clayton Utz
+  short: Clayton Utz
+  personality: regional_champion
+  hq: sydney
+  ny_office: false
+  offices: 6
+  comp: lockstep [A]
+  strong: [commercial_litigation, corporate_ma, real_estate, energy]
+  fy2005:
+    year: 2005
+    revenue_cents: 29227000000
+    lawyers: 850
+    equity_partners: 200
+    src: "rev S AU-REV FY2005-06 A$391m at 0.7475; lawyers A; EP A (about 200 partners in 2022)"
+  path:
+  - year: 2009
+    revenue_cents: 36574000000
+    src: "rev S LAWCOM FY2008-09 A$490.2m at 0.7461"
+  - year: 2012
+    revenue_cents: 47020000000
+    src: "rev S AU-REV FY2011-12 A$455.4m at 1.0325"
+  - year: 2022
+    revenue_cents: 38910000000
+    src: "rev S AL-2024 (US$, Global 200)"
+  src: "asia-pacific dossier s6.1, s8.5"
+- key: allens
+  name: Allens Arthur Robinson
+  short: Allens
+  personality: regional_champion
+  hq: sydney
+  ny_office: false
+  offices: 14
+  comp: lockstep [A]
+  strong: [corporate_ma, energy, banking_finance, capital_markets]
+  fy2005:
+    year: 2005
+    revenue_cents: 27658000000
+    lawyers: 750
+    equity_partners: 176
+    src: "rev S AU-REV FY2005-06 A$370m at 0.7475; lawyers A; EP S about 176 partners (2012, AU-DEALS)"
+  path:
+  - year: 2012
+    revenue_cents: 45430000000
+    src: "rev S AU-REV FY2011-12 A$440m at 1.0325"
+  - year: 2022
+    revenue_cents: 31610000000
+    src: "rev S AL-2024 (US$, Global 200)"
+  src: "asia-pacific dossier s6.1, s7, s8.5"
+- key: blake_dawson
+  name: Blake Dawson
+  short: Blake Dawson
+  personality: regional_champion
+  hq: sydney
+  ny_office: false
+  offices: 7
+  comp: lockstep [A]
+  strong: [commercial_litigation, energy, real_estate]
+  fy2005:
+    year: 2005
+    revenue_cents: 22799000000
+    lawyers: 820
+    equity_partners: 190
+    src: "rev S AU-REV FY2005-06 A$305m at 0.7475; lawyers S 820+ and EP S 190 (2011, AU-DEALS)"
+  path:
+  - year: 2009
+    revenue_cents: 27606000000
+    src: "rev S LAWCOM FY2008-09 A$370m at 0.7461"
+  src: "asia-pacific dossier s6.1, s7"
+- key: king_wood
+  name: King & Wood
+  short: King & Wood
+  personality: regional_champion
+  hq: beijing
+  ny_office: false
+  offices: 9
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, private_equity]
+  fy2005:
+    year: 2005
+    revenue_cents: 12000000000
+    lawyers: 800
+    equity_partners: 120
+    src: "rev A 800 lawyers x US$150k (dossier s8.5 RPL basis); lawyers S about 800 (undated, s6.2); EP A"
+  src: "asia-pacific dossier s6.2, s8.5"
+- key: dacheng
+  name: Dacheng
+  short: Dacheng
+  personality: volume_mid_market
+  hq: beijing
+  ny_office: false
+  offices: 30
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, real_estate]
+  fy2005:
+    year: 2005
+    revenue_cents: 8400000000
+    lawyers: 835
+    equity_partners: 300
+    src: "rev A 835 lawyers x US$100k (s8.5: Dacheng's RPL the lowest); lawyers S about 835 (undated, s6.2); EP A"
+  path:
+  - year: 2014
+    revenue_cents: 35000000000
+    lawyers: 3112
+    src: "rev S TL-CE FY2014 US$350m; lawyers S 3,112"
+  - year: 2015
+    revenue_cents: 46160000000
+    src: "rev S FY2015 RMB2.9bn at 6.283"
+  - year: 2025
+    revenue_cents: 97400000000
+    lawyers: 9279
+    src: "rev S CN-REV China 45 US$974m; lawyers S 9,279"
+  src: "asia-pacific dossier s6.2, s8.5 (the 2015 Dentons combination is a verein: Dacheng stays a firm here)"
+- key: jun_he
+  name: Jun He
+  short: Jun He
+  personality: regional_champion
+  hq: beijing
+  ny_office: false
+  offices: 8
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, banking_finance]
+  fy2005:
+    year: 2005
+    revenue_cents: 3750000000
+    lawyers: 150
+    equity_partners: 40
+    src: "rev A 150 lawyers x US$250k; lawyers S about 150 (2005, s6.2); EP A"
+  path:
+  - year: 2014
+    revenue_cents: 15700000000
+    src: "rev S TL-CE FY2014 about US$157m"
+  - year: 2015
+    revenue_cents: 20690000000
+    lawyers: 382
+    src: "rev S FY2015 RMB1.3bn at 6.283; lawyers S about 382"
+  - year: 2025
+    revenue_cents: 32600000000
+    lawyers: 781
+    src: "rev S CN-REV China 45 US$326m; lawyers S 781"
+  src: "asia-pacific dossier s6.2, s8.5"
+- key: zhong_lun
+  name: Zhong Lun
+  short: Zhong Lun
+  personality: regional_champion
+  hq: beijing
+  ny_office: false
+  offices: 12
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 4500000000
+    lawyers: 300
+    equity_partners: 70
+    src: "rev A 300 lawyers x US$150k; lawyers A; EP A"
+  path:
+  - year: 2014
+    revenue_cents: 23000000000
+    src: "rev S TL-CE FY2014 US$230m"
+  - year: 2015
+    revenue_cents: 31830000000
+    lawyers: 966
+    src: "rev S FY2015 RMB2.0bn at 6.283; lawyers S 966 fee-earners (2014)"
+  - year: 2017
+    revenue_cents: 44400000000
+    src: "rev S LAWCOM-CN 2017 US$444m"
+  - year: 2025
+    revenue_cents: 55600000000
+    lawyers: 1683
+    src: "rev S CN-REV China 45 US$556m; lawyers S 1,683"
+  src: "asia-pacific dossier s6.2, s8.5"
+- key: fangda
+  name: Fangda Partners
+  short: Fangda
+  personality: regional_champion
+  hq: shanghai
+  ny_office: false
+  offices: 5
+  comp: lockstep [A]
+  strong: [corporate_ma, private_equity, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 3000000000
+    lawyers: 150
+    equity_partners: 30
+    src: "rev A 150 lawyers x US$200k; lawyers A; EP A"
+  path:
+  - year: 2018
+    revenue_cents: 21940000000
+    src: "rev S snip FY2018 US$219.4m"
+  - year: 2025
+    revenue_cents: 30100000000
+    lawyers: 800
+    src: "rev S CN-REV China 45 US$301m; lawyers S 800"
+  src: "asia-pacific dossier s6.2, s8.5"
+- key: jsm
+  name: Johnson Stokes & Master
+  short: JSM
+  personality: regional_champion
+  hq: hong_kong
+  ny_office: false
+  offices: 3
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, banking_finance, real_estate]
+  fy2005:
+    year: 2005
+    revenue_cents: 11700000000
+    lawyers: 260
+    equity_partners: 41
+    src: "rev A 260 lawyers x US$450k (s8.5); lawyers S 260+ and EP S 41 (about 2007, Law.com)"
+  path:
+  - year: 2007
+    revenue_cents: 16000000000
+    lawyers: 260
+    src: "rev S Law.com 21 Dec 2007: US$160m (the combined Asian practice)"
+  src: "asia-pacific dossier s6.3, s8.5"
+- key: deacons
+  name: Deacons
+  short: Deacons
+  personality: regional_champion
+  hq: hong_kong
+  ny_office: false
+  offices: 3
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, real_estate, ip]
+  fy2005:
+    year: 2005
+    revenue_cents: 9000000000
+    lawyers: 200
+    equity_partners: 50
+    src: "rev A 200 lawyers x US$450k (s8.5); lawyers A from 196-249 registered lawyers (2018 and undated); EP A from 53-57"
+  src: "asia-pacific dossier s6.3, s8.5 (Hong Kong only: Deacons Australia's 2010 move to Norton Rose is outside the firm)"
+- key: woo_kwan_lee_lo
+  name: Woo Kwan Lee & Lo
+  short: WKLL
+  personality: regional_champion
+  hq: hong_kong
+  ny_office: false
+  offices: 2
+  comp: lockstep [A]
+  strong: [real_estate, commercial_litigation, corporate_ma]
+  fy2005:
+    year: 2005
+    revenue_cents: 3200000000
+    lawyers: 70
+    equity_partners: 24
+    src: "rev A 70 lawyers x US$450k; lawyers A from 77 (2018); EP A from 26"
+  src: "asia-pacific dossier s6.3, s8.5"
+- key: allen_gledhill
+  name: Allen & Gledhill
+  short: A&G
+  personality: regional_champion
+  hq: singapore
+  ny_office: false
+  offices: 3
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, banking_finance]
+  fy2005:
+    year: 2005
+    revenue_cents: 9000000000
+    lawyers: 300
+    equity_partners: 90
+    src: "rev A 300 lawyers x US$300k (s8.5); lawyers A back-cast from SG-HEAD; EP A"
+  path:
+  - year: 2012
+    revenue_cents: 11960000000
+    lawyers: 357
+    src: "rev A 357 lawyers x US$334k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  - year: 2024
+    revenue_cents: 18410000000
+    lawyers: 466
+    src: "rev A 466 lawyers x US$395k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  src: "asia-pacific dossier s6.4, s8.5"
+- key: rajah_tann
+  name: Rajah & Tann
+  short: Rajah & Tann
+  personality: regional_champion
+  hq: singapore
+  ny_office: false
+  offices: 3
+  comp: lockstep [A]
+  strong: [commercial_litigation, international_arbitration, corporate_ma]
+  fy2005:
+    year: 2005
+    revenue_cents: 8400000000
+    lawyers: 280
+    equity_partners: 84
+    src: "rev A 280 lawyers x US$300k (s8.5); lawyers A back-cast from SG-HEAD; EP A"
+  path:
+  - year: 2012
+    revenue_cents: 11890000000
+    lawyers: 355
+    src: "rev A 355 lawyers x US$334k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  - year: 2024
+    revenue_cents: 14180000000
+    lawyers: 359
+    src: "rev A 359 lawyers x US$395k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  src: "asia-pacific dossier s6.4, s8.5"
+- key: wongpartnership
+  name: WongPartnership
+  short: WongPartnership
+  personality: regional_champion
+  hq: singapore
+  ny_office: false
+  offices: 3
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, international_arbitration]
+  fy2005:
+    year: 2005
+    revenue_cents: 7500000000
+    lawyers: 250
+    equity_partners: 75
+    src: "rev A 250 lawyers x US$300k (s8.5); lawyers A back-cast from SG-HEAD; EP A"
+  path:
+  - year: 2015
+    revenue_cents: 10570000000
+    lawyers: 302
+    src: "rev A 302 lawyers x US$350k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  - year: 2024
+    revenue_cents: 14300000000
+    lawyers: 362
+    src: "rev A 362 lawyers x US$395k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  src: "asia-pacific dossier s6.4, s8.5"
+- key: drew_napier
+  name: Drew & Napier
+  short: Drew & Napier
+  personality: regional_champion
+  hq: singapore
+  ny_office: false
+  offices: 3
+  comp: lockstep [A]
+  strong: [commercial_litigation, international_arbitration, ip]
+  fy2005:
+    year: 2005
+    revenue_cents: 6000000000
+    lawyers: 200
+    equity_partners: 60
+    src: "rev A 200 lawyers x US$300k (s8.5); lawyers A back-cast from SG-HEAD; EP A"
+  path:
+  - year: 2012
+    revenue_cents: 7810000000
+    lawyers: 233
+    src: "rev A 233 lawyers x US$334k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  - year: 2024
+    revenue_cents: 15410000000
+    lawyers: 390
+    src: "rev A 390 lawyers x US$395k (s8.5); lawyers S SG-HEAD/ALB-2024"
+  src: "asia-pacific dossier s6.4, s8.5"
+- key: nishimura_asahi
+  name: Nishimura & Partners
+  short: Nishimura
+  personality: regional_champion
+  hq: tokyo
+  ny_office: false
+  offices: 2
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, banking_finance]
+  fy2005:
+    year: 2005
+    revenue_cents: 9900000000
+    lawyers: 300
+    equity_partners: 75
+    src: "rev A 300 lawyers x US$330k (s8.5); lawyers A back-cast from JP-HEAD; EP A"
+  path:
+  - year: 2008
+    revenue_cents: 14240000000
+    lawyers: 407
+    src: "rev A 407 lawyers x US$350k (s8.5); lawyers S JP-HEAD"
+  - year: 2019
+    revenue_cents: 23510000000
+    lawyers: 615
+    src: "rev A 615 lawyers x US$382k (s8.5); lawyers S JP-HEAD"
+  - year: 2023
+    revenue_cents: 25810000000
+    lawyers: 655
+    src: "rev A 655 lawyers x US$394k (s8.5); lawyers S JP-HEAD"
+  src: "asia-pacific dossier s6.5, s8.5"
+- key: mori_hamada
+  name: Mori Hamada & Matsumoto
+  short: Mori Hamada
+  personality: regional_champion
+  hq: tokyo
+  ny_office: false
+  offices: 2
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, capital_markets]
+  fy2005:
+    year: 2005
+    revenue_cents: 7260000000
+    lawyers: 220
+    equity_partners: 55
+    src: "rev A 220 lawyers x US$330k (s8.5); lawyers A back-cast from JP-HEAD; EP A"
+  path:
+  - year: 2008
+    revenue_cents: 9100000000
+    lawyers: 260
+    src: "rev A 260 lawyers x US$350k (s8.5); lawyers S JP-HEAD"
+  - year: 2019
+    revenue_cents: 18620000000
+    lawyers: 487
+    src: "rev A 487 lawyers x US$382k (s8.5); lawyers S JP-HEAD"
+  - year: 2023
+    revenue_cents: 22350000000
+    lawyers: 567
+    src: "rev A 567 lawyers x US$394k (s8.5); lawyers S JP-HEAD"
+  src: "asia-pacific dossier s6.5, s8.5"
+- key: nagashima_ohno
+  name: Nagashima Ohno & Tsunematsu
+  short: NO&T
+  personality: regional_champion
+  hq: tokyo
+  ny_office: false
+  offices: 2
+  comp: lockstep [A]
+  strong: [corporate_ma, banking_finance, restructuring]
+  fy2005:
+    year: 2005
+    revenue_cents: 8910000000
+    lawyers: 270
+    equity_partners: 68
+    src: "rev A 270 lawyers x US$330k (s8.5); lawyers A back-cast from JP-HEAD; EP A"
+  path:
+  - year: 2008
+    revenue_cents: 10920000000
+    lawyers: 312
+    src: "rev A 312 lawyers x US$350k (s8.5); lawyers S JP-HEAD"
+  - year: 2019
+    revenue_cents: 16900000000
+    lawyers: 442
+    src: "rev A 442 lawyers x US$382k (s8.5); lawyers S JP-HEAD"
+  - year: 2023
+    revenue_cents: 21050000000
+    lawyers: 534
+    src: "rev A 534 lawyers x US$394k (s8.5); lawyers S JP-HEAD"
+  src: "asia-pacific dossier s6.5, s8.5"
+- key: anderson_mori
+  name: Anderson Mori & Tomotsune
+  short: AMT
+  personality: regional_champion
+  hq: tokyo
+  ny_office: false
+  offices: 2
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, ip]
+  fy2005:
+    year: 2005
+    revenue_cents: 6930000000
+    lawyers: 210
+    equity_partners: 52
+    src: "rev A 210 lawyers x US$330k (s8.5); lawyers A back-cast from JP-HEAD; EP A"
+  path:
+  - year: 2008
+    revenue_cents: 8400000000
+    lawyers: 240
+    src: "rev A 240 lawyers x US$350k (s8.5); lawyers S JP-HEAD"
+  - year: 2019
+    revenue_cents: 18770000000
+    lawyers: 491
+    src: "rev A 491 lawyers x US$382k (s8.5); lawyers S JP-HEAD"
+  - year: 2023
+    revenue_cents: 22860000000
+    lawyers: 580
+    src: "rev A 580 lawyers x US$394k (s8.5); lawyers S JP-HEAD"
+  src: "asia-pacific dossier s6.5, s8.5"
+- key: kwm
+  name: King & Wood Mallesons
+  short: KWM
+  personality: global_verein
+  hq: beijing
+  ny_office: false
+  offices: 27
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, banking_finance, private_equity, energy]
+  start_ym: [2012, 3]
+  path:
+  - year: 2017
+    revenue_cents: 107000000000
+    src: "rev S Global 200 FY2017 US$1.07bn (verein)"
+  - year: 2019
+    revenue_cents: 107900000000
+    lawyers: 3260
+    src: "rev S snip FY2019 US$1.079bn; lawyers S about 3,260"
+  - year: 2025
+    revenue_cents: 134500000000
+    lawyers: 2940
+    src: "rev S CN-REV China 45 US$1,345m; lawyers S 2,940"
+  src: "successor of King & Wood and Mallesons (a Swiss verein from 1 Mar 2012; dossier s7)"
 events:
 - key: kl_preston_gates
   ym:
@@ -3419,3 +3980,56 @@ events:
   short: BCLP
   lawyers_added: 1000
   src: 'S A-s4.3: BLP and Bryan Cave form Bryan Cave Leighton Paisner, 3 April 2018; lawyers added A'
+# PT-M21: Asia-Pacific's history (docs/research/asia-pacific.md s6.3, s7). Freehills', Blake
+# Dawson's and JSM's people are already in their absorbers' paths (PT-M11's outside mergers add
+# Freehills' and Blake Dawson's lawyers to Herbert Smith and Ashurst; Mayer Brown's path is
+# pinned), so these exits move no one (share 0) rather than count them twice.
+- key: nishimura_asahi_rename
+  ym: [2007, 7]
+  kind: rename
+  firm: nishimura_asahi
+  name: Nishimura & Asahi
+  short: Nishimura & Asahi
+  src: "S dossier s6.5: Nishimura & Partners with Asahi Law Offices' international division, 1 Jul 2007"
+- key: jsm_mayer_brown
+  ym: [2008, 1]
+  kind: absorbed
+  firm: jsm
+  other: mayer_brown
+  share: 0.0
+  src: "S dossier s6.3: JSM merges with Mayer Brown, effective 28 Jan 2008"
+- key: blake_dawson_ashurst_rename
+  ym: [2012, 3]
+  kind: rename
+  firm: blake_dawson
+  name: Ashurst Australia
+  short: Ashurst Australia
+  src: "S dossier s7: Blake Dawson rebrands as Ashurst and combines in Asia, 1 Mar 2012"
+- key: kwm_merger
+  ym: [2012, 3]
+  kind: merger
+  firm: king_wood
+  other: mallesons
+  into: kwm
+  src: "S dossier s7: King & Wood Mallesons, a Swiss verein of three partnerships, 1 Mar 2012"
+- key: allens_linklaters
+  ym: [2012, 5]
+  kind: rename
+  firm: allens
+  name: Allens
+  short: Allens
+  src: "S dossier s7: the Allens-Linklaters alliance, 1 May 2012 (separate firms: no change of scale)"
+- key: freehills_herbert_smith
+  ym: [2012, 10]
+  kind: absorbed
+  firm: freehills
+  other: herbert_smith
+  share: 0.0
+  src: "S dossier s7: Herbert Smith Freehills, 1 Oct 2012 (Freehills' lawyers are PT-M11's herbert_smith_freehills)"
+- key: blake_dawson_ashurst
+  ym: [2013, 11]
+  kind: absorbed
+  firm: blake_dawson
+  other: ashurst
+  share: 0.0
+  src: "S dossier s7: the full financial merger, 1 Nov 2013 (its lawyers are PT-M11's ashurst_blake_dawson)"

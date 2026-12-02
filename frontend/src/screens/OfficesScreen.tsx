@@ -45,6 +45,11 @@ const officeColumns = officeHelper.columns([
     header: 'Presence',
     cell: (c) => (c.getValue() === 'home' ? 'home' : humanize(c.getValue())),
   }),
+  // PT-M22: the jurisdiction it chose (the DIFC or onshore UAE, say)
+  officeHelper.accessor('jurisdiction_label', {
+    header: 'Jurisdiction',
+    cell: (c) => c.getValue() || '—',
+  }),
   officeHelper.accessor('currency', { header: 'Currency' }),
   officeHelper.accessor('opened', { header: 'Since' }),
   officeHelper.accessor('lawyers', {
@@ -185,6 +190,41 @@ function CitiesTable({ o }: { o: Offices }) {
   );
 }
 
+// PT-M22: each city's jurisdictions (ADR PT-0022 12) with the presence types open now, the
+// local court and arbitral seat, and whether its courts need a local advocate
+function JurisdictionsPanel({ o }: { o: Offices }) {
+  // every city whose rules are more than one jurisdiction's plain full practice
+  const plain = (c: CityRow) =>
+    (c.choices ?? []).length <= 1 &&
+    (c.choices ?? []).every(
+      (j) => !j.advocate && j.presence.length === 1 && j.presence[0] === 'full_practice',
+    );
+  const cities = o.cities.filter((c) => !plain(c));
+  if (cities.length === 0) return null;
+  return (
+    <div className="tst-panel" data-testid="jurisdictions-panel">
+      <h3 className="tst-ptitle">Jurisdictions</h3>
+      <Stack gap="xs">
+        {cities.map((c) => (
+          <div key={c.key} data-testid={`choices-${c.key}`}>
+            <Text size="sm" fw={600}>
+              {c.label}
+            </Text>
+            {(c.choices ?? []).map((j) => (
+              <Text key={j.key} size="sm" data-testid={`choice-${j.key}`}>
+                {j.label}: {j.presence.map(humanize).join(', ') || 'no foreign firm now'}
+                {j.court ? ` · courts: ${j.court}` : ''}
+                {j.arbitration ? ` · arbitration: ${j.arbitration}` : ''}
+                {j.advocate ? ' · cases argued by a local advocate' : ''}
+              </Text>
+            ))}
+          </div>
+        ))}
+      </Stack>
+    </div>
+  );
+}
+
 function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const open = useOpenOffice(slug);
   const practices = usePracticeMarket(slug).data ?? [];
@@ -197,14 +237,12 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const [partner, setPartner] = useState<string | null>(null);
   const [partners, setPartners] = useState<number>(2);
   const [associates, setAssociates] = useState<number>(4);
-  const [jurisdiction, setJurisdiction] = useState<string | null>(null);
   const chosen = o.cities.find((c) => c.key === city);
-  // PT-M20 (PT-M19d's hook): a city with more than one jurisdiction (Brussels: Belgium or the
-  // EU institutions) asks which the office practises under; its default first
-  const choices = (chosen?.jurisdictions ?? []).map((key, i) => ({
-    value: key,
-    label: chosen?.jurisdiction_labels?.[i] ?? key,
-  }));
+  // PT-M22: a city with a financial centre beside onshore law lets the office choose one
+  const [jurisdiction, setJurisdiction] = useState<string | null>(null);
+  const [presence, setPresence] = useState<string | null>(null);
+  const choices = chosen?.choices ?? [];
+  const choice = choices.find((j) => j.key === jurisdiction) ?? choices[0];
   const partnersHere = o.lawyers.filter(
     (l) => l.office_id === 0 && (l.level === 'equity partner' || l.level === 'income partner'),
   );
@@ -219,16 +257,29 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
           onChange={(v) => {
             setCity(v);
             setJurisdiction(null);
+            setPresence(null);
           }}
           data-testid="open-city"
         />
         {choices.length > 1 && (
           <Select
             label="Jurisdiction"
-            data={choices}
-            value={jurisdiction ?? choices[0]?.value ?? null}
-            onChange={setJurisdiction}
+            data={choices.map((j) => ({ value: j.key, label: j.label }))}
+            value={choice?.key ?? null}
+            onChange={(v) => {
+              setJurisdiction(v);
+              setPresence(null);
+            }}
             data-testid="open-jurisdiction"
+          />
+        )}
+        {choice && choice.presence.length > 1 && (
+          <Select
+            label="Presence"
+            data={choice.presence.map((t) => ({ value: t, label: humanize(t) }))}
+            value={presence ?? choice.presence[choice.presence.length - 1]}
+            onChange={setPresence}
+            data-testid="open-presence"
           />
         )}
         <Select
@@ -308,7 +359,8 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
               partner_id: how === 'organic' && partner ? Number(partner) : null,
               partners,
               associates,
-              jurisdiction: choices.length > 1 ? jurisdiction : null,
+              jurisdiction: choices.length > 1 && choice ? choice.key : null,
+              presence: (presence ?? null) as Parameters<typeof open.mutate>[0]['presence'],
             })
           }
         >
@@ -536,6 +588,7 @@ export function OfficesScreen() {
       <OfficeActions o={o} slug={slug} />
       <OpenForm o={o} slug={slug} />
       <CitiesTable o={o} />
+      <JurisdictionsPanel o={o} />
       <Rules o={o} />
       <UkPath o={o} />
       <LawyersTable o={o} slug={slug} />

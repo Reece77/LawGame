@@ -20,6 +20,9 @@ from ptk.sim.geo.models import Office
 from ptk.sim.matters.models import PRO_BONO_CLIENT, Client, Matter
 from ptk.sim.streams import RngFactory
 
+FRAME_JURISDICTIONS = frozenset({"us", "ew"})  # the frame's two instances (ADR PT-0022 6)
+FRAME_REGIONS = frozenset({"us", "uk"})
+
 
 @cache
 def _loaded() -> tuple[GameData, Balance]:
@@ -78,19 +81,12 @@ def test_a_hook_at_its_default_hashes_as_recorded_and_any_use_changes_it() -> No
 def test_the_real_data_leaves_every_hook_at_its_default() -> None:
     """The US and England and Wales: no dated presence row, condition, other-law share, local
     advocate, court group, second jurisdiction, city series, driver or seeded regional series.
-    (PT-M20 on: a region milestone's own rows use the hooks; the check covers the home and UK
-    regions' cities, jurisdictions, bars and courts.)"""
+    PT-M22: the region milestones' rows use the hooks by design (their briefs), so the checks
+    read the US's and England and Wales's rows: their jurisdictions, bars, cities and regions,
+    and no seeded series of theirs."""
     data, balance = _loaded()
-    regions = {"us", "uk"}  # the US and England and Wales (PT-M19d's scope)
-    cities = [c for c in data.geo.cities if c.region in regions]
-    found = {
-        j.key: j
-        for c in cities
-        for b in data.geo.city_bars(c.key)
-        if (j := data.world.of_bar(b)) is not None
-    }
-    jurisdictions = list(found.values())
-    assert cities and jurisdictions
+    jurisdictions = [j for j in data.world.jurisdictions if j.key in FRAME_JURISDICTIONS]
+    assert {j.key for j in jurisdictions} == FRAME_JURISDICTIONS
     for j in jurisdictions:
         assert j.laws == {} and j.provider == "data"
         for p in j.presence:
@@ -101,13 +97,14 @@ def test_the_real_data_leaves_every_hook_at_its_default() -> None:
         if r.key in bars:
             assert r.local_advocate is None and r.registration_until == {}
             assert r.admission.aptitude is None and r.registration_cost_cents is None
-    assert not {c for c, cj in data.geo.courts.items() if cj in bars} & set(data.geo.court_access)
-    assert all(not c.jurisdictions and c.macro is None for c in cities)
-    assert all(not data.regions.get(r).drivers for r in regions)
+    assert not set(data.geo.court_access) & {c for c, b in data.geo.courts.items() if b in bars}
+    cities = [c for c in data.geo.cities if c.region in FRAME_REGIONS]
+    assert cities and all(not c.jurisdictions and c.macro is None for c in cities)
+    regions = [r for r in data.regions.regions if r.key in FRAME_REGIONS]
+    assert len(regions) == len(FRAME_REGIONS) and all(not r.drivers for r in regions)
     assert balance.macro.seeded is not None
-    assert not {data.regions.get(r).macro for r in regions} & set(
-        balance.macro.seeded.regional.series
-    )
+    own = {r.macro for r in regions if r.macro} | {c.macro for c in cities if c.macro}
+    assert not own & set(balance.macro.seeded.regional.series)
 
 
 def test_the_data_rules_give_no_order_to_an_undated_office() -> None:

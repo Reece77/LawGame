@@ -51,6 +51,17 @@ class CityRivalOut(BaseModel):
     name: str
 
 
+class JurisdictionChoiceOut(BaseModel):
+    """PT-M22: one jurisdiction an office in the city may choose (ADR PT-0022 12)."""
+
+    key: str
+    label: str
+    presence: list[str]  # the presence types open now, by reach
+    court: str | None  # its local court's label (None: the matter kind's forum)
+    arbitration: str | None  # its arbitral seat's label
+    advocate: bool  # its courts take every case through a local advocate
+
+
 class CityOut(BaseModel):
     key: str
     label: str
@@ -72,7 +83,7 @@ class CityOut(BaseModel):
     training_contracts: bool = False  # PT-M19c: its offices offer training contracts
     # PT-M19d (ADR PT-0022 12): the jurisdictions an office there may choose, its default first
     jurisdictions: list[str] = []
-    jurisdiction_labels: list[str] = []  # PT-M20: their labels, in the same order
+    choices: list[JurisdictionChoiceOut] = []  # PT-M22: the same, with their rules and forums
 
 
 class PnlOut(BaseModel):
@@ -113,6 +124,7 @@ class OfficeOut(BaseModel):
     currency: str  # PT-M19: the office's functional currency
     presence: str  # PT-M19: how the firm is there (ADR PT-0022)
     jurisdiction: str = ""  # PT-M19d: the jurisdiction it chose ("": its city's default)
+    jurisdiction_label: str = ""  # PT-M22: that jurisdiction's label ("" for the home office)
     local: LocalOut | None  # PT-M19: an office abroad's figures in its own currency
 
 
@@ -284,6 +296,31 @@ def _pnl(
     return {k: (v[0], v[1], v[2], v[3]) for k, v in out.items()}
 
 
+def _choices(data: GameData, city: str, ym: tuple[int, int]) -> list[JurisdictionChoiceOut]:
+    """PT-M22: the city's jurisdictions with their presence types, forums and advocates."""
+    from ptk.sim.geo import jurisdictions as gj
+
+    out = []
+    for j in gj.city_jurisdictions(data, city):
+        court = data.courts.court(j.court).label if j.court else None
+        seat = data.courts.court(j.arbitration).label if j.arbitration else None
+        bar = data.geo.rules(gj.city_bar_in(data, city, j.key))
+        advocate = (
+            bar is not None and bar.local_advocate is not None and bar.local_advocate.required
+        )
+        out.append(
+            JurisdictionChoiceOut(
+                key=j.key,
+                label=j.label,
+                presence=list(j.presence_open(ym)),
+                court=court,
+                arbitration=seat,
+                advocate=advocate,
+            )
+        )
+    return out
+
+
 def _ownership(rules: Any, ym: tuple[int, int]) -> str:
     labels = {
         "lawyers_only": "lawyers only",
@@ -360,9 +397,7 @@ def offices_out(
                 jurisdictions=[j.key for j in gj.city_jurisdictions(data, c.key)]
                 if data.world.jurisdictions
                 else [],
-                jurisdiction_labels=[j.label for j in gj.city_jurisdictions(data, c.key)]
-                if data.world.jurisdictions
-                else [],
+                choices=_choices(data, c.key, ym) if data.world.jurisdictions else [],
             )
         )
     pnl = _pnl(path, fid, state.turn, data)
@@ -446,6 +481,9 @@ def offices_out(
             currency=code,
             presence=o.presence if o is not None else "home",
             jurisdiction=o.jurisdiction if o is not None else "",
+            jurisdiction_label=gj.of_office(data, o).label
+            if o is not None and data.world.jurisdictions
+            else "",
             local=local_out,
         )
 
@@ -455,8 +493,9 @@ def offices_out(
     for o in offices:
         cdef = data.geo.city(o.city) if data.geo.has_city(o.city) else None
         j = cdef.jurisdiction if cdef is not None else None
-        if o.jurisdiction:  # PT-M20: the rules of the jurisdiction the office chose
-            j = data.world.get(o.jurisdiction).bar[0]
+        held = state.geo.office(o.id) if o.id else None
+        if held is not None and data.world.jurisdictions:
+            j = gj.office_bar(data, held)  # PT-M22: the bar of the jurisdiction it chose
         rules = data.geo.rules(j) if j else None
         if rules is None or j in seen:
             continue

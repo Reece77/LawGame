@@ -318,6 +318,8 @@ class GulfRun:
     saudi_share: float | None  # Riyadh's Saudi lawyers' share in January 2024 (None: closed)
     profit: dict[str, dict[int, int]]  # city -> year -> the office's profit, cents
     dissolved: tuple[int, int] | None
+    founder_left: tuple[int, int] | None = None  # the first month the founder is off staff
+    # (no one acts for the firm then: every action is refused, steady's too)
 
 
 def gulf_run(seed: int, until: int = 2025) -> GulfRun:
@@ -336,7 +338,12 @@ def gulf_run(seed: int, until: int = 2025) -> GulfRun:
     converted: tuple[int, int] | None = None
     share: float | None = None
     profit: dict[str, dict[int, int]] = {DUBAI: {}, RIYADH: {}}
+    founder_left: tuple[int, int] | None = None
     while g.ym[0] <= until and not g.state.ended:
+        if founder_left is None and not any(
+            p.is_founder for p in g.state.people if p.id in set(g.state.staff_ids(1))
+        ):
+            founder_left = g.ym
         fill_seats(g)
         gulf(g)
         g.entries = [e for e in g.entries if e.turn == g.state.turn]
@@ -366,4 +373,5 @@ def gulf_run(seed: int, until: int = 2025) -> GulfRun:
         saudi_share=share,
         profit=profit,
         dissolved=g.ym if g.state.ended else None,
+        founder_left=founder_left,
     )

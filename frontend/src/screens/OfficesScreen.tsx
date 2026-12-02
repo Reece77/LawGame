@@ -197,7 +197,14 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const [partner, setPartner] = useState<string | null>(null);
   const [partners, setPartners] = useState<number>(2);
   const [associates, setAssociates] = useState<number>(4);
+  const [jurisdiction, setJurisdiction] = useState<string | null>(null);
   const chosen = o.cities.find((c) => c.key === city);
+  // PT-M20 (PT-M19d's hook): a city with more than one jurisdiction (Brussels: Belgium or the
+  // EU institutions) asks which the office practises under; its default first
+  const choices = (chosen?.jurisdictions ?? []).map((key, i) => ({
+    value: key,
+    label: chosen?.jurisdiction_labels?.[i] ?? key,
+  }));
   const partnersHere = o.lawyers.filter(
     (l) => l.office_id === 0 && (l.level === 'equity partner' || l.level === 'income partner'),
   );
@@ -209,9 +216,21 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
           label="City"
           data={cities.map((c) => ({ value: c.key, label: c.label }))}
           value={city}
-          onChange={setCity}
+          onChange={(v) => {
+            setCity(v);
+            setJurisdiction(null);
+          }}
           data-testid="open-city"
         />
+        {choices.length > 1 && (
+          <Select
+            label="Jurisdiction"
+            data={choices}
+            value={jurisdiction ?? choices[0]?.value ?? null}
+            onChange={setJurisdiction}
+            data-testid="open-jurisdiction"
+          />
+        )}
         <Select
           label="How"
           data={[
@@ -289,6 +308,7 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
               partner_id: how === 'organic' && partner ? Number(partner) : null,
               partners,
               associates,
+              jurisdiction: choices.length > 1 ? jurisdiction : null,
             })
           }
         >
@@ -365,9 +385,6 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
   const seek = useSeekAdmission(slug);
   const move = useMoveLawyer(slug);
   const officeName = new Map(o.offices.map((x) => [x.id, x.label]));
-  const juris = o.cities
-    .map((c) => ({ value: c.jurisdiction, label: c.jurisdiction_label }))
-    .filter((v, i, a) => a.findIndex((w) => w.value === v.value) === i);
   const columns = lawyerHelper.columns([
     lawyerHelper.accessor('name', { header: 'Lawyer', sortFn: 'alphanumeric' }),
     lawyerHelper.accessor('level', { header: 'Level' }),
@@ -376,6 +393,17 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
       header: 'Office',
     }),
     lawyerHelper.accessor((r) => r.admissions.join(', '), { id: 'bars', header: 'Admitted' }),
+    // PT-M20: a right to practise in the office that ends within the year (Brexit)
+    lawyerHelper.accessor((r) => r.right_ends ?? '', {
+      id: 'right_ends',
+      header: 'Right ends',
+      cell: ({ getValue }) =>
+        getValue() ? (
+          <Text size="sm" c="orange" data-testid="right-ends">
+            {getValue()}
+          </Text>
+        ) : null,
+    }),
     lawyerHelper.display({
       id: 'act',
       header: '',
@@ -385,11 +413,10 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
             size="xs"
             placeholder="Admission"
             w={170}
-            data={[
-              ...juris.map((j) => ({ value: `exam:${j.value}`, label: `Exam: ${j.label}` })),
-              ...juris.map((j) => ({ value: `motion:${j.value}`, label: `Motion: ${j.label}` })),
-              { value: 'register:ew_rfl', label: 'Register as foreign lawyer' },
-            ]}
+            data={(o.admission_options ?? []).map((a) => ({
+              value: `${a.route}:${a.jurisdiction}`,
+              label: a.label,
+            }))}
             onChange={(v) => {
               if (!v) return;
               const [route, jurisdiction] = v.split(':');

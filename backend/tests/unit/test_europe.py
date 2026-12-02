@@ -289,3 +289,52 @@ def test_european_real_clients_join_the_market(data: GameData, balance: Balance)
     state = _organic(data, balance, "paris")
     names = {c.name for c in state.market.clients if c.real and c.country == "eu"}
     assert {"Total", "Siemens", "AXA"} <= names
+
+
+def test_the_europe_strategy_opens_brussels_for_eu_work(data: GameData, balance: Balance) -> None:
+    """PT-M20 sub-task 6: `europe` opens Brussels in the EU institutions' jurisdiction, by a
+    lateral group in competition whose lawyers are admitted there (seed 3: February 2008)."""
+    from ptk.balance.europe import europe
+    from ptk.balance.game import start_game
+
+    g = start_game(data, balance, 3)
+    while not g.state.ended and g.ym < (2008, 6):
+        europe(g)
+        g.turn()
+    (office,) = [o for o in g.state.geo.firm_offices(1) if o.city == "brussels"]
+    assert office.jurisdiction == "eu" and office.how == "lateral_group"
+    there = [p for p in g.lawyers() if p.city == "brussels"]
+    assert there and all("eu" in p.admissions for p in there)
+
+
+@pytest.mark.parametrize(
+    ("bars", "ym", "warned"),
+    [
+        (("ew", "fr_eu"), (2020, 1), True),  # a UK-only solicitor: the right ends with 2020
+        (("ew",), (2020, 6), True),  # on the home title without the Paris registration
+        (("ew", "fr_eu"), (2019, 6), False),  # more than a year ahead
+        (("ew", "ie", "fr_eu"), (2020, 1), False),  # the Irish roll keeps the right
+        (("fr",), (2020, 1), False),  # a French avocat
+        (("ew", "fr_eu"), (2021, 2), False),  # the right has ended: nothing left to save
+    ],
+)
+def test_needs_you_warns_of_the_brexit_deadline(
+    bars: tuple[str, ...], ym: tuple[int, int], warned: bool, data: GameData, balance: Balance
+) -> None:
+    """Sub-task 7: Needs you names the lawyers in an EU office whose right ends within the
+    year, until the deadline (the Brexit choice: the Irish roll, on Offices)."""
+    from simcore.kernel.calendar import ym_to_turn
+
+    from ptk.sim.whatnext import rights_ending, what_next
+
+    state = _organic(data, balance, "paris")
+    office = _office(state, "paris")
+    person = next(p for p in state.people if p.city == "paris")
+    state = with_person(state, replace(person, admissions=bars))
+    state = replace(state, turn=ym_to_turn(*ym, state.save_meta.start_ym))
+    ending = rights_ending(state, data)
+    assert (ending == [(person.id, office.id, (2020, 12))]) is warned
+    items = [i for i in what_next(state, (), None, data, balance) if i.key == "rights"]
+    assert bool(items) is warned
+    if warned:
+        assert "Dec 2020" in items[0].text and items[0].link_kind == "offices"

@@ -170,6 +170,9 @@ class MatterRowOut(BaseModel):
     risk: RiskOut  # from what the firm sees: pace, budget, deadlines (PT-M3c)
     risk_notes: list[str]
     pro_bono: bool = False  # PT-M7a: work for the pro bono client, no fees (spec 7.8)
+    office_id: int = 0  # PT-M20: the office whose matter it is (0: the home office)
+    office: str = ""  # ... its city
+    law: str = ""  # PT-M20: the governing law's jurisdiction ("": the office's local law)
 
 
 class TeamMemberOut(BaseModel):
@@ -394,7 +397,13 @@ def _risk(m: Matter, overdue: bool) -> tuple[RiskOut, list[str]]:
     return level, notes
 
 
+def city_label(data: GameData, city: str) -> str:
+    return data.geo.city(city).label if data.geo.has_city(city) else city
+
+
 def _row_fields(m: Matter, state: GameState, data: GameData) -> dict[str, Any]:
+    from ptk.sim.geo.cities import matter_office_id, office_city
+
     start = state.save_meta.start_ym
     kind = data.market.kinds[m.kind]
     hours = [h for h in state.market.hours if h.matter_id == m.id]
@@ -436,6 +445,9 @@ def _row_fields(m: Matter, state: GameState, data: GameData) -> dict[str, Any]:
         "errors_caught": m.errors_caught,
         "missed_deadlines": m.missed_deadlines,
         "pro_bono": m.pro_bono,
+        "office_id": (oid := matter_office_id(state, m)),
+        "office": city_label(data, office_city(state, m.firm_id, oid)),
+        "law": data.world.get(m.law).label if m.law and data.world.jurisdictions else "",
         "settlement": None
         if s is None or state.turn > s.expires_turn
         else SettlementOut(

@@ -72,6 +72,7 @@ class CityOut(BaseModel):
     training_contracts: bool = False  # PT-M19c: its offices offer training contracts
     # PT-M19d (ADR PT-0022 12): the jurisdictions an office there may choose, its default first
     jurisdictions: list[str] = []
+    jurisdiction_labels: list[str] = []  # PT-M20: their labels, in the same order
 
 
 class PnlOut(BaseModel):
@@ -164,6 +165,17 @@ class LawyerOut(BaseModel):
     level: str
     office_id: int
     admissions: list[str]
+    # PT-M20: the last month of a right to practise in the lawyer's office that ends within the
+    # year (a dated registration, such as UK lawyers' EU rights after Brexit); None: none ends
+    right_ends: str | None = None
+
+
+class AdmissionOptionOut(BaseModel):
+    """PT-M20: an admission the player may seek (SeekAdmission's route and bar), from data."""
+
+    route: Literal["exam", "motion", "register"]
+    jurisdiction: str  # the bar
+    label: str
 
 
 class OfficesOut(BaseModel):
@@ -174,6 +186,7 @@ class OfficesOut(BaseModel):
     trainees: list[TraineeOut]
     exams: list[ExamOut]
     lawyers: list[LawyerOut]
+    admission_options: list[AdmissionOptionOut] = []  # PT-M20: the cities' bars, from data
     seat_sizes: list[int]
     lease_months: int
     fit_out_per_seat_cents: int
@@ -292,13 +305,14 @@ def offices_out(
     data: GameData,
     balance: Balance,
 ) -> OfficesOut:
-    from simcore.kernel.calendar import turn_to_ym
+    from simcore.kernel.calendar import turn_to_ym, ym_to_turn
 
     from ptk.sim.firmorg.seats import holder_of
     from ptk.sim.geo import jurisdictions as gj
     from ptk.sim.geo.jurisdictions import city_currency, office_currency
     from ptk.sim.geo.local import city_rate_index
     from ptk.sim.geo.offices import lease_money
+    from ptk.sim.whatnext import rights_ending
 
     firm = state.player
     fid = firm.id
@@ -344,6 +358,9 @@ def offices_out(
                 fx_index_pct=round(city_rate_index(data, c.key, ym) * 100),
                 training_contracts=gj.trains_by_contract(data, c.key),
                 jurisdictions=[j.key for j in gj.city_jurisdictions(data, c.key)]
+                if data.world.jurisdictions
+                else [],
+                jurisdiction_labels=[j.label for j in gj.city_jurisdictions(data, c.key)]
                 if data.world.jurisdictions
                 else [],
             )
@@ -438,6 +455,8 @@ def offices_out(
     for o in offices:
         cdef = data.geo.city(o.city) if data.geo.has_city(o.city) else None
         j = cdef.jurisdiction if cdef is not None else None
+        if o.jurisdiction:  # PT-M20: the rules of the jurisdiction the office chose
+            j = data.world.get(o.jurisdiction).bar[0]
         rules = data.geo.rules(j) if j else None
         if rules is None or j in seen:
             continue
@@ -484,6 +503,7 @@ def offices_out(
         )
         for e in state.geo.exams
     ]
+    ends = {pid: until for pid, _, until in rights_ending(state, data)}
     lawyers = [
         LawyerOut(
             person_id=p.id,
@@ -491,10 +511,35 @@ def offices_out(
             level=p.level.replace("_", " "),
             office_id=person_office_id(state, fid, p),
             admissions=[labels.get(b, b) for b in p.admissions],
+            right_ends=format_turn(ym_to_turn(*ends[p.id], start), start) if p.id in ends else None,
         )
         for p in staff
         if data.role(p.role).kind == "lawyer"
     ]
+    options: list[AdmissionOptionOut] = []
+    bars: list[str] = []
+    for c in data.geo.cities:  # each city's bars, its default jurisdiction's first
+        js = gj.city_jurisdictions(data, c.key) if data.world.jurisdictions else ()
+        for b in [c.jurisdiction, *(b for j in js for b in j.bar)]:
+            if b not in bars:
+                bars.append(b)
+    for b in list(bars):  # and the admissions a registration there rests on (the Irish roll)
+        rules = data.geo.rules(b)
+        for q in rules.registration_from if rules is not None else ():
+            if q not in bars:
+                bars.append(q)
+    for b in bars:
+        rules = data.geo.rules(b)
+        if rules is None:
+            continue
+        name = labels.get(b, b)
+        if rules.registration_of is not None:
+            options.append(
+                AdmissionOptionOut(route="register", jurisdiction=b, label=f"Register: {name}")
+            )
+            continue
+        options.append(AdmissionOptionOut(route="exam", jurisdiction=b, label=f"Exam: {name}"))
+        options.append(AdmissionOptionOut(route="motion", jurisdiction=b, label=f"Motion: {name}"))
     return OfficesOut(
         cities=cities,
         offices=offices,
@@ -513,6 +558,7 @@ def offices_out(
         trainees=trainees,
         exams=exams,
         lawyers=lawyers,
+        admission_options=options,
         seat_sizes=list(balance.geo.seat_sizes),
         lease_months=balance.geo.lease_months,
         fit_out_per_seat_cents=balance.geo.fit_out_per_seat_cents,

@@ -85,6 +85,10 @@ export function MatterScreen() {
         <Text c="dimmed" size="sm">
           <Link to={`/game/${slug}/clients/${m.client.id}`}>{m.client.name}</Link> · {m.kind_label}
           {m.adverse && ` · against ${m.adverse}`}
+          {m.office_id !== 0 && m.office && (
+            <span data-testid="matter-office">{` · ${m.office} office`}</span>
+          )}
+          {m.law && <span data-testid="matter-law">{` · under ${m.law} law`}</span>}
           {m.court && ` · ${m.court}`}
           {m.judge && ` · ${m.judge}`}
           {m.opposing_counsel && (

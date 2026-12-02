@@ -65,6 +65,7 @@ jurisdictions:
     arbitration: icc
     rate_bp: 7000
     tax_bp: 0
+    rivals: [al_tamimi, hadef, galadari, afridi_angell]
     provider: uae_onshore
     src: "[S·snip] gulf.md s2.4 (G11, G22, G23)"
   - key: ae_difc
@@ -109,6 +110,7 @@ jurisdictions:
     arbitration: scca
     rate_bp: 7000
     tax_bp: 2000
+    rivals: [zamakhchary]
     provider: saudi
     laws:
       banking_finance: { ew: 4000, us: 1000 }
@@ -146,6 +148,7 @@ jurisdictions:
     arbitration: icc
     rate_bp: 6500
     tax_bp: 1000
+    rivals: [sultan_al_abdulla]
     provider: qatar_onshore
     laws:
       banking_finance: { ew: 4000, us: 1000 }

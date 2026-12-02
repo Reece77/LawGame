@@ -3167,6 +3167,158 @@ firms:
     equity_partners: 20
     pep_cents: 150000000
     src: 'rev A; lawyers A; EP A; PEP A (practices-v2 s8: a plaintiff mass-tort and class-action firm)'
+# PT-M22: the Gulf's regional champions (docs/research/gulf.md s6.1; ADR PT-0008, PT-0013:
+# firm-level facts only). No regional firm publishes revenue: revenue is derived [D] from
+# lawyer counts at $250,000 a lawyer in 2005 rising to $300,000 by 2023, so no point is
+# `rev S` and test_pt_m5's T11 reads none of them; tests/balance/test_pt_m22.py holds every
+# point to T11's band. Habib Al Mulla (combined with Baker McKenzie 2013-2022) and Clyde & Co
+# (a London firm) are not added: the brief's Decisions made, item 9.
+- key: al_tamimi
+  name: Al Tamimi & Company
+  short: Al Tamimi
+  personality: regional_champion
+  hq: dubai
+  ny_office: false
+  offices: 8
+  comp: partnership (regional) [A]
+  strong: [commercial_litigation, real_estate, banking_finance, corporate_ma, international_arbitration, employment]
+  fy2005:
+    year: 2005
+    revenue_cents: 3800000000
+    lawyers: 150
+    equity_partners: 25
+    pep_cents: 70000000
+    src: 'rev D gulf.md s6.1 ($250k a lawyer); lawyers D G27 (5 in 1989, 330 staff in 2008); EP A; PEP A'
+  path:
+  - year: 2008
+    revenue_cents: 5200000000
+    lawyers: 200
+    src: 'rev D s6.1; lawyers D G27 (330 staff)'
+  - year: 2013
+    revenue_cents: 9000000000
+    lawyers: 330
+    src: 'rev D s6.1; lawyers S G27'
+  - year: 2023
+    revenue_cents: 11300000000
+    lawyers: 378
+    src: 'rev D s6.1; lawyers S G12'
+  - year: 2025
+    revenue_cents: 12000000000
+    lawyers: 390
+    src: 'rev D s6.1 (2023 x the region''s growth); lawyers A'
+- key: hadef
+  name: Hadef & Partners
+  short: Hadef
+  personality: regional_champion
+  hq: abu_dhabi
+  ny_office: false
+  offices: 2
+  comp: partnership (regional) [A]
+  strong: [energy, banking_finance, corporate_ma, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 1000000000
+    lawyers: 40
+    equity_partners: 8
+    pep_cents: 50000000
+    src: 'rev D s6.1; lawyers A; EP A; PEP A'
+  path:
+  - year: 2015
+    revenue_cents: 2000000000
+    lawyers: 75
+    src: 'rev D s6.1; lawyers A (interpolated)'
+  - year: 2025
+    revenue_cents: 3000000000
+    lawyers: 105
+    src: 'rev D s6.1; lawyers S G28 (more than 100)'
+- key: galadari
+  name: Galadari Advocates & Legal Consultants
+  short: Galadari
+  personality: litigation_boutique
+  hq: dubai
+  ny_office: false
+  offices: 3
+  comp: partnership (regional) [A]
+  strong: [commercial_litigation, real_estate, international_arbitration]
+  fy2005:
+    year: 2005
+    revenue_cents: 900000000
+    lawyers: 35
+    equity_partners: 6
+    pep_cents: 50000000
+    src: 'rev D s6.1; lawyers A; EP A; PEP A'
+  path:
+  - year: 2015
+    revenue_cents: 1200000000
+    lawyers: 45
+    src: 'rev D s6.1; lawyers A (interpolated)'
+  - year: 2025
+    revenue_cents: 1600000000
+    lawyers: 55
+    src: 'rev D s6.1; lawyers S G28 (more than 50)'
+- key: afridi_angell
+  name: Afridi & Angell
+  short: Afridi & Angell
+  personality: volume_mid_market
+  hq: dubai
+  ny_office: false
+  offices: 2
+  comp: partnership [A]
+  strong: [corporate_ma, banking_finance]
+  fy2005:
+    year: 2005
+    revenue_cents: 600000000
+    lawyers: 25
+    equity_partners: 6
+    pep_cents: 45000000
+    src: 'rev D s6.1; lawyers A; EP A; PEP A'
+  path:
+  - year: 2025
+    revenue_cents: 900000000
+    lawyers: 30
+    src: 'rev D s6.1; lawyers S G28 (20-34)'
+- key: sultan_al_abdulla
+  name: Sultan Al-Abdulla & Partners
+  short: Sultan Al-Abdulla
+  personality: volume_mid_market
+  hq: doha
+  ny_office: false
+  offices: 1
+  comp: partnership [A]
+  strong: [corporate_ma, energy, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 250000000
+    lawyers: 10
+    equity_partners: 3
+    pep_cents: 35000000
+    src: 'rev D s6.1; lawyers A; EP A; PEP A'
+  path:
+  - year: 2025
+    revenue_cents: 500000000
+    lawyers: 20
+    src: 'rev D s6.1; lawyers S G28 (4 partners, 16 lawyers)'
+- key: zamakhchary
+  name: Zamakhchary & Co
+  short: Zamakhchary
+  personality: volume_mid_market
+  hq: riyadh
+  ny_office: false
+  offices: 1
+  comp: partnership [A]
+  strong: [corporate_ma, banking_finance, energy]
+  fy2005:
+    year: 2005
+    revenue_cents: 400000000
+    lawyers: 15
+    equity_partners: 4
+    pep_cents: 40000000
+    src: 'rev D s6.1; lawyers A (no size found, G28); EP A; PEP A'
+  path:
+  - year: 2025
+    revenue_cents: 900000000
+    lawyers: 30
+    src: 'rev D s6.1; lawyers A'
 events:
 - key: kl_preston_gates
   ym:

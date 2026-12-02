@@ -126,6 +126,26 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
 
      Dubai's 2017 reading is against the dossier's derived $680m (s3). After 2025 the seeded paths revert towards each series' mean over its history (the frame's AR(1), ADR PT-0022 18), so Riyadh's surge fades by 2034.
 
+9. **Sub-task 4: rivals** (`firms.yaml`; `tests/balance/test_pt_m22.py`).
+   - Six champions are added at the dossier's derived scale, with `ny_office: false`, pinned through 2025: Al Tamimi (Dubai, `regional_champion`), Hadef (Abu Dhabi, `regional_champion`), Galadari (Dubai, `litigation_boutique`), Afridi & Angell (Dubai), Sultan Al-Abdulla (Doha) and Zamakhchary (Riyadh), the last three `volume_mid_market`. Firm-level facts only; no notables (ADR PT-0013).
+   - Their jurisdictions list them (`rivals`).
+   - **Two dossier rows are left out:**
+     - **Habib Al Mulla.** Its 2013-2022 combination with Baker McKenzie would be an `absorbed` event moving a pinned US rival's path, and its 2022 independence has no event kind: a firm founded mid-campaign needs a merger to be its parent.
+     - **Clyde & Co.** It is a London firm, so its row would be the UK region's, which is another region's rows.
+     - International firms' Gulf offices are not modelled: rivals compete only in their headquarters' region (PT-M19d follow-up 3).
+   - **T11 for the Gulf.** No regional firm publishes revenue, so every point is `rev D` and test_pt_m5's T11 (which reads `rev S` points) checks none. `test_t11_gulf_rivals_hold_history` holds all 17 path points from 2005 to 2025 to T11's ±15%: seed 1 in `check`, seeds 2-40 nightly. Seed 1's worst gap is 2.7%.
+10. **The US-only check moves (open: a question to the product manager).** With the Gulf rivals in `firms.yaml`, `tests/balance/test_us_only.py` (PT-M19's, never re-recorded) fails, for two reasons:
+    - **New rows from month 0.** The fixture compares every firm's balance, and the six Gulf rivals' own ledgers (firms 166-171) are new rows.
+    - **Changed results after 2025.** Over the firms the fixture holds, every value is identical through December 2025, then differs once rivals' free play (from 2026) reaches a Gulf firm:
+
+      | Seed | First difference | Cause |
+      | --- | --- | --- |
+      | 1 | September 2026 | Hadef & Partners merged into a generated US rival (Hall Gonzalez) in August 2026: a free-play merger's target may be in any region |
+      | 2 | November 2029 | Al Tamimi dissolved in October 2029 under the free-play collapse hazard |
+      | 3 | none | all 360 months identical over the fixture's firms |
+
+    The judges' id shift (decision 7) does not reach it (no value moves). PT-M20 and PT-M21 will meet the same when they add rivals. Whether to compare only the fixture's firms, stop at December 2025, keep free play within a region, or re-record is a change to how an earlier milestone's check is measured, so it is the product manager's or Reece's.
+
 ## Follow-ups
 
 (The session records follow-ups here.)

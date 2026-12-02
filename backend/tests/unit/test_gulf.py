@@ -313,3 +313,51 @@ def test_referral_share_property_bound() -> None:
         for f in range(0, n + 1):
             refused = (f + 1) * BP > SAUDI_REFERRAL_BP * (n + 1)
             assert refused == ((f + 1) / (n + 1) > 0.3)
+
+
+def test_the_gulf_series_are_seeded_after_2025() -> None:
+    """The region's and the two cities' series reach the world and move after history, by
+    seed; history's last value holds to December 2025 (ADR PT-0022 18)."""
+    from ptk.sim.geo.markets import region_multiplier
+
+    data, balance = loaded()
+    w1, w1b, w2 = (world_data(data, balance, s) for s in (11, 11, 12))
+    for series in ("gulf", "gulf_riyadh", "gulf_doha"):
+        assert series in w1.macro.regions
+        path = [region_multiplier(w1.macro, series, "ma", (y, 7)) for y in range(2026, 2035)]
+        again = [region_multiplier(w1b.macro, series, "ma", (y, 7)) for y in range(2026, 2035)]
+        other = [region_multiplier(w2.macro, series, "ma", (y, 7)) for y in range(2026, 2035)]
+        assert path == again and path != other and len(set(path)) > 3
+        held = region_multiplier(data.macro, series, "ma", (2025, 7))
+        assert region_multiplier(w1.macro, series, "ma", (2025, 12)) == pytest.approx(held)
+
+
+def test_riyadh_and_doha_read_their_own_series_and_pe_follows_sovereign_work() -> None:
+    from ptk.sim.geo.markets import local_factor, region_multiplier
+
+    data, balance = loaded()
+    w = world_data(data, balance, 5)
+    for city, series in (("riyadh", "gulf_riyadh"), ("doha", "gulf_doha"), ("dubai", "gulf")):
+        c = data.geo.city(city)
+        ma, pe = data.practice("corporate_ma"), data.practice("private_equity")
+        for ym in ((2010, 1), (2019, 1), (2024, 1)):
+            size = c.demand * c.mix.get("corporate_ma", 1.0)
+            want = size * region_multiplier(w.macro, series, "ma", ym)
+            assert local_factor(ma, c, ym, w) == pytest.approx(want)
+            size = c.demand * c.mix.get("private_equity", 1.0)
+            want = size * region_multiplier(w.macro, series, "sovereign", ym)
+            assert local_factor(pe, c, ym, w) == pytest.approx(want)
+    # Riyadh's surge and Doha's blockade against the region's series
+    surge = region_multiplier(data.macro, "gulf_riyadh", "ma", (2025, 7))
+    assert surge == pytest.approx(
+        1.8 * region_multiplier(data.macro, "gulf", "ma", (2025, 7)), rel=0.01
+    )
+    blockade = region_multiplier(data.macro, "gulf_doha", "ma", (2017, 7))  # a shared point
+    assert blockade == pytest.approx(
+        0.75 * region_multiplier(data.macro, "gulf", "ma", (2017, 7)), rel=0.01
+    )
+    # the standstill: restructuring's (credit's) spike and real estate's fall
+    assert region_multiplier(data.macro, "gulf", "credit", (2010, 1)) == pytest.approx(2.0)
+    assert region_multiplier(data.macro, "gulf", "real_estate", (2010, 1)) < 0.5
+    # PT-M12's energy index is read, never retuned: the Gulf's energy value is its size path
+    assert region_multiplier(data.macro, "gulf", "energy", (2012, 1)) == pytest.approx(1.0)

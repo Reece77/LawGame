@@ -99,6 +99,33 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
    - **The state cache moves, results do not.** `rivals.setup.bench` numbers real judges after the generated ones, so the 30 generated judges of the new courts shift every real judge's id: `Matter.judge_id` differs while the judge is the same. The state cache and golden snapshots are re-recorded at the end of the lane, with the reason in `CHANGELOG.md`. The US-only check (by value, never re-recorded) is identical for seed 1's first 60 months with the Gulf data in; the full check runs before merging.
    - **The RHQ rule has no hook.** From 2024 a firm without a Riyadh office loses Saudi government clients' new matters (dossier s2.5): no hook gates a client's matters on the firm's offices. The brief does not require it (sub-tasks 2-3 do not name it), so it is folded into Riyadh's series (the 2021-2025 surge) and listed as a follow-up rather than stopping the lane.
 
+8. **Sub-task 3: demand** (`ptk/balance/gulf.py`, `uv run python -m ptk.balance.gulf demand --seeds 1-40`; `tests/balance/test_pt_m22.py`).
+   - The series (decision 7) multiply the home indices for the four cities. PT-M12's `energy` index is read unchanged: the Gulf's own `energy` value is its size path alone.
+   - **Episodes, the mean of seeds 1-40, $m a year (2005 standard values).** Every episode holds in the mean, and every seed shows both restructuring spikes:
+
+     | Episode | City | Practice | Before | After |
+     | --- | --- | --- | --- | --- |
+     | The 2009 standstill | Dubai | Restructuring | 2008: 31.2 | 2010: 61.5 |
+     | The 2009 standstill | Dubai | Real estate | 2008: 112.7 | 2010: 18.7 |
+     | The 2009 standstill | Dubai | Banking | 2008: 55.3 | 2010: 32.8 |
+     | The 2014-16 oil crash | Dubai | M&A | 2014: 129.4 | 2016: 112.1 |
+     | The 2014-16 oil crash | Abu Dhabi | Banking | 2014: 29.8 | 2016: 19.7 |
+     | The 2014-16 oil crash | Dubai | Restructuring | 2014: 30.7 | 2016: 49.7 |
+     | The 2014-16 oil crash | Dubai | Arbitration | 2014: 21.3 | 2016: 26.0 |
+     | The 2021-25 surge | Riyadh | M&A | 2020: 24.8 | 2025: 106.6 |
+     | The blockade | Doha | M&A | 2016: 22.6 | 2019: 21.1 |
+
+   - **City totals, seeds 1-5, $m a year:**
+
+     | City | 2005 | 2008 | 2017 | 2025 | 2034 |
+     | --- | --- | --- | --- | --- | --- |
+     | Dubai | 394 | 634 | 760 | 1,152 | 930 |
+     | Abu Dhabi | 114 | 186 | 228 | 378 | 287 |
+     | Riyadh | 77 | 123 | 151 | 423 | 262 |
+     | Doha | 67 | 110 | 117 | 201 | 152 |
+
+     Dubai's 2017 reading is against the dossier's derived $680m (s3). After 2025 the seeded paths revert towards each series' mean over its history (the frame's AR(1), ADR PT-0022 18), so Riyadh's surge fades by 2034.
+
 ## Follow-ups
 
 (The session records follow-ups here.)

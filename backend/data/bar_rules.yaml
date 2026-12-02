@@ -99,59 +99,116 @@ jurisdictions:
     registration_of: ew
     registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de] # the US bars
     src: "[A] dossier s6: registration, not admission; it lets a US lawyer be a partner in London and lead non-contentious work"
-  # PT-M20: France, Germany and Belgium (docs/research/europe.md part A; s7 the closing table).
-  # Money in 2005-dollar cents (EUR at 2005's 1.2441). A US lawyer in Paris sits the Art. 100
-  # exam; in Frankfurt registers under s206 BRAO (home-country and international law only: no
-  # German-law lead); in Brussels registers on the B-list (advice on any law, no pleading).
+  # PT-M20: France, Germany, Belgium, the EU institutions in Brussels and the Irish roll
+  # (docs/research/europe.md part A, s7 the closing table; part E1 the gap pass). Money in
+  # 2005-dollar cents (EUR at 2005's 1.2441). Brexit (ADR PT-0022 15): every EU registration
+  # lists `ew` with `registration_until: {ew: [2020, 12]}`, so a UK-only solicitor's EU rights end
+  # in January 2021 while one also on the Irish roll (`ie`) keeps them. Who may lead local and EU
+  # law (an EU-qualified lead, not a US registrant) is the `europe` provider's may_staff.
   - key: fr
     label: France (avocat)
     country: fr
     regulator: Conseil national des barreaux; Ordre des avocats de Paris
-    admission: { exam: true, exam_months: [6], results_months: 3, exam_cost_cents: 250000, study_hours: 30, pass_bp: 6000 }
+    admission:
+      exam: false
+      exam_months: [6]
+      aptitude: { from_bars: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew], months: 8, cost_cents: 250000, study_hours: 30, pass_bp: 6000, src: "[S] part A s1 (Art. 100, decret 91-1197: two written and two oral papers); at most three attempts [S] E1 gap 1 (not modelled); 6-9 months [D] s7; fee and pass rate not published [A]" }
     foreign_lawyers: "A single profession of avocat since 1 January 1992 (Loi 90-1259). A non-EU lawyer is admitted by the Art. 100 aptitude test (reciprocity; two written and two oral papers, at least 10/20); an EU lawyer registers under the home title (Directive 98/5/EC) and takes the French title after three years."
+    foreign_lead: true # an EU lawyer registered under the home title may advise on French law
     ownership:
       - { from_ym: [2005, 1], rule: lawyers_only, src: "[S] part A R14 (the profession); [A] N2 (SEL capital held by practising avocats)" }
+      - { from_ym: [2015, 8], rule: limited_non_lawyer, src: "[S] E1 gap 3 (loi 2015-990 art. 67): any legal or judicial professional may hold the SEL's majority; no outside investors" }
       - { from_ym: [2016, 4], rule: limited_non_lawyer, src: "[A] part A N3: SPE with other regulated professions; no outside investors" }
-    src: "[S] part A s1 (R14, R12); exam fee, sitting month and pass rate not published: [A] part A s7 (6-9 months to admission)"
+    src: "[S] part A s1 (R14, R12); E1 gaps 1-4"
+  - key: fr_eu
+    label: EU lawyer under the home title (Paris, Directive 98/5/EC)
+    country: fr
+    regulator: Ordre des avocats de Paris
+    admission: { exam: false, exam_months: [1], results_months: 2 }
+    foreign_lawyers: "An EU lawyer registers with the Paris bar under the home title and may advise on French and EU law; a UK solicitor's right ended with the Brexit transition (31 December 2020)."
+    registration_of: fr
+    registration_from: [ew, ie, de, be]
+    registration_until: { ew: [2020, 12] }
+    registration_cost_cents: 161700 # EUR 500 to process the file + EUR 800 at the oath [S] E1 gap 1; x 1.2441
+    src: "[S] part A s4-s5 (Directive 98/5/EC; the Brexit transition); fees [S] E1 gap 1 (Art. 98 route, [A] for the home title)"
   - key: de
     label: Germany (Rechtsanwalt)
     country: de
     regulator: Rechtsanwaltskammer Frankfurt am Main
-    admission: { exam: false, exam_months: [8], results_months: 4 }
+    admission:
+      exam: false
+      exam_months: [8]
+      aptitude: { from_bars: [ew, ie, fr, be], months: 9, cost_cents: 100000, study_hours: 30, pass_bp: 7000, src: "[S] part A s2.3 (EuRAG s16 Eignungspruefung: two written papers and an oral, two repeats); 5-12 months [D] s7; fee 0 in Baden-Wuerttemberg, others not found [S/A] E1 gap 6" }
     foreign_lawyers: "Rechtsanwalt by the two state examinations; a WTO-state lawyer registers under s206 BRAO for home-country and international law only; an EU lawyer practises under the home title (EuRAG) and integrates after three years or an aptitude test."
+    foreign_lead: true # an EuRAG lawyer may advise on German law; a s206 lawyer may not (the europe provider)
     ownership:
-      - { from_ym: [2005, 1], rule: limited_non_lawyer, src: "[A] part A s6: partners from the sozietaetsfaehige professions only (patent attorneys, tax advisers, auditors)" }
-      - { from_ym: [2022, 8], rule: limited_non_lawyer, src: "[S] part A R22: the BRAO reform of 1 August 2022 (any free profession; investors excluded; foreign firms admitted, s207a)" }
-    src: "[S] part A s2 (R18-R24); no exam route for a US lawyer [S]"
-  - key: de_206
-    label: Registered foreign lawyer (Germany, s206 BRAO)
+      - { from_ym: [2005, 1], rule: limited_non_lawyer, src: "[A] part A s6: partners from the sozietaetsfaehige professions only (patent attorneys, tax advisers, auditors); lawyers held the majority in a Rechtsanwalts-GmbH [S] E1 gap 5" }
+      - { from_ym: [2022, 8], rule: limited_non_lawyer, src: "[S] E1 gap 5 (s59c, s59i, s59j BRAO from 1 August 2022: any free profession; investors excluded; foreign firms admitted, s207a)" }
+    src: "[S] part A s2 (R18-R24); E1 gaps 5-6; no exam route for a US lawyer [S]"
+  - key: de_reg
+    label: Registered foreign lawyer (Germany, s206 BRAO or EuRAG)
     country: de
     regulator: Rechtsanwaltskammer Frankfurt am Main
     admission: { exam: false, exam_months: [1], results_months: 2 }
-    foreign_lawyers: "Home-country and public international law only: no German or EU law."
+    foreign_lawyers: "A US lawyer under s206 BRAO: home-country and international law only (no German or EU law). An EU lawyer under the home title (EuRAG): German and EU law too. A UK solicitor's EuRAG right ended on 31 December 2020."
     registration_of: de
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de]
-    src: "[S] part A s2.2: s206 BRAO; EUR 250-500 to register plus EUR 200-300 a year; foreign_lead false (no German-law lead)"
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew, ie, fr, be]
+    registration_until: { ew: [2020, 12] }
+    registration_cost_cents: 27400 # Frankfurt chamber 2025: EUR 220 [S] E1 gap 6; x 1.2441
+    src: "[S] part A s2.2 (s206 BRAO), s2.3 (EuRAG), s5 (Brexit); E1 gap 6"
   - key: be
     label: Belgium (avocat / advocaat, Brussels)
     country: be
     regulator: Ordre francais des avocats du barreau de Bruxelles; Nederlandse Orde van Advocaten te Brussel
     admission: { exam: false, exam_months: [9], results_months: 3 }
-    foreign_lawyers: "The Tableau needs a Belgian degree (or its equivalence) and the stage. A non-EU lawyer registers on the B-list (advice on any law, Belgian and EU included; no pleading); an EU lawyer on the E-list (home title)."
-    foreign_lead: true # a B-list lawyer (be_blist) may lead advisory work, not plead
+    foreign_lawyers: "The Tableau needs a Belgian degree (or its equivalence) and the stage. An EU lawyer registers on the E-list (home title: Belgian and EU law); a non-EU lawyer on the B-list (home and international law; no pleading)."
+    foreign_lead: true # an E-list lawyer may advise on Belgian and EU law; a B-list lawyer only on others (the europe provider)
     ownership:
       - { from_ym: [2005, 1], rule: lawyers_only, src: "[A] part A N7; [S] R27 (multidisciplinary associations banned)" }
-    src: "[S] part A s3 (R25-R30; the bars split in 1984)"
-  - key: be_blist
-    label: B-list foreign lawyer (Brussels)
+      - { from_ym: [2017, 11], rule: limited_non_lawyer, src: "[S] E1 gap 7 (OBFG code art. 4.43, 4.20): the francophone bars let former partners, heirs, family and staff hold under 50%; lawyers manage; no investors" }
+    src: "[S] part A s3 (R25-R30; the bars split in 1984); E1 gap 7"
+  - key: be_list
+    label: E- or B-list foreign lawyer (Brussels)
     country: be
     regulator: Ordre francais des avocats du barreau de Bruxelles
     admission: { exam: false, exam_months: [1], results_months: 2 }
-    foreign_lawyers: "A non-EU lawyer on the B-list may advise on any law, Belgian and EU included, but may not plead (ABA agreement of 6 August 1994: register within six months)."
-    foreign_lead: true
+    foreign_lawyers: "The E-list (EU lawyers, home title: Belgian and EU law) and the B-list (non-EU lawyers: home and international law, no pleading). A UK solicitor's E-list right ended on 31 December 2020."
     registration_of: be
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de]
-    src: "[S] part A s3: registration EUR 300, dues EUR 1,325 a year (2016)"
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew, ie, fr, de]
+    registration_until: { ew: [2020, 12] }
+    registration_cost_cents: 37300 # registration EUR 300 [S] part A s3; x 1.2441 (annual dues EUR 1,700-2,600 not modelled [S] E1 gap 7)
+    src: "[S] part A s3 (the E-list is for EU lawyers, the B-list for non-EU: the brief had them reversed); E1 gap 7"
+  - key: eu
+    label: EU institutions (Brussels EU law practice)
+    country: be
+    regulator: Ordre francais des avocats du barreau de Bruxelles (EU law practice is not reserved; the EU courts admit any EU or EEA lawyer)
+    admission: { exam: false, exam_months: [1], results_months: 2 }
+    foreign_lawyers: "EU competition and regulatory advice before the Commission is not a reserved activity, but the EU courts hear only lawyers authorised in an EU or EEA state (Art. 19 Statute of the Court of Justice); a UK solicitor's right ended on 31 December 2020."
+    foreign_lead: true
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only, src: "[A] the Brussels bars' rule (part A N7)" }
+      - { from_ym: [2017, 11], rule: limited_non_lawyer, src: "[S] E1 gap 7" }
+    src: "[S] part A s4 (the EU courts); [A] the EU practice modelled as a jurisdiction of its own in Brussels (ADR PT-0022 12)"
+  - key: eu_reg
+    label: Registered EU-law adviser (Brussels)
+    country: be
+    regulator: Ordre francais des avocats du barreau de Bruxelles
+    admission: { exam: false, exam_months: [1], results_months: 2 }
+    foreign_lawyers: "An EU or US lawyer advising on EU law in Brussels from the E- or B-list; only an EU-qualified lawyer leads EU-law work (the europe provider)."
+    registration_of: eu
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew, ie, fr, de, be]
+    registration_until: { ew: [2020, 12] }
+    registration_cost_cents: 37300 # as be_list
+    src: "[S] part A s3-s5; [A] the EU practice's registration is the Brussels lists'"
+  - key: ie
+    label: Ireland (solicitor, the Roll)
+    country: ie
+    regulator: Law Society of Ireland
+    admission: { exam: false, exam_months: [1], results_months: 2, motion_years: 0, motion_from: [ew], motion_cost_cents: 69700, motion_months: 2 }
+    foreign_lawyers: "A solicitor of England and Wales is admitted to the Roll on a Certificate of Admission with no transfer test (4,322 in 2016-2020); from 2021 a practising certificate needs an Irish establishment."
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only, src: "[A] part A s6" }
+    src: "[S] part A s5 (R1-R6); E1 gap 8: about 8 weeks, application fee EUR 560 x 1.2441 [S] (the practising certificate's EUR 2,120-2,420 a year not modelled)"
 
 # Where each court sits (courts.yaml keys); arbitration needs no admission.
 courts:
@@ -172,6 +229,14 @@ courts:
   be_enterprise: be
   dis: null
   cepani: null
+  eu_general_court: eu
+
+# PT-M20 (ADR PT-0022 15): the EU courts hear any lawyer authorised in an EU or EEA state, and
+# a UK solicitor until the Brexit transition ended [S] europe.md part A s4-s5.
+court_access:
+  eu_general_court:
+    - { bars: [fr, de, be, ie, eu], src: "[S] part A s4 (Art. 19 Statute of the Court of Justice)" }
+    - { bars: [ew], to_ym: [2020, 12], src: "[S] part A s5 (the Brexit transition ended 31 December 2020)" }
 
 # Local pay scales by key (PT-M19c: jurisdictions.yaml `scale`; the home scale is
 # salary_scale.yaml's own). london: the London trainee and associate scale (spec 5.2, 5.4;
@@ -210,5 +275,5 @@ scales:
   brussels:
     - { from_ym: [2005, 1], trainee_cents: [1490000, 1490000], associate_bp: 5600, src: "[A] US/UK firms EUR 60-70k, part B s3.1" }
     - { from_ym: [2007, 1], trainee_cents: [1490000, 1490000], associate_bp: 5500, src: "[A] part B s3.1" }
-    - { from_ym: [2016, 6], trainee_cents: [1490000, 1490000], associate_bp: 6000, src: "[A] part B s3.1" }
-    - { from_ym: [2023, 1], trainee_cents: [1490000, 1490000], associate_bp: 5500, src: "[D] EUR 115k x 1.08 / $225k, part B s3.1 (input [A])" }
+    - { from_ym: [2016, 6], trainee_cents: [1490000, 1490000], associate_bp: 7000, src: "[D] europe.md E3 B4: a US firm's Brussels juniors at EUR 130k in 2021 = 0.75 x New York (E5 item 5)" }
+    - { from_ym: [2023, 1], trainee_cents: [1490000, 1490000], associate_bp: 7000, src: "[D] europe.md E3 B4 (0.70-0.75 x New York; E5 item 5)" }

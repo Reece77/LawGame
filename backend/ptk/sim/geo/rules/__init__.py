@@ -9,3 +9,5 @@ registering it under the name its jurisdictions give as `provider`:
 The loader checks every jurisdiction names a registered provider, so a missing import fails at
 start-up, not when an office opens. None yet: the US and England and Wales use `DataRules`.
 """
+
+from ptk.sim.geo.rules import europe  # noqa: F401  (PT-M20: registers "europe")

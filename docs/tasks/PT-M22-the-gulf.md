@@ -192,6 +192,9 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
     - **Approved:** one region a country (decision 11), entry by team lift, and `gulf` kept out of T2's and T17's field (decision 13).
     - **Condition, met.** `test_gulf.py::test_the_gulf_data_sets_each_hook_as_the_dossier_says` is the companion of the narrowed PT-M19d test. For the Gulf's six jurisdictions, their bars, courts, cities, regions and seeded series, it asserts every hook they use at the dossier's value and every hook they leave at its default.
 
+15. **T12 with a Dubai office** (`test_pt_m22.py::test_t12_turn_time_with_a_dubai_office`). A 150-lawyer firm with 12 of them in a DIFC office lifted from Al Tamimi, run alone (`make check-timing`, a 4-core cloud machine): median of five **128 ms** in December 2025 (budget 200) and **122 ms** in December 2034 (budget 250); gates 119 and 119 ms. The same run's other cases: 150 lawyers 115 ms (2025) and 111 ms (2034); two offices 130 ms; the 2006 merger and verein 136 ms; the 2025 merger reading 195 ms.
+16. **T1-T19 on seeds 1-40** are read by the nightly (`balance` and `nightly` jobs) on the head commit; the readings are in the pull request.
+
 ## Follow-ups
 
 For PT-M23 (the product manager, 2026-12-01):

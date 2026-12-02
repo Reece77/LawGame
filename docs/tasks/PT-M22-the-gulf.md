@@ -71,6 +71,34 @@ From `pt-2008`, open Dubai in the DIFC in 2008 and ride out the 2009 standstill.
 
    The reasons reported for that split concern an individual and are not recorded (ADR PT-0013).
 
+6. **Resumed on PT-M19d's hooks (2026-12-02).** `pt-m19d-done` exists; `main` merged (clean). Every Gulf need in the brief's "Hooks to use" has a hook, so the lane continues.
+7. **Sub-task 2: data and providers** (dossier s2, s4, s7; `tests/unit/test_gulf.py`).
+   - **Jurisdictions and bars.** Six jurisdictions: `ae` (onshore UAE), `ae_difc`, `ae_adgm`, `sa`, `qa_qfc` and `qa` (onshore Qatar). Dubai, Abu Dhabi and Doha are one city each, with onshore law as the default and the centre as a second bar (`cities.yaml jurisdictions`).
+     - The onshore bars (`ae`, `sa`, `qa`) admit nationals only: no exam and no motion. An office's local hires (lateral groups, lifts) are admitted there.
+     - A US firm's own lawyers register as legal consultants (`ae_lc`, `sa_fl`, `qa_fl`, from the US bars and `ew`). `foreign_lead` lets them lead non-contentious work.
+     - The centres' registers of practitioners (`ae_difc`, `ae_adgm`, `qa_qfc`) are a motion with no qualifying years from the US bars and `ew`, at $1,000 [A]. A firm's lawyers there are fully admitted and lead the centre's court work.
+   - **Providers are registered by name, one per rule set:** `uae_onshore`, `uae_centre`, `saudi` and `qatar_onshore`, all in `ptk/sim/geo/rules/gulf.py`; the QFC uses `data`. The frame-literal guard scans `ptk/sim/geo/rules/` too, so a provider may not name a jurisdiction key. The sourced rules are module constants with their tags; they are rules, not tunables.
+   - **Onshore court work.** The onshore bars' `local_advocate` is 1500 bp. It is `required` in the UAE and Qatar. In Saudi Arabia it is not required, because a Saudi lawyer of the firm may appear.
+     - Every case in `uae_courts` or `qatar_courts` goes through an advocate, whoever leads it.
+     - The providers' `may_take` refers out a case when no lawyer in the onshore office is admitted there: a consultant may not lead contentious work (`admitted_for`), so the case could never be staffed.
+     - An association (Saudi Arabia, onshore Qatar) takes no court work; its local firm does [A, s2.5].
+   - **Saudi Arabia.**
+     - The association runs 2005-01 to 2023-12 with `local_law: false`; its notice is 16 months [D: from the August 2022 regulation to January 2024]. The data's orders then convert it to the March 2023 licence (licence 9 months, $60,000 [A]).
+     - The joint venture runs from 2006-01 with `local_partner_bp` 2500.
+     - The 2022 regulation's conditions bind a joint venture or a licensed firm from March 2023 (`saudi.may_take`): at least 50% Saudi lawyers; at least two partners in the office; and at most 30% referred abroad. The referral cap is read as at most 30% of the office's open matters under a foreign law [A].
+     - `laws` (other-law shares by practice) are set for `sa` and `qa` so that an association has foreign-law work to take [A: finance and project documents are mostly under English law].
+   - **The UAE.** The 20% nationals rule binds onshore offices from January 2023, and the 9% tax applies from June 2023 to all three UAE jurisdictions (provider `tax_bp`).
+   - **Saudi tax.** It is a flat 2000 bp on the office's profit: `tax_bp(jurisdiction, ym)` has no state, so it cannot net off the Saudi partners' share [A].
+   - **Courts.** The DIFC Courts, the ADGM Courts, the QICDRC, the onshore UAE, Saudi and Qatari courts, DIFC-LCIA (one seat, labelled "DIAC from 2021") and the SCCA are appended to `courts.yaml`. The ADGM, QFC and onshore offices' seat is the ICC. A court has no start date and a jurisdiction names one court, so a QFC office's cases go to the QICDRC from 2006 (the dossier dates its first sittings to about 2010), and an ADGM office's go to the ADGM Courts from October 2015 (sitting from June 2016) [A].
+   - **The demand data** (sub-task 3's, written now so the cities load):
+     - Three series in `macro_history.yaml regions`: `gulf` (region), and `gulf_riyadh` and `gulf_doha` (city series). Each is the dossier's s5.3 table times its size path, over every index, with a `sovereign` value.
+     - `regions.yaml gulf drivers` puts private equity on `sovereign`.
+     - All three series are listed in `balance.yaml macro.seeded.regional.series`.
+     - Each point's values are the table's times the size path (interpolated where a point is only the size path's or a city's). Regional clients (21, companies only) and a `gulf` names pool are added.
+   - **A test scoped to its subject.** `test_pt_m19d.py::test_the_real_data_leaves_every_hook_at_its_default` looped over every jurisdiction, bar, city and region, and its docstring names the US and England and Wales. It now reads those two jurisdictions' rows, their bars, cities and regions, and checks that none of their series is seeded. Every assertion is kept for them. The region lanes' rows use the hooks by design (each brief's "Hooks to use"); PT-M20 and PT-M21 will meet the same loop.
+   - **The state cache moves, results do not.** `rivals.setup.bench` numbers real judges after the generated ones, so the 30 generated judges of the new courts shift every real judge's id: `Matter.judge_id` differs while the judge is the same. The state cache and golden snapshots are re-recorded at the end of the lane, with the reason in `CHANGELOG.md`. The US-only check (by value, never re-recorded) is identical for seed 1's first 60 months with the Gulf data in; the full check runs before merging.
+   - **The RHQ rule has no hook.** From 2024 a firm without a Riyadh office loses Saudi government clients' new matters (dossier s2.5): no hook gates a client's matters on the firm's offices. The brief does not require it (sub-tasks 2-3 do not name it), so it is folded into Riyadh's series (the 2021-2025 surge) and listed as a follow-up rather than stopping the lane.
+
 ## Follow-ups
 
 (The session records follow-ups here.)

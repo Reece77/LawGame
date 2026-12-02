@@ -46,3 +46,109 @@ jurisdictions:
     tax_bp: 0
     provider: data
     src: "[S] PT-M11 dossier part A s6 (foreign firms practise through solicitors and RFLs); dossier s4-s5"
+  # PT-M22: the Gulf (docs/research/gulf.md s2, s4, s7). Each financial centre is its own
+  # jurisdiction inside its country (an office in Dubai, Abu Dhabi or Doha chooses the centre or
+  # onshore law, cities.yaml jurisdictions); onshore courts need a local advocate (bar_rules.yaml
+  # local_advocate). The dated rules data cannot say (the UAE's 20% nationals from 2023, Saudi
+  # Arabia's 50% Saudi lawyers, two resident partners and 30% referral cap, the UAE's 9% tax from
+  # June 2023) are the `gulf` provider's (ptk/sim/geo/rules/gulf.py). Licence costs are 2005
+  # dollars to 6600.
+  - key: ae
+    label: UAE (onshore)
+    currency: AED
+    bar: [ae, ae_lc]
+    presence:
+      - { type: licensed_firm, from_ym: [2005, 1], licence: { months: 6, cost_cents: 4000000 }, src: "[A] gulf.md s2.4: a licensed legal consultancy" }
+    scale: new_york
+    career_path: us_associate
+    court: uae_courts
+    arbitration: icc
+    rate_bp: 7000
+    tax_bp: 0
+    provider: uae_onshore
+    src: "[S·snip] gulf.md s2.4 (G11, G22, G23)"
+  - key: ae_difc
+    label: DIFC
+    currency: AED
+    bar: [ae_difc]
+    presence:
+      - { type: licensed_firm, from_ym: [2006, 1], licence: { months: 3, cost_cents: 3000000 }, src: "[A] gulf.md s2.2: the DIFC Courts sit from 2006" }
+    scale: new_york
+    career_path: us_associate
+    court: difc_courts
+    arbitration: difc_lcia
+    rate_bp: 7000
+    tax_bp: 0
+    provider: uae_centre
+    src: "[S·snip] gulf.md s2.2 (G9, G11, G20, G25)"
+  - key: ae_adgm
+    label: ADGM
+    currency: AED
+    bar: [ae_adgm]
+    presence:
+      - { type: licensed_firm, from_ym: [2015, 10], licence: { months: 3, cost_cents: 2500000 }, src: "[S] gulf.md s2.3: open for business 21 October 2015 (G7, G21)" }
+    scale: new_york
+    career_path: us_associate
+    court: adgm_courts
+    arbitration: icc
+    rate_bp: 7000
+    tax_bp: 0
+    provider: uae_centre
+    src: "[S] gulf.md s2.3 (G7, G21)"
+  - key: sa
+    label: Saudi Arabia
+    currency: SAR
+    bar: [sa, sa_fl]
+    presence:
+      - { type: association, from_ym: [2005, 1], to_ym: [2023, 12], local_law: false, notice_months: 16, src: "[S·snip] gulf.md s2.5: associations with Saudi firms, wound up by the 2022 decree and regulation (G2, G3, G19); notice from the August 2022 regulation [D]" }
+      - { type: joint_venture, from_ym: [2006, 1], local_partner_bp: 2500, src: "[S·snip] gulf.md s2.5: a Saudi partner, foreign equity at most 75% (WTO, G17-G18); the 2022 regulation's 25% floor (G1-G3); the first licences' date A" }
+      - { type: licensed_firm, from_ym: [2023, 3], licence: { months: 9, cost_cents: 6000000 }, src: "[S·snip] gulf.md s2.5: the first licences, 5 March 2023 (G4, G5); months and cost A" }
+    scale: new_york
+    career_path: us_associate
+    court: saudi_courts
+    arbitration: scca
+    rate_bp: 7000
+    tax_bp: 2000
+    provider: saudi
+    laws:
+      banking_finance: { ew: 4000, us: 1000 }
+      capital_markets: { us: 2500, ew: 1500 }
+      corporate_ma: { ew: 2500, us: 1500 }
+      private_equity: { ew: 2500, us: 2000 }
+      energy: { ew: 3000, us: 1000 }
+      international_arbitration: { ew: 4000, us: 500 }
+      restructuring: { ew: 2000, us: 1000 }
+      "*": { ew: 1000, us: 500 }
+    src: "[S·snip] gulf.md s2.5, s7 (G1-G6, G15-G19, G23); laws [A]: finance and project documents mostly under English law"
+  - key: qa_qfc
+    label: QFC
+    currency: QAR
+    bar: [qa_qfc]
+    presence:
+      - { type: licensed_firm, from_ym: [2006, 1], licence: { months: 4, cost_cents: 2500000 }, src: "[A] gulf.md s2.6: QFC Law No. 7 of 2005; first licences 2006" }
+    scale: new_york
+    career_path: us_associate
+    court: qicdrc
+    arbitration: icc
+    rate_bp: 6500
+    tax_bp: 1000
+    provider: data
+    src: "[S·snip] gulf.md s2.6, s7 (G8, G23)"
+  - key: qa
+    label: Qatar (onshore)
+    currency: QAR
+    bar: [qa, qa_fl]
+    presence:
+      - { type: association, from_ym: [2005, 1], local_law: false, src: "[A] gulf.md s2.6: a tie to a Qatari firm" }
+    scale: new_york
+    career_path: us_associate
+    court: qatar_courts
+    arbitration: icc
+    rate_bp: 6500
+    tax_bp: 1000
+    provider: qatar_onshore
+    laws:
+      banking_finance: { ew: 4000, us: 1000 }
+      energy: { ew: 3000, us: 1500 }
+      "*": { ew: 1500, us: 500 }
+    src: "[A] gulf.md s2.6, s7"

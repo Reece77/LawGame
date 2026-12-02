@@ -100,6 +100,91 @@ jurisdictions:
     registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de] # the US bars
     src: "[A] dossier s6: registration, not admission; it lets a US lawyer be a partner in London and lead non-contentious work"
 
+  # PT-M22: the Gulf (docs/research/gulf.md s2). Onshore bars admit nationals only (a US firm's
+  # lawyers are never admitted there: exam false, no motion), so a firm's onshore lawyers are
+  # either local hires (admitted in the office's bar) or registered legal consultants, and a
+  # case in an onshore court is argued by a local advocate (local_advocate, required: rights of
+  # audience are nationals', s2.4-s2.6). The financial centres' registers of practitioners
+  # take any lawyer qualified in a common-law bar (a motion with no years, s2.2-s2.3, s2.6).
+  - key: ae
+    label: UAE (onshore)
+    country: ae
+    regulator: UAE Ministry of Justice; the emirates' legal affairs departments
+    admission: { exam: false, results_months: 1 }
+    foreign_lawyers: "Foreign firms practise as licensed legal consultancies; rights of audience before the onshore courts are UAE advocates' (Federal Law No. 23 of 1991, then Decree-Law No. 34 of 2022)."
+    foreign_lead: true
+    local_advocate: { fee_bp: 1500, required: true, src: "[A] gulf.md s2.4: no published figure; an advocate's share of a disputed matter's court hours (a fifth to a quarter) at regional rates (G26)" }
+    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    src: "[S·snip] gulf.md s2.4 (G11, G22)"
+  - key: ae_lc
+    label: Legal consultant (onshore UAE)
+    country: ae
+    regulator: UAE Ministry of Justice; the emirates' legal affairs departments
+    admission: { exam: false, results_months: 1 }
+    registration_of: ae
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew]
+    src: "[A] gulf.md s2.4: a foreign lawyer works onshore as a registered legal consultant"
+  - key: ae_difc
+    label: DIFC (register of practitioners)
+    country: ae
+    regulator: DIFC Courts (register of practitioners)
+    admission: { exam: false, results_months: 1, motion_years: 0, motion_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew], motion_cost_cents: 100000, motion_months: 1 }
+    foreign_lawyers: "A lawyer qualified in a common-law bar registers with the DIFC Courts and may appear there; the register gives no right of audience onshore."
+    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    src: "[S·snip] gulf.md s2.2 (G11; the registration detail A)"
+  - key: ae_adgm
+    label: ADGM (register of practitioners)
+    country: ae
+    regulator: ADGM Courts (register of practitioners)
+    admission: { exam: false, results_months: 1, motion_years: 0, motion_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew], motion_cost_cents: 100000, motion_months: 1 }
+    foreign_lawyers: "English common law applies directly (2015); registered practitioners appear before the ADGM Courts."
+    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    src: "[S] gulf.md s2.3 (G7, G21)"
+  - key: sa
+    label: Saudi Arabia
+    country: sa
+    regulator: Ministry of Justice; the Saudi Bar Association (from 2015)
+    admission: { exam: false, results_months: 1 }
+    foreign_lawyers: "Practising lawyers are Saudi nationals (Code of Law Practice, 2001); a foreign firm works through an association with a Saudi firm, a partnership with Saudi lawyers (2006, WTO terms) or, from March 2023, a Ministry of Justice licence."
+    foreign_lead: true
+    local_advocate: { fee_bp: 1500, src: "[A] gulf.md s2.5: as onshore UAE; a Saudi lawyer in the firm appears without one" }
+    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    src: "[S·snip] gulf.md s2.5 (G1-G5, G17-G19)"
+  - key: sa_fl
+    label: Foreign legal consultant (Saudi Arabia)
+    country: sa
+    regulator: Ministry of Justice
+    admission: { exam: false, results_months: 1 }
+    registration_of: sa
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew]
+    src: "[A] gulf.md s2.5: foreign lawyers advise on home-country and international law (WTO modes 1-3, G17)"
+  - key: qa
+    label: Qatar (onshore)
+    country: qa
+    regulator: Ministry of Justice (Qatar)
+    admission: { exam: false, results_months: 1 }
+    foreign_lawyers: "Advocacy before Qatari courts is Qatari-licensed lawyers'; foreign firms practise through the QFC or a tie to a Qatari firm."
+    foreign_lead: true
+    local_advocate: { fee_bp: 1500, required: true, src: "[A] gulf.md s2.6: as onshore UAE" }
+    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    src: "[A] gulf.md s2.6"
+  - key: qa_fl
+    label: Foreign legal consultant (Qatar)
+    country: qa
+    regulator: Ministry of Justice (Qatar)
+    admission: { exam: false, results_months: 1 }
+    registration_of: qa
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew]
+    src: "[A] gulf.md s2.6"
+  - key: qa_qfc
+    label: QFC (register of practitioners)
+    country: qa
+    regulator: QFC Authority; the QICDRC
+    admission: { exam: false, results_months: 1, motion_years: 0, motion_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew], motion_cost_cents: 100000, motion_months: 1 }
+    foreign_lawyers: "Firms licensed in the QFC practise there; registered lawyers appear before the QICDRC."
+    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    src: "[S·snip] gulf.md s2.6 (G8)"
+
 # Where each court sits (courts.yaml keys); arbitration needs no admission.
 courts:
   sdny: us_ny
@@ -114,6 +199,15 @@ courts:
   icc: null
   ew_commercial: ew
   lcia: null
+  # PT-M22: the Gulf's courts and seats (gulf.md s2; jurisdictions.yaml court, arbitration)
+  difc_courts: ae_difc
+  adgm_courts: ae_adgm
+  qicdrc: qa_qfc
+  uae_courts: ae
+  saudi_courts: sa
+  qatar_courts: qa
+  difc_lcia: null
+  scca: null
 
 # Local pay scales by key (PT-M19c: jurisdictions.yaml `scale`; the home scale is
 # salary_scale.yaml's own). london: the London trainee and associate scale (spec 5.2, 5.4;

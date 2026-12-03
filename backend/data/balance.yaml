@@ -336,7 +336,8 @@ rivals: # rival firms (PT-M5; spec 10; ADR PT-0008). Money is cents a year unles
   lateral_portability: 0.5 # share of a lateral's book that follows them to a rival
   office_demand: 0.03 # free play: an office adds 3% to demand over two years
   office_cost_cents: 200000000 # $2M a year to run an extra office
-  cost_growth: 0.035 # cost per lawyer grows 3.5% a year (wages and rent) [A]
+  cost_growth: 0.035 # cost per lawyer grows 3.5% a year (wages and rent) [A]; PT-M23: in the rival's home currency, and with its path's revenue per lawyer while pinned
+  growth_equity_factor: 0.4 # PT-M23: lawyers a rival adds join equity at this share of its personality's equity_share (D, docs/research/global-targets.md: 2005-2015 the dossier's firms added about 0-0.16 equity partners a new lawyer against stock shares of 0.14-0.25)
   rate_inflation: 0.03 # free play: revenue per lawyer at capacity rises 3% a year (rate cards) [A]
   market_growth: { 2006: 0.11, 2007: 0.11, 2008: 0.03, 2009: -0.04, 2010: 0.01, 2011: 0.04, 2012: 0.03, 2013: 0.03, 2014: 0.04, 2015: 0.03, 2016: 0.04, 2017: 0.055, 2018: 0.08, 2019: 0.05, 2020: 0.066, 2021: 0.15, 2022: 0.027, 2023: 0.068, 2024: 0.133, 2025: 0.13 } # nominal Am Law 100 revenue growth by fiscal year: 2006-2015 [A from the trade press' aggregate reports]; PT-M10: 2017-2020 and 2022-2025 [S], 2016 and 2021 [A] (history-2016-2025 s2 row 10a); generated firms always, real ones after the pin
   market_growth_after: 0.04 # nominal growth a year after the table

@@ -347,6 +347,7 @@ class RivalsBalance(_Strict):
     office_demand: float = Field(ge=0)  # free play: demand added by an office over 2 years
     office_cost_cents: int = Field(ge=0)  # a year
     cost_growth: float  # cost per lawyer growth a year (wages, rent)
+    growth_equity_factor: float = Field(ge=0, le=1)  # PT-M23: growth's equity share x this
     rate_inflation: float  # free play: revenue per lawyer at capacity grows this much a year
     market_growth: dict[int, float]  # nominal large-firm market growth by year (free play)
     market_growth_after: float  # each year after the table

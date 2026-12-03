@@ -274,6 +274,8 @@ class GeoBalance(_Strict):
     omp_appeal: float = Field(ge=0)  # appeal logit points x the office MP's effect, its clients
     lift_associates_per_partner: float = Field(ge=0)
     lift_book_share: float = Field(ge=0, le=1)  # of a lifted partner's book
+    # PT-M23: a lifted team's following client's starting relationship (0-100, uniform)
+    lift_relationship: tuple[float, float]
     local_client_revenue_bn: tuple[float, float]  # generated local clients' range
     training_contract_cost_cents: int = Field(ge=0)  # a contract's fees (6200)
     trainee_seat_months: int = Field(gt=0)

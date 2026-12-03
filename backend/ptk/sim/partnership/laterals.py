@@ -426,7 +426,7 @@ def books_arrive(state: GameState, balance: Balance) -> tuple[GameState, tuple[L
                 Relationship(
                     client_id=a.client_id,
                     firm_id=fp.firm_id,
-                    score=(lo + hi) / 2,
+                    score=(lo + hi) / 2 if a.score is None else a.score,
                     partner_id=a.person_id,
                     practices=(a.practice,),
                     since_turn=state.turn,

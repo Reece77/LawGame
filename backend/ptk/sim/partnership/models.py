@@ -233,6 +233,9 @@ class Arrival:
     client_id: int
     turn: int
     practice: str
+    # PT-M23: a lifted team's client's starting relationship (geo.lift_relationship); None: a
+    # lateral's following client (partnership.lateral.start_relationship's midpoint)
+    score: float | None = None
 
 
 @dataclass(frozen=True, slots=True)

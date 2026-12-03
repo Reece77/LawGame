@@ -5,6 +5,7 @@ simply not made."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Final
 
@@ -31,6 +32,7 @@ from ptk.sim.partnership.careers import eligible, tracks_for
 from ptk.sim.partnership.models import FirmPartnership
 from ptk.sim.recruitment.actions import Interview, LayOff, MakeOffer, OpenSearch, SetPayPolicy
 from ptk.sim.rivals.actions import PitchRfp
+from ptk.sim.rivals.models import Rfp
 
 CAMPUS_OPEN = 1  # January: register for the campus season
 CAMPUS_OFFERS = 8  # August: offers
@@ -401,40 +403,64 @@ def utilisation(g: Game, months: int = 3) -> float:
 # --- Business development (spec 7.2) -------------------------------------------------------
 
 
-def pitch_rfps(g: Game, n: int = 2, team_size: int = 4) -> int:
+def pitch_rfps(g: Game, n: int = 2, team_size: int = 4, local_n: int = 1) -> int:
     """Pitch up to `n` open RFPs the firm is invited to and has not pitched (biggest first):
     the best partners and lawyers in its practices, the lead first. Returns pitches made.
     PT-M12 (CLAUDE.md 9 rule 2): with twenty practices a panel review often covers practices
     the firm does not hold; a sensible firm pitches those covering more of its own practices
-    first, and none that covers none of them."""
+    first, and none that covers none of them.
+    PT-M23 (CLAUDE.md 9 rule 2): an office abroad pitches its own city's RFPs, up to `local_n`
+    a month an office, its own lawyers first: the home office's pitches had taken every slot,
+    so an office never pitched its city's panel reviews. A firm with no office pitches as
+    before (no client of a modelled city exists until an office opens there)."""
     made = 0
     held = set(practices_held(g))
-    rfps = sorted(
-        (
-            r
-            for r in g.state.rivals.rfps
-            if r.status == "open"
-            and r.player_invited
-            and r.pitch is None
-            and held & set(r.practices)
-        ),
-        key=lambda r: (-len(held & set(r.practices)), r.kind != "panel", -r.matter_cents, r.id),
-    )
-    for rfp in rfps:
-        if made >= n or g.energy() < g.balance.energy.cost["pitch"]:
-            break
+    open_ = [
+        r
+        for r in g.state.rivals.rfps
+        if r.status == "open" and r.player_invited and r.pitch is None and held & set(r.practices)
+    ]
+    cities = {o.city for o in g.state.geo.firm_offices(PLAYER) if o.is_open}
+
+    def city_of(r: Rfp) -> str:
+        city = g.state.market.client(r.client_id).city
+        return city if city in cities else ""
+
+    def order(rs: Iterable[Rfp]) -> list[Rfp]:
+        return sorted(
+            rs,
+            key=lambda r: (-len(held & set(r.practices)), r.kind != "panel", -r.matter_cents, r.id),
+        )
+
+    def pitch(rfp: Rfp, city: str) -> bool:
+        if g.energy() < g.balance.energy.cost["pitch"]:
+            return False
         people = sorted(
             g.lawyers(),
             key=lambda p: (
                 practice_of(g, p.id) not in rfp.practices,
+                bool(city) and p.city != city,
                 p.level not in ("equity_partner", "income_partner"),
                 -_score(g, p.id),
                 p.id,
             ),
         )
         team = tuple(p.id for p in people[:team_size])
-        if team and g.act(PitchRfp(g.founder_id, rfp.id, team)):
+        return bool(team) and g.act(PitchRfp(g.founder_id, rfp.id, team))
+
+    for rfp in order(r for r in open_ if not city_of(r)):
+        if made >= n or g.energy() < g.balance.energy.cost["pitch"]:
+            break
+        if pitch(rfp, ""):
             made += 1
+    for city in sorted(cities):
+        local = 0
+        for rfp in order(r for r in open_ if city_of(r) == city):
+            if local >= local_n:
+                break
+            if pitch(rfp, city):
+                local += 1
+                made += 1
     return made
 
 

@@ -2,14 +2,15 @@
 
 **Panel reviews.** A large client reviews its panel every `rfp.review_years` years, in the
 month (client id x 7) mod (12 x years): the RFP opens, covers the client's three biggest
-practices by its sector's mix, and is awarded `rfp.pitch_months` later. The incumbents (its
+practices by its sector's mix (PT-M23: a modelled city's client, by its wallets in its city's
+market, `client_mix`), and is awarded `rfp.pitch_months` later. The incumbents (its
 panel firms, and the player's firm if it holds a relationship in any of those practices)
 compete with 2-4 bidding rivals (New York offices only, drawn by size). The player's firm is
 invited if it is an incumbent or its reputation in a covered practice reaches
 `rfp.player_reputation_min`.
 
 **Big-matter RFPs.** Each month a large client runs one with chance `rfp.matter_rfp_bp`:
-one practice (drawn by its sector's mix), `rfp.matter_min_cents` up to three times that in
+one practice (drawn by its sector's mix; PT-M23: a city client's, by its wallets there), `rfp.matter_min_cents` up to three times that in
 expected fees, one seat. Its panel firms bid; the player's firm is invited as above and
 competes only if it pitches (an incumbent on a panel review competes for its seat unpitched).
 
@@ -38,6 +39,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.interfaces import seat_effect, tech_rfp_gap
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.matters.market import Wallets, wallets
 from ptk.sim.matters.models import Client, Relationship
 from ptk.sim.rivals import streams
 from ptk.sim.rivals.models import PLAYER_PANEL_KEY, Pitch, Rfp, RfpKind, RivalsState
@@ -56,12 +58,34 @@ MONTHS = 12  # tunable-exempt
 PITCH_SKILLS = ("business_development", "communication", "client_care")  # tunable-exempt
 
 
-def sector_practices(client: Client, data: GameData, n: int) -> tuple[str, ...]:
-    mix = data.clients.sector(client.sector).mix
+def sector_practices(
+    client: Client, data: GameData, n: int, mix: dict[str, float] | None = None
+) -> tuple[str, ...]:
+    mix = data.clients.sector(client.sector).mix if mix is None else mix
     ranked = sorted(
         data.practice_keys, key=lambda p: (-mix.get(p, 0.0), data.practice_keys.index(p))
     )
     return tuple(sorted(ranked[:n], key=data.practice_keys.index))
+
+
+def client_mix(
+    state: GameState, client: Client, data: GameData, shares: Wallets
+) -> dict[str, float]:
+    """PT-M23 (item 1): the practices a client buys, by weight. A client of a modelled city
+    spends its wallet in its city's market, whose practice mix (cities.yaml `mix`, and the
+    region's drivers) differs from its sector's: Brussels's clients buy competition work, Hong
+    Kong's capital markets. Its weights are its wallets there (its share of the city's demand
+    in each practice x that demand). The home market's clients keep their sector's mix (v1's
+    rule, held by the US-only check)."""
+    demand = state.geo.city_demand(client.city) if client.city else None
+    if demand is None:
+        return data.clients.sector(client.sector).mix
+    out = {}
+    for i, p in enumerate(data.practice_keys):
+        w = shares.wallet(client.id, i, demand)
+        if w > 0:
+            out[p] = w
+    return out
 
 
 def player_reputation(state: GameState, practices: tuple[str, ...], balance: Balance) -> float:
@@ -122,6 +146,7 @@ def open_rfps(
     logs: list[LogItem] = []
     open_clients = {r.client_id for r in rivals.rfps if r.status == "open"}
     player = state.player.id
+    shares = wallets(state.market.clients, data, balance)
     for client in state.market.clients:
         if client.size_class != "large" or client.id in open_clients:
             continue
@@ -137,7 +162,7 @@ def open_rfps(
             kind, seats, cents = "panel", max(1, len(client.panel)), 0
             bidders = _bidders(state, client, int(rb.bidders.lo), int(rb.bidders.hi), gen, data)
         else:
-            mix = data.clients.sector(client.sector).mix
+            mix = client_mix(state, client, data, shares)
             keys = [p for p in data.practice_keys if mix.get(p, 0.0) > 0]
             u = float(gen.random()) * sum(mix[p] for p in keys)
             practice = keys[-1]

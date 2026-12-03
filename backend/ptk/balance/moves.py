@@ -588,9 +588,15 @@ def keep_office_partners(g: Game) -> int:
     losing them takes the office's clients with them (a bare match left it a coin toss, and
     seed 4's London lost a $43M book that way). A partner still under an earlier counter's
     guarantee is not countered again (stacked counters' guaranteed pay dissolved the firm on
-    seeds 2 and 6). Returns the counters made."""
+    seeds 2 and 6). Returns the counters made.
+
+    The player also heeds the CFO as T9's heeded firm does (`heed_warning`: draws suspended,
+    capital called, the revolver repaid), and once warned counters only while the bank is
+    quiet: an office's lease and its partners' pay are what a warning is about."""
     fp = g.state.partnership.of(PLAYER)
     if fp is None:
+        return 0
+    if heed_warning(g) and not bank_quiet(g):
         return 0
     home = g.state.player.home_city
     turn = g.state.turn

@@ -99,10 +99,15 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T13",  # partners lost within 24 months of a merger: 10-20% (PT-M13)
         owner="PT-M23",
-        # score: the median share lost; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed
-        # reading, 23.1%
-        worse_than=0.232,
-        reason="PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
+        # score: the median share lost; PT-M20 (the product manager's decision, 2026-12-02):
+        # bounded at the branch's 40-seed reading, 25.0%
+        worse_than=0.250,
+        reason="PT-M20 (the product manager, 2026-12-02): 25.0% on seeds 1-40 (23 merged, all "
+        "domestic: the merger script keeps to the home region); main read 19.2% with 22 of its "
+        "31 merges with Gulf firms (26 equity partners at closing against 53). Departures: the "
+        "other side's clash 208 of 283, ordinary flight 68, subordinated 7, PEP fall 0; all "
+        "poached by US firms; no European firm involved (docs/tasks/PT-M20-europe.md decision "
+        "11). PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
         "): 23.1% on seeds 1-40 (23 merged); with every integration "
         "effect at 0 it reads 21.7%, so the loss is partners' ordinary flight over 24 months, "
         "not the merger (flight_mult 0.8 -> 0.4: 23.3%). Earlier: 28.0% and 23.9% on PT-M12's "

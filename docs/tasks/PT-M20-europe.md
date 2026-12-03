@@ -128,8 +128,29 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
 
     Europe's fourteen rivals change who the `merger` script approaches and when. With them in the world it approached a Paris firm for a full merger (seed 4). Keeping it to the home region (decision 6) did not bring T13 back: 8 fewer seeds merge, and those that do lose more partners. `main`'s reading is itself 0.8 points inside the band. The keys that would move T13 (`balance.mergers`, PT-M13's) belong to the next balance milestone, not to lane A (CLAUDE.md 12.6). Brought to the product manager.
 
+11. **T13: decomposition and known miss (the product manager, 2026-12-02: option (b) after a decomposition).** The `merger` strategy on seeds 1-40 to December 2015, on this branch (`32c6630`) and on `main` (`7ef6269`). For each departure within 24 months the record gives how the employment ended, the poacher's region, and the integration multipliers in force the month before (`mergers.integration`: the other side's clash, a PEP fall, a subordinated practice). The scripts are in the session's scratchpad.
+
+    | | `main` | branch |
+    |---|---|---|
+    | Seeds merged (of 40) | 31 | 23 |
+    | Median partners lost in 24 months | 19.2% | 25.0% |
+    | Merged firms | 9 generated US firms; 22 Gulf firms (UAE 17, Saudi Arabia 3, Qatar 2) | 23 generated US firms |
+    | Merging with a European rival or office | none | none |
+    | Median combined equity partners at closing | 26 | 53 |
+    | Partners gone in 24 months | 216 (148 the other side's, 68 the firm's own) | 283 (213 the other side's, 70 the firm's own) |
+    | ...multiplier in force: the other side's clash only | 140 | 208 |
+    | ...a subordinated practice | 8 | 7 |
+    | ...a PEP fall | 0 | 0 |
+    | ...none (ordinary flight) | 68 | 68 |
+    | How they left | poached 157 (US firms 138, UAE firms 18, unrecorded 1); retired 59 | poached 213 (all to US firms); retired 69; fired 1 |
+
+    **Reading.** No partner on the branch left for a reason that should not apply. No European rival or office takes part: no merger involves one, and every poacher is a US firm. The difference from `main` is in which firms merge. On `main`, PT-M13's script approaches any integrable firm. Since PT-M22 that includes the Gulf's real firms, so 22 of `main`'s 31 T13 merges are cross-border mergers with smaller Gulf firms (26 equity partners at closing against 53). Its 19.2% reading reads those, not T13's domestic merger. The branch keeps the script to the home region (decision 6), so its 23 merges are the domestic merges T13 measured at PT-M18 (23 merged, 23.1%). The other side's partners leave by ordinary poaching under the clash multiplier, as PT-M18 found (21.7% with every integration effect at 0). **No defect found on the branch.** Follow-up for PT-M23: whether T13's script should approach foreign firms at all, which is the gap between `main`'s reading and the branch's.
+
+    **Known miss.** The existing T13 row (`ptk/balance/known_misses.py`, owner PT-M23) is re-bounded at 25.0% (`worse_than=0.250`), with `main`'s 19.2% and this summary in its reason. The product manager authorised it.
+
 ## Follow-ups
 
 1. SeekAdmission's routes lack `aptitude` (decision 3): a frame change for the balance milestone.
 2. Germany's s206 for UK solicitors after 2020 (decision 3) needs a second registration bar per jurisdiction, or dated `registration_from`.
 3. **Frame defect, owned by PT-M23 (shared with PT-M22; the product manager, 2026-12-01).** Panel reviews offer a client's sector's top three practices, not the city's mix (`ptk/sim/rivals/rfp.py` `sector_practices`), so a new office abroad gets specialist work only through lifted partners' clients: Brussels drew no competition matter to 2015 on seeds 1-5 (decision 6); Dubai none in 72 months before PT-M22's client split. PT-M23's criterion: a new office in a specialist practice draws work in proportion to its city's mix.
+4. **T13's script and foreign firms (PT-M23).** On `main`, 22 of the `merger` strategy's 31 merges were with Gulf firms; this branch keeps the script to the home region (decisions 6 and 11). PT-M23 decides whether T13 reads domestic merges only.

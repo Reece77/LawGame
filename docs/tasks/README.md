@@ -97,3 +97,9 @@ RNG ids: PT-M19 160-169. ADRs reserved: PT-0020 (currencies), PT-0021 (jurisdict
 | [PT-M22-the-gulf.md](PT-M22-the-gulf.md) | The Gulf: Dubai (DIFC), Abu Dhabi (ADGM), Riyadh, Doha (QFC) | PT-M19d (research may start after PT-M19) |
 
 Lanes: PT-M20 A, PT-M21 B, PT-M22 C; each owns only its own region's rows, providers, rivals and new demand series. RNG ids: 170-179, 180-189, 190-199. ADRs reserved: PT-0023, PT-0024, PT-0025. PT-M23 (world balance) follows all three and runs alone.
+
+## v3, phase 1b (2026-12-03)
+
+| Brief | Milestone | Depends on |
+| --- | --- | --- |
+| [PT-M23-world-balance.md](PT-M23-world-balance.md) | World balance: foreign offices' work, clients' home cities, cross-region mergers, London, region strategies, v2's misses, T20-T21 | PT-M20, PT-M21 (runs alone) |

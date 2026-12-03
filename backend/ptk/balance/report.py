@@ -13,7 +13,7 @@ import time
 from collections import Counter
 from collections.abc import Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
 from statistics import median
@@ -24,6 +24,8 @@ from simcore.kernel.calendar import ym_to_turn
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
 from ptk.balance.europe import europe_rows
 from ptk.balance.game import PLAYER, Game, Month, start_game
+from ptk.balance.global_targets import T20_RATIO, T21_SHARE, WorldReading, world_reading
+from ptk.balance.global_targets import YEARS as WORLD_YEARS
 from ptk.balance.known_misses import known_miss, verdict
 from ptk.balance.seats import fill_seats
 from ptk.balance.seeds import SEEDS, at_least, at_most
@@ -109,6 +111,8 @@ class RunResult:
     # PT-M23 (item 3; the long runs only): each free-play rival merger 2026-2034, True when the
     # target's region differs from the buyer's
     free_mergers: tuple[bool, ...] = ()
+    # PT-M23 (T20, T21): the world's readings in December 2015 and 2025, where played
+    world: tuple[WorldReading, ...] = ()
 
     @property
     def dissolved(self) -> bool:
@@ -164,6 +168,7 @@ def play(
     data, balance = _loaded(data_dir)
     game = start_game(data, balance, seed, SCENARIO, difficulty)
     script = PLAYABLE[strategy]
+    world: list[WorldReading] = []
     for _ in range(turns):
         if game.state.ended:
             break
@@ -171,7 +176,22 @@ def play(
             fill_seats(game)  # PT-M8: a sensible player fills seats as they open
         script(game)
         game.turn()
-    return _result(game, strategy, seed, difficulty, turns, time.perf_counter() - started)
+        world = _world(game, world)
+    result = _result(game, strategy, seed, difficulty, turns, time.perf_counter() - started)
+    return replace(result, world=tuple(world))
+
+
+def _world(game: Game, world: list[WorldReading]) -> list[WorldReading]:
+    """PT-M23 (T20, T21): the December reading of each `global_targets.YEARS` year played."""
+    last = game.months[-1] if game.months else None
+    if last is None or last.ym[1] != 12 or last.ym[0] not in WORLD_YEARS:  # tunable-exempt
+        return world
+    if any(w.year == last.ym[0] for w in world):
+        return world
+    reading = world_reading(
+        game.state, game.data, last.ym[0], last.revenue_12m_cents, last.pep_cents
+    )
+    return [*world, reading]
 
 
 def _result(
@@ -452,6 +472,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_t15(results),
         *_t16(results),
         *_cross_region(results),
+        *_global(results),
         *_t17(results),
         *_t18(readings),
         *_pt_m12(results),
@@ -957,6 +978,56 @@ def _cross_region(results: Sequence[RunResult]) -> list[Row]:
             score=share,
         )
     ]
+
+
+def _world_by_year(results: Sequence[RunResult], year: int) -> list[WorldReading]:
+    """One reading a seed: steady's (to 2015) or steady-30y's (to 2034), whichever has it."""
+    out: dict[int, WorldReading] = {}
+    for strategy in ("steady", "steady-30y"):
+        for r in _runs(results, strategy):
+            w = next((w for w in r.world if w.year == year), None)
+            if w is not None and r.seed not in out:
+                out[r.seed] = w
+    return [out[s] for s in sorted(out)]
+
+
+def _global(results: Sequence[RunResult]) -> list[Row]:
+    """PT-M23 (T20, T21; docs/research/global-targets.md): the world's firms in December 2015
+    and 2025, medians over seeds. T20 gates 2015 (2025 printed; its PEP is not sourced, so its
+    guard is a positive ratio); T21 gates both years."""
+    out = []
+    lo, hi = T20_RATIO
+    for year in WORLD_YEARS:
+        readings = _world_by_year(results, year)
+        if not readings:
+            continue
+        ratio = _med(w.pep_ratio for w in readings if w.pep_ratio is not None)
+        share = _med(w.non_us_share for w in readings)
+        gated = year == WORLD_YEARS[0]
+        out.append(
+            Row(
+                f"T20.{year}",
+                f"global firms' median PEP / US firms', $1-3bn revenue, Dec {year} "
+                f"({len(readings)} seeds, median)",
+                "-" if ratio is None else f"{ratio:.2f}",
+                f"{lo:.2f}-{hi:.2f}" if gated else "> 0 (printed)",
+                _in(ratio, lo, hi) if gated else (ratio is not None and ratio > 0),
+                score=ratio,
+            )
+        )
+        slo, shi = T21_SHARE
+        out.append(
+            Row(
+                f"T21.{year}",
+                f"non-US firms' share of the top 100's revenue, Dec {year} "
+                f"({len(readings)} seeds, median)",
+                _pct(share),
+                f"{_pct(slo)}-{_pct(shi)}",
+                _in(share, slo, shi),
+                score=share,
+            )
+        )
+    return out
 
 
 def _t17(results: Sequence[RunResult]) -> list[Row]:

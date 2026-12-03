@@ -33,6 +33,7 @@ from typing import Final
 
 from simcore.kernel.calendar import MONTHS_PER_YEAR, ym_to_turn
 
+from ptk.balance import moves as mv
 from ptk.balance.game import Game
 from ptk.sim.geo.actions import MoveLawyer, OpenOffice
 from ptk.sim.geo.jurisdictions import of_office
@@ -180,6 +181,7 @@ def gulf(g: Game) -> None:
     if riyadh is not None:
         _prepare_riyadh(g, riyadh)
         _hire_when_busy(g, riyadh, DUBAI_PRACTICE)
+    mv.keep_office_partners(g)  # PT-M23
     steady(g)
 
 

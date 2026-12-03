@@ -19,6 +19,7 @@ from ptk.sim.matters.actions import Introduce, SetHoursPolicy, SetMatterHours, S
 from ptk.sim.partnership.actions import (
     CapitalCall,
     CompRound,
+    Counter,
     Diligence,
     ElectionChoice,
     LateralOffer,
@@ -29,6 +30,8 @@ from ptk.sim.partnership.actions import (
     SetDraws,
 )
 from ptk.sim.partnership.careers import eligible, tracks_for
+from ptk.sim.partnership.common import book_cents
+from ptk.sim.partnership.flight import firm_comp_cents
 from ptk.sim.partnership.models import FirmPartnership
 from ptk.sim.recruitment.actions import Interview, LayOff, MakeOffer, OpenSearch, SetPayPolicy
 from ptk.sim.rivals.actions import PitchRfp
@@ -576,3 +579,37 @@ def pay_policy(g: Game, pct_bp: int) -> None:
         return
     mode = "match" if pct_bp == 10_000 else ("lag" if pct_bp < 10_000 else "lead")
     g.act(SetPayPolicy(g.founder_id, mode, pct_bp))  # type: ignore[arg-type]
+
+
+OFFICE_COUNTER: Final = 1.2  # a sensible player's counter for an office partner: 20% over the offer
+
+
+def keep_office_partners(g: Game) -> int:
+    """PT-M23: a sensible player who opened an office keeps its partners. An approach to a
+    partner outside the home city whose book is at least the counter is countered at
+    `OFFICE_COUNTER` times the offer (the gap over the partner's pay) with a year's guarantee
+    more than the offer's: losing them takes the office's clients with them (a match alone left
+    it a coin toss, and seed 4's London lost a $43M book that way). Returns the counters made."""
+    fp = g.state.partnership.of(PLAYER)
+    if fp is None:
+        return 0
+    home = g.state.player.home_city
+    made = 0
+    for a in fp.approaches:
+        if a.status != "open":
+            continue
+        person = g.state.person(a.person_id)
+        partner = fp.partner(a.person_id)
+        if partner is None or person.city in ("", home):
+            continue
+        bid = round(a.offer_comp_cents * OFFICE_COUNTER)
+        if book_cents(g.state, person) < bid:
+            continue
+        counter = Counter(
+            actor_id=g.founder_id,
+            approach_id=a.id,
+            comp_cents=max(0, bid - firm_comp_cents(partner)),
+            guarantee_years=min(3, a.guarantee_years + 1),  # tunable-exempt: spec 5.7's 1-3
+        )
+        made += int(g.act(counter))
+    return made

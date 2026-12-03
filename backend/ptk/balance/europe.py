@@ -97,6 +97,7 @@ def europe(g: Game) -> None:
     for o in OPENINGS:
         _open(g, o)  # before steady's moves spend the month's energy
         _grow(g, o)
+    mv.keep_office_partners(g)  # PT-M23
     steady(g)
 
 

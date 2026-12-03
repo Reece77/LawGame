@@ -106,6 +106,7 @@ class HistoryEventDef(_Strict):
     short: str | None = None
     share: float = Field(default=0.0, ge=0, le=1)  # absorbed: share of people who move
     lawyers_added: int = Field(default=0, ge=0)  # outside merger: lawyers who join
+    hq: str | None = None  # PT-M23: a rename's or outside merger's new headquarters
     src: str = ""
 
 

@@ -290,7 +290,9 @@ def dated_events(
             continue
         rivals = state.rivals
         if e.kind in ("rename", "outside_merger"):
-            renamed = replace(firm, name=e.name or firm.name, short=e.short or firm.short)
+            renamed = replace(
+                firm, name=e.name or firm.name, short=e.short or firm.short, hq=e.hq or firm.hq
+            )
             if e.kind == "outside_merger":
                 path = month.path(firm)
                 after = None

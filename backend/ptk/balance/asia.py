@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from ptk.balance import moves as mv
 from ptk.balance.game import Game
 from ptk.sim.geo.actions import OpenOffice
 from ptk.sim.recruitment.actions import OpenSearch
@@ -82,6 +83,7 @@ def asia(g: Game) -> None:
     for o in OPENINGS:  # before steady's moves spend the month's energy
         _open(g, o)
         _grow(g, o)
+    mv.keep_office_partners(g)  # PT-M23
     steady(g)
 
 

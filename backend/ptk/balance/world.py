@@ -226,6 +226,40 @@ def strategy_runs(
         return list(pool.map(_strategy_run, [(strategy, s, until) for s in seeds]))
 
 
+LONDON_OPENED_BY: Final = (2012, 1)  # the brief: seeds where the office opened before 2012
+LONDON_YEARS: Final = (2014, 2015)
+LONDON_SHARE: Final = 0.70  # the product manager's threshold (2026-12-03)
+REGION_STRATEGIES: Final = ("europe", "asia", "gulf")
+REGION_UNTIL: Final = 2025
+SURVIVE_SHARE: Final = 0.75  # the brief: alive in December 2025
+FIFTH_SHARE: Final = 0.60  # the brief: the first foreign office profitable in its fifth year
+
+
+def london_share(runs: Sequence[StrategyRun]) -> tuple[int, int]:
+    """(profitable, read): seeds whose London office opened before 2012, and of them those
+    whose office's profit over 2014-2015 is positive. A firm that dissolved before 2016 reads
+    as not profitable (its office earned nothing those years)."""
+    read = profitable = 0
+    for run in runs:
+        office = next((o for o in run.offices if o.city == "london"), None)
+        if office is None or office.opened >= LONDON_OPENED_BY:
+            continue
+        read += 1
+        alive = run.dissolved is None or run.dissolved[0] > LONDON_YEARS[-1]
+        profitable += alive and sum(office.year(y) for y in LONDON_YEARS) > 0
+    return profitable, read
+
+
+def region_shares(runs: Sequence[StrategyRun]) -> tuple[int, int, int, int]:
+    """(alive, seeds, fifth-year profitable, opened): the firm alive in December
+    `REGION_UNTIL`, and its first office's profit over months 49-60 from opening positive (a
+    firm that dissolved before then, or an office closed, reads as not profitable)."""
+    alive = sum(r.alive for r in runs)
+    opened = [r for r in runs if r.offices]
+    fifth = sum(1 for r in opened if (r.offices[0].fifth_year() or 0) > 0)
+    return alive, len(runs), fifth, len(opened)
+
+
 def _seeds(text: str) -> list[int]:
     lo, _, hi = text.partition("-")
     return list(range(int(lo), int(hi or lo) + 1))

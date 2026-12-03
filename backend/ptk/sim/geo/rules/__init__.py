@@ -11,6 +11,7 @@ start-up, not when an office opens. The US and England and Wales use `DataRules`
 """
 
 from ptk.sim.geo.rules import (
+    asia_pacific,  # noqa: F401  (PT-M21: prc_rules, singapore_rules, japan_rules, hong_kong_rules)
     europe,  # noqa: F401  (PT-M20: registers "europe")
     gulf,  # noqa: F401  (PT-M22: uae_centre, uae_onshore, saudi_licensing, qatar_onshore)
 )

@@ -572,3 +572,82 @@ regional_clients:
     - { name: "Delhaize Group", sector: consumer_retail, revenue_bn: 23, country: benelux }
     - { name: "Ahold", sector: consumer_retail, revenue_bn: 55, country: benelux }
     - { name: "Belgacom", sector: telecom_media, revenue_bn: 7, country: benelux }
+  # PT-M21: Asia-Pacific's real clients (docs/research/asia-pacific.md; large listed companies
+  # and state groups of 2005; revenue_bn 2005 US$ billions [A], approximate from public accounts).
+  hk:
+    - { name: "Hutchison Whampoa", sector: industrials, revenue_bn: 23, country: hk }
+    - { name: "Cheung Kong Holdings", sector: real_estate, revenue_bn: 4, country: hk }
+    - { name: "Sun Hung Kai Properties", sector: real_estate, revenue_bn: 3, country: hk }
+    - { name: "Henderson Land", sector: real_estate, revenue_bn: 1.5, country: hk }
+    - { name: "CLP Holdings", sector: energy, revenue_bn: 4.5, country: hk }
+    - { name: "Hong Kong and China Gas", sector: energy, revenue_bn: 1.2, country: hk }
+    - { name: "Swire Pacific", sector: industrials, revenue_bn: 3, country: hk }
+    - { name: "Cathay Pacific", sector: autos_transport, revenue_bn: 5.5, country: hk }
+    - { name: "Li & Fung", sector: consumer_retail, revenue_bn: 7, country: hk }
+    - { name: "Hang Seng Bank", sector: banking, revenue_bn: 2.5, country: hk }
+    - { name: "Bank of East Asia", sector: banking, revenue_bn: 1, country: hk }
+    - { name: "PCCW", sector: telecom_media, revenue_bn: 3, country: hk }
+    - { name: "New World Development", sector: real_estate, revenue_bn: 2.5, country: hk }
+    - { name: "MTR Corporation", sector: autos_transport, revenue_bn: 1.2, country: hk }
+    - { name: "Jardine Matheson", sector: industrials, revenue_bn: 10, country: hk }
+  cn:
+    - { name: "PetroChina", sector: energy, revenue_bn: 70, country: cn }
+    - { name: "Sinopec", sector: energy, revenue_bn: 100, country: cn }
+    - { name: "China Mobile", sector: telecom_media, revenue_bn: 30, country: cn }
+    - { name: "CNOOC", sector: energy, revenue_bn: 8, country: cn }
+    - { name: "Industrial and Commercial Bank of China", sector: banking, revenue_bn: 25, country: cn }
+    - { name: "Bank of China", sector: banking, revenue_bn: 20, country: cn }
+    - { name: "China Construction Bank", sector: banking, revenue_bn: 20, country: cn }
+    - { name: "China Life Insurance", sector: insurance, revenue_bn: 17, country: cn }
+    - { name: "China Telecom", sector: telecom_media, revenue_bn: 20, country: cn }
+    - { name: "Baosteel", sector: industrials, revenue_bn: 15, country: cn }
+    - { name: "Lenovo", sector: technology, revenue_bn: 13, country: cn }
+    - { name: "Haier", sector: consumer_retail, revenue_bn: 12, country: cn }
+    - { name: "China Shenhua Energy", sector: energy, revenue_bn: 5, country: cn }
+    - { name: "Ping An Insurance", sector: insurance, revenue_bn: 6, country: cn }
+    - { name: "Huawei", sector: technology, revenue_bn: 8, country: cn }
+  sg:
+    - { name: "DBS Group", sector: banking, revenue_bn: 5, country: sg }
+    - { name: "Oversea-Chinese Banking Corporation", sector: banking, revenue_bn: 3.5, country: sg }
+    - { name: "United Overseas Bank", sector: banking, revenue_bn: 3, country: sg }
+    - { name: "Singapore Telecommunications", sector: telecom_media, revenue_bn: 8, country: sg }
+    - { name: "Singapore Airlines", sector: autos_transport, revenue_bn: 8, country: sg }
+    - { name: "Keppel Corporation", sector: industrials, revenue_bn: 5, country: sg }
+    - { name: "Sembcorp Industries", sector: industrials, revenue_bn: 4, country: sg }
+    - { name: "CapitaLand", sector: real_estate, revenue_bn: 2.5, country: sg }
+    - { name: "Neptune Orient Lines", sector: autos_transport, revenue_bn: 7, country: sg }
+    - { name: "Wilmar International", sector: consumer_retail, revenue_bn: 4, country: sg }
+    - { name: "Flextronics", sector: technology, revenue_bn: 16, country: sg }
+    - { name: "Singapore Press Holdings", sector: telecom_media, revenue_bn: 0.8, country: sg }
+  jp:
+    - { name: "Toyota Motor", sector: autos_transport, revenue_bn: 180, country: jp }
+    - { name: "Mitsubishi Corporation", sector: industrials, revenue_bn: 40, country: jp }
+    - { name: "Mitsui & Co.", sector: industrials, revenue_bn: 35, country: jp }
+    - { name: "Sony", sector: technology, revenue_bn: 65, country: jp }
+    - { name: "Hitachi", sector: technology, revenue_bn: 80, country: jp }
+    - { name: "Takeda Pharmaceutical", sector: pharma_health, revenue_bn: 10, country: jp }
+    - { name: "Mitsubishi UFJ Financial Group", sector: banking, revenue_bn: 35, country: jp }
+    - { name: "Mizuho Financial Group", sector: banking, revenue_bn: 30, country: jp }
+    - { name: "Nomura Holdings", sector: banking, revenue_bn: 10, country: jp }
+    - { name: "Softbank", sector: telecom_media, revenue_bn: 9, country: jp }
+    - { name: "NTT", sector: telecom_media, revenue_bn: 95, country: jp }
+    - { name: "Tokyo Electric Power", sector: energy, revenue_bn: 45, country: jp }
+    - { name: "Japan Tobacco", sector: consumer_retail, revenue_bn: 40, country: jp }
+    - { name: "Nippon Steel", sector: industrials, revenue_bn: 30, country: jp }
+    - { name: "Astellas Pharma", sector: pharma_health, revenue_bn: 8, country: jp }
+  au:
+    - { name: "BHP Billiton", sector: energy, revenue_bn: 31, country: au }
+    - { name: "Rio Tinto", sector: energy, revenue_bn: 20, country: au }
+    - { name: "Commonwealth Bank of Australia", sector: banking, revenue_bn: 12, country: au }
+    - { name: "Westpac", sector: banking, revenue_bn: 11, country: au }
+    - { name: "National Australia Bank", sector: banking, revenue_bn: 14, country: au }
+    - { name: "ANZ Banking Group", sector: banking, revenue_bn: 10, country: au }
+    - { name: "Macquarie Bank", sector: banking, revenue_bn: 4, country: au }
+    - { name: "Telstra", sector: telecom_media, revenue_bn: 17, country: au }
+    - { name: "Woolworths", sector: consumer_retail, revenue_bn: 25, country: au }
+    - { name: "Wesfarmers", sector: consumer_retail, revenue_bn: 8, country: au }
+    - { name: "Woodside Petroleum", sector: energy, revenue_bn: 2.5, country: au }
+    - { name: "Qantas", sector: autos_transport, revenue_bn: 9, country: au }
+    - { name: "Westfield Group", sector: real_estate, revenue_bn: 3, country: au }
+    - { name: "AMP", sector: insurance, revenue_bn: 9, country: au }
+    - { name: "Santos", sector: energy, revenue_bn: 1.5, country: au }

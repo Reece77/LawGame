@@ -197,3 +197,74 @@ cities:
     rent_per_seat_cents: 160000 # [A] part B s4.3 (recommended, 2005 dollars; a EUR price at 1.2441)
     clients: 8
     src: "[D/A] europe.md part B s1-s4 (Brussels's size [A])"
+  # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s2-s3; every value [A] on the dossier's
+  # evidence). jurisdiction: the bar a lead of the office's matters is admitted in; a US lawyer
+  # registers there as a foreign lawyer (bar_rules.yaml registration bars) and leads non-contentious
+  # (foreign-law) work. rate_bp, rent: local prices at 2005's average rate (ADR PT-0021 6).
+  - key: hong_kong
+    label: Hong Kong
+    region: hk
+    jurisdiction: hk
+    demand: 0.25 # [A] dossier s2.3: the region's largest international market
+    mix: { capital_markets: 3.0, corporate_ma: 1.3, private_equity: 1.2, banking_finance: 1.5, international_arbitration: 1.8, energy: 0.6, restructuring: 1.0, real_estate: 0.8, commercial_litigation: 0.8, white_collar: 0.5, employment: 0.5, private_client: 0.5, mass_torts: 0.5, insurance: 0.5, healthcare: 0.5 } # [A] dossier s2.4
+    rate_bp: 9000 # [A] dossier s3.1
+    pay_bp: 8500 # [A] dossier s3.2: expatriates on the US scale with local hires
+    rent_per_seat_cents: 520000 # [A] dossier s3.4: end-2005 asking rent 1.31 x New York's
+    clients: 15
+    src: "[A] asia-pacific dossier s2-s3"
+  - key: singapore
+    label: Singapore
+    region: sg
+    jurisdiction: sg
+    demand: 0.12 # [A] dossier s2.3: about half Hong Kong's international offices
+    mix: { capital_markets: 1.2, corporate_ma: 1.1, private_equity: 1.3, banking_finance: 1.6, international_arbitration: 3.0, energy: 1.5, restructuring: 0.9, real_estate: 0.7, commercial_litigation: 0.6, white_collar: 0.5, employment: 0.5, private_client: 0.5, mass_torts: 0.5, insurance: 0.5, healthcare: 0.5 } # [A] dossier s2.4
+    rate_bp: 8500 # [A] dossier s3.1
+    pay_bp: 7500 # [A] dossier s3.2
+    rent_per_seat_cents: 240000 # [A] dossier s3.4: about 45% of Hong Kong's cost a workstation
+    clients: 10
+    src: "[A] asia-pacific dossier s2-s3"
+  - key: tokyo
+    label: Tokyo
+    region: jp
+    jurisdiction: jp
+    demand: 0.15 # [A] dossier s2.3: a large domestic market, foreign firms in finance and outbound M&A
+    mix: { capital_markets: 0.8, corporate_ma: 1.5, private_equity: 0.6, banking_finance: 1.4, international_arbitration: 0.8, energy: 0.8, restructuring: 0.5, real_estate: 0.6, commercial_litigation: 0.3, white_collar: 0.3, employment: 0.3, private_client: 0.3, mass_torts: 0.3, insurance: 0.3, healthcare: 0.3 } # [A] dossier s2.4
+    rate_bp: 9000 # [A] dossier s3.1
+    pay_bp: 8000 # [A] dossier s3.2
+    rent_per_seat_cents: 800000 # [A] dossier s3.4: about twice New York's in 2005
+    clients: 12
+    src: "[A] asia-pacific dossier s2-s3"
+  - key: beijing
+    label: Beijing
+    region: cn
+    jurisdiction: cn
+    demand: 0.08 # [A] dossier s2.3: representative offices, foreign law only
+    mix: { capital_markets: 2.0, corporate_ma: 1.4, private_equity: 0.8, banking_finance: 0.8, international_arbitration: 1.0, energy: 0.9, restructuring: 0.4, real_estate: 0.3, commercial_litigation: 0.3, white_collar: 0.2, employment: 0.2, private_client: 0.2, mass_torts: 0.2, insurance: 0.2, healthcare: 0.2 } # [A] dossier s2.4
+    rate_bp: 7500 # [A] dossier s3.1
+    pay_bp: 6000 # [A] dossier s3.2
+    rent_per_seat_cents: 260000 # [A] dossier s3.4: not found; about Singapore's
+    clients: 8
+    src: "[A] asia-pacific dossier s2-s3"
+  - key: shanghai
+    label: Shanghai
+    region: cn
+    jurisdiction: cn
+    jurisdictions: [cn_ftz] # [S] dossier s1.1: the free-trade zone's joint operations, from December 2014
+    demand: 0.07 # [A] dossier s2.3
+    mix: { capital_markets: 2.0, corporate_ma: 1.4, private_equity: 1.0, banking_finance: 0.9, international_arbitration: 0.8, energy: 0.6, restructuring: 0.4, real_estate: 0.4, commercial_litigation: 0.3, white_collar: 0.2, employment: 0.2, private_client: 0.2, mass_torts: 0.2, insurance: 0.2, healthcare: 0.2 } # [A] dossier s2.4
+    rate_bp: 7500 # [A] dossier s3.1
+    pay_bp: 6000 # [A] dossier s3.2
+    rent_per_seat_cents: 260000 # [A] dossier s3.4: not found; as Beijing
+    clients: 8
+    src: "[A] asia-pacific dossier s2-s3"
+  - key: sydney
+    label: Sydney
+    region: au
+    jurisdiction: au_nsw
+    demand: 0.20 # [A] dossier s2.3: an open market against local champions
+    mix: { capital_markets: 0.9, corporate_ma: 1.0, private_equity: 0.9, banking_finance: 1.2, international_arbitration: 0.6, energy: 2.5, restructuring: 0.9, real_estate: 1.2, commercial_litigation: 1.1, white_collar: 0.8, employment: 0.8, private_client: 0.8, mass_torts: 0.8, insurance: 0.8, healthcare: 0.8 } # [A] dossier s2.4
+    rate_bp: 7000 # [A] dossier s8.4: Sydney's 2016 rates against New York's
+    pay_bp: 4500 # [A] dossier s3.2: Sydney's first-years about 41% of New York's (2006)
+    rent_per_seat_cents: 300000 # [A] dossier s3.4: 0.74 x New York's asking rent
+    clients: 15
+    src: "[A] asia-pacific dossier s2-s3"

@@ -100,3 +100,52 @@ regions:
     names: eu
     schools: us
     src: "[A] europe.md part B s1.3"
+  # PT-M21: Asia-Pacific, one region a country so each can carry its own demand series
+  # (sub-task 3) and its own real clients (docs/research/asia-pacific.md). No macro series yet:
+  # the series arrive with sub-task 3 (their seeded paths need the frame, Decisions made).
+  # Campus searches visit US schools, as London's (no Asian school tiers).
+  - key: hk
+    label: Hong Kong
+    countries: [hk]
+    hub: hong_kong
+    macro: hk # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { capital_markets: listings }
+    names: hk
+    schools: us
+    src: "[S] asia-pacific dossier s1.4"
+  - key: cn
+    label: Mainland China
+    countries: [cn]
+    hub: beijing
+    macro: cn # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { capital_markets: listings, corporate_ma: outbound }
+    names: cn
+    schools: us
+    src: "[S] asia-pacific dossier s1.1"
+  - key: sg
+    label: Singapore
+    countries: [sg]
+    hub: singapore
+    macro: sg # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { international_arbitration: arbitration }
+    names: sg
+    schools: us
+    src: "[S] asia-pacific dossier s1.2"
+  - key: jp
+    label: Japan
+    countries: [jp]
+    hub: tokyo
+    macro: jp # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { corporate_ma: outbound }
+    names: jp
+    schools: us
+    src: "[S] asia-pacific dossier s1.3"
+  - key: au
+    label: Australia
+    countries: [au]
+    hub: sydney
+    macro: au # PT-M21: macro_history.yaml regions (dossier s5)
+    drivers: { energy: resources }
+    names: au
+    schools: us
+    src: "[S] asia-pacific dossier s1.5"

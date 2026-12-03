@@ -104,12 +104,18 @@ def v1_data_dir(dest: Path) -> Path:
     doc = yaml.safe_load(path.read_text())
     doc["roles"] = [r for r in doc["roles"] if r.get("practice") not in V2]
     path.write_text(yaml.safe_dump(doc, sort_keys=False))
-    # PT-M22: a jurisdiction's other-law shares by practice (jurisdictions.yaml laws) mention
-    # practices too; the v2 rows go with them (no US-only firm draws a governing law)
+    # PT-M21: the region lanes' jurisdictions and regions name practices too (governing-law
+    # shares, presence rows' practices, region-only drivers)
     path = dest / "jurisdictions.yaml"
     doc = yaml.safe_load(path.read_text())
     for j in doc["jurisdictions"]:
-        if "laws" in j:
-            j["laws"] = {k: v for k, v in j["laws"].items() if k not in V2}
+        j["laws"] = {k: v for k, v in j.get("laws", {}).items() if k not in V2}
+        for row in j["presence"]:
+            row["practices"] = [k for k in row.get("practices", []) if k not in V2]
+    path.write_text(yaml.safe_dump(doc, sort_keys=False))
+    path = dest / "regions.yaml"
+    doc = yaml.safe_load(path.read_text())
+    for r in doc["regions"]:
+        r["drivers"] = {k: v for k, v in r.get("drivers", {}).items() if k not in V2}
     path.write_text(yaml.safe_dump(doc, sort_keys=False))
     return dest

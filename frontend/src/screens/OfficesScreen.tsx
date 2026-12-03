@@ -225,6 +225,39 @@ function JurisdictionsPanel({ o }: { o: Offices }) {
   );
 }
 
+// PT-M21: each city's presence types now, in each of its jurisdictions, with their limits
+function PresenceLimits({ o }: { o: Offices }) {
+  const shown = o.cities.filter(
+    (c) =>
+      !c.is_home &&
+      (c.options ?? []).some((x) => x.limits.length > 0 || (c.options ?? []).length > 1),
+  );
+  if (shown.length === 0) return null;
+  return (
+    <div className="tst-panel" data-testid="presence-limits">
+      <h3 className="tst-ptitle">Presence and limits</h3>
+      <Stack gap={4}>
+        {shown.map((c) => (
+          <div key={c.key} data-testid={`limits-${c.key}`}>
+            <Text size="sm" fw={600}>
+              {c.label}
+            </Text>
+            {(c.options ?? []).map((x) => (
+              <Text size="sm" key={`${x.jurisdiction}-${x.type}`} ml="sm">
+                {humanize(x.type)}
+                {(c.jurisdictions ?? []).length > 1 && ` (${x.jurisdiction_label})`}
+                {x.limits.length > 0 ? `: ${x.limits.join('; ')}` : ': no limits'}
+                {x.licence_cost_cents !== null &&
+                  ` (licence ${formatMoneyShort(x.licence_cost_cents)})`}
+              </Text>
+            ))}
+          </div>
+        ))}
+      </Stack>
+    </div>
+  );
+}
+
 function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const open = useOpenOffice(slug);
   const practices = usePracticeMarket(slug).data ?? [];
@@ -553,6 +586,13 @@ function Rules({ o }: { o: Offices }) {
             <Text size="sm" data-testid={`presence-${r.jurisdiction}`}>
               Foreign firms may open as: {r.presence.map(humanize).join(', ') || 'none'}
             </Text>
+            {(r.options ?? [])
+              .filter((x) => x.limits.length > 0)
+              .map((x) => (
+                <Text size="sm" key={x.type} data-testid={`limits-${r.jurisdiction}-${x.type}`}>
+                  {humanize(x.type)}: {x.limits.join('; ')}
+                </Text>
+              ))}
             <Text size="sm">Tax on offices&apos; profit: {r.tax_pct}%</Text>
             {r.insurance_min_cents !== null && (
               <Text size="sm">
@@ -589,6 +629,7 @@ export function OfficesScreen() {
       <OpenForm o={o} slug={slug} />
       <CitiesTable o={o} />
       <JurisdictionsPanel o={o} />
+      <PresenceLimits o={o} />
       <Rules o={o} />
       <UkPath o={o} />
       <LawyersTable o={o} slug={slug} />

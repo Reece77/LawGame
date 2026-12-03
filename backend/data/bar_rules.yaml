@@ -295,6 +295,97 @@ jurisdictions:
     ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
     src: "[S·snip] gulf.md s2.6 (G8)"
 
+  # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s1). Each local bar's registration bar
+  # lets a US or English lawyer practise foreign law there and lead non-contentious work.
+  - key: hk
+    label: Hong Kong (solicitor)
+    country: hk
+    regulator: Law Society of Hong Kong
+    admission: { exam: true, exam_months: [11], results_months: 3, exam_cost_cents: 300000, study_hours: 30, pass_bp: 6000 }
+    foreign_lawyers: "A registered foreign lawyer practises foreign law; a Hong Kong firm may employ registered foreign lawyers only up to its number of solicitors (1:1); admission by the Overseas Lawyers Qualification Examination."
+    foreign_lead: true
+    src: "[S] dossier s1.4 (the OLQE: 2 years' experience); exam month, cost and pass rate [A]"
+  - key: hk_rfl
+    label: Registered foreign lawyer (Hong Kong)
+    country: hk
+    regulator: Law Society of Hong Kong
+    admission: { exam: false, exam_months: [1], results_months: 1 }
+    registration_of: hk
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    src: "[S] dossier s1.4, s8.2: Legal Practitioners Ordinance Part IIIA; about 4 weeks to register"
+  - key: sg
+    label: Singapore (advocate and solicitor)
+    country: sg
+    regulator: Ministry of Law; Law Society of Singapore
+    admission: { exam: true, exam_months: [11], results_months: 3, exam_cost_cents: 300000, study_hours: 30, pass_bp: 6000 }
+    foreign_lawyers: "A foreign law practice practises foreign law; a licensed QFLP (from December 2008) practises Singapore law in the permitted areas through lawyers who passed the Foreign Practitioner Examinations."
+    foreign_lead: true
+    src: "[S] dossier s1.2; the FPE's month, cost and pass rate [A]"
+  - key: sg_fl
+    label: Registered foreign lawyer (Singapore)
+    country: sg
+    regulator: Legal Services Regulatory Authority
+    admission: { exam: false, exam_months: [1], results_months: 3 }
+    registration_of: sg
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    src: "[S] dossier s1.2; months to register [A]"
+  - key: jp
+    label: Japan (bengoshi)
+    country: jp
+    regulator: Japan Federation of Bar Associations
+    admission: { exam: true, exam_months: [5], results_months: 4, exam_cost_cents: 500000, study_hours: 60, pass_bp: 2500 }
+    foreign_lawyers: "A gaikokuho-jimu-bengoshi (gaiben) advises on foreign law only; from April 2005 a gaiben may employ bengoshi, who do the Japanese-law work."
+    foreign_lead: true
+    src: "[S] dossier s1.3; the bar exam's month, cost and pass rate [A]"
+  - key: jp_gaiben
+    label: Gaikokuho-jimu-bengoshi (Japan)
+    country: jp
+    regulator: Ministry of Justice; JFBA
+    admission: { exam: false, exam_months: [1], results_months: 3 }
+    registration_of: jp
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    src: "[S] dossier s1.3: 3 years' experience (at most 1 in Japan to August 2020, 2 after); months to register [A]"
+  - key: cn
+    label: PRC (lawyer)
+    country: cn
+    regulator: Ministry of Justice
+    admission: { exam: false, exam_months: [9], results_months: 3 }
+    foreign_lawyers: "A foreign firm's representative office may not practise PRC law or employ PRC-licensed lawyers as lawyers; its representatives advise on foreign law."
+    foreign_lead: true
+    src: "[S] dossier s1.1: the 2002 regulations, Arts 15-16; the PRC's exam is not open to a foreign lawyer [A]"
+  - key: cn_rep
+    label: Representative of a foreign law firm (PRC)
+    country: cn
+    regulator: Ministry of Justice
+    admission: { exam: false, exam_months: [1], results_months: 3 }
+    registration_of: cn
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    src: "[S] dossier s1.1: 2 years' practice outside China (3 for the chief representative), 6 months' residence a year; the MOJ decides within 6 months (3 months used) [A]"
+  - key: cn_ftz
+    label: PRC (lawyer, Shanghai Free Trade Zone)
+    country: cn
+    regulator: Shanghai Municipal Bureau of Justice
+    admission: { exam: false, exam_months: [9], results_months: 3 }
+    foreign_lawyers: "A joint operation of a foreign firm's representative office with a PRC firm: the PRC firm's lawyers do the PRC-law work; the foreign firm still does none."
+    foreign_lead: true
+    src: "[S] dossier s1.1: the Shanghai measures of 18 Nov 2014; the zone's bar is the PRC's, kept apart so the zone can be its own jurisdiction [A]"
+  - key: au_nsw
+    label: New South Wales (solicitor)
+    country: au
+    regulator: Law Society of NSW; Legal Services Council (from July 2015)
+    admission: { exam: true, exam_months: [3, 9], results_months: 3, exam_cost_cents: 300000, study_hours: 20, pass_bp: 7500 }
+    foreign_lawyers: "Open: a registered foreign lawyer practises foreign law only (no Australian law, no court appearances); a foreign firm hires Australian practitioners for Australian-law work."
+    foreign_lead: true
+    llp: false
+    src: "[S] dossier s1.5; admission's months, cost and pass rate [A]"
+  - key: au_rfl
+    label: Registered foreign lawyer (Australia)
+    country: au
+    regulator: Law Society of NSW
+    admission: { exam: false, exam_months: [1], results_months: 3 }
+    registration_of: au_nsw
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    src: "[S] dossier s1.5: the Legal Profession Uniform Law from 1 July 2015 (state Acts before); months to register [A]"
 # Where each court sits (courts.yaml keys); arbitration needs no admission.
 courts:
   sdny: us_ny
@@ -324,6 +415,17 @@ courts:
   dis: null
   cepani: null
   eu_general_court: eu
+  # PT-M21: Asia-Pacific
+  hk_cfi: hk
+  hkiac: null
+  cn_ipc: cn
+  cietac: null
+  sg_hc: sg
+  siac: null
+  jp_tokyo: jp
+  jcaa: null
+  nsw_sc: au_nsw
+  acica: null
 
 # PT-M20 (ADR PT-0022 15): the EU courts hear any lawyer authorised in an EU or EEA state, and
 # a UK solicitor until the Brexit transition ended [S] europe.md part A s4-s5.

@@ -86,6 +86,18 @@ jurisdictions:
   - { key: eu, label: EU law practice (Brussels) }
   - { key: eu_reg, label: Registered EU-law adviser (Brussels) }
   - { key: ie, label: Ireland (solicitor) }
+  # PT-M21: Asia-Pacific's bars (bar_rules.yaml; docs/research/asia-pacific.md s1)
+  - { key: hk, label: Hong Kong (solicitor) }
+  - { key: hk_rfl, label: Registered foreign lawyer (Hong Kong) }
+  - { key: cn, label: PRC (lawyer) }
+  - { key: cn_rep, label: Representative of a foreign law firm (PRC) }
+  - { key: cn_ftz, label: "PRC (lawyer, Shanghai Free Trade Zone)" }
+  - { key: sg, label: Singapore (advocate and solicitor) }
+  - { key: sg_fl, label: Registered foreign lawyer (Singapore) }
+  - { key: jp, label: Japan (bengoshi) }
+  - { key: jp_gaiben, label: Gaikokuho-jimu-bengoshi (Japan) }
+  - { key: au_nsw, label: New South Wales (solicitor) }
+  - { key: au_rfl, label: Registered foreign lawyer (Australia) }
 # PT-M7b (difficulty teeth): books_mult_bp x the founders' books; revolver_mult_bp x the
 # scenario's revolver (the facility and its January floor); loyalty_points added to the
 # founders' clients' starting relationships (0-100); card_mult_bp x the new firm's starting

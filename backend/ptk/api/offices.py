@@ -62,6 +62,19 @@ class JurisdictionChoiceOut(BaseModel):
     advocate: bool  # its courts take every case through a local advocate
 
 
+class PresenceOut(BaseModel):
+    """PT-M21: a presence type open now in one of a city's jurisdictions, and its limits."""
+
+    jurisdiction: str  # jurisdictions.yaml key
+    jurisdiction_label: str
+    type: str  # the presence type
+    local_law: bool  # local-law work allowed (the rules provider's answer)
+    practices: list[str]  # the practices it is limited to (labels; empty: none)
+    limits: list[str]  # its limits in words, from the data and the rules provider
+    licence_months: int | None  # a licence's months to grant (None: no licence)
+    licence_cost_cents: int | None
+
+
 class CityOut(BaseModel):
     key: str
     label: str
@@ -84,6 +97,8 @@ class CityOut(BaseModel):
     # PT-M19d (ADR PT-0022 12): the jurisdictions an office there may choose, its default first
     jurisdictions: list[str] = []
     choices: list[JurisdictionChoiceOut] = []  # PT-M22: the same, with their rules and forums
+    # PT-M21: each open presence type in each of those jurisdictions, with its limits
+    options: list[PresenceOut] = []
 
 
 class PnlOut(BaseModel):
@@ -144,6 +159,7 @@ class RulesOut(BaseModel):
     currency: str
     presence: list[str]  # the presence types open now
     tax_pct: float  # firm-level tax on its offices' profit
+    options: list[PresenceOut] = []  # PT-M21: the presence types open now, with their limits
 
 
 class ContractOut(BaseModel):
@@ -242,6 +258,51 @@ class AdmissionIn(BaseModel):
 class MoveIn(BaseModel):
     person_id: int
     office_id: int
+
+
+def _options(data: GameData, city: str, ym: tuple[int, int]) -> list[PresenceOut]:
+    """PT-M21: the presence types open now in each of the city's jurisdictions, with their
+    limits: local-law work (the rules provider's answer), the practices a row is limited to,
+    a licence, a least share of local partners, a cap on foreign lawyers and an end date."""
+    from ptk.sim.geo import jurisdictions as gj
+
+    if not data.world.jurisdictions:
+        return []
+    out = []
+    for jur in gj.city_jurisdictions(data, city):
+        rules = gj.provider(jur)
+        for kind in jur.presence_open(ym):
+            row = jur.presence_rule(kind, ym)
+            assert row is not None
+            local = rules.local_law_allowed(kind, jur, ym)
+            practices = [data.practice(p).label for p in row.practices if p in data.practice_keys]
+            law = jur.label.split(" (")[0]  # the zone's law is its country's
+            limits = [] if local else [f"no {law}-law work"]
+            if practices and all(rules.practice_open(p, kind, jur, ym) for p in data.practice_keys):
+                limits.append(f"{law} law only in {', '.join(practices)}")
+            elif practices:
+                limits.append(f"only {', '.join(practices)}")
+            if row.local_partner_bp:
+                limits.append(f"at least {row.local_partner_bp // 100}% local partners")
+            if row.foreign_cap is not None:
+                limits.append(f"at most {row.foreign_cap} foreign lawyers")
+            if row.licence is not None:
+                limits.append(f"a licence, {row.licence.months} months to grant")
+            if row.to_ym is not None:
+                limits.append(f"until {row.to_ym[1]}/{row.to_ym[0]}")
+            out.append(
+                PresenceOut(
+                    jurisdiction=jur.key,
+                    jurisdiction_label=jur.label,
+                    type=kind,
+                    local_law=local,
+                    practices=practices,
+                    limits=limits,
+                    licence_months=row.licence.months if row.licence else None,
+                    licence_cost_cents=row.licence.cost_cents if row.licence else None,
+                )
+            )
+    return out
 
 
 def _name(state: GameState, pid: int) -> str:
@@ -398,6 +459,7 @@ def offices_out(
                 if data.world.jurisdictions
                 else [],
                 choices=_choices(data, c.key, ym) if data.world.jurisdictions else [],
+                options=_options(data, c.key, ym),
             )
         )
     pnl = _pnl(path, fid, state.turn, data)
@@ -517,6 +579,9 @@ def offices_out(
                 currency=market.currency if market is not None else REPORTING,
                 presence=list(market.presence_open(ym)) if market is not None else [],
                 tax_pct=(gj.provider(market).tax_bp(market, ym) / 100) if market else 0.0,
+                options=[x for x in _options(data, o.city, ym) if x.jurisdiction == market.key]
+                if market is not None and cdef is not None
+                else [],
             )
         )
     start = state.save_meta.start_ym

@@ -3156,6 +3156,11 @@ export interface components {
              * @default []
              */
             choices?: components["schemas"]["JurisdictionChoiceOut"][];
+            /**
+             * Options
+             * @default []
+             */
+            options?: components["schemas"]["PresenceOut"][];
         };
         /** CityRivalOut */
         CityRivalOut: {
@@ -6224,6 +6229,28 @@ export interface components {
              */
             billing_model?: string;
         };
+        /**
+         * PresenceOut
+         * @description PT-M21: a presence type open now in one of a city's jurisdictions, and its limits.
+         */
+        PresenceOut: {
+            /** Jurisdiction */
+            jurisdiction: string;
+            /** Jurisdiction Label */
+            jurisdiction_label: string;
+            /** Type */
+            type: string;
+            /** Local Law */
+            local_law: boolean;
+            /** Practices */
+            practices: string[];
+            /** Limits */
+            limits: string[];
+            /** Licence Months */
+            licence_months: number | null;
+            /** Licence Cost Cents */
+            licence_cost_cents: number | null;
+        };
         /** PressOut */
         PressOut: {
             /** Credibility */
@@ -6724,6 +6751,11 @@ export interface components {
             presence: string[];
             /** Tax Pct */
             tax_pct: number;
+            /**
+             * Options
+             * @default []
+             */
+            options?: components["schemas"]["PresenceOut"][];
         };
         /** RunByOut */
         RunByOut: {

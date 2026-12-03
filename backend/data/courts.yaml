@@ -42,6 +42,18 @@ courts:
   - { key: dis, label: DIS arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 4 }
   - { key: cepani, label: CEPANI arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 3 }
   - { key: eu_general_court, label: General Court of the EU (Luxembourg), kind: state, pace: 0.7, trial_bp: 3000, judges: 3 } # PT-M20: competition and State-aid appeals [A] europe.md part C s3
+  # PT-M21: Asia-Pacific's forums (docs/research/asia-pacific.md s1; paces and appetites [A],
+  # set on the forums' reputations: Singapore's courts and SIAC fast, Tokyo's courts slow)
+  - { key: hk_cfi, label: Court of First Instance (Hong Kong), kind: state, pace: 1.0, trial_bp: 2000, judges: 4 }
+  - { key: hkiac, label: HKIAC arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 4 }
+  - { key: cn_ipc, label: Intermediate People's Court (PRC), kind: state, pace: 0.9, trial_bp: 3000, judges: 3 }
+  - { key: cietac, label: CIETAC arbitration, kind: arbitration, pace: 0.9, trial_bp: 4000, judges: 3 }
+  - { key: sg_hc, label: High Court (Singapore), kind: state, pace: 0.8, trial_bp: 2000, judges: 4 }
+  - { key: siac, label: SIAC arbitration, kind: arbitration, pace: 0.9, trial_bp: 4000, judges: 4 }
+  - { key: jp_tokyo, label: Tokyo District Court, kind: state, pace: 1.3, trial_bp: 2500, judges: 3 }
+  - { key: jcaa, label: JCAA arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 3 }
+  - { key: nsw_sc, label: Supreme Court of New South Wales, kind: state, pace: 1.0, trial_bp: 2000, judges: 4 }
+  - { key: acica, label: ACICA arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 3 }
 
 # Judges' procedural traits (1-20), in draw order (append-only).
 judge_traits:

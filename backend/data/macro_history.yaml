@@ -266,3 +266,124 @@ regions:
     - { ym: [2023, 3], values: { eu_sovereign: 0.882 } } # level 1.70; home finreg 1.517
     - { ym: [2024, 7], values: { eu_sovereign: 0.795 } } # level 1.20; home finreg 1.450
     - { ym: [2025, 7], values: { eu_sovereign: 0.871 } } # level 1.20; home finreg 1.300
+  # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s5; brief Decisions made 6). Each value
+  # is a multiplier on the home index of the practice it drives (regions.yaml `drivers`): the
+  # region's driver (damped by its square root, as the home volume indices) over the home
+  # index, each through spec 6's driver term (1 + beta_scale x beta x (index - 1)), so the
+  # practice's demand there follows the region's driver instead of the US's. July points carry
+  # each year [D from the s5 tables]; seeded after 2025 (balance.yaml macro.seeded.regional).
+  #   listings: Hong Kong IPO and total equity, 0.6/0.4 (s5.1); the PRC's x 0.95 in 2015-2016
+  #     for the A-share halt (s5.2). outbound: China's outbound M&A (s5.4; 2005-2007 at 2008's
+  #     level and 2025 at 2024's [A]); Japan's outbound M&A (s5.5, 2005 = 0.6). arbitration:
+  #     SIAC's new cases (s5.6; 2005-2007 [A]; 2020 the mean of 2019 and 2021). resources:
+  #     Australian mining capex led a year, square-root compressed (s5.7).
+  hk:
+    - { ym: [2005, 7], values: { listings: 1.00 } }
+    - { ym: [2006, 7], values: { listings: 1.64 } }
+    - { ym: [2007, 7], values: { listings: 1.48 } }
+    - { ym: [2008, 7], values: { listings: 1.25 } }
+    - { ym: [2009, 7], values: { listings: 3.14 } }
+    - { ym: [2010, 7], values: { listings: 2.55 } }
+    - { ym: [2011, 7], values: { listings: 1.81 } }
+    - { ym: [2012, 7], values: { listings: 0.87 } }
+    - { ym: [2013, 7], values: { listings: 1.01 } }
+    - { ym: [2014, 7], values: { listings: 1.46 } }
+    - { ym: [2015, 7], values: { listings: 2.13 } }
+    - { ym: [2016, 7], values: { listings: 1.93 } }
+    - { ym: [2017, 7], values: { listings: 1.33 } }
+    - { ym: [2018, 7], values: { listings: 1.61 } }
+    - { ym: [2019, 7], values: { listings: 1.72 } }
+    - { ym: [2020, 7], values: { listings: 1.30 } }
+    - { ym: [2021, 7], values: { listings: 0.88 } }
+    - { ym: [2022, 7], values: { listings: 1.44 } }
+    - { ym: [2023, 7], values: { listings: 0.62 } }
+    - { ym: [2024, 7], values: { listings: 0.71 } }
+    - { ym: [2025, 7], values: { listings: 1.49 } }
+  cn:
+    - { ym: [2005, 7], values: { listings: 1.00, outbound: 1.00 } }
+    - { ym: [2006, 7], values: { listings: 1.64, outbound: 0.79 } }
+    - { ym: [2007, 7], values: { listings: 1.48, outbound: 0.79 } }
+    - { ym: [2008, 7], values: { listings: 1.25, outbound: 1.10 } }
+    - { ym: [2009, 7], values: { listings: 3.14, outbound: 4.29 } }
+    - { ym: [2010, 7], values: { listings: 2.55, outbound: 3.66 } }
+    - { ym: [2011, 7], values: { listings: 1.81, outbound: 2.76 } }
+    - { ym: [2012, 7], values: { listings: 0.87, outbound: 4.17 } }
+    - { ym: [2013, 7], values: { listings: 1.01, outbound: 3.19 } }
+    - { ym: [2014, 7], values: { listings: 1.46, outbound: 2.66 } }
+    - { ym: [2015, 7], values: { listings: 1.98, outbound: 1.99 } }
+    - { ym: [2016, 7], values: { listings: 1.78, outbound: 5.32 } }
+    - { ym: [2017, 7], values: { listings: 1.33, outbound: 4.39 } }
+    - { ym: [2018, 7], values: { listings: 1.61, outbound: 3.31 } }
+    - { ym: [2019, 7], values: { listings: 1.72, outbound: 2.45 } }
+    - { ym: [2020, 7], values: { listings: 1.30, outbound: 3.86 } }
+    - { ym: [2021, 7], values: { listings: 0.88, outbound: 1.63 } }
+    - { ym: [2022, 7], values: { listings: 1.44, outbound: 2.35 } }
+    - { ym: [2023, 7], values: { listings: 0.62, outbound: 1.43 } }
+    - { ym: [2024, 7], values: { listings: 0.71, outbound: 0.99 } }
+    - { ym: [2025, 7], values: { listings: 1.49, outbound: 0.70 } }
+  jp:
+    - { ym: [2005, 7], values: { outbound: 1.00 } }
+    - { ym: [2006, 7], values: { outbound: 1.01 } }
+    - { ym: [2007, 7], values: { outbound: 1.01 } }
+    - { ym: [2008, 7], values: { outbound: 1.55 } }
+    - { ym: [2009, 7], values: { outbound: 1.49 } }
+    - { ym: [2010, 7], values: { outbound: 1.31 } }
+    - { ym: [2011, 7], values: { outbound: 1.48 } }
+    - { ym: [2012, 7], values: { outbound: 2.34 } }
+    - { ym: [2013, 7], values: { outbound: 1.00 } }
+    - { ym: [2014, 7], values: { outbound: 0.90 } }
+    - { ym: [2015, 7], values: { outbound: 0.97 } }
+    - { ym: [2016, 7], values: { outbound: 1.30 } }
+    - { ym: [2017, 7], values: { outbound: 1.07 } }
+    - { ym: [2018, 7], values: { outbound: 1.90 } }
+    - { ym: [2019, 7], values: { outbound: 1.09 } }
+    - { ym: [2020, 7], values: { outbound: 1.38 } }
+    - { ym: [2021, 7], values: { outbound: 0.62 } }
+    - { ym: [2022, 7], values: { outbound: 0.47 } }
+    - { ym: [2023, 7], values: { outbound: 1.00 } }
+    - { ym: [2024, 7], values: { outbound: 1.08 } }
+    - { ym: [2025, 7], values: { outbound: 1.23 } }
+  sg:
+    - { ym: [2005, 7], values: { arbitration: 1.00 } }
+    - { ym: [2006, 7], values: { arbitration: 1.00 } }
+    - { ym: [2007, 7], values: { arbitration: 1.01 } }
+    - { ym: [2008, 7], values: { arbitration: 0.97 } }
+    - { ym: [2009, 7], values: { arbitration: 1.07 } }
+    - { ym: [2010, 7], values: { arbitration: 1.17 } }
+    - { ym: [2011, 7], values: { arbitration: 1.14 } }
+    - { ym: [2012, 7], values: { arbitration: 1.26 } }
+    - { ym: [2013, 7], values: { arbitration: 1.31 } }
+    - { ym: [2014, 7], values: { arbitration: 1.22 } }
+    - { ym: [2015, 7], values: { arbitration: 1.31 } }
+    - { ym: [2016, 7], values: { arbitration: 1.35 } }
+    - { ym: [2017, 7], values: { arbitration: 1.60 } }
+    - { ym: [2018, 7], values: { arbitration: 1.51 } }
+    - { ym: [2019, 7], values: { arbitration: 1.60 } }
+    - { ym: [2020, 7], values: { arbitration: 1.54 } }
+    - { ym: [2021, 7], values: { arbitration: 1.59 } }
+    - { ym: [2022, 7], values: { arbitration: 1.52 } }
+    - { ym: [2023, 7], values: { arbitration: 1.81 } }
+    - { ym: [2024, 7], values: { arbitration: 1.81 } }
+    - { ym: [2025, 7], values: { arbitration: 2.05 } }
+  au:
+    - { ym: [2005, 7], values: { resources: 1.00 } }
+    - { ym: [2006, 7], values: { resources: 1.01 } }
+    - { ym: [2007, 7], values: { resources: 1.12 } }
+    - { ym: [2008, 7], values: { resources: 1.04 } }
+    - { ym: [2009, 7], values: { resources: 1.83 } }
+    - { ym: [2010, 7], values: { resources: 1.90 } }
+    - { ym: [2011, 7], values: { resources: 2.01 } }
+    - { ym: [2012, 7], values: { resources: 1.81 } }
+    - { ym: [2013, 7], values: { resources: 1.62 } }
+    - { ym: [2014, 7], values: { resources: 1.36 } }
+    - { ym: [2015, 7], values: { resources: 1.65 } }
+    - { ym: [2016, 7], values: { resources: 1.90 } }
+    - { ym: [2017, 7], values: { resources: 1.46 } }
+    - { ym: [2018, 7], values: { resources: 1.28 } }
+    - { ym: [2019, 7], values: { resources: 1.38 } }
+    - { ym: [2020, 7], values: { resources: 2.10 } }
+    - { ym: [2021, 7], values: { resources: 1.67 } }
+    - { ym: [2022, 7], values: { resources: 1.44 } }
+    - { ym: [2023, 7], values: { resources: 1.26 } }
+    - { ym: [2024, 7], values: { resources: 1.23 } }
+    - { ym: [2025, 7], values: { resources: 1.35 } }

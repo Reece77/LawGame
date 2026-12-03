@@ -7,11 +7,13 @@
 2. London in the 2010s (item 4): `london-lift`'s office profitable over 2014-2015.
 3. The region strategies (item 6): europe, asia and gulf alive in December 2025, and their
    first foreign office profitable in its fifth year.
+4. T12 with offices in all four regions (item 10; `make check-timing`).
 """
 
 from __future__ import annotations
 
 import pytest
+from simcore.kernel.money import Cents
 
 from ptk.balance.seeds import SEEDS
 from ptk.balance.world import (
@@ -29,6 +31,25 @@ from ptk.balance.world import (
     region_shares,
     strategy_runs,
 )
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.decisions import Decisions
+from ptk.sim.geo.actions import OpenOffice
+from ptk.sim.geo.cities import rival_region
+from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, apply_entries
+from ptk.sim.player_actions import apply_action
+from ptk.sim.state import GameState
+from ptk.sim.streams import RngFactory
+from ptk.sim.turn import advance_turn
+from tests.balance.test_pt_m5 import (
+    T12_CAPITAL,
+    T12_LAST_YEAR,
+    T12_LAWYERS,
+    T12_MS,
+    T12_YEAR,
+    t12_ms,
+)
+from tests.matters_support import grown_firm, top_up
+from tests.rivals_support import rivals_month, turn_of
 
 
 @pytest.mark.nightly
@@ -63,3 +84,64 @@ def test_each_region_strategy_is_a_believable_path(strategy: str) -> None:
     )
     assert alive >= SURVIVE_SHARE * seeds
     assert opened and fifth >= FIFTH_SHARE * opened
+
+
+# 4. T12 with offices in all four regions (item 10): a firm of T12's 150 lawyers whose home is
+#    the US and which has team-lifted offices in London, Hong Kong and Dubai (two partners and
+#    four associates each), its turns of December 2025 and of December 2034, run alone (`make
+#    check-timing`). The gate is T12's (the minimum of five runs' median turns, at most 250 ms);
+#    the brief's criterion (the median of five, at most 200 ms in 2025 and 250 ms in 2034) is
+#    printed beside it.
+FOUR_REGIONS = (  # (city, practice, rival lifted from, jurisdiction): one office a region
+    ("london", "banking_finance", "clifford_chance", "ew"),
+    ("hong_kong", "capital_markets", "deacons", "hk"),
+    ("dubai", "banking_finance", "al_tamimi", "ae_difc"),
+)
+FOUR_LIFT = (2, 4)  # tunable-exempt: partners and associates each office lifts
+
+
+@pytest.mark.timing
+@pytest.mark.parametrize("year", [T12_YEAR, T12_LAST_YEAR])
+def test_t12_turn_time_with_offices_in_four_regions(
+    data: GameData, balance: Balance, year: int
+) -> None:
+    partners, associates = FOUR_LIFT
+    lifted = len(FOUR_REGIONS) * (partners + associates)
+    state = grown_firm(data, balance, T12_LAWYERS - lifted, 1)
+    rng = RngFactory(1)
+    first = turn_of(state, year, 1)
+    while state.turn < first:
+        state = rivals_month(state, rng, data, balance)
+    founder = state.founder_of(state.player.id)
+    assert founder is not None
+    for seq, (city, practice, rival, jurisdiction) in enumerate(FOUR_REGIONS, start=1):
+        state = apply_action(
+            state,
+            OpenOffice(
+                actor_id=founder, city=city, seats=10, how="team_lift", practice=practice,
+                rival_key=rival, partners=partners, associates=associates,
+                jurisdiction=jurisdiction,
+            ),
+            seq=seq, rng=RngFactory(1), balance=balance, data=data, ledger_balances={},
+        ).state  # fmt: skip
+    regions = {rival_region(data, o.city) for o in state.geo.firm_offices(1)}
+    assert len(regions | {rival_region(data, state.player.home_city)}) == 4
+    lawyers = sum(
+        1 for pid in state.staff_ids(1) if data.role(state.person(pid).role).kind == "lawyer"
+    )
+    assert lawyers == T12_LAWYERS
+    balances: dict[BalanceKey, Cents] = {
+        (1, CASH, "USD"): T12_CAPITAL,
+        (1, PARTNERS_CAPITAL, "USD"): -T12_CAPITAL,
+    }
+    turns: list[tuple[GameState, dict[BalanceKey, Cents]]] = []
+    end = turn_of(state, year + 1, 1)
+    while state.turn < end and not state.ended:
+        before = state
+        turns.append((state, dict(balances)))
+        result = advance_turn(state, Decisions(), rng, balance, data, balances)
+        balances = dict(apply_entries(balances, result.ledger_entries))
+        state = top_up(result.new_state, data, balance, before)
+    gate = t12_ms(turns, rng, data, balance)
+    print(f"\nT12 (four regions): gate {gate:.0f} ms at December {year}")
+    assert gate <= T12_MS

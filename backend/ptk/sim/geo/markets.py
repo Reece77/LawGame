@@ -9,8 +9,9 @@ stream `city_demand` (103, keyed (city index, practice index)). Its clients spli
 as New York's clients split New York's (`ptk.sim.matters.market.wallets` per city).
 
 A city's clients are made when the player's firm first opens an office there (a pure function of
-the seed: stream `city_clients`, 100, keyed (city index, n)): its region's real clients
-(clients.yaml `regional_clients`, London's FTSE 100 names) then `cities.yaml clients` generated
+the seed: stream `city_clients`, 100, keyed (city index, n)): its region's real clients whose
+home city it is (clients.yaml `regional_clients`, London's FTSE 100 names; PT-M23: a client's
+`city`, the region's hub by default) then `cities.yaml clients` generated
 ones (names from the region's pool, regions.yaml `names`), each
 with a panel of the rivals present in the city's region. Until then nobody serves that market,
 so a firm that never opens an office plays exactly as v1. Demand is drawn only for cities where
@@ -156,7 +157,12 @@ def make_city_clients(
     region = city_region(data, cdef.key)
     names = data.names[region.names]
     taken = {c.name for c in state.market.clients}
-    reals = data.clients.regional_clients.get(region.key, ())
+    # PT-M23 (item 2): a real client joins its home city's market only (the hub by default)
+    reals = tuple(
+        r
+        for r in data.clients.regional_clients.get(region.key, ())
+        if (r.city or region.hub) == cdef.key
+    )
     lo_rev, hi_rev = balance.geo.local_client_revenue_bn
     next_id = max((c.id for c in state.market.clients), default=0) + 1
     out: list[Client] = []

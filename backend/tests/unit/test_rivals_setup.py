@@ -79,3 +79,22 @@ def test_real_judges_sit_on_the_modelled_courts(data: GameData, balance: Balance
     for court in {j.court for j in data.rivals.people.judges}:
         assert any(j.sits(0) for j in state.market.judges if j.court == court)
     assert all(1.0 <= v <= 20.0 for j in state.market.judges for _, v in j.traits.items)
+
+
+def test_a_new_court_leaves_every_real_judge_id_unchanged(data: GameData, balance: Balance) -> None:
+    """PT-M23 item 5: real judges are keyed by their judges.yaml row, so a court a region adds
+    (with its generated judges) moves no real judge's id, nor any other judge's."""
+    from ptk.sim.data_models import CourtDef
+
+    extra = CourtDef(key="pt_m23_new_court", label="New court", kind="state", pace=1.0, trial_bp=500, judges=7)
+    wider = data.model_copy(
+        update={"courts": data.courts.model_copy(update={"courts": (*data.courts.courts, extra)})}
+    )
+    before = start(data, balance, 1).market.judges
+    after = start(wider, balance, 1).market.judges
+    real_before = {j.id: (j.court, j.last_name, j.from_turn) for j in before if j.real}
+    real_after = {j.id: (j.court, j.last_name, j.from_turn) for j in after if j.real}
+    assert real_before and real_after == real_before
+    added = [j for j in after if j.court == extra.key]
+    assert len(added) == extra.judges
+    assert [j for j in after if j.court != extra.key] == list(before)

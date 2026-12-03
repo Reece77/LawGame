@@ -32,8 +32,7 @@ regions:
     schools: us
     src: "[S] PT-M11 dossier (docs/research/london-and-us-cities.md)"
   # PT-M22: the Gulf (docs/research/gulf.md), one region a country, so each country's real
-  # clients sit in its own cities (a region's real clients are made in every city of the
-  # region) and its rivals compete there: the UAE (Dubai, Abu Dhabi; hub Dubai), Saudi Arabia
+  # clients sit in its own cities (PT-M23: each in its home city, clients.yaml `city`) and its rivals compete there: the UAE (Dubai, Abu Dhabi; hub Dubai), Saudi Arabia
   # (Riyadh) and Qatar (Doha). Each reads the Gulf series; Riyadh and Doha carry their own
   # (cities.yaml macro). Sovereign funds' and state companies' deal work is a region-only
   # driver: private equity's demand there follows the series' `sovereign` value, not the

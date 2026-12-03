@@ -1470,6 +1470,9 @@ class RealClientDef(_Strict):
     sector: str
     revenue_bn: float = Field(gt=0)
     country: str | None = None  # where it is based; None: its list's region (PT-M19c)
+    # PT-M23: its home city (cities.yaml key, a city of its list's region), the one city whose
+    # market it joins; None: the region's hub
+    city: str | None = None
     fails: ClientFailureDef | None = None  # PT-M7
 
 
@@ -1736,9 +1739,12 @@ class GameData(_Strict):
             raise ValueError(f"bar_rules.yaml: countries no region lists {bad}")
         sectors = {s.key for s in self.clients.sectors}
         for key, clients in self.clients.regional_clients.items():
+            region_cities = {c.key for c in self.geo.cities if c.region == key}
             for client in clients:
                 if client.sector not in sectors:
                     raise ValueError(f"{key} client {client.name!r}: unknown sector")
+                if client.city is not None and client.city not in region_cities:
+                    raise ValueError(f"{key} client {client.name!r}: city not in its region")
         return self
 
     @model_validator(mode="after")

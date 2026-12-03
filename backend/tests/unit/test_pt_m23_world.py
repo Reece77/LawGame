@@ -1,0 +1,44 @@
+"""PT-M23, world balance: real clients' home cities (item 2)."""
+
+from __future__ import annotations
+
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo.markets import make_city_clients
+from ptk.sim.geo.regions import city_region
+from ptk.sim.streams import RngFactory
+from tests.rivals_support import start
+
+
+def test_every_real_client_lives_in_its_home_city(data: GameData, balance: Balance) -> None:
+    """Every modelled city's market is made; each region's real clients join their home city's
+    market only (the hub by default), and no client sits in another country's city."""
+    state = start(data, balance, 1)
+    rng = RngFactory(1)
+    for city in data.geo.cities:
+        if city.key == data.regions.home.hub:
+            continue
+        state = make_city_clients(state, city.key, rng, data, balance)
+    by_region = {
+        region: {r.name: r.city for r in reals}
+        for region, reals in data.clients.regional_clients.items()
+    }
+    seen: dict[tuple[str, str], list[str]] = {}
+    for client in state.market.clients:
+        if not client.city:
+            continue
+        region = city_region(data, client.city)
+        assert client.country == region.key, client.name  # no client in another country's city
+        homes = by_region.get(region.key, {})
+        base = client.name.removesuffix(f" ({data.geo.city(client.city).label})")
+        if client.real and base in homes:
+            home = homes[base] or region.hub
+            assert client.city == home, (client.name, client.city, home)
+            seen.setdefault((region.key, base), []).append(client.city)
+    for (region, name), cities in seen.items():
+        assert len(cities) == 1, (region, name, cities)  # made once, in its home city
+    for region, names in by_region.items():
+        if any(c.region == region for c in data.geo.cities):
+            assert all((region, n) in seen for n in names), region
+    assert seen[("uae", "ADNOC")] == ["abu_dhabi"]
+    assert seen[("uae", "Emirates")] == ["dubai"]
+    assert seen[("cn", "Baosteel")] == ["shanghai"]

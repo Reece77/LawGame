@@ -106,6 +106,9 @@ class RunResult:
     rival_collapses: int = 0
     rivals_2025: int = 0
     ai_era: AiEraReading | None = None  # PT-M18 (T18): an `ai-era` pseudo-run's reading
+    # PT-M23 (item 3; the long runs only): each free-play rival merger 2026-2034, True when the
+    # target's region differs from the buyer's
+    free_mergers: tuple[bool, ...] = ()
 
     @property
     def dissolved(self) -> bool:
@@ -204,7 +207,24 @@ def _result(
         rival_growth=long_rivals[0],
         rival_collapses=long_rivals[1],
         rivals_2025=long_rivals[2],
+        free_mergers=free_mergers(state, game.data) if turns >= LONG_TURNS else (),
     )
+
+
+def free_mergers(state: GameState, data: GameData) -> tuple[bool, ...]:
+    """PT-M23: rivals merged into another rival from January 2026 (free play), in order; True
+    where the two headquarters' regions differ."""
+    from ptk.sim.geo.cities import rival_region
+
+    start = ym_to_turn(T15_YEARS[0] + 1, 1, (2005, 1))
+    out = []
+    for f in sorted(state.rivals.firms, key=lambda f: (f.ended_turn or 0, f.id)):
+        if f.status != "merged" or f.ended_turn is None or f.ended_turn < start:
+            continue
+        buyer = state.rivals.by_key(f.successor or "")
+        if buyer is not None:
+            out.append(rival_region(data, buyer.hq) != rival_region(data, f.hq))
+    return tuple(out)
 
 
 def _long_rivals(state: GameState) -> tuple[tuple[float, ...], int, int]:
@@ -431,6 +451,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_thirty(results),
         *_t15(results),
         *_t16(results),
+        *_cross_region(results),
         *_t17(results),
         *_t18(readings),
         *_pt_m12(results),
@@ -914,6 +935,26 @@ def _t16(results: Sequence[RunResult]) -> list[Row]:
             f"{lo:.0f}-{hi:.0f}; >= {need}/{len(runs)}",
             lo <= med <= hi and anyone >= need,
             score=med,
+        )
+    ]
+
+
+def _cross_region(results: Sequence[RunResult]) -> list[Row]:
+    """PT-M23 (item 3, printed): free-play rival mergers 2026-2034 over every long run, the
+    share across regions against the dossier's (`mergers.rival.free_cross_region_bp`)."""
+    pooled = [x for r in results if r.turns >= LONG_TURNS for x in r.free_mergers]
+    if not pooled:
+        return []
+    share = sum(pooled) / len(pooled)
+    half = 1.96 * (share * (1 - share) / len(pooled)) ** 0.5  # binomial 95% interval
+    return [
+        Row(
+            "PT-M23.cross_region",
+            "free-play rival mergers 2026-2034 across regions (all long runs, pooled)",
+            f"{_pct(share)} of {len(pooled)} (+-{half * 100:.1f})",
+            "dossier 50% (docs/research/rival-combinations.md)",
+            None,
+            score=share,
         )
     ]
 

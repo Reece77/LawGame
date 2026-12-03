@@ -15,7 +15,9 @@ field says (PT-M19d follow-up 2), through `may_take` and `tax_bp`:
 - **saudi_licensing** (Saudi Arabia): an association takes no court work (its Saudi associate does,
   s2.5); from the March 2023 licensing regulation, a joint venture or a licensed firm needs at
   least 50% Saudi lawyers, at least two partners resident in the office, and refers at most 30%
-  of its work abroad (read as: at most 30% of its open matters under a foreign law) (G1-G3).
+  of its work abroad (read as: at most 30% of its open matters under a foreign law) (G1-G3);
+  and (PT-M23, `needs_office`) from January 2024 the regional-headquarters rule: the Kingdom's
+  government and state companies (its real clients) instruct only firms with a Riyadh office.
 - **qatar_onshore** (onshore Qatar): an association takes no court work (s2.6).
 
 The QFC uses the data's rules. A lawyer is local when admitted in one of the jurisdiction's
@@ -36,7 +38,7 @@ if TYPE_CHECKING:
     from ptk.sim.data_models import GameData
     from ptk.sim.geo.jurisdictions import JurisdictionDef
     from ptk.sim.geo.models import Office
-    from ptk.sim.matters.models import Matter
+    from ptk.sim.matters.models import Client, Matter
     from ptk.sim.state import GameState
 
 type YM = tuple[int, int]
@@ -48,6 +50,7 @@ UAE_NATIONALS_FROM: Final[YM] = (
     1,
 )  # [S·snip] s2.4 (G11, G22): Decree-Law 34/2022, 2 Jan 2023
 UAE_NATIONALS_BP: Final = 2000  # tunable-exempt: a sourced rule, at least 20% UAE nationals (G11)
+SAUDI_RHQ_FROM: Final[YM] = (2024, 1)  # [S·snip] s2.5 (G6, G16): the regional-headquarters rule
 SAUDI_REFORM_FROM: Final[YM] = (2023, 3)  # [S·snip] s2.5 (G1-G5): the regulation's first licences
 SAUDI_LAWYERS_BP: Final = 5000  # tunable-exempt: a sourced rule, at least 50% Saudi lawyers (G1-G3)
 SAUDI_RESIDENT_PARTNERS: Final = 2  # tunable-exempt: a sourced rule, two partners resident (G1-G3)
@@ -146,6 +149,22 @@ class SaudiRules(DataRules):
             if _foreign_law(matter, jurisdiction) and _referral_over(state, office, jurisdiction):
                 return f"a firm licensed in {jurisdiction.label} may refer 30% of its work abroad"
         return _court_work_refusal(state, office, matter, jurisdiction, data)
+
+    def needs_office(
+        self,
+        state: GameState,
+        client: Client,
+        jurisdiction: JurisdictionDef,
+        data: GameData,
+        ym: YM,
+    ) -> str | None:
+        """PT-M23 (item 7): from January 2024 a multinational contracting with Saudi government
+        entities needs its regional headquarters in the Kingdom (s2.5, G6). Saudi Arabia's
+        real clients (clients.yaml `regional_clients.saudi`) are the state and state-controlled
+        companies [A], so a firm with no Riyadh office takes none of their work."""
+        if ym >= SAUDI_RHQ_FROM and client.real:
+            return f"{client.name} instructs only firms with an office in {jurisdiction.label}"
+        return None
 
 
 def _referral_over(state: GameState, office: Office, jurisdiction: JurisdictionDef) -> bool:

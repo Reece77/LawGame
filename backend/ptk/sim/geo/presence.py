@@ -40,6 +40,7 @@ from ptk.sim.geo.jurisdictions import (
     JurisdictionDef,
     Order,
     PresenceRule,
+    of_city,
     of_office,
     provider,
 )
@@ -47,7 +48,7 @@ from ptk.sim.geo.local import month_of
 from ptk.sim.geo.models import Office, with_office
 from ptk.sim.ledger import CASH, PROFESSIONAL_FEES, LedgerEntry, LedgerLine
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.matters.models import Matter
+from ptk.sim.matters.models import Client, Matter
 from ptk.sim.state import GameState, with_person
 
 PARTNERS = frozenset({"equity_partner", "income_partner"})
@@ -186,6 +187,16 @@ def take_refusal(
         return None
     jur = of_office(data, office)
     return provider(jur).may_take(state, office, matter, jur, data, month_of(state))
+
+
+def absent_refusal(state: GameState, client: Client, data: GameData) -> str | None:
+    """PT-M23 (item 7): why a firm with no office in a modelled city's client's city takes none
+    of its work now (its city's default jurisdiction's provider, `needs_office`); None: it may.
+    The home market's clients are never refused."""
+    if not client.city or not data.world.jurisdictions:
+        return None
+    jur = of_city(data, client.city)
+    return provider(jur).needs_office(state, client, jur, data, month_of(state))
 
 
 def flow_refusal(

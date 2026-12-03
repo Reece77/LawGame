@@ -27,7 +27,7 @@ from ptk.sim.data_models import Balance, GameData, MatterKindDef, PracticeDef
 from ptk.sim.geo.jurisdictions import JurisdictionDef
 from ptk.sim.geo.law import draw_law
 from ptk.sim.geo.models import Office
-from ptk.sim.geo.presence import flow_refusal, take_refusal
+from ptk.sim.geo.presence import absent_refusal, flow_refusal, take_refusal
 from ptk.sim.interfaces import practice_leader_effect
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters import formulas as fx
@@ -290,6 +290,8 @@ def intake(
             local(client.city) if client.city else (demand, 0.0, 1.0, NO_FORUMS)
         )
         office, jur = rules(client.city)
+        if office is None and client.city and absent_refusal(state, client, data):
+            continue  # PT-M23: a local-headquarters rule (no office in the client's city)
         gen = rng.stream(turn, "intake", client.id)
         threshold = balance.matters.key_named_min_cents if client.id in key else named_min
         instructed = False

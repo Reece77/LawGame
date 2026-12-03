@@ -42,3 +42,34 @@ def test_every_real_client_lives_in_its_home_city(data: GameData, balance: Balan
     assert seen[("uae", "ADNOC")] == ["abu_dhabi"]
     assert seen[("uae", "Emirates")] == ["dubai"]
     assert seen[("cn", "Baosteel")] == ["shanghai"]
+
+
+def test_saudi_government_work_needs_a_riyadh_office_from_2024(
+    data: GameData, balance: Balance
+) -> None:
+    """PT-M23 item 7: the local-headquarters hook. A firm with no office in Riyadh takes no
+    work from Saudi Arabia's real (state) clients from January 2024; generated clients and other
+    cities' clients are not refused, nor is anything before 2024."""
+    from dataclasses import replace
+
+    from simcore.kernel.calendar import ym_to_turn
+
+    from ptk.sim.geo.presence import absent_refusal
+
+    state = start(data, balance, 1)
+    rng = RngFactory(1)
+    for city in ("riyadh", "dubai"):
+        state = make_city_clients(state, city, rng, data, balance)
+    start_ym = state.save_meta.start_ym
+    before = replace(state, turn=ym_to_turn(2023, 12, start_ym))
+    after = replace(state, turn=ym_to_turn(2024, 1, start_ym))
+    riyadh = [c for c in state.market.clients if c.city == "riyadh"]
+    aramco = next(c for c in riyadh if c.real and c.name == "Saudi Aramco")
+    generated = next(c for c in riyadh if not c.real)
+    emirates = next(c for c in state.market.clients if c.city == "dubai" and c.real)
+    assert absent_refusal(before, aramco, data) is None
+    assert absent_refusal(after, aramco, data) is not None
+    assert absent_refusal(after, generated, data) is None
+    assert absent_refusal(after, emirates, data) is None
+    home = next(c for c in state.market.clients if not c.city)
+    assert absent_refusal(after, home, data) is None

@@ -2,8 +2,7 @@
 
 **Panel reviews.** A large client reviews its panel every `rfp.review_years` years, in the
 month (client id x 7) mod (12 x years): the RFP opens, covers the client's three biggest
-practices by its sector's mix (PT-M23: a modelled city's client, by its wallets in its city's
-market, `client_mix`), and is awarded `rfp.pitch_months` later. The incumbents (its
+practices by its sector's mix, and is awarded `rfp.pitch_months` later. The incumbents (its
 panel firms, and the player's firm if it holds a relationship in any of those practices)
 compete with 2-4 bidding rivals (New York offices only, drawn by size). The player's firm is
 invited if it is an incumbent or its reputation in a covered practice reaches
@@ -58,10 +57,8 @@ MONTHS = 12  # tunable-exempt
 PITCH_SKILLS = ("business_development", "communication", "client_care")  # tunable-exempt
 
 
-def sector_practices(
-    client: Client, data: GameData, n: int, mix: dict[str, float] | None = None
-) -> tuple[str, ...]:
-    mix = data.clients.sector(client.sector).mix if mix is None else mix
+def sector_practices(client: Client, data: GameData, n: int) -> tuple[str, ...]:
+    mix = data.clients.sector(client.sector).mix
     ranked = sorted(
         data.practice_keys, key=lambda p: (-mix.get(p, 0.0), data.practice_keys.index(p))
     )
@@ -75,8 +72,10 @@ def client_mix(
     spends its wallet in its city's market, whose practice mix (cities.yaml `mix`, and the
     region's drivers) differs from its sector's: Brussels's clients buy competition work, Hong
     Kong's capital markets. Its weights are its wallets there (its share of the city's demand
-    in each practice x that demand). The home market's clients keep their sector's mix (v1's
-    rule, held by the US-only check)."""
+    in each practice x that demand). It sets the practice of a big-matter RFP. Panel reviews
+    keep the sector's top three: a review covering the office's own practice puts the lifted
+    team's anchor client at risk on a loss (PT-M23 decisions). The home market's clients keep
+    their sector's mix (v1's rule, held by the US-only check)."""
     demand = state.geo.city_demand(client.city) if client.city else None
     if demand is None:
         return data.clients.sector(client.sector).mix

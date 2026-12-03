@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
     from ptk.sim.data_models import GameData
     from ptk.sim.geo.models import Office
-    from ptk.sim.matters.models import Matter
+    from ptk.sim.matters.models import Client, Matter
     from ptk.sim.state import GameState
 
 _KEY = r"^[a-z][a-z0-9_]*$"
@@ -255,6 +255,20 @@ class RulesProvider(Protocol):
 
     def tax_bp(self, jurisdiction: JurisdictionDef, ym: tuple[int, int]) -> int: ...
 
+    # PT-M23 (item 7): a local-headquarters rule
+
+    def needs_office(
+        self,
+        state: GameState,
+        client: Client,
+        jurisdiction: JurisdictionDef,
+        data: GameData,
+        ym: tuple[int, int],
+    ) -> str | None:
+        """A reason a firm with no office in the client's city takes none of its work now
+        (asked at intake of the city's default jurisdiction's provider); None if it may."""
+        ...
+
 
 class DataRules:
     """The data's answers: a presence type is open if a rule for it is open on the date; its
@@ -293,6 +307,16 @@ class DataRules:
 
     def tax_bp(self, jurisdiction: JurisdictionDef, ym: tuple[int, int]) -> int:
         return jurisdiction.tax_bp
+
+    def needs_office(
+        self,
+        state: GameState,
+        client: Client,
+        jurisdiction: JurisdictionDef,
+        data: GameData,
+        ym: tuple[int, int],
+    ) -> str | None:
+        return None  # the data has no local-headquarters rule
 
     def orders(
         self,

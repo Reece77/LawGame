@@ -155,6 +155,87 @@ jurisdictions:
       energy: { ew: 3000, us: 1500 }
       "*": { ew: 1500, us: 500 }
     src: "[A] gulf.md s2.6, s7"
+  - key: fr
+    label: France
+    currency: EUR
+    bar: [fr, fr_eu]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s7: a US firm practises through locally qualified partners" }
+    scale: paris
+    career_path: us_associate
+    court: fr_commercial
+    arbitration: icc
+    rate_bp: 8000
+    tax_bp: 0
+    provider: europe
+    laws: # [A] europe.md part B s1.4 (no practice split by law was found): shares in bp of
+      # an office's matters under another law (the rest local): US and English law for
+      # cross-border clients; EU law for competition and regulation, which needs a Brussels
+      # presence (the europe provider's may_take)
+      "*": { us: 1500, ew: 1000 }
+      antitrust: { eu: 5000, us: 1000 }
+      financial_regulation: { eu: 3000, us: 1000 }
+      international_arbitration: { us: 2500, ew: 2500 }
+    src: "[S] europe.md part A s1, s7; tax 0 [A] E5 item 3: a US firm practises in Paris through an AARPI, transparent (CGI art. 8 ter [S] E1 gap 4)"
+  - key: de
+    label: Germany
+    currency: EUR
+    bar: [de, de_reg]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s7: a US firm practises through locally qualified partners" }
+    scale: frankfurt
+    career_path: us_associate
+    court: de_commercial
+    arbitration: dis
+    rate_bp: 8500
+    tax_bp: 0
+    provider: europe
+    laws: # [A] europe.md part B s1.4 (no practice split by law was found): shares in bp of
+      # an office's matters under another law (the rest local): US and English law for
+      # cross-border clients; EU law for competition and regulation, which needs a Brussels
+      # presence (the europe provider's may_take)
+      "*": { us: 1500, ew: 1000 }
+      antitrust: { eu: 5000, us: 1000 }
+      financial_regulation: { eu: 4000, us: 1000 }
+      capital_markets: { us: 3000, ew: 1500 }
+    src: "[S] europe.md part A s2, s7; tax 0: a US LLP is transparent and its partners are taxed where they work (BFH I R 50/14) [S] E3 B10"
+  - key: be
+    label: Belgium
+    currency: EUR
+    bar: [be, be_list]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s7: a US firm practises through locally qualified partners" }
+    scale: brussels
+    career_path: us_associate
+    court: be_enterprise
+    arbitration: cepani
+    rate_bp: 8000
+    tax_bp: 2500
+    provider: europe
+    laws: # [A] europe.md part B s1.4 (no practice split by law was found): shares in bp of
+      # an office's matters under another law (the rest local): US and English law for
+      # cross-border clients; EU law for competition and regulation, which needs a Brussels
+      # presence (the europe provider's may_take)
+      "*": { eu: 2000, us: 1000 }
+      antitrust: { eu: 7000, us: 1000 }
+      financial_regulation: { eu: 6000 }
+    src: "[S] europe.md part A s3, s7; tax 2500: a US LLP has legal personality, so its Belgian branch pays non-resident corporate tax at 25% [A] E3 B10 (E5 item 3)"
+  - key: eu
+    label: EU institutions (Brussels)
+    currency: EUR
+    bar: [eu, eu_reg]
+    presence:
+      - { type: full_practice, from_ym: [2005, 1], src: "[S] europe.md part A s4: EU-law advice before the Commission is not reserved; US and UK firms' Brussels offices are EU-law practices" }
+    scale: brussels
+    career_path: us_associate
+    court: eu_general_court
+    arbitration: cepani
+    rate_bp: 8000
+    tax_bp: 2500
+    provider: europe
+    laws: # [A] an EU-law office's work under other laws: US antitrust coordination, Belgian law
+      "*": { us: 1500, be: 1000 }
+    src: "[A] europe.md part A s4, part C s3 (an office in Brussels chooses Belgium or the EU institutions, ADR PT-0022 12); tax as Belgium's"
   # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s1, s4). Providers in
   # ptk/sim/geo/rules/asia_pacific.py: `prc_rules` (no PRC-law work, ever), `singapore_rules` (a row's
   # practices are its permitted areas of Singapore law), `japan_rules` (Japanese-law work by bengoshi)

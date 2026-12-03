@@ -1013,7 +1013,7 @@ macro: # PT-M7: how macro_history.yaml's indices act on the firm (ptk/sim/macro.
       step_years_from: 2016 # history's first-year steps from 2016 on are the step sizes drawn
       fallback_step: 0.07 # the step when history gives none
     regional: # PT-M19d (ADR PT-0022 18): regional series (macro_history.yaml regions keys) carried into a save's world and seeded after 2025, stream region_seed 162 keyed by position (append only)
-      series: [gulf, gulf_riyadh, gulf_doha, hk, cn, sg, jp, au] # PT-M22: the Gulf's (macro_history.yaml regions gulf, gulf_riyadh, gulf_doha); PT-M21: Asia-Pacific's (hk, cn, sg, jp, au); append only (stream region_seed keys by position); London's is not listed (PT-M19d's follow-ups)
+      series: [gulf, gulf_riyadh, gulf_doha, eu, hk, cn, sg, jp, au] # PT-M22: the Gulf's (gulf, gulf_riyadh, gulf_doha); PT-M20: Europe's (eu); PT-M21: Asia-Pacific's (hk, cn, sg, jp, au); append only (stream region_seed keys by position); London's is not listed (PT-M19d's follow-ups)
 holiday: # PT-M7a, spec 4.2: Holiday and continue-until
   max_months: 36 # most months one holiday plays
   default_months: 6 # months the Holiday control offers

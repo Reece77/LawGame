@@ -12202,6 +12202,35 @@
         ],
         "title": "AdmissionIn"
       },
+      "AdmissionOptionOut": {
+        "properties": {
+          "route": {
+            "type": "string",
+            "enum": [
+              "exam",
+              "motion",
+              "register"
+            ],
+            "title": "Route"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route",
+          "jurisdiction",
+          "label"
+        ],
+        "title": "AdmissionOptionOut",
+        "description": "PT-M20: an admission the player may seek (SeekAdmission's route and bar), from data."
+      },
       "AdmissionOut": {
         "properties": {
           "jurisdiction": {
@@ -17077,6 +17106,17 @@
             },
             "type": "array",
             "title": "Admissions"
+          },
+          "right_ends": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right Ends"
           }
         },
         "type": "object",
@@ -17787,6 +17827,21 @@
             "title": "Pro Bono",
             "default": false
           },
+          "office_id": {
+            "type": "integer",
+            "title": "Office Id",
+            "default": 0
+          },
+          "office": {
+            "type": "string",
+            "title": "Office",
+            "default": ""
+          },
+          "law": {
+            "type": "string",
+            "title": "Law",
+            "default": ""
+          },
           "team": {
             "items": {
               "$ref": "#/components/schemas/TeamMemberOut"
@@ -18152,6 +18207,21 @@
             "type": "boolean",
             "title": "Pro Bono",
             "default": false
+          },
+          "office_id": {
+            "type": "integer",
+            "title": "Office Id",
+            "default": 0
+          },
+          "office": {
+            "type": "string",
+            "title": "Office",
+            "default": ""
+          },
+          "law": {
+            "type": "string",
+            "title": "Law",
+            "default": ""
           }
         },
         "type": "object",
@@ -19811,6 +19881,14 @@
             },
             "type": "array",
             "title": "Lawyers"
+          },
+          "admission_options": {
+            "items": {
+              "$ref": "#/components/schemas/AdmissionOptionOut"
+            },
+            "type": "array",
+            "title": "Admission Options",
+            "default": []
           },
           "seat_sizes": {
             "items": {

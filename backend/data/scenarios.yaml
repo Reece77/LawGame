@@ -76,6 +76,16 @@ jurisdictions:
   - { key: qa, label: Qatar (onshore) }
   - { key: qa_fl, label: Foreign legal consultant (Qatar) }
   - { key: qa_qfc, label: QFC (register of practitioners) }
+  # PT-M20: Europe's bars (bar_rules.yaml; docs/research/europe.md part A)
+  - { key: fr, label: France (avocat) }
+  - { key: de, label: Germany (Rechtsanwalt) }
+  - { key: fr_eu, label: "EU lawyer under the home title (Paris)" }
+  - { key: de_reg, label: "Registered foreign lawyer (Germany, s206 BRAO or EuRAG)" }
+  - { key: be, label: Belgium (avocat / advocaat) }
+  - { key: be_list, label: "E- or B-list foreign lawyer (Brussels)" }
+  - { key: eu, label: EU law practice (Brussels) }
+  - { key: eu_reg, label: Registered EU-law adviser (Brussels) }
+  - { key: ie, label: Ireland (solicitor) }
   # PT-M21: Asia-Pacific's bars (bar_rules.yaml; docs/research/asia-pacific.md s1)
   - { key: hk, label: Hong Kong (solicitor) }
   - { key: hk_rfl, label: Registered foreign lawyer (Hong Kong) }

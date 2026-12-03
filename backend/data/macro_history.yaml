@@ -172,6 +172,100 @@ regions:
     - { ym: [2021, 4], values: { ma: 1.025, pe: 1.025, issuance: 0.95, lending: 1.05, credit: 1.3, cycle: 0.982, enforcement: 0.982, ip: 0.982, real_estate: 0.9, arbitration: 1.375, tax: 0.982, antitrust: 0.982, finreg: 0.982, healthcare: 0.982, energy: 1.0, privacy: 0.982, wealth: 0.982, catastrophe: 0.982, torts: 0.982, sovereign: 1.262 }, note: "after Al-Ula (5 January 2021)" }
     - { ym: [2023, 7], values: { ma: 1.4, pe: 1.4, issuance: 1.4, lending: 1.5, credit: 1.0, cycle: 1.05, enforcement: 1.05, ip: 1.05, real_estate: 1.2, arbitration: 1.3, tax: 1.05, antitrust: 1.05, finreg: 1.05, healthcare: 1.05, energy: 1.0, privacy: 1.05, wealth: 1.05, catastrophe: 1.05, torts: 1.05, sovereign: 1.6 }, note: "the Saudi surge" }
     - { ym: [2025, 7], values: { ma: 1.4, pe: 1.4, issuance: 1.3, lending: 1.5, credit: 1.0, cycle: 1.04, enforcement: 1.04, ip: 1.04, real_estate: 1.25, arbitration: 1.3, tax: 1.04, antitrust: 1.04, finreg: 1.04, healthcare: 1.04, energy: 1.0, privacy: 1.04, wealth: 1.04, catastrophe: 1.04, torts: 1.04, sovereign: 1.6 } }
+  # PT-M20 (docs/research/europe.md part C s8): continental Europe. The first rows are 8a's
+  # multipliers on the home indices (each row's basis in part C s8a, [S]/[A] there). Then the
+  # region-only drivers (ADR PT-0022 18; regions.yaml `drivers`): eu_competition for antitrust,
+  # eu_restructuring for restructuring, eu_sovereign for financial regulation (sovereign, bank
+  # rescue and resolution work). Each is [D]: part C s8b's level L for Europe turned into a
+  # multiplier on the home driver, (1 + beta_scale |beta| (L' - 1)) / (1 + beta_scale beta
+  # (I - 1)), floored as demand_factor floors it, with I the home index at the month and L' = L
+  # (sqrt L for eu_sovereign, whose 2005 base is small: damped as the home volume indices are).
+  # The comment on each row gives L and I. Script: the PT-M20 brief, decision 4.
+  eu:
+    - { ym: [2005, 1], values: { ma: 1.00, lending: 1.00, issuance: 1.00, real_estate: 1.00, cycle: 1.00 } }
+    - { ym: [2006, 7], values: { ma: 1.05, lending: 1.00, issuance: 1.05, real_estate: 1.05, cycle: 1.00 } }
+    - { ym: [2008, 10], values: { ma: 1.00, lending: 0.90, issuance: 0.90, real_estate: 0.92, cycle: 0.97 } }
+    - { ym: [2010, 5], values: { ma: 0.95, lending: 0.88, issuance: 0.90, real_estate: 0.92, cycle: 0.95 } }
+    - { ym: [2011, 7], values: { ma: 0.88, lending: 0.82, issuance: 0.80, real_estate: 0.88, cycle: 0.90 } }
+    - { ym: [2012, 3], values: { ma: 0.85, lending: 0.80, issuance: 0.75, real_estate: 0.85, cycle: 0.88 } }
+    - { ym: [2012, 9], values: { ma: 0.90, lending: 0.85, issuance: 0.90, real_estate: 0.88, cycle: 0.92 } }
+    - { ym: [2014, 11], values: { ma: 1.00, lending: 0.92, issuance: 1.05, real_estate: 0.95, cycle: 0.96 } }
+    - { ym: [2015, 3], values: { ma: 1.00, lending: 0.97, issuance: 1.05, real_estate: 1.05, cycle: 0.98 } }
+    - { ym: [2016, 7], values: { ma: 1.00, lending: 0.97, issuance: 0.95, real_estate: 1.00, cycle: 0.98 } }
+    - { ym: [2017, 6], values: { ma: 1.05, lending: 1.00, issuance: 1.05, real_estate: 1.05, cycle: 1.00 } }
+    - { ym: [2020, 3], values: { ma: 0.95, lending: 1.00, issuance: 0.95, real_estate: 0.95, cycle: 0.95 } }
+    - { ym: [2021, 6], values: { ma: 1.05, lending: 1.00, issuance: 1.10, real_estate: 1.00, cycle: 1.00 } }
+    - { ym: [2022, 3], values: { ma: 0.95, lending: 0.95, issuance: 0.80, real_estate: 0.95, cycle: 0.92 } }
+    - { ym: [2023, 6], values: { ma: 0.95, lending: 0.95, issuance: 0.80, real_estate: 0.85, cycle: 0.92 } }
+    - { ym: [2024, 6], values: { ma: 0.95, lending: 0.97, issuance: 0.90, real_estate: 0.90, cycle: 0.94 } }
+    - { ym: [2025, 6], values: { ma: 1.00, lending: 1.00, issuance: 0.90, real_estate: 0.92, cycle: 0.94 } }
+    - { ym: [2005, 1], values: { eu_competition: 1.000 } } # level 1.00; home antitrust 1.000
+    - { ym: [2006, 7], values: { eu_competition: 1.101 } } # level 1.10; home antitrust 1.020
+    - { ym: [2007, 7], values: { eu_competition: 1.121 } } # level 1.25; home antitrust 1.140
+    - { ym: [2008, 7], values: { eu_competition: 1.180 } } # level 1.15; home antitrust 1.010
+    - { ym: [2009, 7], values: { eu_competition: 1.559 } } # level 0.90; home antitrust 0.660
+    - { ym: [2010, 7], values: { eu_competition: 1.083 } } # level 0.88; home antitrust 0.830
+    - { ym: [2011, 7], values: { eu_competition: 1.015 } } # level 0.93; home antitrust 0.920
+    - { ym: [2012, 7], values: { eu_competition: 1.000 } } # level 0.92; home antitrust 0.920
+    - { ym: [2013, 7], values: { eu_competition: 1.031 } } # level 0.90; home antitrust 0.880
+    - { ym: [2014, 7], values: { eu_competition: 0.947 } } # level 0.95; home antitrust 0.990
+    - { ym: [2015, 7], values: { eu_competition: 0.987 } } # level 1.02; home antitrust 1.030
+    - { ym: [2016, 7], values: { eu_competition: 1.099 } } # level 1.12; home antitrust 1.040
+    - { ym: [2017, 7], values: { eu_competition: 1.115 } } # level 1.20; home antitrust 1.100
+    - { ym: [2018, 7], values: { eu_competition: 1.180 } } # level 1.28; home antitrust 1.120
+    - { ym: [2019, 7], values: { eu_competition: 1.125 } } # level 1.22; home antitrust 1.110
+    - { ym: [2020, 7], values: { eu_competition: 1.160 } } # level 1.10; home antitrust 0.980
+    - { ym: [2021, 7], values: { eu_competition: 0.692 } } # level 1.15; home antitrust 1.560
+    - { ym: [2022, 11], values: { eu_competition: 0.795 } } # level 1.12; home antitrust 1.350
+    - { ym: [2023, 5], values: { eu_competition: 1.053 } } # level 1.22; home antitrust 1.170
+    - { ym: [2023, 10], values: { eu_competition: 1.196 } } # level 1.30; home antitrust 1.125
+    - { ym: [2024, 7], values: { eu_competition: 1.192 } } # level 1.35; home antitrust 1.170
+    - { ym: [2025, 7], values: { eu_competition: 1.338 } } # level 1.38; home antitrust 1.090
+    - { ym: [2005, 1], values: { eu_restructuring: 1.000 } } # level 1.00; home credit 1.000
+    - { ym: [2006, 1], values: { eu_restructuring: 0.973 } } # level 0.95; home credit 1.025
+    - { ym: [2007, 7], values: { eu_restructuring: 1.070 } } # level 0.80; home credit 1.250
+    - { ym: [2008, 10], values: { eu_restructuring: 0.717 } } # level 1.05; home credit 0.550
+    - { ym: [2009, 6], values: { eu_restructuring: 0.911 } } # level 1.50; home credit 0.357
+    - { ym: [2010, 7], values: { eu_restructuring: 1.083 } } # level 1.35; home credit 0.750
+    - { ym: [2011, 10], values: { eu_restructuring: 1.356 } } # level 1.40; home credit 0.958
+    - { ym: [2012, 6], values: { eu_restructuring: 1.398 } } # level 1.60; home credit 0.844
+    - { ym: [2013, 6], values: { eu_restructuring: 1.347 } } # level 1.60; home credit 0.802
+    - { ym: [2014, 7], values: { eu_restructuring: 1.445 } } # level 1.50; home credit 0.950
+    - { ym: [2015, 7], values: { eu_restructuring: 1.106 } } # level 1.40; home credit 0.730
+    - { ym: [2016, 7], values: { eu_restructuring: 0.955 } } # level 1.30; home credit 0.640
+    - { ym: [2017, 7], values: { eu_restructuring: 1.120 } } # level 1.35; home credit 0.790
+    - { ym: [2018, 7], values: { eu_restructuring: 1.213 } } # level 1.35; home credit 0.880
+    - { ym: [2019, 7], values: { eu_restructuring: 0.876 } } # level 1.10; home credit 0.750
+    - { ym: [2020, 4], values: { eu_restructuring: 0.866 } } # level 1.20; home credit 0.620
+    - { ym: [2021, 1], values: { eu_restructuring: 0.828 } } # level 1.10; home credit 0.680
+    - { ym: [2021, 10], values: { eu_restructuring: 1.052 } } # level 1.05; home credit 1.000
+    - { ym: [2022, 7], values: { eu_restructuring: 0.871 } } # level 1.05; home credit 0.800
+    - { ym: [2023, 7], values: { eu_restructuring: 0.896 } } # level 1.25; home credit 0.610
+    - { ym: [2024, 7], values: { eu_restructuring: 1.007 } } # level 1.40; home credit 0.610
+    - { ym: [2025, 7], values: { eu_restructuring: 1.132 } } # level 1.50; home credit 0.670
+    - { ym: [2005, 1], values: { eu_sovereign: 1.000 } } # level 1.00; home finreg 1.000
+    - { ym: [2008, 10], values: { eu_sovereign: 1.160 } } # level 2.00; home finreg 1.180
+    - { ym: [2010, 5], values: { eu_sovereign: 1.238 } } # level 3.00; home finreg 1.345
+    - { ym: [2010, 11], values: { eu_sovereign: 1.124 } } # level 3.50; home finreg 1.633
+    - { ym: [2011, 5], values: { eu_sovereign: 1.094 } } # level 3.80; home finreg 1.758
+    - { ym: [2011, 10], values: { eu_sovereign: 1.120 } } # level 4.20; home finreg 1.800
+    - { ym: [2012, 3], values: { eu_sovereign: 1.209 } } # level 5.00; home finreg 1.800
+    - { ym: [2012, 7], values: { eu_sovereign: 1.188 } } # level 4.80; home finreg 1.800
+    - { ym: [2012, 9], values: { eu_sovereign: 1.100 } } # level 4.00; home finreg 1.792
+    - { ym: [2013, 3], values: { eu_sovereign: 1.114 } } # level 4.00; home finreg 1.767
+    - { ym: [2013, 12], values: { eu_sovereign: 1.012 } } # level 3.00; home finreg 1.708
+    - { ym: [2014, 11], values: { eu_sovereign: 0.998 } } # level 2.60; home finreg 1.617
+    - { ym: [2015, 7], values: { eu_sovereign: 1.099 } } # level 3.00; home finreg 1.550
+    - { ym: [2016, 7], values: { eu_sovereign: 1.019 } } # level 2.20; home finreg 1.450
+    - { ym: [2017, 6], values: { eu_sovereign: 1.128 } } # level 2.30; home finreg 1.312
+    - { ym: [2018, 8], values: { eu_sovereign: 1.010 } } # level 1.60; home finreg 1.250
+    - { ym: [2019, 12], values: { eu_sovereign: 0.916 } } # level 1.30; home finreg 1.271
+    - { ym: [2020, 4], values: { eu_sovereign: 1.034 } } # level 1.80; home finreg 1.288
+    - { ym: [2021, 7], values: { eu_sovereign: 0.896 } } # level 1.50; home finreg 1.400
+    - { ym: [2022, 9], values: { eu_sovereign: 0.862 } } # level 1.50; home finreg 1.467
+    - { ym: [2023, 3], values: { eu_sovereign: 0.882 } } # level 1.70; home finreg 1.517
+    - { ym: [2024, 7], values: { eu_sovereign: 0.795 } } # level 1.20; home finreg 1.450
+    - { ym: [2025, 7], values: { eu_sovereign: 0.871 } } # level 1.20; home finreg 1.300
   # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s5; brief Decisions made 6). Each value
   # is a multiplier on the home index of the practice it drives (regions.yaml `drivers`): the
   # region's driver (damped by its square root, as the home volume indices) over the home

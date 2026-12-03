@@ -519,6 +519,59 @@ regional_clients:
     - { name: "Qatar Airways", sector: autos_transport, revenue_bn: 3, country: qatar }
     - { name: "Qatar Investment Authority", sector: private_equity, revenue_bn: 5, country: qatar }
     - { name: "Qatar National Bank", sector: banking, revenue_bn: 1.5, country: qatar }
+  # PT-M20: continental Europe's real clients (docs/research/europe.md part B; the region's
+  # largest companies by sector), by home country (one region a country market: France in
+  # Paris, Germany in Frankfurt, the Benelux in Brussels; EADS with France). revenue_bn: 2005 revenue in USD bn, rounded [A] from general knowledge (Fortune
+  # Global 500 2006 order); private equity as about 1% of assets [A]. Deutsche Bank, BNP Paribas
+  # and Unilever are already global clients above.
+  france:
+    - { name: "Societe Generale", sector: banking, revenue_bn: 55, country: france }
+    - { name: "Credit Agricole", sector: banking, revenue_bn: 50, country: france }
+    - { name: "AXA", sector: insurance, revenue_bn: 90, country: france }
+    - { name: "Ardian (AXA Private Equity)", sector: private_equity, revenue_bn: 1, country: france }
+    - { name: "Eurazeo", sector: private_equity, revenue_bn: 1, country: france }
+    - { name: "PAI Partners", sector: private_equity, revenue_bn: 1, country: france }
+    - { name: "Sanofi-Aventis", sector: pharma_health, revenue_bn: 35, country: france }
+    - { name: "Total", sector: energy, revenue_bn: 180, country: france }
+    - { name: "Electricite de France", sector: energy, revenue_bn: 65, country: france }
+    - { name: "Suez", sector: energy, revenue_bn: 50, country: france }
+    - { name: "EADS", sector: industrials, revenue_bn: 42, country: france }
+    - { name: "Carrefour", sector: consumer_retail, revenue_bn: 100, country: france }
+    - { name: "LVMH", sector: consumer_retail, revenue_bn: 17, country: france }
+    - { name: "Danone", sector: consumer_retail, revenue_bn: 17, country: france }
+    - { name: "France Telecom", sector: telecom_media, revenue_bn: 62, country: france }
+    - { name: "Vivendi Universal", sector: telecom_media, revenue_bn: 25, country: france }
+    - { name: "Renault", sector: autos_transport, revenue_bn: 50, country: france }
+    - { name: "Unibail", sector: real_estate, revenue_bn: 1, country: france }
+  germany:
+    - { name: "Commerzbank", sector: banking, revenue_bn: 30, country: germany }
+    - { name: "Allianz", sector: insurance, revenue_bn: 120, country: germany }
+    - { name: "Munich Re", sector: insurance, revenue_bn: 55, country: germany }
+    - { name: "SAP", sector: technology, revenue_bn: 11, country: germany }
+    - { name: "Bayer", sector: pharma_health, revenue_bn: 35, country: germany }
+    - { name: "E.ON", sector: energy, revenue_bn: 70, country: germany }
+    - { name: "RWE", sector: energy, revenue_bn: 50, country: germany }
+    - { name: "Siemens", sector: industrials, revenue_bn: 95, country: germany }
+    - { name: "BASF", sector: industrials, revenue_bn: 55, country: germany }
+    - { name: "ThyssenKrupp", sector: industrials, revenue_bn: 55, country: germany }
+    - { name: "Deutsche Telekom", sector: telecom_media, revenue_bn: 75, country: germany }
+    - { name: "Bertelsmann", sector: telecom_media, revenue_bn: 22, country: germany }
+    - { name: "DaimlerChrysler", sector: autos_transport, revenue_bn: 185, country: germany }
+    - { name: "Volkswagen", sector: autos_transport, revenue_bn: 120, country: germany }
+    - { name: "Deutsche Lufthansa", sector: autos_transport, revenue_bn: 23, country: germany }
+    - { name: "Deutsche Post", sector: autos_transport, revenue_bn: 55, country: germany }
+  benelux:
+    - { name: "Dexia", sector: banking, revenue_bn: 25, country: benelux }
+    - { name: "Fortis", sector: banking, revenue_bn: 70, country: benelux }
+    - { name: "KBC Group", sector: banking, revenue_bn: 20, country: benelux }
+    - { name: "ING Group", sector: banking, revenue_bn: 95, country: benelux }
+    - { name: "UCB", sector: pharma_health, revenue_bn: 3, country: benelux }
+    - { name: "Arcelor", sector: industrials, revenue_bn: 40, country: benelux }
+    - { name: "Solvay", sector: industrials, revenue_bn: 11, country: benelux }
+    - { name: "InBev", sector: consumer_retail, revenue_bn: 15, country: benelux }
+    - { name: "Delhaize Group", sector: consumer_retail, revenue_bn: 23, country: benelux }
+    - { name: "Ahold", sector: consumer_retail, revenue_bn: 55, country: benelux }
+    - { name: "Belgacom", sector: telecom_media, revenue_bn: 7, country: benelux }
   # PT-M21: Asia-Pacific's real clients (docs/research/asia-pacific.md; large listed companies
   # and state groups of 2005; revenue_bn 2005 US$ billions [A], approximate from public accounts).
   hk:

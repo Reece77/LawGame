@@ -3,11 +3,11 @@
 Both play steady and decline every rival's approach:
 
 - `merger`: from January 2010 to December 2012, while it has not merged, approaches the
-  integrable firm (at most `MAX_RATIO` times its lawyers, at least `MIN_SHARE` of the merged pool
-  for the player's partners) whose practices complement it most; commissions one level of
-  diligence, then puts terms at the fair share of the two profit pools, a combined name, its own
-  managing partner and comp system, and a blended card; accepts a counter that leaves it at
-  least `MIN_SHARE`, else walks away and tries the next firm.
+  home region's integrable firm (at most `MAX_RATIO` times its lawyers, at least `MIN_SHARE` of
+  the merged pool for the player's partners) whose practices complement it most; commissions
+  one level of diligence, then puts terms at the fair share of the two profit pools, a combined
+  name, its own managing partner and comp system, and a blended card; accepts a counter that
+  leaves it at least `MIN_SHARE`, else walks away and tries the next firm.
 - `verein`: from January 2010, until it has one, approaches the London firm most open to a
   verein and puts terms (a verein's terms carry no points ratio).
 """
@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import Final
 
 from ptk.balance.game import Game
+from ptk.sim.geo.cities import rival_region
 from ptk.sim.mergers.actions import (
     AnswerApproach,
     ApproachFirm,
@@ -52,8 +53,13 @@ def _ours(g: Game, form: str) -> Deal | None:
 def _pick_target(g: Game) -> str | None:
     me = len(g.lawyers())
     best: tuple[float, int, str] | None = None
+    home = g.data.regions.home.key
     for f in g.state.rivals.active:
         if bias(f, "merger", g.balance) is None:
+            continue
+        # PT-M20 (CLAUDE.md 12, TST 9 rule 2): a domestic merger, the scenario T13 reads; with
+        # Europe's rivals in the world the script would otherwise approach a Paris firm
+        if rival_region(g.data, f.hq) != home:
             continue
         if eligible(g.state, f, "merger", g.balance):
             continue

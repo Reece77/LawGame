@@ -325,6 +325,7 @@ VARIANTS: Final[dict[str, Script]] = {
     **__import__("ptk.balance.risk").balance.risk.RISK_VARIANTS,  # PT-M15: cowboy (risk.py)
     **__import__("ptk.balance.mergers").balance.mergers.MERGER_VARIANTS,  # PT-M13 (mergers.py)
     **__import__("ptk.balance.gulf").balance.gulf.GULF_VARIANTS,  # PT-M22: gulf (gulf.py)
+    **__import__("ptk.balance.europe").balance.europe.EUROPE_VARIANTS,  # PT-M20 (europe.py)
     **__import__("ptk.balance.asia").balance.asia.ASIA_VARIANTS,  # PT-M21: asia (asia.py)
 }
 # PT-M18 (T17, the product manager's approval of 2026-11-27): every strategy played to

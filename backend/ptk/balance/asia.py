@@ -84,7 +84,7 @@ def asia(g: Game) -> None:
         _open(g, o)
         _grow(g, o)
     mv.keep_office_partners(g)  # PT-M23
-    steady(g)
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 ASIA_VARIANTS: Final = {"asia": asia}

@@ -126,7 +126,7 @@ def london_lift(g: Game) -> None:
     _open(g, "team_lift")  # before steady's moves spend the month's energy
     _grow_london(g)
     mv.keep_office_partners(g)  # PT-M23
-    steady(g)
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 def london_organic(g: Game) -> None:
@@ -135,7 +135,7 @@ def london_organic(g: Game) -> None:
     _open(g, "organic")
     _grow_london(g)
     mv.keep_office_partners(g)  # PT-M23
-    steady(g)
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 OFFICE_VARIANTS: Final = {"london-lift": london_lift, "london-organic": london_organic}

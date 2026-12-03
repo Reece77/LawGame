@@ -363,6 +363,12 @@ def bank_quiet(g: Game, months: int = 6, cash_months: float = 2.0) -> bool:
     return quiet and g.cash > cash_months * monthly_costs(g)
 
 
+def unborrowed(g: Game) -> bool:
+    """PT-M23: the firm is not hiring on borrowed money: the revolver is undrawn, or cash
+    covers a month's costs."""
+    return -g.bal(REVOLVER) <= 0 or g.cash > monthly_costs(g)
+
+
 def heed_warning(g: Game) -> bool:
     """T9's rule: when the CFO warns (PT-M7b: the forecast warning first) or a covenant breaks,
     stop guarantees, suspend draws, call capital and repay the revolver from spare cash.
@@ -588,15 +594,9 @@ def keep_office_partners(g: Game) -> int:
     losing them takes the office's clients with them (a bare match left it a coin toss, and
     seed 4's London lost a $43M book that way). A partner still under an earlier counter's
     guarantee is not countered again (stacked counters' guaranteed pay dissolved the firm on
-    seeds 2 and 6). Returns the counters made.
-
-    The player also heeds the CFO as T9's heeded firm does (`heed_warning`: draws suspended,
-    capital called, the revolver repaid), and once warned counters only while the bank is
-    quiet: an office's lease and its partners' pay are what a warning is about."""
+    seeds 2 and 6). Returns the counters made."""
     fp = g.state.partnership.of(PLAYER)
     if fp is None:
-        return 0
-    if heed_warning(g) and not bank_quiet(g):
         return 0
     home = g.state.player.home_city
     turn = g.state.turn

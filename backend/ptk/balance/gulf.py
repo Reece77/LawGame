@@ -182,7 +182,7 @@ def gulf(g: Game) -> None:
         _prepare_riyadh(g, riyadh)
         _hire_when_busy(g, riyadh, DUBAI_PRACTICE)
     mv.keep_office_partners(g)  # PT-M23
-    steady(g)
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 GULF_VARIANTS: Final = {"gulf": gulf}

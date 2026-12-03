@@ -10,5 +10,6 @@ The loader checks every jurisdiction names a registered provider, so a missing i
 start-up, not when an office opens. The US and England and Wales use `DataRules`.
 """
 
-# PT-M21: registers "prc_rules", "singapore_rules", "japan_rules" and "hong_kong_rules"
-from ptk.sim.geo.rules import asia_pacific  # noqa: F401
+# PT-M21: registers "prc_rules", "singapore_rules", "japan_rules" and "hong_kong_rules";
+# PT-M22: "uae_centre", "uae_onshore", "saudi_licensing" and "qatar_onshore"
+from ptk.sim.geo.rules import asia_pacific, gulf  # noqa: F401

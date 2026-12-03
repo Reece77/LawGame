@@ -103,6 +103,61 @@ cities:
     rent_per_seat_cents: 500000 # [A] dossier s7: City Class A ~ GBP 55/sq ft
     clients: 20
     src: "[A] dossier s1-s3, s7"
+  # PT-M22: the Gulf (docs/research/gulf.md s3-s4). demand [D] from The Lawyer's 2017 partner
+  # census (G25) against New York's D0, a 2017 share (the gulf series carries the size path from
+  # 0.55 in 2005); mix [A] s3. Dubai, Abu Dhabi and Doha hold a financial centre beside onshore
+  # law (jurisdictions: an office chooses one, ADR PT-0022 12); onshore is the default. rate_bp
+  # [D] from the DIFC Courts' 2023 cost guide (G26); pay_bp [D] half New York's scale, half
+  # London's (G14); rents [A] s4 (no office-rent source reached).
+  - key: dubai
+    label: Dubai
+    region: uae
+    jurisdiction: ae
+    jurisdictions: [ae_difc]
+    demand: 0.035 # [D] s3: 249 Global 200 partners in 2017 (G25), regional firms a fifth more
+    mix: { real_estate: 3.0, banking_finance: 2.0, commercial_litigation: 1.5, international_arbitration: 2.5, energy: 1.5, capital_markets: 1.2, ip: 0.3, white_collar: 0.3, mass_torts: 0.05, healthcare: 0.4, private_client: 0.8, antitrust: 0.3, technology_privacy: 0.5, employment: 0.7, tax: 0.5 }
+    rate_bp: 7000
+    pay_bp: 8500
+    rent_per_seat_cents: 300000
+    clients: 15
+    src: "[D] gulf.md s3-s4"
+  - key: abu_dhabi
+    label: Abu Dhabi
+    region: uae
+    jurisdiction: ae
+    jurisdictions: [ae_adgm]
+    demand: 0.011 # [D] s3: 82 Global 200 partners in 2017 (G25)
+    mix: { energy: 3.0, banking_finance: 1.8, corporate_ma: 1.5, private_equity: 1.5, international_arbitration: 2.0, real_estate: 1.2, ip: 0.3, white_collar: 0.3, mass_torts: 0.05, healthcare: 0.4, private_client: 0.8, antitrust: 0.3, technology_privacy: 0.5, employment: 0.7, tax: 0.5 }
+    rate_bp: 7000
+    pay_bp: 8500
+    rent_per_seat_cents: 280000
+    clients: 12
+    src: "[D] gulf.md s3-s4"
+  - key: riyadh
+    label: Riyadh
+    region: saudi
+    jurisdiction: sa
+    macro: gulf_riyadh
+    demand: 0.008 # [A] s3: about 0.7 of Abu Dhabi before the reforms (no census row)
+    mix: { energy: 3.0, banking_finance: 1.8, corporate_ma: 1.2, capital_markets: 1.0, financial_regulation: 1.2, international_arbitration: 1.0, real_estate: 1.5, ip: 0.3, white_collar: 0.3, mass_torts: 0.05, healthcare: 0.4, private_client: 0.8, antitrust: 0.3, technology_privacy: 0.5, employment: 0.7, tax: 0.5 }
+    rate_bp: 7000
+    pay_bp: 8500
+    rent_per_seat_cents: 220000
+    clients: 15
+    src: "[A] gulf.md s3-s4"
+  - key: doha
+    label: Doha
+    region: qatar
+    jurisdiction: qa
+    jurisdictions: [qa_qfc]
+    macro: gulf_doha
+    demand: 0.007 # [A] s3: about 0.6 of Abu Dhabi (no census row)
+    mix: { energy: 3.0, banking_finance: 1.6, commercial_litigation: 1.5, real_estate: 1.2, ip: 0.3, white_collar: 0.3, mass_torts: 0.05, healthcare: 0.4, private_client: 0.8, antitrust: 0.3, technology_privacy: 0.5, employment: 0.7, tax: 0.5 }
+    rate_bp: 6500
+    pay_bp: 8500
+    rent_per_seat_cents: 250000
+    clients: 10
+    src: "[A] gulf.md s3-s4"
   # PT-M21: Asia-Pacific (docs/research/asia-pacific.md s2-s3; every value [A] on the dossier's
   # evidence). jurisdiction: the bar a lead of the office's matters is admitted in; a US lawyer
   # registers there as a foreign lawyer (bar_rules.yaml registration bars) and leads non-contentious

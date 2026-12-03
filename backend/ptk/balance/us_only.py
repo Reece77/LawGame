@@ -8,6 +8,14 @@ profit and PEP, and every firm's ledger balance by account in US dollars. The fi
 `tests/fixtures/us_only_values.json.gz` was recorded on the build before PT-M19's ledger change
 (`uv run python -m ptk.balance.us_only --write`); `tests/balance/test_us_only.py` replays and
 compares it month by month, naming the first value that differs.
+
+**PT-M22 (the product manager's decision, Reece, 2026-12-01):** the check compares the firms its
+fixture holds, through December 2025 (`LAST_YM`). A region milestone's new rivals are excluded
+by key: their own ledgers are new rows, and from 2026 rivals' free play (mergers whose target may
+be in any region, the collapse hazard) legitimately moves every firm once they exist (PT-M22's
+brief, decision 10: seed 1 from September 2026, seed 2 from November 2029). Through 2025 every
+value is unchanged. Currency correctness after 2025 stays covered by PT-M19's property tests;
+cross-region rival mergers are a follow-up for PT-M23. The fixture is not re-recorded.
 """
 
 from __future__ import annotations
@@ -27,6 +35,7 @@ STRATEGY: Final = "steady"
 FIXTURE: Final = (
     Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "us_only_values.json.gz"
 )
+LAST_YM: Final = (2025, 12)  # PT-M22: compared through December 2025 (the docstring)
 SCALARS: Final = ("turn", "cash", "revenue", "revenue_12m", "profit_12m", "pep")
 
 type MonthValues = dict[str, object]
@@ -52,7 +61,7 @@ def record(seed: int) -> list[MonthValues]:
     script = strategy(STRATEGY)
     months: list[MonthValues] = []
     for _ in range(balance.campaign.standard_turns):
-        if game.state.ended:
+        if game.state.ended or game.ym > LAST_YM:  # PT-M22: to December 2025
             break
         script(game)
         game.turn()
@@ -113,6 +122,24 @@ def unpack(blob: bytes) -> dict[str, list[MonthValues]]:
     return runs
 
 
+def compared(want: list[MonthValues], got: list[MonthValues]) -> list[MonthValues]:
+    """PT-M22: `got` with only the firms the fixture holds (new regions' rivals excluded by
+    key); `want` is cut to `got`'s months by the caller (`fixture_months`)."""
+    firms = {k.split(":")[0] for m in want for k in _balances(m)}
+    return [
+        {**m, "balances": {k: v for k, v in _balances(m).items() if k.split(":")[0] in firms}}
+        for m in got
+    ]
+
+
+def fixture_months(want: list[MonthValues]) -> list[MonthValues]:
+    """PT-M22: the fixture's months through December 2025 (the fixture starts in 2005)."""
+    from ptk.sim.dates import ym_to_turn
+
+    last = ym_to_turn(*LAST_YM)
+    return [m for m in want if isinstance(m["turn"], int) and m["turn"] <= last]
+
+
 def first_difference(want: list[MonthValues], got: list[MonthValues]) -> str | None:
     for i, (w, g) in enumerate(zip(want, got, strict=False)):
         for key in w:
@@ -139,7 +166,8 @@ def main() -> None:
     else:
         want = unpack(FIXTURE.read_bytes())
         for seed in map(str, SEEDS):
-            diff = first_difference(want[seed], runs[seed])
+            cut = fixture_months(want[seed])
+            diff = first_difference(cut, compared(cut, runs[seed]))
             print(f"seed {seed}: {diff or 'unchanged'}")
 
 

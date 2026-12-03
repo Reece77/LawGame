@@ -66,6 +66,16 @@ jurisdictions:
   - { key: us_de, label: Delaware }
   - { key: ew, label: England and Wales (solicitor) }
   - { key: ew_rfl, label: Registered foreign lawyer (England and Wales) }
+  # PT-M22: the Gulf's bars (bar_rules.yaml; docs/research/gulf.md s2)
+  - { key: ae, label: UAE (onshore) }
+  - { key: ae_lc, label: Legal consultant (onshore UAE) }
+  - { key: ae_difc, label: DIFC (register of practitioners) }
+  - { key: ae_adgm, label: ADGM (register of practitioners) }
+  - { key: sa, label: Saudi Arabia }
+  - { key: sa_fl, label: Foreign legal consultant (Saudi Arabia) }
+  - { key: qa, label: Qatar (onshore) }
+  - { key: qa_fl, label: Foreign legal consultant (Qatar) }
+  - { key: qa_qfc, label: QFC (register of practitioners) }
   # PT-M21: Asia-Pacific's bars (bar_rules.yaml; docs/research/asia-pacific.md s1)
   - { key: hk, label: Hong Kong (solicitor) }
   - { key: hk_rfl, label: Registered foreign lawyer (Hong Kong) }

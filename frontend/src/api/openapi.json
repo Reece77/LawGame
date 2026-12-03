@@ -13654,6 +13654,14 @@
             "title": "Jurisdictions",
             "default": []
           },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/JurisdictionChoiceOut"
+            },
+            "type": "array",
+            "title": "Choices",
+            "default": []
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/PresenceOut"
@@ -16652,6 +16660,62 @@
           "subscription_bp"
         ],
         "title": "InvestIn"
+      },
+      "JurisdictionChoiceOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "presence": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Presence"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "arbitration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arbitration"
+          },
+          "advocate": {
+            "type": "boolean",
+            "title": "Advocate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "presence",
+          "court",
+          "arbitration",
+          "advocate"
+        ],
+        "title": "JurisdictionChoiceOut",
+        "description": "PT-M22: one jurisdiction an office in the city may choose (ADR PT-0022 12)."
       },
       "KeyPersonOut": {
         "properties": {
@@ -19657,6 +19721,11 @@
           "jurisdiction": {
             "type": "string",
             "title": "Jurisdiction",
+            "default": ""
+          },
+          "jurisdiction_label": {
+            "type": "string",
+            "title": "Jurisdiction Label",
             "default": ""
           },
           "local": {

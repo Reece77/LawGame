@@ -45,6 +45,7 @@ CALL_MONTHS = 3  # T9's response (PT-M18): a capital call of three months' costs
 CALL_MIN_CENTS = 10_000_000  # ... at least $100k
 CALL_AGAIN_BELOW_MONTHS = 2.0  # ... called again while cash is under two months' costs
 CALL_EVERY_MONTHS = 3  # ... at most once a quarter
+OFFICE_CALL_CAPITAL = 0.25  # PT-M23: an office's call, at most this share of partners' capital
 JANUARY = 1
 
 
@@ -371,15 +372,24 @@ def unborrowed(g: Game) -> bool:
 
 def office_capital(g: Game) -> bool:
     """PT-M23: a firm carrying an office calls capital (three months of its costs, at most
-    each quarter) when cash is under two months of costs and the revolver is drawn, as T9's
-    heeded firm does, without suspending draws (a permanent suspension cost every partner's
-    confidence and dissolved more firms than it saved). Returns whether it called."""
+    `OFFICE_CALL_CAPITAL` of the capital its equity partners hold, at most each quarter) when
+    cash is under two months of costs and the revolver is drawn, as T9's heeded firm does,
+    without suspending draws (a permanent suspension cost every partner's confidence and
+    dissolved more firms than it saved). Partners vote down a call that is large against their
+    capital (three months of costs failed every time on seeds 10 and 11). Returns whether it
+    called."""
     if -g.bal(REVOLVER) <= 0 or g.cash >= CALL_AGAIN_BELOW_MONTHS * monthly_costs(g):
         return False
     last = g.notes.get("called_turn")
     if last is not None and g.state.turn - last < CALL_EVERY_MONTHS:
         return False
-    _call_capital(g)
+    fp = g.state.partnership.of(PLAYER)
+    held = sum(p.capital_cents for p in fp.equity_partners) if fp is not None else 0
+    amount = min(CALL_MONTHS * monthly_costs(g), int(OFFICE_CALL_CAPITAL * held))
+    if amount < CALL_MIN_CENTS:
+        return False
+    g.act(CapitalCall(g.founder_id, amount))
+    g.notes["called_turn"] = g.state.turn
     return True
 
 

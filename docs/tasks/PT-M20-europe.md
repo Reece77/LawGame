@@ -150,6 +150,8 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
 
 12. **T12 with a Brussels office** (`tests/balance/test_pt_m20.py`, run alone; `make check-timing`). A firm of steady's size (150 lawyers) has 12 lawyers in an EU-institutions office lifted from Stibbe in competition. Median of five runs: 129 ms in December 2025 (budget 200) and 119 ms in December 2034 (budget 250); T12's gate (the minimum of five) is 125 ms and 114 ms (budget 250).
 
+13. **`determinism.yml` split into two parallel jobs (the product manager, 2026-12-03).** The workflow ran the golden seeds twice back to back in one job with a 15-minute limit. `main` took 7m07s + 7m04s (14.5 minutes). This branch took 7m24s + 7m20s and was cancelled at the limit twice (`determinism` dispatched on `4285a3a`, and its one re-run). The two passes now run as a matrix of two jobs, each on its own runner with a 15-minute limit, and the workflow passes only if both pass. Two processes on separate runners check ADR-0002 at least as strongly as two on one. The triggers are unchanged: a push to `main`, and `workflow_dispatch`.
+
 ## Follow-ups
 
 1. SeekAdmission's routes lack `aptitude` (decision 3): a frame change for the balance milestone.

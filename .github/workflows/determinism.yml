@@ -1,6 +1,11 @@
 # The golden seeds on two Python processes must agree (ADR-0002): run them twice on main.
 # PT-M19b: each pass runs the seeds in parallel workers (`-n auto`); run one after the other
 # they took longer than the job's limit, and every run on main was cancelled.
+# PT-M20 (the product manager's decision, 2026-12-03): the two passes run as two parallel
+# jobs (a matrix), each on its own runner with its own 15-minute limit, and the workflow passes
+# only if both pass. Run back to back they now exceed 15 minutes with Europe's data (main:
+# 7m07s + 7m04s; PT-M20's branch: 7m24s + 7m20s, cancelled at the limit). Two runners, two
+# processes on separate machines, check ADR-0002 at least as strongly as two passes on one.
 name: determinism
 
 on:
@@ -13,8 +18,13 @@ permissions:
 
 jobs:
   golden:
+    name: golden (pass ${{ matrix.pass }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        pass: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,4 +32,4 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --project backend --locked
-      - run: cd backend && uv run pytest tests/golden -q -n auto && uv run pytest tests/golden -q -n auto 
+      - run: cd backend && uv run pytest tests/golden -q -n auto

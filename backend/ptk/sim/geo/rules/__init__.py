@@ -10,4 +10,7 @@ The loader checks every jurisdiction names a registered provider, so a missing i
 start-up, not when an office opens. The US and England and Wales use `DataRules`.
 """
 
-from ptk.sim.geo.rules import gulf  # noqa: F401  (PT-M22: uae_centre, uae_onshore, saudi_licensing, qatar_onshore)
+from ptk.sim.geo.rules import (
+    europe,  # noqa: F401  (PT-M20: registers "europe")
+    gulf,  # noqa: F401  (PT-M22: uae_centre, uae_onshore, saudi_licensing, qatar_onshore)
+)

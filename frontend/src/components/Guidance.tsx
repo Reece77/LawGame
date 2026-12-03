@@ -19,6 +19,7 @@ const ROUTES: Record<string, string> = {
   rankings: 'rankings', // PT-M16
   press: 'press',
   risk: 'risk', // PT-M15
+  offices: 'offices', // PT-M20: a right to practise abroad ends
 };
 
 function route(slug: string, kind: string, id?: number | null): string {

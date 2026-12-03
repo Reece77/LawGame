@@ -4,8 +4,10 @@ re-made for the law firm).
 Pure and read-only: built from the state the player can see (no hidden values, no energy, no
 randomness). **What next** is a short list of what needs the managing partner now, the most
 urgent first: a critical decision waiting, the bank's warnings, open settlement offers, rivals'
-approaches to partners, claims' offers and bar or regulator matters (PT-M15), December's
-partnership candidates, RFPs to pitch, then capacity (busy
+approaches to partners, claims' offers and bar or regulator matters (PT-M15), lawyers whose
+right to practise in their office ends within the year (PT-M20: a dated `registration_until`,
+such as UK lawyers' EU rights after Brexit), December's partnership candidates, RFPs to pitch,
+then capacity (busy
 people to hire for, or idle people to find work for). **Getting started** is the guided first
 year: six steps, each ticked from state.
 """
@@ -15,9 +17,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
-from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.calendar import turn_to_ym, ym_to_turn
+from simcore.people.models import Person
 
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo import jurisdictions as gj
+from ptk.sim.geo.cities import person_office_id
+from ptk.sim.geo.models import HOME_OFFICE_ID
 from ptk.sim.matters.models import PRO_BONO_CLIENT_ID
 from ptk.sim.partnership.careers import eligible
 from ptk.sim.state import GameState
@@ -27,6 +33,7 @@ DECEMBER: Final = 12  # tunable-exempt: the December vote
 NOVEMBER: Final = 11  # tunable-exempt: a month's warning of it
 BUSY_BP: Final = 9000  # tunable-exempt: a guidance threshold, not a rule (utilisation)
 IDLE_BP: Final = 6500  # tunable-exempt: a guidance threshold, not a rule
+RIGHTS_WARN_MONTHS: Final = 12  # tunable-exempt: a guidance window, not a rule (PT-M20)
 WARNINGS: Final = (
     "cfo_forecast",  # PT-M7b
     "cfo_warning",
@@ -36,11 +43,16 @@ WARNINGS: Final = (
 )
 
 
+type YM = tuple[int, int]
+MONTHS: Final = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
 @dataclass(frozen=True, slots=True)
 class Item:
     key: str
     text: str
-    link_kind: str  # event, finance, matter, partnership, market, recruitment, clients, risk
+    link_kind: str  # event, finance, matter, partnership, market, recruitment, clients, risk,
+    # offices (PT-M20)
     link_id: int | None = None
 
 
@@ -50,6 +62,63 @@ class Step:
     text: str
     done: bool
     link_kind: str
+
+
+def _qualified(
+    person: Person, jur: gj.JurisdictionDef, data: GameData, turn: int, start: YM
+) -> bool:
+    """The person may practise in the jurisdiction at `turn`: admitted in one of its own bars,
+    or registered there on a qualifying admission whose right lasts (`registration_until`)."""
+    ym = turn_to_ym(turn, start)
+    for bar in jur.bar:
+        rules = data.geo.rules(bar)
+        if rules is None:
+            continue
+        if rules.registration_of is None:
+            if bar in person.admissions:
+                return True
+            continue
+        for b in rules.registration_from:
+            until = rules.registration_until.get(b)
+            if b in person.admissions and (until is None or ym <= until):
+                return True
+    return False
+
+
+def rights_ending(
+    state: GameState, data: GameData, within: int = RIGHTS_WARN_MONTHS
+) -> list[tuple[int, int, YM]]:
+    """PT-M20: the player's lawyers in an office abroad who may practise there now but not in
+    `within` months, because the registration they rest on ends (a dated
+    `registration_until`): (person id, office id, the last month of the right). Read from
+    data, so it names no jurisdiction."""
+    if not data.world.jurisdictions:
+        return []
+    firm = state.player.id
+    start = state.save_meta.start_ym
+    out: list[tuple[int, int, YM]] = []
+    for pid in state.staff_ids(firm):
+        person = state.person(pid)
+        if data.role(person.role).kind != "lawyer":
+            continue
+        oid = person_office_id(state, firm, person)
+        office = state.geo.office(oid) if oid != HOME_OFFICE_ID else None
+        if office is None:
+            continue
+        jur = gj.of_office(data, office)
+        ends = [
+            until
+            for bar in jur.bar
+            if (rules := data.geo.rules(bar)) is not None
+            for b, until in rules.registration_until.items()
+            if b in person.admissions
+        ]
+        if not ends or not _qualified(person, jur, data, state.turn, start):
+            continue
+        if not _qualified(person, jur, data, state.turn + within, start):
+            last = max(u for u in ends if ym_to_turn(u[0], u[1], start) >= state.turn)
+            out.append((pid, office.id, last))
+    return out
 
 
 def what_next(
@@ -98,6 +167,19 @@ def what_next(
                 "risk",
                 f"{waiting} bar or regulator matter{'s' if waiting > 1 else ''} to answer.",
                 "risk",
+            )
+        )
+    ending = rights_ending(state, data)
+    if ending:
+        last = min(u for _, _, u in ending)
+        n = len(ending)
+        items.append(
+            Item(
+                "rights",
+                f"{n} lawyer{'s' if n > 1 else ''} abroad lose{'' if n > 1 else 's'} the right "
+                f"to practise there after {MONTHS[last[1] - 1]} {last[0]}: seek a lasting "
+                "admission on Offices.",
+                "offices",
             )
         )
     fp = state.partnership.of(firm)

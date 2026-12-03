@@ -32,6 +32,16 @@ courts:
   - { key: qatar_courts, label: Qatari courts (onshore), kind: state, pace: 1.4, trial_bp: 3000, judges: 3 }
   - { key: difc_lcia, label: DIFC-LCIA arbitration (DIAC from 2021), kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 4 }
   - { key: scca, label: SCCA arbitration (Riyadh), kind: arbitration, pace: 1.1, trial_bp: 4000, judges: 3 }
+  # PT-M20: Europe's forums (a Paris, Frankfurt or Brussels office's cases;
+  # docs/research/europe.md part A) [A]. Paris's arbitral seat is the ICC (above), whose court
+  # sits there. Paces are shaped on reputation (Paris and Frankfurt commercial chambers quick;
+  # Brussels slower); not checked against statistics this session.
+  - { key: fr_commercial, label: Tribunal de commerce de Paris, kind: state, pace: 0.9, trial_bp: 2500, judges: 5 }
+  - { key: de_commercial, label: Landgericht Frankfurt (commercial chambers), kind: state, pace: 0.9, trial_bp: 2500, judges: 4 }
+  - { key: be_enterprise, label: Brussels Enterprise Court, kind: state, pace: 1.2, trial_bp: 2000, judges: 3 }
+  - { key: dis, label: DIS arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 4 }
+  - { key: cepani, label: CEPANI arbitration, kind: arbitration, pace: 1.0, trial_bp: 4000, judges: 3 }
+  - { key: eu_general_court, label: General Court of the EU (Luxembourg), kind: state, pace: 0.7, trial_bp: 3000, judges: 3 } # PT-M20: competition and State-aid appeals [A] europe.md part C s3
 
 # Judges' procedural traits (1-20), in draw order (append-only).
 judge_traits:

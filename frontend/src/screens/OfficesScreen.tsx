@@ -437,9 +437,6 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
   const seek = useSeekAdmission(slug);
   const move = useMoveLawyer(slug);
   const officeName = new Map(o.offices.map((x) => [x.id, x.label]));
-  const juris = o.cities
-    .map((c) => ({ value: c.jurisdiction, label: c.jurisdiction_label }))
-    .filter((v, i, a) => a.findIndex((w) => w.value === v.value) === i);
   const columns = lawyerHelper.columns([
     lawyerHelper.accessor('name', { header: 'Lawyer', sortFn: 'alphanumeric' }),
     lawyerHelper.accessor('level', { header: 'Level' }),
@@ -448,6 +445,17 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
       header: 'Office',
     }),
     lawyerHelper.accessor((r) => r.admissions.join(', '), { id: 'bars', header: 'Admitted' }),
+    // PT-M20: a right to practise in the office that ends within the year (Brexit)
+    lawyerHelper.accessor((r) => r.right_ends ?? '', {
+      id: 'right_ends',
+      header: 'Right ends',
+      cell: ({ getValue }) =>
+        getValue() ? (
+          <Text size="sm" c="orange" data-testid="right-ends">
+            {getValue()}
+          </Text>
+        ) : null,
+    }),
     lawyerHelper.display({
       id: 'act',
       header: '',
@@ -457,11 +465,10 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
             size="xs"
             placeholder="Admission"
             w={170}
-            data={[
-              ...juris.map((j) => ({ value: `exam:${j.value}`, label: `Exam: ${j.label}` })),
-              ...juris.map((j) => ({ value: `motion:${j.value}`, label: `Motion: ${j.label}` })),
-              { value: 'register:ew_rfl', label: 'Register as foreign lawyer' },
-            ]}
+            data={(o.admission_options ?? []).map((a) => ({
+              value: `${a.route}:${a.jurisdiction}`,
+              label: a.label,
+            }))}
             onChange={(v) => {
               if (!v) return;
               const [route, jurisdiction] = v.split(':');

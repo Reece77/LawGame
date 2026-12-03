@@ -2617,6 +2617,21 @@ export interface components {
             route?: "exam" | "motion" | "register";
         };
         /**
+         * AdmissionOptionOut
+         * @description PT-M20: an admission the player may seek (SeekAdmission's route and bar), from data.
+         */
+        AdmissionOptionOut: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "exam" | "motion" | "register";
+            /** Jurisdiction */
+            jurisdiction: string;
+            /** Label */
+            label: string;
+        };
+        /**
          * AdmissionOut
          * @description PT-M11 (spec 11.1): a bar admission, or one in progress.
          */
@@ -4333,6 +4348,8 @@ export interface components {
             office_id: number;
             /** Admissions */
             admissions: string[];
+            /** Right Ends */
+            right_ends?: string | null;
         };
         /** LeadIn */
         LeadIn: {
@@ -4583,6 +4600,21 @@ export interface components {
              * @default false
              */
             pro_bono?: boolean;
+            /**
+             * Office Id
+             * @default 0
+             */
+            office_id?: number;
+            /**
+             * Office
+             * @default
+             */
+            office?: string;
+            /**
+             * Law
+             * @default
+             */
+            law?: string;
             /** Team */
             team: components["schemas"]["TeamMemberOut"][];
             /** Phases */
@@ -4710,6 +4742,21 @@ export interface components {
              * @default false
              */
             pro_bono?: boolean;
+            /**
+             * Office Id
+             * @default 0
+             */
+            office_id?: number;
+            /**
+             * Office
+             * @default
+             */
+            office?: string;
+            /**
+             * Law
+             * @default
+             */
+            law?: string;
         };
         /** @enum {string} */
         MatterStatusOut: "open" | "conflicted" | "closed" | "declined";
@@ -5271,6 +5318,11 @@ export interface components {
             exams: components["schemas"]["ExamOut"][];
             /** Lawyers */
             lawyers: components["schemas"]["LawyerOut"][];
+            /**
+             * Admission Options
+             * @default []
+             */
+            admission_options?: components["schemas"]["AdmissionOptionOut"][];
             /** Seat Sizes */
             seat_sizes: number[];
             /** Lease Months */

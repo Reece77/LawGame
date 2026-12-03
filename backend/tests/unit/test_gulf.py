@@ -451,4 +451,6 @@ def test_the_gulf_data_sets_each_hook_as_the_dossier_says() -> None:
     for key in GULF_REGIONS:
         assert data.regions.get(key).drivers == {"private_equity": "sovereign"}
     assert balance.macro.seeded is not None
-    assert balance.macro.seeded.regional.series == ("gulf", "gulf_riyadh", "gulf_doha")
+    # the Gulf's series, appended in this order; a later region milestone appends its own after
+    # them (PT-M20: eu)
+    assert balance.macro.seeded.regional.series[:3] == ("gulf", "gulf_riyadh", "gulf_doha")

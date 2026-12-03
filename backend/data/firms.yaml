@@ -3319,7 +3319,719 @@ firms:
     revenue_cents: 900000000
     lawyers: 30
     src: 'rev D s6.1; lawyers A'
+# PT-M20 sub-task 5: Europe's rivals (docs/research/europe.md part D; E4 the gap pass).
+# Revenue in EUR at the fiscal year's average EUR/USD (fx_history.yaml), in cents; the
+# src gives the EUR figure. French firms: Decideurs' rankings (France); German: JUVE (a
+# list 2024/25 is FY2024); Benelux: Advocatie (KvK accounts). FY2005 values are
+# back-casts [A] except Stibbe's [S] and De Brauw's [D]; pep from a 40% margin [A].
+# Firm-level facts only (ADR PT-0013).
+- key: bredin_prat
+  name: Bredin Prat
+  short: Bredin Prat
+  personality: elite_lockstep
+  hq: paris
+  ny_office: false
+  offices: 2
+  comp: lockstep [A]
+  strong: [corporate_ma, private_equity, antitrust, commercial_litigation, tax]
+  fy2005:
+    year: 2005
+    revenue_cents: 7717000000
+    lawyers: 95
+    equity_partners: 22
+    pep_cents: 140000000
+    src: 'rev A EUR 62m x 1.2447: back-cast from FY2012 at 5-6%/yr (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 11191000000
+    lawyers: 118
+    src: 'rev S F3: EUR 87.0m x 1.2863'
+  - year: 2016
+    revenue_cents: 12174000000
+    src: 'rev S G-F43: EUR 110.0m x 1.1067'
+  - year: 2017
+    revenue_cents: 13048000000
+    lawyers: 169
+    src: 'rev S G-F43: EUR 115.5m x 1.1297'
+  - year: 2020
+    revenue_cents: 18832000000
+    src: 'rev S G-F40: EUR 165.0m x 1.1413'
+  - year: 2021
+    revenue_cents: 21300000000
+    lawyers: 184
+    src: 'rev S G-F41: EUR 180.0m x 1.1834'
+  - year: 2022
+    revenue_cents: 20970000000
+    src: 'rev S G-F42: EUR 199.0m x 1.0538'
+  - year: 2024
+    revenue_cents: 23800000000
+    lawyers: 222
+    src: 'rev S F2: EUR 220.0m x 1.0818'
+- key: darrois
+  name: Darrois Villey Maillot Brochier
+  short: Darrois
+  personality: elite_lockstep
+  hq: paris
+  ny_office: false
+  offices: 1
+  comp: lockstep [A]
+  strong: [corporate_ma, commercial_litigation, antitrust]
+  fy2005:
+    year: 2005
+    revenue_cents: 4979000000
+    lawyers: 45
+    equity_partners: 15
+    pep_cents: 133000000
+    src: 'rev A EUR 40m x 1.2447: back-cast about 3%/yr from FY2012 (part D s2); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 6432000000
+    lawyers: 52
+    src: 'rev S F3: EUR 50.0m x 1.2863'
+  - year: 2016
+    revenue_cents: 8521000000
+    src: 'rev S G-F43: EUR 77.0m x 1.1067'
+  - year: 2017
+    revenue_cents: 8925000000
+    lawyers: 70
+    src: 'rev S G-F43: EUR 79.0m x 1.1297'
+  - year: 2020
+    revenue_cents: 9159000000
+    src: 'rev S G-F40: EUR 80.25m x 1.1413'
+  - year: 2021
+    revenue_cents: 11396000000
+    lawyers: 80
+    src: 'rev S G-F41: EUR 96.3m x 1.1834'
+  - year: 2022
+    revenue_cents: 11223000000
+    src: 'rev S G-F42: EUR 106.5m x 1.0538'
+  - year: 2024
+    revenue_cents: 11143000000
+    lawyers: 84
+    src: 'rev S F2: EUR 103.0m x 1.0818'
+- key: gide
+  name: Gide Loyrette Nouel
+  short: Gide
+  personality: regional_champion
+  hq: paris
+  ny_office: false
+  offices: 18
+  comp: merit-modified lockstep [A]
+  strong: [corporate_ma, banking_finance, capital_markets, commercial_litigation, international_arbitration, real_estate, antitrust]
+  fy2005:
+    year: 2005
+    revenue_cents: 15558000000
+    lawyers: 330
+    equity_partners: 70
+    pep_cents: 89000000
+    src: 'rev A EUR 125m x 1.2447: France only: flat-to-down 2009-13 from FY2012 (part D s2); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 17301000000
+    lawyers: 327
+    src: 'rev S F3: EUR 134.5m (France) x 1.2863'
+  - year: 2016
+    revenue_cents: 15936000000
+    src: 'rev S G-F43: EUR 144.0m (France) x 1.1067'
+  - year: 2017
+    revenue_cents: 15929000000
+    lawyers: 330
+    src: 'rev S G-F43: EUR 141.0m (France) x 1.1297'
+  - year: 2020
+    revenue_cents: 18250000000
+    src: 'rev S G-F40: EUR 159.9m (France) x 1.1413'
+  - year: 2021
+    revenue_cents: 21975000000
+    lawyers: 343
+    src: 'rev S G-F41: EUR 185.7m (France) x 1.1834'
+  - year: 2022
+    revenue_cents: 19885000000
+    src: 'rev S G-F42: EUR 188.7m (France) x 1.0538'
+  - year: 2024
+    revenue_cents: 22718000000
+    lawyers: 366
+    src: 'rev S F2: EUR 210.0m (France) x 1.0818'
+- key: de_pardieu
+  name: De Pardieu Brocas Maffei
+  short: De Pardieu
+  personality: regional_champion
+  hq: paris
+  ny_office: false
+  offices: 1
+  comp: merit [A]
+  strong: [banking_finance, real_estate, corporate_ma, restructuring]
+  fy2005:
+    year: 2005
+    revenue_cents: 4107000000
+    lawyers: 85
+    equity_partners: 25
+    pep_cents: 66000000
+    src: 'rev A EUR 33m x 1.2447: back-cast 5%/yr from FY2012 (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 6003000000
+    lawyers: 100
+    src: 'rev S F3: EUR 46.67m x 1.2863'
+  - year: 2016
+    revenue_cents: 6341000000
+    src: 'rev S G-F43: EUR 57.3m x 1.1067'
+  - year: 2017
+    revenue_cents: 6744000000
+    lawyers: 136
+    src: 'rev S G-F43: EUR 59.7m x 1.1297'
+  - year: 2020
+    revenue_cents: 9080000000
+    src: 'rev S G-F40: EUR 79.56m x 1.1413'
+  - year: 2021
+    revenue_cents: 9988000000
+    lawyers: 150
+    src: 'rev S G-F41: EUR 84.4m x 1.1834'
+  - year: 2022
+    revenue_cents: 10274000000
+    src: 'rev S G-F42: EUR 97.5m x 1.0538'
+  - year: 2024
+    revenue_cents: 10645000000
+    lawyers: 162
+    src: 'rev S F2: EUR 98.4m x 1.0818'
+- key: august_debouzy
+  name: August Debouzy
+  short: August Debouzy
+  personality: regional_champion
+  hq: paris
+  ny_office: false
+  offices: 1
+  comp: merit [A]
+  strong: [corporate_ma, ip, employment, technology_privacy, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 3112000000
+    lawyers: 90
+    equity_partners: 20
+    pep_cents: 62000000
+    src: 'rev A EUR 25m x 1.2447: back-cast from FY2012 (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 4888000000
+    lawyers: 101
+    src: 'rev S F3: EUR 38.0m x 1.2863'
+  - year: 2016
+    revenue_cents: 5777000000
+    src: 'rev S G-F43: EUR 52.2m x 1.1067'
+  - year: 2017
+    revenue_cents: 6518000000
+    lawyers: 137
+    src: 'rev S G-F43: EUR 57.7m x 1.1297'
+  - year: 2021
+    revenue_cents: 9230000000
+    lawyers: 129
+    src: 'rev S G-F41: EUR 78.0m x 1.1834'
+  - year: 2022
+    revenue_cents: 8904000000
+    src: 'rev S G-F42: EUR 84.5m x 1.0538'
+  - year: 2024
+    revenue_cents: 10169000000
+    lawyers: 150
+    src: 'rev S F2: EUR 94.0m x 1.0818'
+- key: cms_francis_lefebvre
+  name: CMS Bureau Francis Lefebvre
+  short: CMS Francis Lefebvre
+  personality: regional_champion
+  hq: paris
+  ny_office: false
+  offices: 4
+  comp: merit [A]
+  strong: [tax, corporate_ma, employment, real_estate]
+  fy2005:
+    year: 2005
+    revenue_cents: 18047000000
+    lawyers: 350
+    equity_partners: 90
+    pep_cents: 80000000
+    src: 'rev A EUR 145m x 1.2447: back-cast from FY2012 (part D s2); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 20543000000
+    lawyers: 370
+    src: 'rev S F3: EUR 159.7m x 1.2863'
+  - year: 2016
+    revenue_cents: 19942000000
+    src: 'rev S G-F43: EUR 180.2m x 1.1067'
+  - year: 2017
+    revenue_cents: 20583000000
+    lawyers: 437
+    src: 'rev S G-F43: EUR 182.2m x 1.1297'
+  - year: 2020
+    revenue_cents: 20989000000
+    src: 'rev S G-F40: EUR 183.9m x 1.1413'
+  - year: 2021
+    revenue_cents: 23643000000
+    lawyers: 370
+    src: 'rev S G-F41: EUR 199.8m x 1.1834'
+  - year: 2022
+    revenue_cents: 21603000000
+    src: 'rev A G-F42 (the Decideurs estimate): EUR 205.0m x 1.0538'
+  - year: 2024
+    revenue_cents: 21663000000
+    lawyers: 440
+    src: 'rev S F2: EUR 200.25m x 1.0818'
+- key: hengeler_mueller
+  name: Hengeler Mueller
+  short: Hengeler Mueller
+  personality: elite_lockstep
+  hq: frankfurt
+  ny_office: false
+  offices: 5
+  comp: lockstep [S F5]
+  strong: [corporate_ma, banking_finance, capital_markets, restructuring, antitrust, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 20537000000
+    lawyers: 200
+    equity_partners: 70
+    pep_cents: 117000000
+    src: 'rev A EUR 165m x 1.2447: snippet, The Lawyer about 2004 (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2012
+    revenue_cents: 27013000000
+    src: 'rev A G-F36 (Statista modelled): EUR 210.0m x 1.2863'
+  - year: 2013
+    revenue_cents: 28948000000
+    src: 'rev S G-F21: EUR 217.9m x 1.3285'
+  - year: 2016
+    revenue_cents: 25675000000
+    lawyers: 248
+    src: 'rev S F8: EUR 232.0m x 1.1067'
+  - year: 2018
+    revenue_cents: 29418000000
+    src: 'rev S F9: EUR 249.0m (JUVE 2018/19) x 1.1815'
+  - year: 2020
+    revenue_cents: 33486000000
+    lawyers: 320
+    src: 'rev S G-F17: EUR 293.4m x 1.1413'
+  - year: 2021
+    revenue_cents: 36057000000
+    lawyers: 322
+    src: 'rev S F7: EUR 304.7m x 1.1834'
+  - year: 2023
+    revenue_cents: 38443000000
+    lawyers: 345
+    src: 'rev S F5: EUR 355.4m x 1.0817'
+  - year: 2024
+    revenue_cents: 41217000000
+    lawyers: 354
+    src: 'rev S F1, F6: EUR 381.0m x 1.0818'
+  - year: 2025
+    revenue_cents: 46213000000
+    src: 'rev S G-F19: EUR 409.0m x 1.1299'
+- key: gleiss_lutz
+  name: Gleiss Lutz
+  short: Gleiss Lutz
+  personality: elite_lockstep
+  hq: stuttgart
+  ny_office: false
+  offices: 7
+  comp: lockstep [A]
+  strong: [antitrust, corporate_ma, commercial_litigation, employment, real_estate]
+  fy2005:
+    year: 2005
+    revenue_cents: 13069000000
+    lawyers: 250
+    equity_partners: 70
+    pep_cents: 75000000
+    src: 'rev A EUR 105m x 1.2447: snippet, The Lawyer mid-2000s EUR 104m (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2013
+    revenue_cents: 22053000000
+    src: 'rev S G-F21: EUR 166.0m x 1.3285'
+  - year: 2014
+    revenue_cents: 22193000000
+    src: 'rev S G-F22: EUR 167.0m x 1.3289'
+  - year: 2016
+    revenue_cents: 21027000000
+    src: 'rev S G-F22: EUR 190.0m x 1.1067'
+  - year: 2017
+    revenue_cents: 22029000000
+    src: 'rev S G-F23: EUR 195.0m x 1.1297'
+  - year: 2018
+    revenue_cents: 23653000000
+    src: 'rev S G-F24: EUR 200.2m x 1.1815'
+  - year: 2019
+    revenue_cents: 24351000000
+    src: 'rev S G-F25: EUR 217.5m x 1.1196'
+  - year: 2020
+    revenue_cents: 25965000000
+    src: 'rev S G-F26: EUR 227.5m x 1.1413'
+  - year: 2021
+    revenue_cents: 28341000000
+    lawyers: 315
+    src: 'rev S G-F27: EUR 239.5m x 1.1834'
+  - year: 2023
+    revenue_cents: 27172000000
+    src: 'rev S G-F28: EUR 251.2m x 1.0817'
+  - year: 2024
+    revenue_cents: 31243000000
+    src: 'rev S G-F20: EUR 288.8m x 1.0818'
+  - year: 2025
+    revenue_cents: 36033000000
+    lawyers: 400
+    src: 'rev S G-F18: EUR 318.9m x 1.1299'
+- key: noerr
+  name: Nörr Stiefenhofer Lutz
+  short: Nörr
+  personality: regional_champion
+  hq: munich
+  ny_office: false
+  offices: 12
+  comp: merit [A]
+  strong: [corporate_ma, restructuring, banking_finance, antitrust, commercial_litigation, tax]
+  fy2005:
+    year: 2005
+    revenue_cents: 12446000000
+    lawyers: 400
+    equity_partners: 90
+    pep_cents: 55000000
+    src: 'rev A EUR 100m x 1.2447: firm-wide: FY2010 EUR 139.9m [D] back at 6%/yr (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2010
+    revenue_cents: 18573000000
+    src: 'rev D G-F31 (FY2014 / 1.41): EUR 139.9m x 1.3276'
+  - year: 2012
+    revenue_cents: 21868000000
+    src: 'rev S G-F30: EUR 170.0m (firm-wide) x 1.2863'
+  - year: 2014
+    revenue_cents: 26206000000
+    src: 'rev S G-F31: EUR 197.2m x 1.3289'
+  - year: 2015
+    revenue_cents: 22978000000
+    lawyers: 517
+    src: 'rev S F17: EUR 207.0m x 1.1100'
+  - year: 2016
+    revenue_cents: 22908000000
+    lawyers: 485
+    src: 'rev S F17: EUR 207.0m x 1.1067'
+  - year: 2017
+    revenue_cents: 25147000000
+    src: 'rev S G-F32: EUR 222.6m x 1.1297'
+  - year: 2018
+    revenue_cents: 29513000000
+    src: 'rev S G-F32: EUR 249.8m x 1.1815'
+  - year: 2023
+    revenue_cents: 36031000000
+    src: 'rev S F16: EUR 333.1m x 1.0817'
+  - year: 2024
+    revenue_cents: 35743000000
+    lawyers: 540
+    src: 'rev S F16: EUR 330.4m x 1.0818'
+  - year: 2025
+    revenue_cents: 37106000000
+    src: 'rev S F14: EUR 328.4m x 1.1299'
+- key: cms_hasche_sigle
+  name: CMS Hasche Sigle
+  short: CMS Hasche Sigle
+  personality: regional_champion
+  hq: stuttgart
+  ny_office: false
+  offices: 8
+  comp: merit [A]
+  strong: [corporate_ma, employment, real_estate, ip, energy, tax, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 19914000000
+    lawyers: 450
+    equity_partners: 140
+    pep_cents: 57000000
+    src: 'rev A EUR 160m x 1.2447: snippet, The Lawyer mid-2000s EUR 160m (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2009
+    revenue_cents: 28422000000
+    lawyers: 500
+    src: 'rev D G-F37 (2010/11 / 1.039): EUR 204.0m x 1.3933'
+  - year: 2010
+    revenue_cents: 28145000000
+    src: 'rev S F11: EUR 212.0m x 1.3276'
+  - year: 2013
+    revenue_cents: 33345000000
+    src: 'rev S G-F21: EUR 251.0m x 1.3285'
+  - year: 2014
+    revenue_cents: 35217000000
+    src: 'rev S G-F34: EUR 265.0m x 1.3289'
+  - year: 2016
+    revenue_cents: 32647000000
+    lawyers: 546
+    src: 'rev S F8: EUR 295.0m x 1.1067'
+  - year: 2018
+    revenue_cents: 38161000000
+    lawyers: 549
+    src: 'rev S F9: EUR 323.0m x 1.1815'
+  - year: 2021
+    revenue_cents: 47394000000
+    lawyers: 586
+    src: 'rev S F7: EUR 400.5m x 1.1834'
+  - year: 2023
+    revenue_cents: 43375000000
+    src: 'rev S G-F15: EUR 401.0m x 1.0817'
+  - year: 2024
+    revenue_cents: 46075000000
+    src: 'rev S F1: EUR 425.9m x 1.0818'
+  - year: 2025
+    revenue_cents: 50281000000
+    src: 'rev S G-F19: EUR 445.0m x 1.1299'
+- key: de_brauw
+  name: De Brauw Blackstone Westbroek
+  short: De Brauw
+  personality: elite_lockstep
+  hq: amsterdam
+  ny_office: false
+  offices: 4
+  comp: lockstep [A]
+  strong: [corporate_ma, capital_markets, banking_finance, commercial_litigation, antitrust, financial_regulation]
+  fy2005:
+    year: 2005
+    revenue_cents: 15745000000
+    lawyers: 250
+    equity_partners: 70
+    pep_cents: 90000000
+    src: 'rev D EUR 126.5m x 1.2447: G-F1: FY2006 EUR 129m less 2006 EUR 2.5m rise; lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2006
+    revenue_cents: 16202000000
+    src: 'rev S F27: EUR 129.0m x 1.2560'
+  - year: 2007
+    revenue_cents: 20454000000
+    src: 'rev S G-F1: EUR 149.2m x 1.3709'
+  - year: 2008
+    revenue_cents: 21895000000
+    lawyers: 255
+    src: 'rev S G-F4: EUR 148.9m x 1.4704'
+  - year: 2009
+    revenue_cents: 16580000000
+    lawyers: 273
+    src: 'rev S G-F2: EUR 119.0m x 1.3933'
+  - year: 2011
+    revenue_cents: 16773000000
+    src: 'rev S G-F5: EUR 120.49m x 1.3920'
+  - year: 2012
+    revenue_cents: 17003000000
+    src: 'rev S G-F5: EUR 132.18m x 1.2863'
+  - year: 2014
+    revenue_cents: 19606000000
+    src: 'rev S F26: EUR 147.53m x 1.3289'
+  - year: 2015
+    revenue_cents: 16909000000
+    src: 'rev S G-F7: EUR 152.33m x 1.1100'
+  - year: 2017
+    revenue_cents: 18911000000
+    src: 'rev S G-F9: EUR 167.4m x 1.1297'
+  - year: 2018
+    revenue_cents: 20527000000
+    src: 'rev S G-F9: EUR 173.74m x 1.1815'
+  - year: 2019
+    revenue_cents: 18775000000
+    src: 'rev S F25: EUR 167.69m x 1.1196'
+  - year: 2020
+    revenue_cents: 22890000000
+    lawyers: 298
+    src: 'rev S F25: EUR 200.56m x 1.1413'
+  - year: 2021
+    revenue_cents: 23703000000
+    src: 'rev S G-F11: EUR 200.3m x 1.1834'
+  - year: 2022
+    revenue_cents: 18628000000
+    src: 'rev S G-F12: EUR 176.77m x 1.0538'
+  - year: 2024
+    revenue_cents: 23021000000
+    lawyers: 317
+    src: 'rev S F22: EUR 212.8m x 1.0818'
+- key: loyens_loeff
+  name: Loyens & Loeff
+  short: Loyens & Loeff
+  personality: regional_champion
+  hq: rotterdam
+  ny_office: false
+  offices: 11
+  comp: merit [A]
+  strong: [tax, corporate_ma, real_estate, banking_finance, financial_regulation]
+  fy2005:
+    year: 2005
+    revenue_cents: 28627000000
+    lawyers: 600
+    equity_partners: 130
+    pep_cents: 88000000
+    src: 'rev A EUR 230m x 1.2447: FY2006 EUR 247m / 1.08 (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2006
+    revenue_cents: 31023000000
+    src: 'rev S G-F1: EUR 247.0m x 1.2560'
+  - year: 2007
+    revenue_cents: 38659000000
+    src: 'rev S G-F2: EUR 282.0m x 1.3709'
+  - year: 2008
+    revenue_cents: 43819000000
+    src: 'rev S G-F3: EUR 298.0m x 1.4704'
+  - year: 2009
+    revenue_cents: 39569000000
+    lawyers: 880
+    src: 'rev S G-F3: EUR 284.0m (fee earners) x 1.3933'
+  - year: 2011
+    revenue_cents: 41419000000
+    src: 'rev S G-F5: EUR 297.54m x 1.3920'
+  - year: 2012
+    revenue_cents: 37909000000
+    src: 'rev S G-F5: EUR 294.7m x 1.2863'
+  - year: 2014
+    revenue_cents: 38700000000
+    src: 'rev S F26: EUR 291.21m x 1.3289'
+  - year: 2015
+    revenue_cents: 33619000000
+    src: 'rev S G-F7: EUR 302.86m x 1.1100'
+  - year: 2017
+    revenue_cents: 35201000000
+    src: 'rev S G-F9: EUR 311.6m x 1.1297'
+  - year: 2018
+    revenue_cents: 38350000000
+    src: 'rev S G-F9: EUR 324.6m x 1.1815'
+  - year: 2019
+    revenue_cents: 38503000000
+    src: 'rev S F25: EUR 343.9m x 1.1196'
+  - year: 2020
+    revenue_cents: 39095000000
+    src: 'rev S F25: EUR 342.54m x 1.1413'
+  - year: 2021
+    revenue_cents: 44247000000
+    src: 'rev S G-F11: EUR 373.91m x 1.1834'
+  - year: 2022
+    revenue_cents: 38431000000
+    lawyers: 497
+    src: 'rev S F30: EUR 364.7m x 1.0538'
+  - year: 2023
+    revenue_cents: 43808000000
+    src: 'rev A snippet (+11%, F51): EUR 405.0m x 1.0817'
+- key: nautadutilh
+  name: NautaDutilh
+  short: NautaDutilh
+  personality: regional_champion
+  hq: amsterdam
+  ny_office: false
+  offices: 6
+  comp: lockstep [A]
+  strong: [corporate_ma, banking_finance, capital_markets, commercial_litigation, real_estate]
+  fy2005:
+    year: 2005
+    revenue_cents: 18670000000
+    lawyers: 280
+    equity_partners: 80
+    pep_cents: 93000000
+    src: 'rev A EUR 150m x 1.2447: FY2006 EUR 155.7m / 1.04 (E4); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2006
+    revenue_cents: 19556000000
+    src: 'rev S G-F1: EUR 155.7m x 1.2560'
+  - year: 2007
+    revenue_cents: 22716000000
+    src: 'rev D G-F2: EUR 165.7m x 1.3709'
+  - year: 2008
+    revenue_cents: 23380000000
+    src: 'rev S G-F3: EUR 159.0m x 1.4704'
+  - year: 2009
+    revenue_cents: 21317000000
+    lawyers: 289
+    src: 'rev S G-F3: EUR 153.0m x 1.3933'
+  - year: 2011
+    revenue_cents: 21137000000
+    src: 'rev S G-F5: EUR 151.84m x 1.3920'
+  - year: 2012
+    revenue_cents: 18988000000
+    src: 'rev S G-F5: EUR 147.61m x 1.2863'
+  - year: 2014
+    revenue_cents: 21244000000
+    src: 'rev S F26: EUR 159.86m x 1.3289'
+  - year: 2015
+    revenue_cents: 17956000000
+    src: 'rev S G-F7: EUR 161.76m x 1.1100'
+  - year: 2017
+    revenue_cents: 17962000000
+    src: 'rev S G-F9: EUR 159.0m x 1.1297'
+  - year: 2018
+    revenue_cents: 20226000000
+    src: 'rev S G-F9: EUR 171.2m x 1.1815'
+  - year: 2019
+    revenue_cents: 19619000000
+    src: 'rev S F25: EUR 175.23m x 1.1196'
+  - year: 2020
+    revenue_cents: 20349000000
+    src: 'rev S F25: EUR 178.29m x 1.1413'
+  - year: 2021
+    revenue_cents: 23557000000
+    src: 'rev S G-F11: EUR 199.07m x 1.1834'
+  - year: 2022
+    revenue_cents: 19236000000
+    lawyers: 254
+    src: 'rev S G-F12: EUR 182.54m x 1.0538'
+- key: stibbe
+  name: Stibbe
+  short: Stibbe
+  personality: regional_champion
+  hq: brussels
+  ny_office: false
+  offices: 5
+  comp: lockstep [A]
+  strong: [corporate_ma, antitrust, banking_finance, real_estate, commercial_litigation]
+  fy2005:
+    year: 2005
+    revenue_cents: 7941000000
+    lawyers: 150
+    equity_partners: 45
+    pep_cents: 71000000
+    src: 'rev S EUR 63.8m x 1.2447: G-F1 (the Dutch N.V. scope); lawyers A; EP A; PEP A 40% margin'
+  path:
+  - year: 2006
+    revenue_cents: 9495000000
+    src: 'rev S G-F1: EUR 75.6m x 1.2560'
+  - year: 2007
+    revenue_cents: 11063000000
+    src: 'rev S G-F1: EUR 80.7m x 1.3709'
+  - year: 2009
+    revenue_cents: 12121000000
+    src: 'rev A G-F3 (The Lawyer, likely firm-wide incl. Brussels: another scope): EUR 87.0m x 1.3933'
+  - year: 2011
+    revenue_cents: 10527000000
+    src: 'rev S G-F5: EUR 75.62m x 1.3920'
+  - year: 2012
+    revenue_cents: 9155000000
+    src: 'rev S G-F5: EUR 71.17m x 1.2863'
+  - year: 2014
+    revenue_cents: 12137000000
+    src: 'rev S F26: EUR 91.33m x 1.3289'
+  - year: 2015
+    revenue_cents: 9736000000
+    src: 'rev S G-F7: EUR 87.71m x 1.1100'
+  - year: 2018
+    revenue_cents: 11585000000
+    src: 'rev S G-F9: EUR 98.06m x 1.1815'
+  - year: 2019
+    revenue_cents: 11332000000
+    src: 'rev S F25: EUR 101.21m x 1.1196'
+  - year: 2020
+    revenue_cents: 12052000000
+    lawyers: 193
+    src: 'rev S F25: EUR 105.6m x 1.1413'
+  - year: 2021
+    revenue_cents: 13176000000
+    src: 'rev S G-F12: EUR 111.34m x 1.1834'
+  - year: 2022
+    revenue_cents: 13013000000
+    lawyers: 219
+    src: 'rev S G-F12: EUR 123.49m x 1.0538'
 events:
+- key: noerr_rename
+  ym:
+  - 2010
+  - 1
+  kind: rename
+  firm: noerr
+  name: Noerr
+  short: Noerr
+  src: 'S europe.md F14: renamed from Noerr Stiefenhofer Lutz on becoming an LLP in 2010; month A'
 - key: kl_preston_gates
   ym:
   - 2007

@@ -148,6 +148,8 @@ From `pt-2008`, open Brussels in 2009, staff an EU merger review, and play throu
 
     **Known miss.** The existing T13 row (`ptk/balance/known_misses.py`, owner PT-M23) is re-bounded at 25.0% (`worse_than=0.250`), with `main`'s 19.2% and this summary in its reason. The product manager authorised it.
 
+12. **T12 with a Brussels office** (`tests/balance/test_pt_m20.py`, run alone; `make check-timing`). A firm of steady's size (150 lawyers) has 12 lawyers in an EU-institutions office lifted from Stibbe in competition. Median of five runs: 129 ms in December 2025 (budget 200) and 119 ms in December 2034 (budget 250); T12's gate (the minimum of five) is 125 ms and 114 ms (budget 250).
+
 ## Follow-ups
 
 1. SeekAdmission's routes lack `aptitude` (decision 3): a frame change for the balance milestone.

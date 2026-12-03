@@ -86,7 +86,9 @@ def test_a_new_court_leaves_every_real_judge_id_unchanged(data: GameData, balanc
     (with its generated judges) moves no real judge's id, nor any other judge's."""
     from ptk.sim.data_models import CourtDef
 
-    extra = CourtDef(key="pt_m23_new_court", label="New court", kind="state", pace=1.0, trial_bp=500, judges=7)
+    extra = CourtDef(
+        key="pt_m23_new_court", label="New court", kind="state", pace=1.0, trial_bp=500, judges=7
+    )
     wider = data.model_copy(
         update={"courts": data.courts.model_copy(update={"courts": (*data.courts.courts, extra)})}
     )

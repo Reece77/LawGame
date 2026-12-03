@@ -9,9 +9,10 @@ invited if it is an incumbent or its reputation in a covered practice reaches
 `rfp.player_reputation_min`.
 
 **Big-matter RFPs.** Each month a large client runs one with chance `rfp.matter_rfp_bp`:
-one practice (drawn by its sector's mix; PT-M23: a city client's, by its wallets there), `rfp.matter_min_cents` up to three times that in
-expected fees, one seat. Its panel firms bid; the player's firm is invited as above and
-competes only if it pitches (an incumbent on a panel review competes for its seat unpitched).
+one practice (drawn by its sector's mix; PT-M23: a city client's, by its wallets there),
+`rfp.matter_min_cents` up to three times that in expected fees, one seat. Its panel firms bid;
+the player's firm is invited as above and competes only if it pitches (an incumbent on a panel
+review competes for its seat unpitched).
 
 **Awards** (stream `rfp`, key `(1, rfp_id)`): each contender's score is its appeal (a
 rival's New York panel appeal in the RFP's practices, averaged; the player's relationship and

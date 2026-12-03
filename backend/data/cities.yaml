@@ -191,7 +191,7 @@ cities:
     jurisdictions: [eu] # PT-M20: an office chooses Belgian law or the EU institutions (ADR PT-0022 12)
     aliases: [amsterdam, rotterdam] # PT-M20: Benelux rivals' headquarters (one Benelux market for panels)
     demand: 0.045 # [D/A] europe.md part B s1.3 (x New York's 2005 large-firm market)
-    mix: { corporate_ma: 0.4, private_equity: 0.2, capital_markets: 0.2, banking_finance: 0.3, restructuring: 0.3, commercial_litigation: 0.6, white_collar: 0.4, ip: 0.6, employment: 0.5, real_estate: 0.4, international_arbitration: 0.6, tax: 0.6, antitrust: 12.0, financial_regulation: 3.5, healthcare: 1.0, energy: 1.2, technology_privacy: 1.5, private_client: 0.3, insurance: 0.4, mass_torts: 0.1 } # [A] part B s1.4 (DG COMP and the EU institutions)
+    mix: { corporate_ma: 0.4, private_equity: 0.2, capital_markets: 0.2, banking_finance: 0.3, restructuring: 0.3, commercial_litigation: 0.6, white_collar: 0.4, ip: 0.6, employment: 0.5, real_estate: 0.4, international_arbitration: 0.6, tax: 0.6, antitrust: 12.0, financial_regulation: 3.5, healthcare: 1.0, energy: 1.2, technology_privacy: 1.5, private_client: 0.3, insurance: 0.4, mass_torts: 0.1 } # [A] part B s1.4 (DG COMP and the EU institutions); PT-M23: antitrust 4.0 -> 12.0 [A] (EU competition is Brussels' leading practice; at 4.0 a new office drew its first competition matter within 24 months on 14 of 40 seeds)
     rate_bp: 8000 # [D/A] part B s2 (rate-card multipliers)
     pay_bp: 5600 # [D/A] part B s3.1 (bands; associates on bar_rules.yaml scales.brussels)
     rent_per_seat_cents: 160000 # [A] part B s4.3 (recommended, 2005 dollars; a EUR price at 1.2441)

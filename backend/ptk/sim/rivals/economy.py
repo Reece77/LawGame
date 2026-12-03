@@ -9,9 +9,10 @@ own pricing, times the shock's change, and the player's effects move it directly
 
 Capacity is lawyers x revenue per lawyer at capacity x the rate index; the month's fees are
 min(demand, capacity) / 12. Costs are lawyers x cost per lawyer (growing at
-`rivals.cost_growth` each January, in the rival's home currency: PT-M23) plus extra offices. Every month each rival posts one
-balanced entry: fees in, costs out and the month's profit to the partners' drawings, so its
-cash stays at zero (rivals hold no reserves; ADR-0003's balance holds).
+`rivals.cost_growth` each January, in the rival's home currency: PT-M23) plus extra offices.
+Every month each rival posts one balanced entry: fees in, costs out and the month's profit to
+the partners' drawings, so its cash stays at zero (rivals hold no reserves; ADR-0003's
+balance holds).
 """
 
 from __future__ import annotations

@@ -120,7 +120,8 @@ def test_no_prc_law_work_and_the_hkd_peg_hold_to_2034(
             if office is not None and of_office(g.data, office).provider == PRC_PROVIDER:
                 assert m.law, (seed, g.ym, m.id)  # a PRC office's matters are foreign law
         beijing = beijing or any(o.city == "beijing" for o in g.state.geo.firm_offices(1))
-        hk_books = hk_books or any(ln.currency == "HKD" for e in g.month_entries for ln in e.lines)
+        # the books are localised into each office's currency as they post (PT-M19)
+        hk_books = hk_books or any(k[-1] == "HKD" for k in g.balances)
     print(f"\nseed {seed}: to {g.ym}, Beijing office {beijing}, HKD books {hk_books}")
     assert beijing
     if any(o.city == "hong_kong" for o in g.state.geo.firm_offices(1)):

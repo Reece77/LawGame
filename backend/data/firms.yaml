@@ -4650,6 +4650,14 @@ events:
   kind: collapse
   firm: heller_ehrman
   src: 'S W-HE: dissolution confirmed 25 Sep 2008, effective 28 Nov 2008'
+- key: lovells_hogan
+  ym: [2010, 5]
+  kind: absorbed
+  firm: lovells
+  other: hogan_hartson
+  share: 0.7
+  # PT-M23: before its outside merger (firms.yaml order), so the merger tops up to the path
+  src: 'S A-s4.3: Lovells and Hogan & Hartson form Hogan Lovells, 1 May 2010 (Hogan Lovells is hogan_hartson''s outside merger)'
 - key: hogan_lovells
   ym:
   - 2010
@@ -4719,6 +4727,14 @@ events:
   name: Milbank
   short: Milbank
   src: 'S snip law.com 21 Feb 2019 (effective 19 Feb 2019)'
+- key: allen_overy_shearman
+  ym: [2024, 5]
+  kind: absorbed
+  firm: allen_overy
+  other: shearman
+  share: 0.7
+  # PT-M23: before its outside merger (firms.yaml order), so the merger tops up to the path
+  src: 'S A-s4.3: A&O and Shearman & Sterling complete A&O Shearman, 1 May 2024 (A&O Shearman is shearman''s outside merger)'
 - key: ao_shearman
   ym:
   - 2024
@@ -4727,23 +4743,8 @@ events:
   firm: shearman
   name: A&O Shearman
   short: A&O Shearman
-  lawyers_added: 3100
-  src: 'S snip A&O Shearman release: effective 1 May 2024; lawyers added D (about 3,900 combined less Shearman''s about 800)'
+  src: 'S snip A&O Shearman release: effective 1 May 2024; PT-M23: no lawyers_added (A&O''s people arrive by allen_overy_shearman, and the path''s 3,900 tops up the rest; 3,100 added on top double-counted them)'
 # PT-M11: the UK rivals' dated events (docs/research/london-and-us-cities.md part A s4.3)
-- key: lovells_hogan
-  ym: [2010, 5]
-  kind: absorbed
-  firm: lovells
-  other: hogan_hartson
-  share: 0.7
-  src: 'S A-s4.3: Lovells and Hogan & Hartson form Hogan Lovells, 1 May 2010 (Hogan Lovells is hogan_hartson''s outside merger)'
-- key: allen_overy_shearman
-  ym: [2024, 5]
-  kind: absorbed
-  firm: allen_overy
-  other: shearman
-  share: 0.7
-  src: 'S A-s4.3: A&O and Shearman & Sterling complete A&O Shearman, 1 May 2024 (A&O Shearman is shearman''s outside merger)'
 - key: norton_rose_ogilvy
   ym: [2011, 6]
   kind: outside_merger

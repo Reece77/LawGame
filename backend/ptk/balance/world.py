@@ -1,5 +1,13 @@
 """PT-M23's world readings (`uv run python -m ptk.balance.world <reading> --seeds 1-40`).
 
+**Offices** (`offices`): an office strategy (`london-lift`, `europe`, `asia`, `gulf`) played to
+December of a year, each office's profit by calendar year (`ptk.sim.geo.offices.office_pnl`: its
+clients' fees less its people, lease and fit-out), the month it opened and whether the firm
+dissolved. London's viability (item 4) reads `london-lift` to 2016: the London office's profit
+over 2014-2015 on the seeds where it opened before 2012. The region strategies (item 6) read
+`europe`, `asia` and `gulf` to 2025: the firm alive in December 2025, and its first foreign
+office's profit in its fifth year (months 49-60 from opening).
+
 **Local work** (the brief's first criterion): steady is played to the opening month; then, on a
 copy of the game for each city, a team of one partner and two associates in the city's leading
 practice is lifted from the city's champion into a new office, and steady plays on for 24
@@ -17,6 +25,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from ptk.balance.game import Game, start_game
+from ptk.balance.offices import OfficeGame
 from ptk.balance.report import SCENARIO, _loaded
 from ptk.balance.seats import fill_seats
 from ptk.balance.seeds import SEEDS
@@ -131,6 +140,92 @@ def print_local(rows: Sequence[LocalReading]) -> dict[str, float]:
     return shares
 
 
+@dataclass(frozen=True, slots=True)
+class OfficeYears:
+    """One office of a run: where, when it opened, and its profit each calendar month."""
+
+    city: str
+    opened: tuple[int, int]  # the first month played with it open
+    monthly: tuple[int, ...]  # its profit each month from opening, cents
+
+    def year(self, year: int) -> int:
+        y, m = self.opened
+        return sum(
+            v
+            for k, v in enumerate(self.monthly)
+            if y + (m - 1 + k) // 12 == year  # tunable-exempt: months a year
+        )
+
+    def fifth_year(self) -> int | None:
+        """Its profit over months 49-60 from opening (None: not played that long)."""
+        if len(self.monthly) < 60:  # tunable-exempt: five years
+            return None
+        return sum(self.monthly[48:60])
+
+
+@dataclass(frozen=True, slots=True)
+class StrategyRun:
+    strategy: str
+    seed: int
+    until: int
+    dissolved: tuple[int, int] | None
+    offices: tuple[OfficeYears, ...]  # in the order they opened
+
+    @property
+    def alive(self) -> bool:
+        return self.dissolved is None
+
+
+def strategy_run(strategy: str, seed: int, until: int, data_dir: str = "data") -> StrategyRun:
+    """Play an office strategy on a seed to December `until`, reading every office monthly."""
+    from dataclasses import fields as dc_fields
+
+    from ptk.balance.strategies import PLAYABLE
+    from ptk.sim.geo.offices import office_pnl
+
+    data, balance = _loaded(data_dir)
+    base = start_game(data, balance, seed, SCENARIO)
+    g = OfficeGame(**{f.name: getattr(base, f.name) for f in dc_fields(Game)})
+    script = PLAYABLE[strategy]
+    opened: dict[int, tuple[str, tuple[int, int]]] = {}
+    monthly: dict[int, list[int]] = {}
+    while g.ym[0] <= until and not g.state.ended:
+        fill_seats(g)
+        script(g)
+        g.entries = [e for e in g.entries if e.turn == g.state.turn]
+        ym = g.ym
+        g.turn()
+        pnl = office_pnl(g.entries, 1, g.data)
+        g.entries = []
+        for o in g.state.geo.firm_offices(1):
+            if o.id not in opened and o.is_open:
+                opened[o.id] = (o.city, ym)
+                monthly[o.id] = []
+            if o.id in monthly and (o.is_open or o.id in pnl):
+                monthly[o.id].append(pnl.get(o.id, 0))
+    return StrategyRun(
+        strategy,
+        seed,
+        until,
+        g.ym if g.state.ended else None,
+        tuple(
+            OfficeYears(city, ym, tuple(monthly[oid]))
+            for oid, (city, ym) in sorted(opened.items(), key=lambda kv: (kv[1][1], kv[0]))
+        ),
+    )
+
+
+def _strategy_run(args: tuple[str, int, int]) -> StrategyRun:
+    return strategy_run(*args)
+
+
+def strategy_runs(
+    strategy: str, seeds: Sequence[int], until: int, workers: int = 4
+) -> list[StrategyRun]:
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(_strategy_run, [(strategy, s, until) for s in seeds]))
+
+
 def _seeds(text: str) -> list[int]:
     lo, _, hi = text.partition("-")
     return list(range(int(lo), int(hi or lo) + 1))
@@ -138,11 +233,29 @@ def _seeds(text: str) -> list[int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("reading", choices=["local"])
+    parser.add_argument("reading", choices=["local", "offices"])
     parser.add_argument("--seeds", default=f"{SEEDS[0]}-{SEEDS[-1]}")
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--strategy", default="london-lift")
+    parser.add_argument("--until", type=int, default=2016)
     args = parser.parse_args()
-    print_local(local_work(_seeds(args.seeds), args.workers))
+    if args.reading == "local":
+        print_local(local_work(_seeds(args.seeds), args.workers))
+        return
+    for run in strategy_runs(args.strategy, _seeds(args.seeds), args.until, args.workers):
+        years = range(run.offices[0].opened[0], args.until + 1) if run.offices else range(0)
+        print(
+            f"seed {run.seed:2d} dissolved {run.dissolved}; "
+            + "; ".join(
+                f"{o.city} {o.opened}: fifth {_mm(o.fifth_year())} "
+                + " ".join(f"{y % 100:02d}:{_mm(o.year(y))}" for y in years)
+                for o in run.offices
+            )
+        )
+
+
+def _mm(cents: int | None) -> str:
+    return "-" if cents is None else f"{cents / 100_000_000:+.1f}"
 
 
 if __name__ == "__main__":

@@ -369,6 +369,20 @@ def unborrowed(g: Game) -> bool:
     return -g.bal(REVOLVER) <= 0 or g.cash > monthly_costs(g)
 
 
+def office_capital(g: Game) -> bool:
+    """PT-M23: a firm carrying an office calls capital (three months of its costs, at most
+    each quarter) when cash is under two months of costs and the revolver is drawn, as T9's
+    heeded firm does, without suspending draws (a permanent suspension cost every partner's
+    confidence and dissolved more firms than it saved). Returns whether it called."""
+    if -g.bal(REVOLVER) <= 0 or g.cash >= CALL_AGAIN_BELOW_MONTHS * monthly_costs(g):
+        return False
+    last = g.notes.get("called_turn")
+    if last is not None and g.state.turn - last < CALL_EVERY_MONTHS:
+        return False
+    _call_capital(g)
+    return True
+
+
 def heed_warning(g: Game) -> bool:
     """T9's rule: when the CFO warns (PT-M7b: the forecast warning first) or a covenant breaks,
     stop guarantees, suspend draws, call capital and repay the revolver from spare cash.
@@ -595,6 +609,7 @@ def keep_office_partners(g: Game) -> int:
     seed 4's London lost a $43M book that way). A partner still under an earlier counter's
     guarantee is not countered again (stacked counters' guaranteed pay dissolved the firm on
     seeds 2 and 6). Returns the counters made."""
+    office_capital(g)
     fp = g.state.partnership.of(PLAYER)
     if fp is None:
         return 0

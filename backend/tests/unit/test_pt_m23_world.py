@@ -73,3 +73,25 @@ def test_saudi_government_work_needs_a_riyadh_office_from_2024(
     assert absent_refusal(after, emirates, data) is None
     home = next(c for c in state.market.clients if not c.city)
     assert absent_refusal(after, home, data) is None
+
+
+def test_an_office_rfp_matter_draws_its_law_seeded() -> None:
+    """PT-M23: an office abroad's RFP matter draws its governing law from the office's shares
+    on the award's stream (seeded), and is local law where there are none."""
+    import numpy as np
+
+    from ptk.sim.rivals.rfp import _rfp_law
+    from tests.unit.test_pt_m19d import _client, _jurisdiction, _loaded, _matter
+
+    _, balance = _loaded()
+    j = _jurisdiction({"us": 4000, "ew": 2000})
+    draws = [
+        _rfp_law(np.random.default_rng(n), _matter(), _client(), j, balance) for n in range(40)
+    ]
+    again = [
+        _rfp_law(np.random.default_rng(n), _matter(), _client(), j, balance) for n in range(40)
+    ]
+    assert draws == again and set(draws) == {"", "us", "ew"}
+    gen = np.random.default_rng(1)
+    assert _rfp_law(gen, _matter(), _client(), _jurisdiction({}), balance) == ""
+    assert _rfp_law(gen, _matter(), _client(), None, balance) == ""

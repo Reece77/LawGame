@@ -37,10 +37,11 @@ from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
+from ptk.sim.geo.jurisdictions import JurisdictionDef
 from ptk.sim.interfaces import seat_effect, tech_rfp_gap
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.market import Wallets, wallets
-from ptk.sim.matters.models import Client, Relationship
+from ptk.sim.matters.models import Client, Matter, Relationship
 from ptk.sim.rivals import streams
 from ptk.sim.rivals.models import PLAYER_PANEL_KEY, Pitch, Rfp, RfpKind, RivalsState
 from ptk.sim.state import GameState
@@ -418,8 +419,9 @@ def _joined(
 def _open_matter(
     state: GameState, rfp: Rfp, gen: np.random.Generator, data: GameData, balance: Balance
 ) -> GameState:
+    from ptk.sim.geo.presence import take_refusal
     from ptk.sim.matters.conflicts import conflict_index
-    from ptk.sim.matters.intake import key_clients, new_matter, open_checked
+    from ptk.sim.matters.intake import key_clients, local_rules, new_matter, open_checked
     from ptk.sim.matters.rates import client_indexes
 
     practice = data.practice(rfp.practices[0])
@@ -444,6 +446,14 @@ def _open_matter(
             practice.key, client.id
         ),  # PT-M7b: fees on the practice's card; PT-M7c: the client's tier
     )
+    # PT-M23: an office abroad's RFP matter is under the law its intake would draw and passes
+    # the office's rules (a Beijing office won a client's RFP under PRC law, which its provider
+    # refuses); the home office's RFP matters stay local law, as before
+    office, jur = local_rules(state, state.player.id, data)(client.city)
+    if office is not None:
+        matter = replace(matter, law=_rfp_law(gen, matter, client, jur, balance))
+        if take_refusal(state, office, matter, data):
+            return state
     from ptk.sim.mergers.verein import verein_clients
 
     index = conflict_index(
@@ -453,6 +463,31 @@ def _open_matter(
         state, matter, index, data, balance, key_clients(state.market, state.player.id, balance)
     )
     return state
+
+
+def _rfp_law(
+    gen: np.random.Generator,
+    matter: Matter,
+    client: Client,
+    jur: JurisdictionDef | None,
+    balance: Balance,
+) -> str:
+    """As `geo.law.draw_law`, on the award's own stream (its next draw)."""
+    from ptk.sim.geo.jurisdictions import BP, LOCAL_LAW
+    from ptk.sim.geo.law import law_weights
+
+    if jur is None:
+        return LOCAL_LAW
+    weights = law_weights(jur, matter.practice, client, balance)
+    if not weights:
+        return LOCAL_LAW
+    u = float(gen.random()) * BP
+    acc = 0.0
+    for law, w in weights:
+        acc += w
+        if u < acc:
+            return law
+    return LOCAL_LAW
 
 
 def prune(rivals: RivalsState, turn: int) -> RivalsState:

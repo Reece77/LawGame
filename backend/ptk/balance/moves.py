@@ -45,7 +45,7 @@ CALL_MONTHS = 3  # T9's response (PT-M18): a capital call of three months' costs
 CALL_MIN_CENTS = 10_000_000  # ... at least $100k
 CALL_AGAIN_BELOW_MONTHS = 2.0  # ... called again while cash is under two months' costs
 CALL_EVERY_MONTHS = 3  # ... at most once a quarter
-OFFICE_CALL_CAPITAL = 0.25  # PT-M23: an office's call, at most this share of partners' capital
+OFFICE_CALL_CAPITAL = 0.10  # PT-M23: an office's call, at most this share of partners' capital
 JANUARY = 1
 
 

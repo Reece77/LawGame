@@ -370,6 +370,13 @@ def unborrowed(g: Game) -> bool:
     return -g.bal(REVOLVER) <= 0 or g.cash > monthly_costs(g)
 
 
+def can_afford_counter(g: Game) -> bool:
+    """PT-M23: a counter's guaranteed pay only from cash: the revolver undrawn and cash above
+    `CALL_AGAIN_BELOW_MONTHS` of costs (asia's two-partner offices dissolved on 18 of 40 seeds
+    with counters made on borrowed money, 9 with none)."""
+    return -g.bal(REVOLVER) <= 0 and g.cash > CALL_AGAIN_BELOW_MONTHS * monthly_costs(g)
+
+
 def office_capital(g: Game) -> bool:
     """PT-M23: a firm carrying an office calls capital (three months of its costs, at most
     `OFFICE_CALL_CAPITAL` of the capital its equity partners hold, at most each quarter) when
@@ -621,7 +628,7 @@ def keep_office_partners(g: Game) -> int:
     seeds 2 and 6). Returns the counters made."""
     office_capital(g)
     fp = g.state.partnership.of(PLAYER)
-    if fp is None:
+    if fp is None or not can_afford_counter(g):
         return 0
     home = g.state.player.home_city
     turn = g.state.turn

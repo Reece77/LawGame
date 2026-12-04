@@ -46,6 +46,8 @@ def _office(g: Game, city: str) -> int | None:
 def _open(g: Game, o: Opening) -> None:
     if g.ym < o.ym or g.ym[0] > o.ym[0] or _office(g, o.city) is not None:
         return  # from its month until it opens, within that year
+    if not mv.unborrowed(g):
+        return  # PT-M23 (rule 2): not on borrowed money (seed 23 opened Singapore insolvent)
     g.act(
         OpenOffice(
             actor_id=g.founder_id,

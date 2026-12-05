@@ -118,6 +118,8 @@ class RivalMergersBalance(_Strict):
     cooldown_months: int = Field(ge=0)
     free_rate_bp: int = Field(ge=0)  # from 2026: a quarter's chance of one rival merger
     free_max_ratio: float = Field(gt=0)  # the smaller firm's lawyers at most this share
+    # PT-M23: the share of free-play mergers whose target is in another region (bp)
+    free_cross_region_bp: int = Field(ge=0, le=10_000)
     free_personalities: tuple[str, ...]  # personalities that buy
 
 

@@ -42,9 +42,16 @@ The three region dossiers (PT-M20 to PT-M22, "Decisions made") found rules the f
 17. **The state digest.** `Office.jurisdiction`, `Matter.law` and `Matter.advocate` are left out of the state cache's digest while they hold their defaults and digested once they do not (`state_cache.DEFAULT_OMITTED`), so a run that uses no hook hashes as recorded and any use changes the hash; they are written to the save's JSON only when set (no migration).
 18. **Demand by region.** A city may name its own series (`cities.yaml macro`), which replaces its region's; a region's `drivers` name the value of its series a practice's demand follows there instead of the practice's home index (a region-only driver without a new global practice); and the series listed in `balance.yaml macro.seeded.regional.series` are carried into a save's world with seeded paths after 2025 (stream `region_seed`, 162: each value an AR(1) in logs fitted to its July history about its `mean_years` mean, held at history's last value to December 2025). A series not listed does not reach the world, as before (London's series is not listed: see the brief's follow-ups).
 
+### Amendment: home cities, city work and a local-headquarters hook (PT-M23, 2026-12-03)
+
+- **A real client's home city.** `clients.yaml regional_clients` rows may name a `city` in their region (default: the region's hub). A city's market makes only the real clients whose home it is, so Abu Dhabi's government and state companies are Abu Dhabi's clients, not Dubai's.
+- **A city's work in RFPs.** A big-matter RFP's practice is drawn from the client's own wallets: a city client's in its city's demand mix, a home client's in its sector mix. Panel reviews keep their sector practices.
+- **`RulesProvider.needs_office(state, client, jurisdiction, data, ym) -> str | None`.** A reason to refuse a client's work to a firm with no office in a city the provider names (`DataRules`: None). `SaudiRules` refuses government and real clients' work from January 2024 without a Riyadh office (the regional-headquarters programme). Intake skips such a client for a firm with no office in its city (`geo.presence.absent_refusal`); the provider is the client's city's default jurisdiction's.
+
 ## Consequences
 
 - PT-M20 to PT-M22 add rows to `regions.yaml`, `jurisdictions.yaml`, `currencies.yaml`, `cities.yaml` and `bar_rules.yaml` (and its `scales`), with their `names.yaml` pools, `clients.yaml regional_clients`, `schools.yaml` tiers, `courts.yaml` forums and `macro_history.yaml regions` series, and a provider only where needed.
 - A campus search hires into the home office (PT-M1b), so a non-home region's school tiers are data that only a later change to that rule would draw.
 - An office's presence type is part of the state (re-recorded once with PT-0021's change).
 - PT-M19d: a region milestone writes data (presence rows with dates, conditions and notice; `laws`; further city bars; aptitude tests, registrations and their dates; court groups; local advocates; city series, drivers and seeded series) and, only where its rules need code, a provider in `ptk/sim/geo/rules/` overriding `DataRules`'s `orders`, `may_take`, `may_staff`, `admission_route` or `advocate_required`.
+- PT-M23: a provider may also override `needs_office`; a real client's `city` decides which city's market it joins.

@@ -5,6 +5,7 @@ simply not made."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Final
 
@@ -18,6 +19,7 @@ from ptk.sim.matters.actions import Introduce, SetHoursPolicy, SetMatterHours, S
 from ptk.sim.partnership.actions import (
     CapitalCall,
     CompRound,
+    Counter,
     Diligence,
     ElectionChoice,
     LateralOffer,
@@ -28,9 +30,12 @@ from ptk.sim.partnership.actions import (
     SetDraws,
 )
 from ptk.sim.partnership.careers import eligible, tracks_for
+from ptk.sim.partnership.common import book_cents
+from ptk.sim.partnership.flight import firm_comp_cents
 from ptk.sim.partnership.models import FirmPartnership
 from ptk.sim.recruitment.actions import Interview, LayOff, MakeOffer, OpenSearch, SetPayPolicy
 from ptk.sim.rivals.actions import PitchRfp
+from ptk.sim.rivals.models import Rfp
 
 CAMPUS_OPEN = 1  # January: register for the campus season
 CAMPUS_OFFERS = 8  # August: offers
@@ -40,6 +45,7 @@ CALL_MONTHS = 3  # T9's response (PT-M18): a capital call of three months' costs
 CALL_MIN_CENTS = 10_000_000  # ... at least $100k
 CALL_AGAIN_BELOW_MONTHS = 2.0  # ... called again while cash is under two months' costs
 CALL_EVERY_MONTHS = 3  # ... at most once a quarter
+OFFICE_CALL_CAPITAL = 0.25  # PT-M23: an office's call, at most this share of partners' capital
 JANUARY = 1
 
 
@@ -358,6 +364,42 @@ def bank_quiet(g: Game, months: int = 6, cash_months: float = 2.0) -> bool:
     return quiet and g.cash > cash_months * monthly_costs(g)
 
 
+def unborrowed(g: Game) -> bool:
+    """PT-M23: the firm is not hiring on borrowed money: the revolver is undrawn, or cash
+    covers a month's costs."""
+    return -g.bal(REVOLVER) <= 0 or g.cash > monthly_costs(g)
+
+
+def can_afford_counter(g: Game) -> bool:
+    """PT-M23: a counter's guaranteed pay only from cash: the revolver undrawn and cash above
+    `CALL_AGAIN_BELOW_MONTHS` of costs (asia's two-partner offices dissolved on 18 of 40 seeds
+    with counters made on borrowed money, 9 with none)."""
+    return -g.bal(REVOLVER) <= 0 and g.cash > CALL_AGAIN_BELOW_MONTHS * monthly_costs(g)
+
+
+def office_capital(g: Game) -> bool:
+    """PT-M23: a firm carrying an office calls capital (three months of its costs, at most
+    `OFFICE_CALL_CAPITAL` of the capital its equity partners hold, at most each quarter) when
+    cash is under two months of costs and the revolver is drawn, as T9's heeded firm does,
+    without suspending draws (a permanent suspension cost every partner's confidence and
+    dissolved more firms than it saved). Partners vote down a call that is large against their
+    capital (three months of costs failed every time on seeds 10 and 11). Returns whether it
+    called."""
+    if -g.bal(REVOLVER) <= 0 or g.cash >= CALL_AGAIN_BELOW_MONTHS * monthly_costs(g):
+        return False
+    last = g.notes.get("called_turn")
+    if last is not None and g.state.turn - last < CALL_EVERY_MONTHS:
+        return False
+    fp = g.state.partnership.of(PLAYER)
+    held = sum(p.capital_cents for p in fp.equity_partners) if fp is not None else 0
+    amount = min(CALL_MONTHS * monthly_costs(g), int(OFFICE_CALL_CAPITAL * held))
+    if amount < CALL_MIN_CENTS:
+        return False
+    g.act(CapitalCall(g.founder_id, amount))
+    g.notes["called_turn"] = g.state.turn
+    return True
+
+
 def heed_warning(g: Game) -> bool:
     """T9's rule: when the CFO warns (PT-M7b: the forecast warning first) or a covenant breaks,
     stop guarantees, suspend draws, call capital and repay the revolver from spare cash.
@@ -401,40 +443,64 @@ def utilisation(g: Game, months: int = 3) -> float:
 # --- Business development (spec 7.2) -------------------------------------------------------
 
 
-def pitch_rfps(g: Game, n: int = 2, team_size: int = 4) -> int:
+def pitch_rfps(g: Game, n: int = 2, team_size: int = 4, local_n: int = 1) -> int:
     """Pitch up to `n` open RFPs the firm is invited to and has not pitched (biggest first):
     the best partners and lawyers in its practices, the lead first. Returns pitches made.
     PT-M12 (CLAUDE.md 9 rule 2): with twenty practices a panel review often covers practices
     the firm does not hold; a sensible firm pitches those covering more of its own practices
-    first, and none that covers none of them."""
+    first, and none that covers none of them.
+    PT-M23 (CLAUDE.md 9 rule 2): an office abroad pitches its own city's RFPs, up to `local_n`
+    a month an office, its own lawyers first: the home office's pitches had taken every slot,
+    so an office never pitched its city's panel reviews. A firm with no office pitches as
+    before (no client of a modelled city exists until an office opens there)."""
     made = 0
     held = set(practices_held(g))
-    rfps = sorted(
-        (
-            r
-            for r in g.state.rivals.rfps
-            if r.status == "open"
-            and r.player_invited
-            and r.pitch is None
-            and held & set(r.practices)
-        ),
-        key=lambda r: (-len(held & set(r.practices)), r.kind != "panel", -r.matter_cents, r.id),
-    )
-    for rfp in rfps:
-        if made >= n or g.energy() < g.balance.energy.cost["pitch"]:
-            break
+    open_ = [
+        r
+        for r in g.state.rivals.rfps
+        if r.status == "open" and r.player_invited and r.pitch is None and held & set(r.practices)
+    ]
+    cities = {o.city for o in g.state.geo.firm_offices(PLAYER) if o.is_open}
+
+    def city_of(r: Rfp) -> str:
+        city = g.state.market.client(r.client_id).city
+        return city if city in cities else ""
+
+    def order(rs: Iterable[Rfp]) -> list[Rfp]:
+        return sorted(
+            rs,
+            key=lambda r: (-len(held & set(r.practices)), r.kind != "panel", -r.matter_cents, r.id),
+        )
+
+    def pitch(rfp: Rfp, city: str) -> bool:
+        if g.energy() < g.balance.energy.cost["pitch"]:
+            return False
         people = sorted(
             g.lawyers(),
             key=lambda p: (
                 practice_of(g, p.id) not in rfp.practices,
+                bool(city) and p.city != city,
                 p.level not in ("equity_partner", "income_partner"),
                 -_score(g, p.id),
                 p.id,
             ),
         )
         team = tuple(p.id for p in people[:team_size])
-        if team and g.act(PitchRfp(g.founder_id, rfp.id, team)):
+        return bool(team) and g.act(PitchRfp(g.founder_id, rfp.id, team))
+
+    for rfp in order(r for r in open_ if not city_of(r)):
+        if made >= n or g.energy() < g.balance.energy.cost["pitch"]:
+            break
+        if pitch(rfp, ""):
             made += 1
+    for city in sorted(cities):
+        local = 0
+        for rfp in order(r for r in open_ if city_of(r) == city):
+            if local >= local_n:
+                break
+            if pitch(rfp, city):
+                local += 1
+                made += 1
     return made
 
 
@@ -550,3 +616,38 @@ def pay_policy(g: Game, pct_bp: int) -> None:
         return
     mode = "match" if pct_bp == 10_000 else ("lag" if pct_bp < 10_000 else "lead")
     g.act(SetPayPolicy(g.founder_id, mode, pct_bp))  # type: ignore[arg-type]
+
+
+def keep_office_partners(g: Game) -> int:
+    """PT-M23: a sensible player who opened an office keeps its partners. An approach to a
+    partner outside the home city whose book is at least the offer is countered at the offer
+    (the gap over the partner's pay) with a seat and a year's guarantee more than the offer's:
+    losing them takes the office's clients with them (a bare match left it a coin toss, and
+    seed 4's London lost a $43M book that way). A partner still under an earlier counter's
+    guarantee is not countered again (stacked counters' guaranteed pay dissolved the firm on
+    seeds 2 and 6). Returns the counters made."""
+    office_capital(g)
+    fp = g.state.partnership.of(PLAYER)
+    if fp is None or not can_afford_counter(g):
+        return 0
+    home = g.state.player.home_city
+    turn = g.state.turn
+    made = 0
+    for a in fp.approaches:
+        if a.status != "open":
+            continue
+        person = g.state.person(a.person_id)
+        partner = fp.partner(a.person_id)
+        if partner is None or person.city in ("", home) or partner.guaranteed(turn):
+            continue
+        if book_cents(g.state, person) < a.offer_comp_cents:
+            continue
+        counter = Counter(
+            actor_id=g.founder_id,
+            approach_id=a.id,
+            comp_cents=max(0, a.offer_comp_cents - firm_comp_cents(partner)),
+            guarantee_years=min(3, a.guarantee_years + 1),  # tunable-exempt: spec 5.7's 1-3
+            seat=True,
+        )
+        made += int(g.act(counter))
+    return made

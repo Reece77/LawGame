@@ -4,7 +4,13 @@ import { expect, type Page } from '@playwright/test';
 // play many months answer one with its first choice, as a player in a hurry would.
 export async function continueMonth(page: Page): Promise<void> {
   await answerDialog(page);
+  // PT-M23: wait for the turn itself, not a fixed time. A January turn generates the rivals'
+  // rosters (about 4 s on a CI runner), longer than an assertion's default wait.
+  const advanced = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && r.url().endsWith('/advance'),
+  );
   await page.getByRole('button', { name: 'Continue' }).click();
+  expect((await advanced).ok()).toBe(true);
 }
 
 // PT-M19c: a new game's seed is random, so a blocking critical event may arrive in any month,

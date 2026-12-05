@@ -8,6 +8,9 @@ buying personalities weighted by revenue, the target is the active rival at most
 firm more than 1.5 times its size) whose practices complement it most (ties by id). The target's
 pools, demand and key people join the buyer; its key leaves every panel for the buyer's. A
 member of the player's verein, or a firm in talks with the player, is never a target.
+PT-M23: a third uniform below `free_cross_region_bp` takes the target from another region than
+the buyer's (its headquarters' region, `rival_region`), else from its own; a side with no
+eligible target gives way to the other (2005-2025's share: docs/research/rival-combinations.md).
 """
 
 from __future__ import annotations
@@ -18,7 +21,8 @@ from dataclasses import replace
 
 from simcore.kernel.calendar import turn_to_ym
 
-from ptk.sim.data_models import Balance
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo.cities import rival_region
 from ptk.sim.mergers import streams
 from ptk.sim.rivals.history import _add_pools, _move, record, replace_panel_key, with_firm
 from ptk.sim.rivals.models import RivalFirm, RivalMove
@@ -51,7 +55,7 @@ def free_targets(
 
 
 def free_play(
-    state: GameState, rng: RngFactory, balance: Balance
+    state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> tuple[GameState, tuple[RivalMove, ...]]:
     ym = turn_to_ym(state.turn, state.save_meta.start_ym)
     if ym[0] < FREE_FROM_YEAR or ym[1] not in QUARTER_MONTHS:
@@ -76,6 +80,12 @@ def free_play(
             break
         u -= w
     targets = free_targets(buyer, rivals.active, busy, cfg.free_max_ratio)
+    # PT-M23 (item 3): the target is in another region with chance `free_cross_region_bp`,
+    # else in the buyer's own; when that side has no target, the other side's are taken
+    home = rival_region(data, buyer.hq)
+    cross = float(gen.random()) * 10_000 < cfg.free_cross_region_bp
+    side = [f for f in targets if (rival_region(data, f.hq) != home) == cross]
+    targets = side or targets
     if not targets:
         return state, ()
     target = max(targets, key=lambda f: (_complement(buyer, f), -f.id))

@@ -178,5 +178,5 @@ def phase_nine(state: GameState, rng: RngFactory, data: GameData, balance: Balan
 
     state, referred = verein.referrals(state, rng, data, balance)
     state, approached = talks.rival_approaches(state, rng, data, balance)
-    state, moves = free_play(state, rng, balance)
+    state, moves = free_play(state, rng, balance, data)
     return Step(state, (), (*referred, *approached), moves)

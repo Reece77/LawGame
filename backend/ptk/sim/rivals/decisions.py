@@ -100,14 +100,16 @@ def with_cooldown(firm: RivalFirm, action: str, month: Month) -> RivalFirm:
 
 def grow(firm: RivalFirm, n: float, month: Month) -> RivalFirm:
     """Add n lawyers in the personality's shape (laterals and promotions keep it), spread
-    over practices by current size."""
+    over practices by current size. PT-M23: a share `rivals.growth_equity_factor` of its equity
+    share joins equity (growth is mostly associates and salaried partners)."""
     pdef = month.personality(firm)
     total = firm.lawyers or 1.0
+    eq = pdef.equity_share * month.balance.rivals.growth_equity_factor  # PT-M23
     pools = tuple(
         Pool(
             practice=p.practice,
-            equity=p.equity + n * pdef.equity_share * p.lawyers / total,
-            partners=p.partners + n * (pdef.partner_share - pdef.equity_share) * p.lawyers / total,
+            equity=p.equity + n * eq * p.lawyers / total,
+            partners=p.partners + n * (pdef.partner_share - eq) * p.lawyers / total,
             associates=p.associates + n * (1 - pdef.partner_share) * p.lawyers / total,
         )
         for p in firm.pools

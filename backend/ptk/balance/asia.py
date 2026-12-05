@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Final
 
+from ptk.balance import moves as mv
 from ptk.balance.game import Game
 from ptk.sim.geo.actions import OpenOffice
 from ptk.sim.recruitment.actions import OpenSearch
@@ -45,6 +46,8 @@ def _office(g: Game, city: str) -> int | None:
 def _open(g: Game, o: Opening) -> None:
     if g.ym < o.ym or g.ym[0] > o.ym[0] or _office(g, o.city) is not None:
         return  # from its month until it opens, within that year
+    if not mv.unborrowed(g):
+        return  # PT-M23 (rule 2): not on borrowed money (seed 23 opened Singapore insolvent)
     g.act(
         OpenOffice(
             actor_id=g.founder_id,
@@ -82,7 +85,8 @@ def asia(g: Game) -> None:
     for o in OPENINGS:  # before steady's moves spend the month's energy
         _open(g, o)
         _grow(g, o)
-    steady(g)
+    mv.keep_office_partners(g)  # PT-M23
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 ASIA_VARIANTS: Final = {"asia": asia}

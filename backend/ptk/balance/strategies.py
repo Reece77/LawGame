@@ -176,12 +176,13 @@ def boutique(g: Game) -> None:
     mv.pitch_rfps(g, 2, team_size=3)
 
 
-def steady(g: Game, adds: tuple[str, ...] = STEADY_ADDS) -> None:
+def steady(g: Game, adds: tuple[str, ...] = STEADY_ADDS, prudent: bool = False) -> None:
     """Grow while utilisation is at least 80%; a campus class each year (10% of lawyers,
     through the groups' delegates once they exist); a practice added at each 30 lawyers by a
     lateral partner; the revolver at most a month's fees; modified lockstep; partners admitted
     by business case (leverage above 3 associates a partner); PT-M7c: associates laid off while
-    utilisation stays below 70%."""
+    utilisation stays below 70%. `prudent` (PT-M23, the office strategies): grow only while
+    not borrowing to hire (`mv.unborrowed`)."""
     mv.answer_election(g)
     mv.comp_system(g, "modified_lockstep")
     mv.set_rates(g, None)
@@ -193,7 +194,7 @@ def steady(g: Game, adds: tuple[str, ...] = STEADY_ADDS) -> None:
     _campus_split(g, held, max(2, lawyers // 10), delegated=True)
     # PT-M7c (rule 2): associates laid off while utilisation stays low, as 2009's firms did
     mv.lay_off_idle(g, STEADY_LAYOFF_BELOW, STEADY_LAYOFF_TARGET, STEADY_LAYOFF_MAX)
-    if mv.utilisation(g) >= 0.80:
+    if mv.utilisation(g) >= 0.80 and (not prudent or mv.unborrowed(g)):
         _grow(g, held, max(2, lawyers // 8))
     wanted = 2 + lawyers // 30  # practices the firm should hold
     missing = [p for p in adds if p not in held]

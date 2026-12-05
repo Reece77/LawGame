@@ -9,9 +9,10 @@ own pricing, times the shock's change, and the player's effects move it directly
 
 Capacity is lawyers x revenue per lawyer at capacity x the rate index; the month's fees are
 min(demand, capacity) / 12. Costs are lawyers x cost per lawyer (growing at
-`rivals.cost_growth` each January) plus extra offices. Every month each rival posts one
-balanced entry: fees in, costs out and the month's profit to the partners' drawings, so its
-cash stays at zero (rivals hold no reserves; ADR-0003's balance holds).
+`rivals.cost_growth` each January, in the rival's home currency: PT-M23) plus extra offices.
+Every month each rival posts one balanced entry: fees in, costs out and the month's profit to
+the partners' drawings, so its cash stays at zero (rivals hold no reserves; ADR-0003's
+balance holds).
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ from simcore.kernel.calendar import turn_to_ym, ym_to_turn
 from simcore.kernel.fastcopy import replace
 
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.geo.jurisdictions import city_currency
+from ptk.sim.geo.regions import city_region
 from ptk.sim.ledger import CASH, DRAWINGS, FEES, GENERAL_ADMIN, SALARIES, LedgerEntry, LedgerLine
 from ptk.sim.rivals.data import FirmDef, HistoryEventDef, PersonalityDef
 from ptk.sim.rivals.models import RivalFirm
@@ -194,18 +197,58 @@ def reference_index(firm: RivalFirm, month: Month) -> float | None:
         return None
     januaries = max(0, month.ym[0] - end)  # `january` runs before `update_demand` each month
     cap = firm.rpl_cap_cents / dmath.pow(1.0 + rb.rate_inflation, januaries)
+    code = home_currency(firm, month.data)
+    if januaries and code != month.data.fx.reporting:  # PT-M23: and their exchange-rate moves
+        fx = month.data.fx
+        cap /= float(fx.average(code, (month.ym[0], JANUARY)) / fx.average(code, (end, JANUARY)))
     return revenue / lawyers / (cap * month.personality(firm).utilisation)
+
+
+def home_currency(firm: RivalFirm, data: GameData) -> str:
+    """PT-M23: the currency a rival pays its people and sets its rates in: its headquarters'
+    region's hub's (a headquarters the data does not model is in the home region)."""
+    return city_currency(data, city_region(data, firm.hq).hub)
+
+
+def fx_change(firm: RivalFirm, month: Month) -> float:
+    """PT-M23: the dollar value of the rival's home currency this January over last January's
+    (1 for a US firm): a sterling cost that rose 3.5% is worth fewer dollars after a fall."""
+    code = home_currency(firm, month.data)
+    fx = month.data.fx
+    if code == fx.reporting:
+        return 1.0
+    y = month.ym[0]
+    return float(fx.average(code, (y, JANUARY)) / fx.average(code, (y - 1, JANUARY)))
+
+
+def path_rpl_change(firm: RivalFirm, month: Month) -> float | None:
+    """PT-M23: a pinned rival's path revenue per lawyer now over a year ago (None without a
+    path). While a firm follows history its cost per lawyer moves with it, so it keeps its 2005
+    margin (the dossier's firms kept theirs; growing costs 3.5% a year against paths whose
+    revenue per lawyer grew less took Sullivan & Cromwell's 2015 PEP to a third of its real
+    one). The path is in dollars at history's rates, so its exchange-rate moves come with it."""
+    now = (month.path_revenue(firm), month.path_lawyers(firm))
+    then = (month.path_revenue(firm, month.t - 1.0), month.path_lawyers(firm, month.t - 1.0))
+    if not all(now) or not all(then):
+        return None
+    return (now[0] / now[1]) / (then[0] / then[1])  # type: ignore[operator]
 
 
 def january(firm: RivalFirm, month: Month) -> RivalFirm:
     """Costs per lawyer rise each January; free play's revenue per lawyer rises with the
-    market's rate inflation."""
+    market's rate inflation. PT-M23: both are in the rival's home currency, so in dollars they
+    also move with its exchange rate (`fx_change`), and a pinned firm's cost per lawyer follows
+    its path's revenue per lawyer instead (`path_rpl_change`)."""
     if month.ym[1] != JANUARY or month.turn == 0:
         return firm
     rb = month.balance.rivals
-    firm = replace(firm, cost_per_lawyer_cents=firm.cost_per_lawyer_cents * (1.0 + rb.cost_growth))
+    fx = fx_change(firm, month)
+    growth = path_rpl_change(firm, month) if month.pinned(firm) else None
+    if growth is None:
+        growth = (1.0 + rb.cost_growth) * fx
+    firm = replace(firm, cost_per_lawyer_cents=firm.cost_per_lawyer_cents * growth)
     if not month.pinned(firm):
-        firm = replace(firm, rpl_cap_cents=firm.rpl_cap_cents * (1.0 + rb.rate_inflation))
+        firm = replace(firm, rpl_cap_cents=firm.rpl_cap_cents * (1.0 + rb.rate_inflation) * fx)
     return firm
 
 

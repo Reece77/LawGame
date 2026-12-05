@@ -17,7 +17,13 @@ from dataclasses import replace
 from simcore.kernel.calendar import ym_to_turn
 
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.rivals.economy import Month, price_level, reference_index, update_demand
+from ptk.sim.rivals.economy import (
+    Month,
+    home_currency,
+    price_level,
+    reference_index,
+    update_demand,
+)
 from ptk.sim.rivals.history import dated_collapse_turn, hazard
 from ptk.sim.rivals.mergers import free_targets
 from ptk.sim.rivals.path import time_of
@@ -48,8 +54,11 @@ def test_history_followers_are_read_against_their_own_index_at_the_pins_end(
         assert ref is not None and ref > 0
         rpl = m2025.path_revenue(f, t_end) / m2025.path_lawyers(f, t_end)  # type: ignore[operator]
         assert abs(ref - rpl / (f.rpl_cap_cents * m2025.personality(f).utilisation)) < 1e-9
-        # three free-play Januaries later its capacity is 3% a year higher: the same level
-        raised = replace(f, rpl_cap_cents=f.rpl_cap_cents * (1 + rb.rate_inflation) ** 3)
+        # three free-play Januaries later its capacity is 3% a year higher (PT-M23: and moved
+        # by its home currency's dollar rate, January 2028 over January 2025): the same level
+        code, fx = home_currency(f, data), data.fx
+        moved = float(fx.average(code, (2028, 1)) / fx.average(code, (2025, 1)))
+        raised = replace(f, rpl_cap_cents=f.rpl_cap_cents * (1 + rb.rate_inflation) ** 3 * moved)
         assert abs(price_level(raised, m2028) - ref) < 1e-9
     # a premium firm (its path's revenue per lawyer above its peers') is not read as overpriced
     top = max(followers, key=lambda f: reference_index(f, m2025) or 0.0)

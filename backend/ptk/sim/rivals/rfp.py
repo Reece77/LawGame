@@ -9,9 +9,10 @@ invited if it is an incumbent or its reputation in a covered practice reaches
 `rfp.player_reputation_min`.
 
 **Big-matter RFPs.** Each month a large client runs one with chance `rfp.matter_rfp_bp`:
-one practice (drawn by its sector's mix), `rfp.matter_min_cents` up to three times that in
-expected fees, one seat. Its panel firms bid; the player's firm is invited as above and
-competes only if it pitches (an incumbent on a panel review competes for its seat unpitched).
+one practice (drawn by its sector's mix; PT-M23: a city client's, by its wallets there),
+`rfp.matter_min_cents` up to three times that in expected fees, one seat. Its panel firms bid;
+the player's firm is invited as above and competes only if it pitches (an incumbent on a panel
+review competes for its seat unpitched).
 
 **Awards** (stream `rfp`, key `(1, rfp_id)`): each contender's score is its appeal (a
 rival's New York panel appeal in the RFP's practices, averaged; the player's relationship and
@@ -36,9 +37,11 @@ from simcore.kernel.calendar import turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
+from ptk.sim.geo.jurisdictions import JurisdictionDef
 from ptk.sim.interfaces import seat_effect, tech_rfp_gap
 from ptk.sim.log import LogItem, inbox_item
-from ptk.sim.matters.models import Client, Relationship
+from ptk.sim.matters.market import Wallets, wallets
+from ptk.sim.matters.models import Client, Matter, Relationship
 from ptk.sim.rivals import streams
 from ptk.sim.rivals.models import PLAYER_PANEL_KEY, Pitch, Rfp, RfpKind, RivalsState
 from ptk.sim.state import GameState
@@ -62,6 +65,28 @@ def sector_practices(client: Client, data: GameData, n: int) -> tuple[str, ...]:
         data.practice_keys, key=lambda p: (-mix.get(p, 0.0), data.practice_keys.index(p))
     )
     return tuple(sorted(ranked[:n], key=data.practice_keys.index))
+
+
+def client_mix(
+    state: GameState, client: Client, data: GameData, shares: Wallets
+) -> dict[str, float]:
+    """PT-M23 (item 1): the practices a client buys, by weight. A client of a modelled city
+    spends its wallet in its city's market, whose practice mix (cities.yaml `mix`, and the
+    region's drivers) differs from its sector's: Brussels's clients buy competition work, Hong
+    Kong's capital markets. Its weights are its wallets there (its share of the city's demand
+    in each practice x that demand). It sets the practice of a big-matter RFP. Panel reviews
+    keep the sector's top three: a review covering the office's own practice puts the lifted
+    team's anchor client at risk on a loss (PT-M23 decisions). The home market's clients keep
+    their sector's mix (v1's rule, held by the US-only check)."""
+    demand = state.geo.city_demand(client.city) if client.city else None
+    if demand is None:
+        return data.clients.sector(client.sector).mix
+    out = {}
+    for i, p in enumerate(data.practice_keys):
+        w = shares.wallet(client.id, i, demand)
+        if w > 0:
+            out[p] = w
+    return out
 
 
 def player_reputation(state: GameState, practices: tuple[str, ...], balance: Balance) -> float:
@@ -122,6 +147,7 @@ def open_rfps(
     logs: list[LogItem] = []
     open_clients = {r.client_id for r in rivals.rfps if r.status == "open"}
     player = state.player.id
+    shares = wallets(state.market.clients, data, balance)
     for client in state.market.clients:
         if client.size_class != "large" or client.id in open_clients:
             continue
@@ -137,7 +163,7 @@ def open_rfps(
             kind, seats, cents = "panel", max(1, len(client.panel)), 0
             bidders = _bidders(state, client, int(rb.bidders.lo), int(rb.bidders.hi), gen, data)
         else:
-            mix = data.clients.sector(client.sector).mix
+            mix = client_mix(state, client, data, shares)
             keys = [p for p in data.practice_keys if mix.get(p, 0.0) > 0]
             u = float(gen.random()) * sum(mix[p] for p in keys)
             practice = keys[-1]
@@ -393,8 +419,9 @@ def _joined(
 def _open_matter(
     state: GameState, rfp: Rfp, gen: np.random.Generator, data: GameData, balance: Balance
 ) -> GameState:
+    from ptk.sim.geo.presence import take_refusal
     from ptk.sim.matters.conflicts import conflict_index
-    from ptk.sim.matters.intake import key_clients, new_matter, open_checked
+    from ptk.sim.matters.intake import key_clients, local_rules, new_matter, open_checked
     from ptk.sim.matters.rates import client_indexes
 
     practice = data.practice(rfp.practices[0])
@@ -419,6 +446,14 @@ def _open_matter(
             practice.key, client.id
         ),  # PT-M7b: fees on the practice's card; PT-M7c: the client's tier
     )
+    # PT-M23: an office abroad's RFP matter is under the law its intake would draw and passes
+    # the office's rules (a Beijing office won a client's RFP under PRC law, which its provider
+    # refuses); the home office's RFP matters stay local law, as before
+    office, jur = local_rules(state, state.player.id, data)(client.city)
+    if office is not None:
+        matter = replace(matter, law=_rfp_law(gen, matter, client, jur, balance))
+        if take_refusal(state, office, matter, data):
+            return state
     from ptk.sim.mergers.verein import verein_clients
 
     index = conflict_index(
@@ -428,6 +463,31 @@ def _open_matter(
         state, matter, index, data, balance, key_clients(state.market, state.player.id, balance)
     )
     return state
+
+
+def _rfp_law(
+    gen: np.random.Generator,
+    matter: Matter,
+    client: Client,
+    jur: JurisdictionDef | None,
+    balance: Balance,
+) -> str:
+    """As `geo.law.draw_law`, on the award's own stream (its next draw)."""
+    from ptk.sim.geo.jurisdictions import BP, LOCAL_LAW
+    from ptk.sim.geo.law import law_weights
+
+    if jur is None:
+        return LOCAL_LAW
+    weights = law_weights(jur, matter.practice, client, balance)
+    if not weights:
+        return LOCAL_LAW
+    u = float(gen.random()) * BP
+    acc = 0.0
+    for law, w in weights:
+        acc += w
+        if u < acc:
+            return law
+    return LOCAL_LAW
 
 
 def prune(rivals: RivalsState, turn: int) -> RivalsState:

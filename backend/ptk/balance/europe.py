@@ -97,7 +97,8 @@ def europe(g: Game) -> None:
     for o in OPENINGS:
         _open(g, o)  # before steady's moves spend the month's energy
         _grow(g, o)
-    steady(g)
+    mv.keep_office_partners(g)  # PT-M23
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 EUROPE_VARIANTS: Final = {"europe": europe}

@@ -328,13 +328,51 @@ def test_rivals_merge_freely_only_after_2025(data: GameData, balance: Balance) -
     )
     start = state.save_meta.start_ym
     before = replace(state, turn=ym_to_turn(2025, 10, start))
-    same, moves = free_play(before, RngFactory(1), eager)
+    same, moves = free_play(before, RngFactory(1), eager, data)
     assert same is before and not moves
     after = replace(state, turn=ym_to_turn(2026, 1, start))
-    merged, moves = free_play(after, RngFactory(1), eager)
+    merged, moves = free_play(after, RngFactory(1), eager, data)
     assert len(moves) == 1
     gone = [f for f in merged.rivals.firms if f.status == "merged" and f.ended_turn == after.turn]
     assert len(gone) == 1
+
+
+def test_free_play_targets_follow_the_cross_region_share(data: GameData, balance: Balance) -> None:
+    """PT-M23 item 3: at 0 bp a free-play target is in the buyer's region, at 10,000 bp in
+    another, whenever that side has an eligible firm (else the other side's are taken)."""
+    from simcore.kernel.calendar import ym_to_turn
+
+    from ptk.sim.geo.cities import rival_region
+    from ptk.sim.rivals.mergers import free_play, free_targets
+
+    state, _ = _game(data, balance)
+    after = replace(state, turn=ym_to_turn(2026, 1, state.save_meta.start_ym))
+    checked = 0
+    for cross_bp, crossed in ((0, False), (10_000, True)):
+        rival = balance.mergers.rival.model_copy(
+            update={"free_rate_bp": 10_000, "free_cross_region_bp": cross_bp}
+        )
+        cfg = balance.model_copy(
+            update={"mergers": balance.mergers.model_copy(update={"rival": rival})}
+        )
+        for seed in range(1, 9):
+            merged, moves = free_play(after, RngFactory(seed), cfg, data)
+            assert len(moves) == 1
+            target = next(f for f in merged.rivals.firms if f.ended_turn == after.turn)
+            buyer = merged.rivals.by_key(target.successor or "")
+            assert buyer is not None
+            before = after.rivals.by_key(buyer.key)
+            assert before is not None
+            home = rival_region(data, before.hq)
+            side = [
+                f
+                for f in free_targets(before, after.rivals.active, set(), rival.free_max_ratio)
+                if (rival_region(data, f.hq) != home) is crossed
+            ]
+            if side:
+                checked += 1
+                assert (rival_region(data, target.hq) != home) is crossed
+    assert checked >= 4
 
 
 def test_a_london_member_opens_london(data: GameData, balance: Balance) -> None:

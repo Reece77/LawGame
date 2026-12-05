@@ -303,9 +303,25 @@ def build_team(
                 # the partner's anchor client (the first drawn) always follows a lifted team
                 if float(gen.random()) < (port or 0.0) or i_c == 0:
                     when = state.turn + int(gen.integers(1, gb.lift_months + 1))
-                    arrivals.append(Arrival(pid, firm_id, cid, when, practice))
+                    score = float(gen.uniform(*gb.lift_relationship))  # PT-M23
+                    arrivals.append(Arrival(pid, firm_id, cid, when, practice, score))
             fp = replace(fp, arrivals=tuple(sorted(arrivals, key=lambda a: (a.turn, a.client_id))))
             state = put(state, fp)
+            if rival_key is not None:  # PT-M23: a following client moves its work with the team
+                going = {a.client_id for a in arrivals if a.person_id == pid}
+                market = state.market
+                state = replace(
+                    state,
+                    market=replace(
+                        market,
+                        clients=tuple(
+                            replace(c, panel=tuple(k for k in c.panel if k != rival_key))
+                            if c.id in going and rival_key in c.panel
+                            else c
+                            for c in market.clients
+                        ),
+                    ),
+                )
             lost_book += book * (port or 0.0)
     for _ in range(associates):
         n += 1

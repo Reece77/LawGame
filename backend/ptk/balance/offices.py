@@ -19,6 +19,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, fields
 from typing import Final
 
+from ptk.balance import moves as mv
 from ptk.balance.game import Game, start_game
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.actions import OfferTrainingContracts, OpenOffice
@@ -103,15 +104,17 @@ def _grow_london(g: Game) -> None:
         return
     office = g.state.geo.office(oid)
     assert office is not None
-    if g.ym[1] == 1 and office.how == "team_lift":  # January: next year's trainees
-        g.act(OfferTrainingContracts(actor_id=g.founder_id, office_id=oid, count=CONTRACTS))
     hours: dict[int, int] = {}
     for r in g.state.market.hours:
         hours[r.person_id] = hours.get(r.person_id, 0) + r.tenths
     london = [p for p in g.lawyers() if p.city == CITY]
+    busy = sum(hours.get(p.id, 0) for p in london) / max(len(london), 1) / 10
+    # January: next year's trainees, while the office has the work for them (PT-M23: an idle
+    # office took four a year and its losses grew with them)
+    if g.ym[1] == 1 and office.how == "team_lift" and busy >= BUSY_HOURS:
+        g.act(OfferTrainingContracts(actor_id=g.founder_id, office_id=oid, count=CONTRACTS))
     if not london or len(london) >= office.seats:
         return
-    busy = sum(hours.get(p.id, 0) for p in london) / len(london) / 10
     if busy >= BUSY_HOURS and g.ym[1] in (3, 9):
         role = g.data.practice_role(PRACTICE).key
         g.act(OpenSearch(actor_id=g.founder_id, role=role, channel="recruiter", city=CITY))
@@ -122,7 +125,8 @@ def london_lift(g: Game) -> None:
 
     _open(g, "team_lift")  # before steady's moves spend the month's energy
     _grow_london(g)
-    steady(g)
+    mv.keep_office_partners(g)  # PT-M23
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 def london_organic(g: Game) -> None:
@@ -130,7 +134,8 @@ def london_organic(g: Game) -> None:
 
     _open(g, "organic")
     _grow_london(g)
-    steady(g)
+    mv.keep_office_partners(g)  # PT-M23
+    steady(g, prudent=True)  # PT-M23: no hiring on the revolver
 
 
 OFFICE_VARIANTS: Final = {"london-lift": london_lift, "london-organic": london_organic}

@@ -2,14 +2,16 @@
 PT-0021). The `steady` strategy on seeds 1-3, 360 months each: every month's cash, revenue,
 trailing revenue and profit, PEP and every firm's balance by account equal, by value, those of
 the build before PT-M19 (`tests/fixtures/us_only_values.json.gz`, recorded by
-`ptk.balance.us_only --write` on that build and never re-recorded). Nightly: three long runs.
+`ptk.balance.us_only --write` on that build; re-recorded once on PT-M23's build, the product
+manager's decision of 2026-12-03, for its rival economics and history fixes). Nightly: three
+long runs.
 
 PT-M22 (the product manager's decision, Reece, 2026-12-01): compared over the firms the fixture
 holds, through December 2025. A new region's rivals are excluded by key (their own ledgers are
 new rows), and from 2026 rivals' free play legitimately moves every firm once they exist
 (cross-region mergers and the collapse hazard; PT-M22's brief, decision 10). Currency
-correctness after 2025 stays covered by PT-M19's property tests; cross-region rival mergers
-are a follow-up for PT-M23."""
+correctness after 2025 stays covered by PT-M19's property tests; PT-M23 brought cross-region
+rival mergers."""
 
 from __future__ import annotations
 

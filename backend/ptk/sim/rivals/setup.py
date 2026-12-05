@@ -15,6 +15,7 @@ parts. Key people: stream `rival_people` (people.py), notables first, then gener
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Final
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.matters.models import Judge, JudgeTraits
@@ -311,6 +312,19 @@ def court_traits(court: str, data: GameData) -> dict[str, float]:
     return out
 
 
+# PT-M23 (item 5): real judges are keyed by their row in judges.yaml, in an id range of their own
+# above every generated judge, so a court a region adds (its generated judges) moves no real
+# judge's id. A real judge's generated successor takes the next id. Within a court the order is
+# unchanged (each judge, then its successor, in judges.yaml order), so assignment by position
+# draws the same judge as before. An id space, not a tunable.
+REAL_JUDGE_BASE: Final = 100_000
+
+
+def real_judge_id(index: int, *, successor: bool = False) -> int:
+    """The id of judges.yaml's row `index` (append-only), or of its generated successor."""
+    return REAL_JUDGE_BASE + 2 * index + (1 if successor else 0)
+
+
 def bench(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -> tuple[Judge, ...]:
     """Generated judges stay on courts without real judges (arbitration); courts with real
     judges get them, with traits around their court's published figures (per-judge figures
@@ -328,6 +342,8 @@ def bench(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -
     keys = tuple(t.key for t in data.courts.judge_traits)
     pool = data.names[data.regions.home.names]
     end_year = start[0] + balance.campaign.standard_turns // MONTHS
+    if len(out) >= REAL_JUDGE_BASE:  # pragma: no cover - a data error, caught at set-up
+        raise ValueError(f"{len(out)} generated judges reach the real judges' ids")
     for index, jd in enumerate(data.rivals.people.judges):
         gen = streams.real_swap(rng, SETUP_TURN, 1, index)  # names if real people are off
         first_g = pool.first[int(gen.integers(0, len(pool.first)))]
@@ -349,7 +365,7 @@ def bench(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -
             continue
         out.append(
             Judge(
-                id=len(out) + 1,
+                id=real_judge_id(index),
                 court=jd.court,
                 first_name=first if state.rivals.real_people else first_g,
                 last_name=last if state.rivals.real_people else last_g,
@@ -363,7 +379,7 @@ def bench(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -
             g2 = streams.real_swap(rng, SETUP_TURN, 2, index)
             out.append(
                 Judge(
-                    id=len(out) + 1,
+                    id=real_judge_id(index, successor=True),
                     court=jd.court,
                     first_name=pool.first[int(g2.integers(0, len(pool.first)))],
                     last_name=pool.last[int(g2.integers(0, len(pool.last)))],

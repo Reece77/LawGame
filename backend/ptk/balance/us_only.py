@@ -60,13 +60,14 @@ def usd_balances(game: Game) -> dict[str, int]:
     return dict(sorted(out.items()))
 
 
-def record(seed: int) -> list[MonthValues]:
+def record(seed: int, last_ym: tuple[int, int] | None = LAST_YM) -> list[MonthValues]:
+    """Each month's values to `last_ym` (None: the whole campaign, as the fixture is written)."""
     data, balance = loaded()
     game = start_game(data, balance, seed)
     script = strategy(STRATEGY)
     months: list[MonthValues] = []
     for _ in range(balance.campaign.standard_turns):
-        if game.state.ended or game.ym > LAST_YM:  # PT-M22: to December 2025
+        if game.state.ended or (last_ym is not None and game.ym > last_ym):  # PT-M22
             break
         script(game)
         game.turn()
@@ -160,12 +161,17 @@ def first_difference(want: list[MonthValues], got: list[MonthValues]) -> str | N
     return None
 
 
+def _record_all(seed: int) -> list[MonthValues]:
+    return record(seed, None)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="record the fixture")
     args = parser.parse_args()
     with ProcessPoolExecutor() as pool:
-        runs = dict(zip(map(str, SEEDS), pool.map(record, SEEDS), strict=True))
+        recorder = _record_all if args.write else record  # the fixture holds all 360 months
+        runs = dict(zip(map(str, SEEDS), pool.map(recorder, SEEDS), strict=True))
     if args.write:
         FIXTURE.write_bytes(pack(runs))
     else:

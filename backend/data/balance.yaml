@@ -985,7 +985,7 @@ macro: # PT-M7: how macro_history.yaml's indices act on the firm (ptk/sim/macro.
     credit_full: 0.35 # and is 1 here
     sector_weight: 1.0 # a client's factor x (1 + w x its sector's shortfall: its mix-weighted pro-cyclical indices below 1)
     sensitivity_neutral: 10.0 # 1-20: price sensitivity at which a client's factor is 1 (factor = sensitivity / this)
-    discount_bp: 1000 # bp off a new engagement (and a month's flow bill) at stress 1, factor 1; PT-M7b tuning 1200 -> 1000 (T8 corporate -10.8%; at 1200 with collapses, pyramid and steady died in the crash)
+    discount_bp: 1300 # bp off a new engagement (and a month's flow bill) at stress 1, factor 1; PT-M7b tuning 1200 -> 1000 (T8 corporate -10.8%; at 1200 with collapses, pyramid and steady died in the crash); PT-M23 1000 -> 1300 (T8 corporate: the rivals' growth equity factor softened 2009 to -8.7%; steady reads -12.0% at 1300)
     discount_max_bp: 2500 # bp: the most a crisis discount reaches
     ask_bp: 2500 # bp: a bill's chance of a write-down request at stress 1, factor 1 (stream crisis); PT-M7b tuning 3000 -> 2500
     writedown_bp: [500, 2000] # bp of the bill a request writes down, uniform

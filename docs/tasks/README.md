@@ -103,3 +103,14 @@ Lanes: PT-M20 A, PT-M21 B, PT-M22 C; each owns only its own region's rows, provi
 | Brief | Milestone | Depends on |
 | --- | --- | --- |
 | [PT-M23-world-balance.md](PT-M23-world-balance.md) | World balance: foreign offices' work, clients' home cities, cross-region mergers, London, region strategies, v2's misses, T20-T21 | PT-M20, PT-M21 (runs alone) |
+
+## v3, phase 2 (2026-12-05)
+
+| Brief | Milestone | Depends on |
+| --- | --- | --- |
+| [PT-M23a-t12-relative-gate.md](PT-M23a-t12-relative-gate.md) | T12's CI gate relative to the runner (short; runs alone) | PT-M23 |
+| [PT-M24-outside-capital.md](PT-M24-outside-capital.md) | Outside capital, ABS and listing; ports TST's markets into sim-core | PT-M23a (research may start at once) |
+| [PT-M25-big-four-and-alsps.md](PT-M25-big-four-and-alsps.md) | The Big Four's legal arms, ALSPs, offshore centres, in-house teams | PT-M23a (research may start at once) |
+| [PT-M26-litigation-finance.md](PT-M26-litigation-finance.md) | Portfolio funding, monetisation, ATE and DBAs, an owned arm | PT-M23a; sub-task 5 also PT-M24 |
+
+Lanes: PT-M24 A (the only phase 2 writer of sim-core), PT-M25 B, PT-M26 C. Each lane's sub-task 1 ends with a frame check: missing hooks are reported before anyone builds. RNG ids: 300-309, 310-319, 320-329. ADRs: PT-0026, PT-0027, PT-0028. PT-M27 (phase 2 balance) follows and runs alone.

@@ -40,10 +40,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     # (decision 10, 2026-11-27): T2 passes on seeds 1-40 and its row goes; T4.steady's row
     # returns bounded at its 40-seed reading (decision 12). The product manager (2026-11-27):
     # T3.lawyers, T4.steady, T6.partners and T13 carried to v3 (PT-M23), each bounded at its
-    # 40-seed reading. T14 (1.4951) keeps its row (decision 15).
+    # 40-seed reading. T14 (1.4951) keeps its row (decision 15). PT-M23 (the product manager,
+    # 2026-12-05): every PT-M23 row re-owned by PT-M27 (phase 2 balance), and T20.2015 added.
     KnownMiss(
         target="T3.lawyers",  # steady 100-250 lawyers in December 2015
-        owner="PT-M23",
+        owner="PT-M27",
         # score: minus the median lawyers; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed
         # reading, 73.5
         worse_than=-73.5,
@@ -55,7 +56,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T4.steady",  # steady PEP $0.5-1.2M in 2015
-        owner="PT-M23",
+        owner="PT-M27",
         # score: median PEP in $M; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed reading,
         # $1.3168M
         worse_than=1.317,
@@ -67,7 +68,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="PT-M14.fixed_fees",  # ai-fixed earns more PEP 2026-2030 than ai-hourly, 70%
-        owner="PT-M23",
+        owner="PT-M27",
         # score: minus the share of seeds where ai-fixed wins; PT-M18 (CLAUDE.md 12.5): bounded
         # at the 40-seed reading, 24 of 40
         worse_than=-0.6,
@@ -77,7 +78,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T6.partners",  # steady's Sept 2006 class: 8-15% equity partners by Dec 2015
-        owner="PT-M23",
+        owner="PT-M27",
         # score: minus the share; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed reading, 0%
         worse_than=-0.0,
         reason="PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
@@ -87,7 +88,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T14",  # steady's claim notices a 100 lawyer-years 2006-2015: 1.5-5.0 (PT-M15)
-        owner="PT-M23",
+        owner="PT-M27",
         # score: minus the median; known while the median is at least 1.495 (the bound Reece
         # authorised on 2026-11-25; the 40-seed reading 1.4951 is within it)
         worse_than=-1.495,
@@ -97,8 +98,20 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "(authorised by the product manager, Reece, 2026-11-25)",
     ),
     KnownMiss(
+        target="T20.2015",  # global firms' median PEP over US firms', $1-3bn, Dec 2015: 0.45-0.80
+        owner="PT-M27",
+        # score: the ratio (higher is worse); PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed
+        # reading, 0.91
+        worse_than=0.91,
+        reason="PT-M23 (the product manager, 2026-12-05): 0.91 on seeds 1-40. UK firms read near "
+        "the Global 100 (median PEP $1.65M against about $1.85M), US firms in the band about "
+        "25% low (median $1.75M against about $2.5M; S&C $2.86M against $3.87M, Morgan Lewis "
+        "$1.16M against $1.53M), and generated US firms such as Brown LLP ($0.59M) sit in the "
+        "band (docs/tasks/PT-M23-world-balance.md)",
+    ),
+    KnownMiss(
         target="T13",  # partners lost within 24 months of a merger: 10-20% (PT-M13)
-        owner="PT-M23",
+        owner="PT-M27",
         # score: the median share lost; PT-M20 (the product manager's decision, 2026-12-02):
         # bounded at the branch's 40-seed reading, 25.0%
         worse_than=0.250,

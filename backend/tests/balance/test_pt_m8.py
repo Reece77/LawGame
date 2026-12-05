@@ -112,7 +112,8 @@ def _capacity(state: GameState, people: tuple[int, ...], data: GameData, b: Bala
 @pytest.mark.nightly
 @pytest.mark.xfail(
     strict=False,
-    reason="PT-M23 (the product manager's decision, 2026-11-27: carried from PT-M18, non-strict). "
+    reason="PT-M27 (the product manager, 2026-12-05: re-owned from PT-M23, non-strict). "
+    "Earlier PT-M23 (the product manager's decision, 2026-11-27: carried from PT-M18, non-strict). "
     "Seeds 1-40 on PT-M18 (4d91fac): utilisation gap 2.8 points (needs 3.0); morale gap 7.3 "
     "(passes, needs 5.0); earlier seeds 1-10 2.83 on PT-M16, seeds 11-40 main 2.61, PT-M16 2.58",
 )

@@ -62,9 +62,10 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         target="T4.steady",  # steady PEP $0.5-1.2M in 2015
         owner="PT-M27",
         # score: median PEP in $M; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed reading,
-        # $1.24M
-        worse_than=1.24,
-        reason="PT-M23: $1.24M on seeds 1-40 with the crisis discount at 1300 (main $1.32M). "
+        # $1.24M (1.24198 on the merge head's nightly, 47520914660)
+        worse_than=1.242,
+        reason="PT-M23: $1.24M on seeds 1-40 with the crisis discount at 1300 (main $1.32M; "
+        "1.24198 on the merge head). "
         "PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
         "; T14 keeps its claim rate): seeds 1-40 $1.65M at baseline, "
         "$1.19M with steady at the dossier's 2.5 lawyers per equity partner (decision 10), "

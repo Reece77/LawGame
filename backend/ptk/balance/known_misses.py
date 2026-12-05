@@ -74,12 +74,12 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="PT-M14.fixed_fees",  # ai-fixed earns more PEP 2026-2030 than ai-hourly, 70%
         owner="PT-M27",
-        # score: minus the share of seeds where ai-fixed wins; PT-M18 (CLAUDE.md 12.5): bounded
-        # at the 40-seed reading, 24 of 40
-        worse_than=-0.6,
-        reason="PT-M18 (the product manager, 2026-11-27: kept, bound at the reading): 24 of "
-        "seeds 1-40 on PT-M18 (4d91fac; tools/tech_readings.py --criterion3); earlier 4/10 "
-        "and 9/30 with price acceptance at 110% (Reece's decision, 2026-11-23)",
+        # score: minus the share of seeds where ai-fixed wins; bounded at the 40-seed reading
+        worse_than=-0.55,
+        reason="PT-M23 (the product manager, 2026-12-05: bound at this branch's reading): 22 "
+        "of seeds 1-40 on PT-M23, 23 on main (52353a9), 15 seeds flipping between them "
+        "(tools/tech_readings.py --criterion3); PT-M18 read 24 (4d91fac); earlier 4/10 and "
+        "9/30 with price acceptance at 110% (Reece's decision, 2026-11-23)",
     ),
     KnownMiss(
         target="T6.partners",  # steady's Sept 2006 class: 8-15% equity partners by Dec 2015

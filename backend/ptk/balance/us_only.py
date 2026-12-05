@@ -15,7 +15,12 @@ by key: their own ledgers are new rows, and from 2026 rivals' free play (mergers
 be in any region, the collapse hazard) legitimately moves every firm once they exist (PT-M22's
 brief, decision 10: seed 1 from September 2026, seed 2 from November 2029). Through 2025 every
 value is unchanged. Currency correctness after 2025 stays covered by PT-M19's property tests;
-cross-region rival mergers are a follow-up for PT-M23. The fixture is not re-recorded.
+cross-region rival mergers are a follow-up for PT-M23.
+
+**PT-M23 (the product manager's decision, 2026-12-03): re-recorded once** on PT-M23's build.
+Its rival economics (home-currency costs, path-linked costs, the growth equity factor) and its
+history fixes (Hogan Lovells' and A&O Shearman's double counts) change US rivals from 2005, so
+the check guards PT-M23's results from here on. It is not re-recorded otherwise.
 """
 
 from __future__ import annotations

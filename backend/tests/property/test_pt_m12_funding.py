@@ -72,7 +72,14 @@ def test_contingency_and_funding_reconcile(data: GameData, balance: Balance, see
     check_contingency(data, balance, seed)
 
 
+MAX_MONTHS = 96  # PT-M23: a seed whose firm wins no case in `months` plays on (rule 5)
+
+
 def check_contingency(data: GameData, balance: Balance, seed: int, months: int = 30) -> None:
+    """Every month's books reconcile. The run plays `months` months, then on until a funded
+    contingency case closes the loop (at most MAX_MONTHS): 3 of seeds 3401-3500 win no case
+    in 30 months, on `main` as on PT-M23, and failed the final check by seed luck (seed 3424's
+    first contingency case arrives in month 60)."""
     from tests.matters_support import solvent
 
     balance = solvent(_contingency_world(balance))
@@ -82,7 +89,8 @@ def check_contingency(data: GameData, balance: Balance, seed: int, months: int =
     funded: set[int] = set()
     closed_losses = 0
     total_contingency = 0
-    for month in range(months):
+    month = -1
+    while (month := month + 1) < months or (not funded and month < MAX_MONTHS):
         # take every funder's offer on an open contingency case
         for e in game.state.billing.engagements:
             if (

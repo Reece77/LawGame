@@ -41,15 +41,19 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     # returns bounded at its 40-seed reading (decision 12). The product manager (2026-11-27):
     # T3.lawyers, T4.steady, T6.partners and T13 carried to v3 (PT-M23), each bounded at its
     # 40-seed reading. T14 (1.4951) keeps its row (decision 15). PT-M23 (the product manager,
-    # 2026-12-05): every PT-M23 row re-owned by PT-M27 (phase 2 balance), and T20.2015 added.
+    # 2026-12-05): every PT-M23 row re-owned by PT-M27 (phase 2 balance), and T20.2015 added;
+    # T14 passes on seeds 1-40 (1.75) and its row goes.
     KnownMiss(
         target="T3.lawyers",  # steady 100-250 lawyers in December 2015
         owner="PT-M27",
-        # score: minus the median lawyers; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed
-        # reading, 73.5
-        worse_than=-73.5,
-        reason="PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
-        "): 73.5 on seeds 1-40 (66.5 at PT-M18's baseline; revenue "
+        # score: minus the median lawyers; PT-M23 (the product manager, 2026-12-05): bounded at
+        # PT-M23's 40-seed reading, 71.0
+        worse_than=-71.0,
+        reason="PT-M23 (the product manager, 2026-12-05: a row at 71.0): 71.0 on seeds 1-40 "
+        "(main 73.5); steady's median read 66.5-79.5 across variants that barely touch it (the "
+        "rivals' economics toggled, the crisis discount 1150-1300, a premium weight). "
+        "PT-M18 (the product manager's decision, 2026-11-27: carried to v3): 73.5 on seeds "
+        "1-40 (66.5 at PT-M18's baseline; revenue "
         "$70.6M is inside T3's band). Steady grows by its utilisation rule; growth to 100-250 "
         "is v3's (a follow-up in docs/tasks/PT-M18-v2-balance.md). Earlier: 60.0 on PT-M7c's "
         "client tiers (Reece, 2026-11-24)",
@@ -57,10 +61,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T4.steady",  # steady PEP $0.5-1.2M in 2015
         owner="PT-M27",
-        # score: median PEP in $M; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed reading,
-        # $1.3168M
-        worse_than=1.317,
-        reason="PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
+        # score: median PEP in $M; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed reading,
+        # $1.24M
+        worse_than=1.24,
+        reason="PT-M23: $1.24M on seeds 1-40 with the crisis discount at 1300 (main $1.32M). "
+        "PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
         "; T14 keeps its claim rate): seeds 1-40 $1.65M at baseline, "
         "$1.19M with steady at the dossier's 2.5 lawyers per equity partner (decision 10), "
         "$1.32M once risk.claims.from_error_bp 1070 brings T14 back to 1.50 (decision 11); "
@@ -87,17 +92,6 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "admitting one partner every December changes nothing (decision 9)",
     ),
     KnownMiss(
-        target="T14",  # steady's claim notices a 100 lawyer-years 2006-2015: 1.5-5.0 (PT-M15)
-        owner="PT-M27",
-        # score: minus the median; known while the median is at least 1.495 (the bound Reece
-        # authorised on 2026-11-25; the 40-seed reading 1.4951 is within it)
-        worse_than=-1.495,
-        reason="PT-M18 (2026-11-27): 1.4951 on seeds 1-40 with risk.claims.from_error_bp "
-        "1070 (decision 11; 800 read 1.34 once steady kept 2.5 lawyers per equity partner, "
-        "1300 1.87 with the premium over $10k). Earlier: 1.495 and 1.497 on PT-M12's branch "
-        "(authorised by the product manager, Reece, 2026-11-25)",
-    ),
-    KnownMiss(
         target="T20.2015",  # global firms' median PEP over US firms', $1-3bn, Dec 2015: 0.45-0.80
         owner="PT-M27",
         # score: the ratio (higher is worse); PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed
@@ -112,10 +106,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T13",  # partners lost within 24 months of a merger: 10-20% (PT-M13)
         owner="PT-M27",
-        # score: the median share lost; PT-M20 (the product manager's decision, 2026-12-02):
-        # bounded at the branch's 40-seed reading, 25.0%
-        worse_than=0.250,
-        reason="PT-M20 (the product manager, 2026-12-02): 25.0% on seeds 1-40 (23 merged, all "
+        # score: the median share lost; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed
+        # reading, 20.4%
+        worse_than=0.204,
+        reason="PT-M23: 20.4% on seeds 1-40 (22 merged). PT-M20 (the product manager, "
+        "2026-12-02): 25.0% on seeds 1-40 (23 merged, all "
         "domestic: the merger script keeps to the home region); main read 19.2% with 22 of its "
         "31 merges with Gulf firms (26 equity partners at closing against 53). Departures: the "
         "other side's clash 208 of 283, ordinary flight 68, subordinated 7, PEP fall 0; all "

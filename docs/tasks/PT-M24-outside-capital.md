@@ -1,0 +1,38 @@
+# PT-M24: Outside capital, ABS and listing
+
+**Goal:** where the rules allow, the firm can take money from outside the partnership, and pay for it. England and Wales has licensed alternative business structures (ABS) since 2012 (the Legal Services Act 2007, licensing from October 2011). Australia let law firms list from 2007. Arizona has licensed ABS since 2021, and Utah has had a sandbox since 2020. In the 2020s, US private equity came in through management-services organisations that own everything but the legal practice. A firm that converts takes investors' money to grow, hire and buy, but it now answers to shareholders: dividends compete with partners' pay, investors want margin, a share price moves with results, and partners locked in by earn-outs leave when they end.
+
+**Outline:** `docs/v3-outline.md` (phase 2) · **ADRs:** PT-0003 (partnership accounting), PT-0010 (ownership by jurisdiction), PT-0013 (real people), PT-0022 (jurisdictions), new **PT-0026** (the firm as a company: share capital, dividends, partners as employees and shareholders) · **TST to port into `sim-core`:** `markets_public/` (valuation, IPO, the public market, capital raising; formulas.md's sections on them), as a `sim-core` minor release · **Depends on:** `pt-m23a-done` for building; sub-task 1 may start at once · **Lane:** A, beside PT-M25 (B) and PT-M26 (C). **The only phase 2 lane that writes to `Reece77/sim-core`** (the session Reece names; Tech Startup Tycoon pins v0.3.0 and must not be broken).
+
+## Lane
+
+- **Owns:** `ptk/sim/capital/` (new), the ownership and conversion rules in each jurisdiction's provider and in `jurisdictions.yaml` (the ABS, listing and MSO fields), the generic market code it lifts into `sim-core`, the listed-firm history in `firms.yaml` (firm-level facts), a `capital` strategy in its own balance module, the Capital screen, RNG ids **300-309**.
+- **Must not edit:** another lane's systems; existing balance keys (PT-M27's, CLAUDE.md §12 rule 6).
+
+## Sub-tasks (commit after each)
+
+1. **Research dossier and frame check** `docs/research/outside-capital.md`: the dated rules (England and Wales's ABS licensing and its limits; Australia's incorporated legal practices and listing from 2007; Arizona and Utah; Washington DC's Rule 5.4; the 2020s US MSO deals; where it stays barred); the real listed and investor-backed firms (Slater and Gordon from 2007, Gateley from 2015, DWF from 2019 to its 2023 take-private, Knights, Keystone and others), with firm-level facts only; valuation multiples, dividend policies, partners' lock-ins and what happened to their share prices. **Frame check:** list every hook the frame lacks for this milestone. If any is missing, stop and report before building.
+2. **Conversion:** a firm, or a firm's entity in an allowing jurisdiction, converts from a partnership to a company; capital accounts become share capital; equity partners become shareholder-employees with salaries; ADR PT-0026. A US firm reaches outside capital only through an allowed entity (an England and Wales ABS, an Arizona ABS, or an MSO that owns no legal practice).
+3. **Investors and the market** (`sim-core`'s lifted market code): private equity terms (stake, price, governance seats, margin targets, exit horizon), a listing (prospectus costs, free float, lock-ins), the share price from results and sentiment; dividends against partners' pay; raising more capital; being taken private.
+4. **People:** lock-ins and earn-outs; partners whose pay falls under shareholder pressure leave through PT-M4's flight machinery; recruiting with shares.
+5. **History:** real listed firms' paths to 2025 as firm-level events; seeded behaviour after.
+6. **Strategy and readings:** a `capital` strategy (steady converting its London entity to an ABS in 2014 and listing in 2017, or taking private equity in 2026); read T1-T21 on seeds 1-40.
+7. **Screens:** Capital (cap table, investors, dividends, share price), the conversion flow; e2e: convert London to an ABS and take a private-equity stake.
+
+## Acceptance criteria
+
+- [ ] Conversion is possible only where and when the dated rules allow (tests); no outside owner ever holds a share of a legal practice where the rules forbid it (property test).
+- [ ] Share capital, dividends and partners' pay balance in the ledger; the client book is untouched (property tests).
+- [ ] Listed firms' valuation multiples and price paths sit inside the dossier's band (printed; proposed as T22 for the product manager's approval).
+- [ ] Outside capital is a trade, not a cheat: `capital` grows faster than steady but loses more partners, and it is best on no more than 60% of seeds (printed and gated).
+- [ ] `sim-core`'s new release passes its own checks and its consumers; Tech Startup Tycoon's pin is unaffected.
+- [ ] T1-T21 hold on seeds 1-40 under CLAUDE.md §12; T12 by PT-M23a's gate.
+- [ ] `make check`, `make e2e`, the nightly and `determinism` green; `Milestone-Tag: pt-m24-done`.
+
+## Decisions made
+
+(The session records its decisions here.)
+
+## Follow-ups
+
+(The session records follow-ups here.)

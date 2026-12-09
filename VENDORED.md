@@ -49,6 +49,10 @@ From PT-M19e Partner Track pins **`v0.4.0`** (ADR PT-0023). The events framework
 | The machinery of `ptk/sim/firmorg/seat_models.py`, `seats.py`, `authority.py`, `pitches.py`, `reports.py`, `rules.py`, `phase.py`, `actions.py`, `delegates.py`; `seat_data.py`'s `Guardrail` and `AuthorityDef` | `simcore.org.*` (`FirmLeadership` an alias of `EntityLeadership`); PT's seats' eligibility, slots and rule bodies, pitch kinds and execution, report facts, action dataclasses and `PTDelegation` stay in `ptk/sim/firmorg/` |
 | The steps of `ptk/sim/recruitment/phases.py`, the functions of `actions.py`, `rules.py`'s offer preview, `pay.py`'s `policy_pay_cents` and `prorated`; `state.py`'s people and hiring upserts; `interfaces.py`'s hook views | `simcore.hiring.phases`, `actions`, `rules`, `formulas`, `records`, `hook`, called with `PTRecruiting` (`ptk/sim/recruitment/phases.py`, PT's recruiting context) |
 
+## sim-core 0.6 (PT-M23a)
+
+From PT-M23a Partner Track pins **`v0.6.0`** (`4399669`), from `v0.4.0`; 0.4.1 and 0.5.0 are passed over. None of the three releases moves a consumer's results unless it opts in (sim-core's CHANGELOG): 0.4.1 changes no library code, 0.5.0's additions are defaults equal to 0.4's or opt-ins (PT's contexts keep "resigned", track energy and count area hours; `retire_unhired` is not called), and 0.6.0's `RngFactory(..., exact=False)` default hands out numpy's own generator on an unchanged derivation. Partner Track **does not opt in** to exact draws (`ptk/sim/streams.py` builds its factory unchanged; an exact `beta` for `risk/claims.py` would be needed first). `ui/` and its `MANIFEST.json` are unchanged since 0.4.0 (`tools/check_vendored.py` keeps the manifest's SHA-256), and 0.5 and 0.6 lift nothing (`LIFTED` gains empty entries), so the no-copy guard is unchanged. Golden snapshots and the state cache are unchanged on 0.6.0. No file is copied.
+
 ## Tech Startup Tycoon
 
 | Local | Upstream | Mark | SHA-256 after rename |

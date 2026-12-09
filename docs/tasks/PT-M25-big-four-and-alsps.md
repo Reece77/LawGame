@@ -29,7 +29,13 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Sub-task 1 done; paused at the frame check (2026-12-09).** The dossier is `docs/research/big-four-and-alsps.md` (s1-s4 research, s5 T23's proposed band, s6 the frame check; lines as on `main` at `a01f93b`). The frame lacks four hooks, so lane B builds nothing and does not wait for `pt-m23a-done` until they are settled:
+   - **M1, competitors in a client's choice:** `player_share` sums only the client's panel keys with appeals from `RivalsState` (`backend/ptk/sim/matters/market.py:175-200`; intake's fee at `backend/ptk/sim/matters/intake.py:305`); panel reviews and RFPs take bidders only from `state.rivals.active` (`backend/ptk/sim/rivals/rfp.py:101-121`, `:321`); `RivalKind` is closed (`backend/ptk/sim/rivals/models.py:18`).
+   - **M2, work kept back or diverted:** a client's wallet has no factor but the macro history's failures (`backend/ptk/sim/matters/market.py:67-125`; `intake.py:305`). Measurement question: the calibrated market (`backend/data/practices.yaml:119`) already contains history's in-house and ALSP growth; proposed default: keep-back measured as the change from 2005.
+   - **M3, a matter's exposed tasks done elsewhere:** technology acts only through firm-wide views (`backend/ptk/sim/interfaces.py:1386-1433`; read at `backend/ptk/sim/matters/progress.py:313`, `backend/ptk/sim/matters/staffing.py:145, 417, 634`, `backend/ptk/sim/billing/phase.py:150, 245`); `Matter` has no provider field (`backend/ptk/sim/matters/models.py:150-199`) and nothing posts a matter disbursement.
+   - **M4, secondments:** not built (spec §19 idea 6, `docs/spec/game-design-spec.md:616`; PT-M30, `docs/v3-outline.md:46`). Proposed default: panel status only now, secondments' term a PT-M30 follow-up.
+2. **T23's band is proposed, not adopted** (dossier s5): ALSPs' share of clients' outside spend 1.5-4% (2015) to 4-9% (2025); the Big Four's share of business-law fees in Europe 3-6% from 2015; the US and the barred markets as tests, not bands. For the product manager's approval before anything is tuned to it.
+3. **Proposed defaults needing no frame change** (dossier s6.2): audit relationships kept in lane B's own data and sub-state (not a `Client` field); the Big Four's dated bars in lane B's own table, `bar_rules.yaml` untouched (PT-M24 owns ownership and Arizona); own centres as lane B's own rows, not `cities.yaml` offices.
 
 ## Follow-ups
 

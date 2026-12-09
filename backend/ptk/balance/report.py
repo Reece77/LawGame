@@ -22,6 +22,8 @@ from typing import Final
 from simcore.kernel.calendar import ym_to_turn
 
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
+from ptk.balance.competitors import CompetitorReading, competitor_rows
+from ptk.balance.competitors import record as record_competitors
 from ptk.balance.europe import europe_rows
 from ptk.balance.game import PLAYER, Game, Month, start_game
 from ptk.balance.global_targets import T20_RATIO, T21_SHARE, WorldReading, world_reading
@@ -113,6 +115,8 @@ class RunResult:
     free_mergers: tuple[bool, ...] = ()
     # PT-M23 (T20, T21): the world's readings in December 2015 and 2025, where played
     world: tuple[WorldReading, ...] = ()
+    # PT-M25 (T23): the competitors' readings each December of competitors.READ_YEARS played
+    competitors: tuple[CompetitorReading, ...] = ()
 
     @property
     def dissolved(self) -> bool:
@@ -169,6 +173,7 @@ def play(
     game = start_game(data, balance, seed, SCENARIO, difficulty)
     script = PLAYABLE[strategy]
     world: list[WorldReading] = []
+    rivals_read: list[CompetitorReading] = []  # PT-M25
     for _ in range(turns):
         if game.state.ended:
             break
@@ -177,8 +182,9 @@ def play(
         script(game)
         game.turn()
         world = _world(game, world)
+        rivals_read = record_competitors(game, rivals_read)
     result = _result(game, strategy, seed, difficulty, turns, time.perf_counter() - started)
-    return replace(result, world=tuple(world))
+    return replace(result, world=tuple(world), competitors=tuple(rivals_read))
 
 
 def _world(game: Game, world: list[WorldReading]) -> list[WorldReading]:
@@ -477,6 +483,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_t18(readings),
         *_pt_m12(results),
         *europe_rows(results),  # PT-M20 (ptk/balance/europe.py)
+        *competitor_rows(results),  # PT-M25 (ptk/balance/competitors.py)
     ]
 
 

@@ -110,7 +110,8 @@ _LABELS: dict[type, bytes] = {}
 # A test checks each entry names a real field with a default.
 DEFAULT_OMITTED: Final[Mapping[str, tuple[str, ...]]] = {
     "ptk.sim.geo.models.Office": ("jurisdiction",),
-    "ptk.sim.matters.models.Matter": ("law", "advocate"),
+    "ptk.sim.matters.models.Matter": ("law", "advocate", "provider"),
+    "ptk.sim.state.GameState": ("competitors",),  # PT-M25 (ADR PT-0027 1)
 }
 _UNSET: Final = object()
 

@@ -487,3 +487,7 @@ templates:
   verein_referral:
     title: "{firm} refers {client}"
     body: "Through the verein, {firm} has introduced the firm to {client}."
+  # PT-M25: outsourcing (ADR PT-0027 3)
+  outsourcing_error:
+    title: "Quality slip on {matter}"
+    body: "The provider handling {matter}'s document work delivered below standard this month. The client noticed; recall the work from the Matter screen if it happens again."

@@ -23,6 +23,11 @@ def _read(path: Path) -> dict[str, Any]:
     return loaded
 
 
+def _optional(path: Path) -> dict[str, Any]:
+    """A data file a milestone may leave out (PT-M25: an absent competitors.yaml is off)."""
+    return _read(path) if path.exists() else {}
+
+
 def _event_templates(folder: Path) -> tuple[dict[str, Any], ...]:
     """Every events/*.yaml file's templates, files in name order (PT-M6)."""
     out: list[dict[str, Any]] = []
@@ -76,6 +81,7 @@ def load_game_data(data_dir: Path) -> GameData:
             fx=load_fx(_read(data_dir / "currencies.yaml"), _read(data_dir / "fx_history.yaml")),
             world=_read(data_dir / "jurisdictions.yaml"),  # PT-M19
             regions=_read(data_dir / "regions.yaml"),  # PT-M19c
+            competitors=_optional(data_dir / "competitors.yaml"),  # PT-M25
         )
     except (ValidationError, KeyError, FileNotFoundError) as exc:
         raise InvalidDataError(f"invalid seed data: {exc}") from exc

@@ -34,6 +34,7 @@ from simcore.org.formulas import span_limit
 from simcore.people.models import Person
 from simcore.people.strain import burnout_effects_active
 
+from ptk.sim.competitors.outsourcing import matter_view
 from ptk.sim.data_models import Balance, GameData, KindDef
 from ptk.sim.interfaces import seat_effect, tech_hours
 from ptk.sim.log import LogItem, inbox_item
@@ -310,7 +311,10 @@ def matter_month(
     people = {p.id: p for p in state.people}
     appearances = {(a.person_id, a.judge_id): a.tenths for a in market.appearances}
     phase_tasks = kind.phases[min(matter.phase_index, len(kind.phases) - 1)].tasks
-    hours_factor = tech_hours(state, matter.firm_id, data, balance).factor(phase_tasks)
+    hours_view = matter_view(
+        state, matter, tech_hours(state, matter.firm_id, data, balance), data, balance
+    )
+    hours_factor = hours_view.factor(phase_tasks)  # PT-M25: an outsourced matter's exposed tasks
     team = team_month(
         matter, records, people, judge, appearances, turn, leads, data, balance, hours_factor
     )

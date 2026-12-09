@@ -30,6 +30,7 @@ from ptk.sim.automation.run import automation_month, seat_masks
 from ptk.sim.billing.kpis import firm_snapshot
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.billing.phase import billing_month
+from ptk.sim.competitors import phase as competitors
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import GameOverError
@@ -196,6 +197,7 @@ def intake_and_staffing(ctx: TurnContext) -> TurnContext:
     ctx = ctx.take(rival_phase.rfps_before_intake(ctx.state, ctx.rng, ctx.data, ctx.balance))
     ctx = ctx.take(rival_phase.after_intake(ctx.state, ctx.rng, ctx.data, ctx.balance))
     state = geo.before_intake(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M11: cities
+    state = competitors.before_intake(state, ctx.rng, ctx.data, ctx.balance)  # PT-M25
     month = matters.intake_and_staffing(state, ctx.rng, ctx.data, ctx.balance)
     work = {**month.work, **ctx.work_override}
     state, phv, phv_log = geo.after_staffing(month.state, ctx.data)  # PT-M11: pro hac vice
@@ -206,9 +208,14 @@ def intake_and_staffing(ctx: TurnContext) -> TurnContext:
 def work_and_billing(ctx: TurnContext) -> TurnContext:
     """5. Hours to WIP at standard value, progress and outcomes, relationships (PT-M3a);
     bills and collections (PT-M3b)."""
+    before = competitors.worked_before(ctx.state)  # PT-M25: outsourced matters' hours so far
     state, logs = matters.work_phase(ctx.state, ctx.rng, ctx.unserved, ctx.data, ctx.balance)
+    state, outsourced, outsourced_log = competitors.after_work(
+        state, ctx.rng, ctx.data, ctx.balance, before
+    )
     month = billing_month(state, ctx.rng, ctx.data, ctx.balance)
     ctx = replace(ctx, state=month.state, client_book=ctx.client_book + month.book)
+    ctx = ctx.post(*outsourced).log(*outsourced_log)
     return ctx.post(*month.entries).log(*logs, *month.log)
 
 

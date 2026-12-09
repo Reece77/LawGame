@@ -18,6 +18,7 @@ from ptk.sim.geo.jurisdictions import BP, DataRules, JurisdictionDef, PresenceRu
 from ptk.sim.geo.law import draw_law, law_weights
 from ptk.sim.geo.models import Office
 from ptk.sim.matters.models import PRO_BONO_CLIENT, Client, Matter
+from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
 FRAME_JURISDICTIONS = frozenset({"us", "ew"})  # the frame's two instances (ADR PT-0022 6)
@@ -52,7 +53,11 @@ def _client(size: str = "mid") -> Client:
 
 def test_default_omitted_fields_exist_with_defaults() -> None:
     """Each DEFAULT_OMITTED entry is a real compared field with a default."""
-    classes = {"ptk.sim.geo.models.Office": Office, "ptk.sim.matters.models.Matter": Matter}
+    classes = {
+        "ptk.sim.geo.models.Office": Office,
+        "ptk.sim.matters.models.Matter": Matter,
+        "ptk.sim.state.GameState": GameState,  # PT-M25 (ADR PT-0027 1)
+    }
     assert set(m30.DEFAULT_OMITTED) == set(classes)
     for name, fields in m30.DEFAULT_OMITTED.items():
         by_name = {f.name: f for f in dataclasses.fields(classes[name])}
@@ -66,13 +71,14 @@ def test_a_hook_at_its_default_hashes_as_recorded_and_any_use_changes_it() -> No
         (_office(), "jurisdiction", "ae_difc"),
         (_matter(), "law", "us"),
         (_matter(), "advocate", "ae"),
+        (_matter(), "provider", "axiom"),  # PT-M25
     )
     for value, field, used in cases:
         d = m30.Digester()
         cls = type(value)
         recorded = [f.name for f in dataclasses.fields(cls) if f.compare and f.name != field]
         if cls is Matter:  # the other omitted field is at its default too
-            recorded = [n for n in recorded if n not in ("law", "advocate")]
+            recorded = [n for n in recorded if n not in ("law", "advocate", "provider")]
         manual = b"|".join([m30.class_label(cls), *(d.digest(getattr(value, n)) for n in recorded)])
         assert m30.Digester().digest(value) == hashlib.sha256(manual).digest()
         assert m30.Digester().digest(replace(value, **{field: used})) != d.digest(value)

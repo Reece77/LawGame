@@ -62,6 +62,7 @@ from simcore.people.config import (
 
 from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
+from ptk.sim.competitors.config import CompetitorsBalance, CompetitorsData
 from ptk.sim.firmevents.data import CATALOG, EventsBalance, LawTemplate
 from ptk.sim.firmorg.seat_data import (
     AuthorityBalance,
@@ -1239,6 +1240,7 @@ class Balance(_Strict):
     risk: RiskBalance  # PT-M15 (ptk.sim.risk.config)
     mergers: MergersBalance  # PT-M13 (ptk.sim.mergers.config): mergers and the verein
     timing: TimingBalance  # PT-M23a: T12's ratio caps (tests only)
+    competitors: CompetitorsBalance | None = None  # PT-M25 (ptk.sim.competitors; None: off)
 
 
 # --- People seed data (PT-M1a) ------------------------------------------------------------
@@ -1715,6 +1717,7 @@ class GameData(_Strict):
     fx: FxData = FxData()
     world: JurisdictionsData = JurisdictionsData()
     regions: RegionsData = RegionsData()  # PT-M19c: regions.yaml
+    competitors: CompetitorsData = CompetitorsData()  # PT-M25: competitors.yaml (empty: off)
 
     @model_validator(mode="after")
     def _regions(self) -> GameData:

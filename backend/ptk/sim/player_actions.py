@@ -37,6 +37,11 @@ from ptk.sim.billing.actions import (
     BillingAction,
     apply_billing_action,
 )
+from ptk.sim.competitors.actions import (
+    COMPETITOR_ACTION_TYPES,
+    CompetitorAction,
+    apply_competitor_action,
+)
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import GameOverError
 from ptk.sim.firmevents.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
@@ -89,6 +94,7 @@ type Action = (
     | StandingAction
     | AutomationAction
     | TechAction
+    | CompetitorAction  # PT-M25
     | GeoAction
     | EnterPractice
     | RiskAction
@@ -184,6 +190,7 @@ for _kinds, _handler in (
         lambda c, a: apply_billing_action(c.state, a, c.draws, c.balance, c.data, c.rng),
     ),
     (MATTER_ACTION_TYPES, lambda c, a: apply_matter_action(c.state, a, c.draws, c.balance, c.data)),
+    (COMPETITOR_ACTION_TYPES, lambda c, a: apply_competitor_action(c.state, a, c.data, c.balance)),
 ):
     REGISTRY.register(_kinds, _handler)
 REGISTRY.register_fallback(

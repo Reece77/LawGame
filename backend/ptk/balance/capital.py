@@ -31,7 +31,7 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from dataclasses import fields as dc_fields
-from typing import Final
+from typing import Any, Final
 
 from ptk.balance.game import Game
 from ptk.balance.gulf import parse_seeds
@@ -357,3 +357,29 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+MEASURES: Final = {
+    "PT-M24.growth": "capital grows faster than london-lift (revenue 2013-2025)",
+    "PT-M24.leavers": "capital loses more equity partners (2014-2025)",
+    "PT-M24.best": "capital best of the two on <= 60% of seeds (founder's earnings)",
+    "PT-M24.pe": "capital-pe: stakes taken and growth",
+    "T22.revenue": "listing at 1.3-3.0x trailing revenue",
+    "T22.earnings": "listing at 7-18x trailing profit",
+    "T22.five_year": "below offer or gone five years on (history plus game)",
+}
+
+
+def capital_rows(runs: Sequence[CapitalRun]) -> list[Any]:
+    """The balance report's rows (`ptk.balance.report.evaluate`, from the long runs' pseudo-runs):
+    the brief's trade and T22, each a gate; `capital-pe` printed."""
+    from ptk.balance import report as rp  # the report imports this module (no import cycle)
+
+    if not runs:
+        return []
+    return [
+        rp.Row(
+            r.label, MEASURES.get(r.label, r.label), r.value, r.band, r.ok, gate=r.ok is not None
+        )
+        for r in readings(runs)
+    ]

@@ -1,44 +1,60 @@
-"""PT-M24's acceptance readings (sub-task 6; run with -s to see them printed).
+"""PT-M24's acceptance readings (sub-task 6).
 
-On seeds 1-40 (CLAUDE.md 12.1), `capital` (London to an ABS in 2014, listed in 2017) and
-`capital-pe` (the same ABS, a private-equity stake from 2026) against their base script
-`london-lift`, each to December 2034 (`ptk.balance.capital`):
+The runs themselves are the nightly's: `capital`, `capital-pe` and their base `london-lift` on
+seeds 1-40 to December 2034, played as pseudo-runs in the balance shards
+(`ptk.balance.report.play_capital`) and judged by the balance summary's rows (gates):
 
 - the brief's trade: `capital` grows faster than its base, loses more equity partners, and is
-  the better of the two on no more than 60% of seeds (gated);
+  the better of the two on no more than 60% of seeds;
 - T22 (docs/balance-targets.md, 2026-12-08): every game listing at 1.3-3.0x trailing revenue
   and 7-18x trailing profit; history plus game, 30-70% of listed firms below their offer or
-  gone five years on (gated).
+  gone five years on.
 
-The runs share one process pool (one test, so the gate can read every seed).
+Here the readings are checked on made-up runs, so a gate's arithmetic is tested in `check`.
 """
 
 from __future__ import annotations
 
-import os
-
-import pytest
-
-from ptk.balance.capital import readings, run_all
-from ptk.balance.seeds import SEEDS
+from ptk.balance.capital import CapitalRun, Listing, capital_rows, readings
 
 
-@pytest.mark.nightly
-def test_capital_is_a_trade_and_listings_hold_t22() -> None:
-    runs = run_all(SEEDS, jobs=max(1, os.cpu_count() or 1))
-    for r in sorted(runs, key=lambda r: (r.script, r.seed)):
-        listing = r.listing
-        print(
-            f"\n{r.script} seed {r.seed}: converted {r.converted_ym}, invested {r.invested_ym}, "
-            f"listed {listing and listing.listed_ym} "
-            f"({listing and listing.revenue_multiple}x rev, "
-            f"{listing and listing.earnings_multiple}x profit, "
-            f"five years {listing and listing.five_year()}), leavers {r.leavers_in()}, "
-            f"growth {r.growth()}, dissolved {r.dissolved}"
-        )
-    rows = readings(runs)
-    print()
-    for row in rows:
-        print(f"{row.label}: {row.value} [{row.band}] {row.ok}")
-    misses = [row.label for row in rows if row.ok is False]
-    assert not misses, misses
+def _run(script: str, seed: int, growth: float, leavers: int, comp: int) -> CapitalRun:
+    r = CapitalRun(script, seed)
+    r.revenue = {2013: 100, 2025: round(100 * (1 + growth))}
+    r.leavers = {2015: leavers}
+    r.founder_comp = comp
+    return r
+
+
+def test_the_trade_and_t22_rows() -> None:
+    runs = []
+    for seed in range(1, 6):
+        runs.append(_run("london-lift", seed, 1.0, 1, 100))
+        cap = _run("capital", seed, 1.5, 3, 120 if seed <= 3 else 80)
+        cap.listing = Listing((2017, 1), 2.0, 12.0, 1_000, (((2021, 12), 900), ((2022, 12), 950)))
+        runs.append(cap)
+    rows = {r.label: r for r in readings(runs)}
+    assert rows["PT-M24.growth"].ok and rows["PT-M24.leavers"].ok
+    assert rows["PT-M24.best"].ok  # 3 of 5 <= 60%
+    assert rows["T22.revenue"].ok and rows["T22.earnings"].ok
+    # history 6 of 10 below; game 5 of 5 below: 11 of 15 = 73%, above the band
+    assert rows["T22.five_year"].ok is False
+    assert all(r.gate for r in capital_rows(runs) if r.ok is not None)
+
+
+def test_a_dominant_capital_fails_the_gate() -> None:
+    runs = []
+    for seed in range(1, 6):
+        runs.append(_run("london-lift", seed, 1.0, 1, 100))
+        runs.append(_run("capital", seed, 1.5, 3, 200))
+    rows = {r.label: r for r in readings(runs)}
+    assert rows["PT-M24.best"].ok is False
+
+
+def test_five_year_reading() -> None:
+    gone = Listing((2017, 1), 2.0, 12.0, 1_000, (), delisted_ym=(2020, 5))
+    assert gone.five_year() == "below"
+    young = Listing((2023, 1), 2.0, 12.0, 1_000, (((2025, 12), 1_200),))
+    assert young.five_year() == ""
+    up = Listing((2017, 1), 2.0, 12.0, 1_000, (((2021, 12), 1_500), ((2022, 12), 1_100)))
+    assert up.five_year() == "above"

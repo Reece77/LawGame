@@ -114,3 +114,9 @@ Lanes: PT-M20 A, PT-M21 B, PT-M22 C; each owns only its own region's rows, provi
 | [PT-M26-litigation-finance.md](PT-M26-litigation-finance.md) | Portfolio funding, monetisation, ATE and DBAs, an owned arm | PT-M23a; sub-task 5 also PT-M24 |
 
 Lanes: PT-M24 A (the only phase 2 writer of sim-core), PT-M25 B, PT-M26 C. Each lane's sub-task 1 ends with a frame check: missing hooks are reported before anyone builds. RNG ids: 300-309, 310-319, 320-329. ADRs: PT-0026, PT-0027, PT-0028. PT-M27 (phase 2 balance) follows and runs alone.
+
+## v3, phase 2b (2026-12-09)
+
+| Brief | Milestone | Depends on |
+| --- | --- | --- |
+| [PT-M27-phase-2-balance.md](PT-M27-phase-2-balance.md) | Phase 2 balance: keep-back on, rivals' capital, phase 2's targets, carried misses | PT-M25, PT-M26 (runs alone) |

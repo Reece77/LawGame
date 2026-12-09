@@ -23,7 +23,7 @@ jurisdictions:
   - key: us
     label: United States
     currency: USD
-    bar: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de]
+    bar: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut] # PT-M24: Arizona and Utah (the product manager, 2026-12-08)
     presence:
       - { type: full_practice, from_ym: [2005, 1] }
     scale: new_york

@@ -39,6 +39,7 @@ from ptk.sim.founder.models import (
 )
 from ptk.sim.ledger import CASH, LOBBYING, LedgerBalances, LedgerEntry, apply_entries
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.ownership import hook
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -94,6 +95,7 @@ def financing(
     firm = state.player.id
     fl = state.founder_life
     start = state.save_meta.start_ym
+    owners = hook()
     for book in fl.books:
         m = personal.mirror(
             book, ix.partner_account(state, firm, book.person_id), state.turn, start, balance
@@ -108,9 +110,12 @@ def financing(
             if _invested(m.book)
             else (m.book, ())
         )
+        # PT-M24 (ADR PT-0026 4): a shareholder-employee's salary, dividends and shares
+        b, from_shares = owners.personal_month(state, b)
         fl = with_book(fl, b)
         out += m.entries
         out += more
+        out += from_shares
     state = replace(state, founder_life=fl)
     entries: list[LedgerEntry] = []
     running = dict(balances)

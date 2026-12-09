@@ -18,6 +18,7 @@ from ptk.sim.ledger import (
     LedgerEntry,
 )
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.ownership import vote_kind
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.books import capital_required_cents
 from ptk.sim.partnership.common import firm_partnership, name, put
@@ -87,6 +88,10 @@ def apply_vote(
         state, more_entries, more_logs = deequitise(
             state, fp.firm_id, vote.subject_id, str(vote.param("mode")), rng, balance, data
         )
+        entries += more_entries
+        logs += more_logs
+    elif (spec := vote_kind(vote.kind)) is not None:  # PT-M24 (ADR PT-0026 5)
+        state, more_entries, more_logs = spec.effect(state, vote)
         entries += more_entries
         logs += more_logs
     return state, entries, logs

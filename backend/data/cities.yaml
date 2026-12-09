@@ -92,6 +92,28 @@ cities:
     rent_per_seat_cents: 220000 # [A] dossier s7
     clients: 15
     src: "[A] dossier s7"
+  # PT-M24 (the product manager, 2026-12-08): Phoenix, for an Arizona ABS, and Salt Lake City,
+  # for Utah's sandbox. Small markets [A]: about a third of Houston's (outside-capital A s4-s5).
+  - key: phoenix
+    label: Phoenix
+    region: us
+    jurisdiction: us_az
+    demand: 0.06 # [A] PT-M24: about a third of Houston's
+    rate_bp: 7000 # [A]
+    pay_bp: 7500 # [A]
+    rent_per_seat_cents: 170000 # [A]
+    clients: 8
+    src: "[A] PT-M24 (outside-capital A s4)"
+  - key: salt_lake_city
+    label: Salt Lake City
+    region: us
+    jurisdiction: us_ut
+    demand: 0.03 # [A] PT-M24: about a sixth of Houston's
+    rate_bp: 6500 # [A]
+    pay_bp: 7000 # [A]
+    rent_per_seat_cents: 150000 # [A]
+    clients: 5
+    src: "[A] PT-M24 (outside-capital A s5)"
   - key: london
     label: London
     region: uk

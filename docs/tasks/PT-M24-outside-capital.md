@@ -34,6 +34,11 @@
 1. **Sub-task 1 done; PT-M24 paused (2026-12-09).** The dossier is `docs/research/outside-capital.md`. Its frame check (Part E) found six missing hooks: a converted firm's financing in phase 7, flight under lock-ins and shareholder pressure, corporation tax on a converted entity, the founder's personal book, rivals' capital events, and partners' votes and investors' seats. It also found one design question: the brief's Arizona ABS route, since the world has no Arizona or Utah bar and no entity without an office. Per the brief, nothing is built until a frame patch adds the hooks and the product manager answers the question.
 2. **Five premises corrected by the research** (dossier B): DWF listed at 122p, not 100p; Knights at 145p; Ince's administration was April 2023; Rosenblatt placed at 95p; Allegro's 2023 bid was A$0.55 after a 100:1 consolidation.
 3. **T22's band** is only proposed (dossier C5) and goes to the product manager before any tuning.
+4. **The product manager's decisions (Reece, 2026-12-08)** on the frame check:
+   - Hooks 1-4 and 6 are added by this lane as extension points whose defaults leave every result identical. Golden snapshots and the state cache must be unchanged while no firm converts, and a test checks it. Each hook is recorded in ADR PT-0026. No existing key is retuned (CLAUDE.md section 12 rule 6 holds).
+   - Hook 5 is not built. The listed firms are capital-market history (price paths, outcomes, comparables for the share price and T22), not rivals; rivals taking outside capital after 2025 is a PT-M27 follow-up. Rivals' event and action lists are not edited (PT-M25 is changing them).
+   - Arizona: an Arizona ABS needs a Phoenix office. Arizona and Utah are added as data rows in the shared YAML files; Utah's sandbox is dated 2020-2027. Entities without an office get no frame change. US private equity also goes through an MSO that owns no legal practice. PT-M25 reads the Arizona row after this merges.
+   - T22 approved and recorded in `docs/balance-targets.md`: listing multiples 1.3-3.0x revenue and 7-18x earnings; 30-70% of listed firms (history plus game) below their offer price or insolvent five years after listing.
 
 ## Follow-ups
 

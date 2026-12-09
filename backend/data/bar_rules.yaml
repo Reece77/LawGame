@@ -23,7 +23,9 @@ jurisdictions:
     regulator: Appellate Division (attorney grievance committees)
     admission: { exam: true, exam_months: [2, 7], results_months: 4, exam_cost_cents: 400000, study_hours: 30, pass_bp: 7500, motion_years: 5, motion_from: [us_dc, us_il, us_ma, us_tx], motion_cost_cents: 100000, motion_months: 6 }
     pro_hac_vice_cents: 40000
-    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2024, 1], rule: lawyers_only, mso: true, src: "PT-M24: management-services companies that own no legal practice, from the first reported deals and opinions [A] outside-capital A s7" }
     discipline: { body: "Attorney Grievance Committees", firm_sanctions: true, fee_arbitration: true, arbitration_min_cents: 100000, arbitration_max_cents: 5000000, src: "[S] risk dossier s6, s8: New York's Rule 5.1(a) reaches law firms (censure, no fines); Part 137 fee arbitration for disputes of $1,000-$50,000" }
     src: "[A] dossier s8"
   - key: us_dc
@@ -32,7 +34,9 @@ jurisdictions:
     regulator: D.C. Court of Appeals Committee on Admissions; Board on Professional Responsibility
     admission: { exam: true, exam_months: [2, 7], results_months: 4, exam_cost_cents: 300000, study_hours: 30, pass_bp: 7500, motion_years: 5, motion_from: [us_ny, us_il, us_ma, us_ca, us_tx, us_de], motion_cost_cents: 80000, motion_months: 4 }
     pro_hac_vice_cents: 30000
-    ownership: [{ from_ym: [2005, 1], rule: limited_non_lawyer, src: "D.C. Rule 5.4(b), since 1991 (ADR PT-0010 2)" }]
+    ownership:
+      - { from_ym: [2005, 1], rule: limited_non_lawyer, src: "D.C. Rule 5.4(b), since 1991 (ADR PT-0010 2); no passive investors [S] outside-capital A s6" }
+      - { from_ym: [2024, 1], rule: limited_non_lawyer, mso: true, src: "PT-M24: as the other US bars [A] outside-capital A s7" }
     src: "[A] dossier s8"
   - key: us_il
     label: Illinois
@@ -40,7 +44,9 @@ jurisdictions:
     regulator: Attorney Registration and Disciplinary Commission
     admission: { exam: true, exam_months: [2, 7], results_months: 3, exam_cost_cents: 300000, study_hours: 30, pass_bp: 8000, motion_years: 5, motion_from: [us_ny, us_dc, us_ma, us_tx], motion_cost_cents: 120000, motion_months: 5 }
     pro_hac_vice_cents: 50000
-    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2024, 1], rule: lawyers_only, mso: true, src: "PT-M24: management-services companies that own no legal practice, from the first reported deals and opinions [A] outside-capital A s7" }
     src: "[A] dossier s8"
   - key: us_ma
     label: Massachusetts
@@ -48,7 +54,9 @@ jurisdictions:
     regulator: Board of Bar Overseers
     admission: { exam: true, exam_months: [2, 7], results_months: 3, exam_cost_cents: 300000, study_hours: 30, pass_bp: 8000, motion_years: 5, motion_from: [us_ny, us_dc, us_il, us_tx, us_ca], motion_cost_cents: 90000, motion_months: 5 }
     pro_hac_vice_cents: 50000
-    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2024, 1], rule: lawyers_only, mso: true, src: "PT-M24: management-services companies that own no legal practice, from the first reported deals and opinions [A] outside-capital A s7" }
     src: "[A] dossier s8"
   - key: us_ca
     label: California
@@ -56,7 +64,9 @@ jurisdictions:
     regulator: State Bar of California
     admission: { exam: true, exam_months: [2, 7], results_months: 4, exam_cost_cents: 350000, study_hours: 30, pass_bp: 6000 }
     pro_hac_vice_cents: 100000
-    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2024, 1], rule: lawyers_only, mso: true, src: "PT-M24: management-services companies that own no legal practice, from the first reported deals and opinions [A] outside-capital A s7" }
     src: "[A] dossier s8: no admission on motion; the attorneys' exam"
   - key: us_tx
     label: Texas
@@ -64,7 +74,9 @@ jurisdictions:
     regulator: State Bar of Texas; Board of Law Examiners
     admission: { exam: true, exam_months: [2, 7], results_months: 3, exam_cost_cents: 300000, study_hours: 30, pass_bp: 8000, motion_years: 5, motion_from: [us_ny, us_dc, us_il, us_ma, us_ca], motion_cost_cents: 150000, motion_months: 6 }
     pro_hac_vice_cents: 60000
-    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2024, 1], rule: lawyers_only, mso: true, src: "PT-M24: management-services companies that own no legal practice, from the first reported deals and opinions [A] outside-capital A s7" }
     src: "[A] dossier s8"
   - key: us_de
     label: Delaware
@@ -72,8 +84,34 @@ jurisdictions:
     regulator: Board of Bar Examiners of the Supreme Court of Delaware
     admission: { exam: true, exam_months: [7], results_months: 3, exam_cost_cents: 400000, study_hours: 40, pass_bp: 6500 }
     pro_hac_vice_cents: 250000
-    ownership: [{ from_ym: [2005, 1], rule: lawyers_only }]
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2024, 1], rule: lawyers_only, mso: true, src: "PT-M24: management-services companies that own no legal practice, from the first reported deals and opinions [A] outside-capital A s7" }
     src: "[A] dossier s8: no admission on motion; pro hac vice with Delaware counsel (its cost folded in)"
+  - key: us_az
+    label: Arizona
+    country: us
+    regulator: Supreme Court of Arizona (ABS committee); State Bar of Arizona
+    admission: { exam: true, exam_months: [2, 7], results_months: 3, exam_cost_cents: 300000, study_hours: 30, pass_bp: 7000, motion_years: 5, motion_from: [us_ny, us_dc, us_il, us_ma, us_tx], motion_cost_cents: 150000, motion_months: 6 }
+    pro_hac_vice_cents: 60000
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2021, 1], rule: abs, listing: true, licence_months: 6, licence_cents: 1500000, src: "PT-M24: ER 5.4 eliminated from 1 January 2021 (ACJA s.7-209); an ABS needs an Arizona compliance lawyer; owners of 25% or more are vetted [S] outside-capital A s4; listing allowed [A] (no rule against it); licence time and cost [A]" }
+      - { from_ym: [2024, 1], rule: abs, listing: true, licence_months: 6, licence_cents: 1500000, mso: true, src: "PT-M24: and MSOs as elsewhere [A] A s7" }
+    src: "PT-M24 (the product manager, 2026-12-08: an Arizona ABS needs a Phoenix office); admission [A] by analogy with Texas"
+  - key: us_ut
+    label: Utah
+    country: us
+    regulator: Utah Supreme Court; Office of Legal Services Innovation (the sandbox)
+    admission: { exam: true, exam_months: [2, 7], results_months: 3, exam_cost_cents: 250000, study_hours: 30, pass_bp: 7500, motion_years: 5, motion_from: [us_ny, us_dc, us_il, us_ma, us_tx], motion_cost_cents: 120000, motion_months: 6 }
+    pro_hac_vice_cents: 50000
+    ownership:
+      - { from_ym: [2005, 1], rule: lawyers_only }
+      - { from_ym: [2020, 8], rule: abs, licence_months: 4, licence_cents: 500000, src: "PT-M24: the regulatory sandbox from 14 August 2020 (Standing Order 15), extended in 2021 to August 2027 [S] outside-capital A s5; no listing [A]; licence time and cost [A]" }
+      - { from_ym: [2024, 1], rule: abs, licence_months: 4, licence_cents: 500000, mso: true, src: "PT-M24: and MSOs as elsewhere [A] A s7" }
+      - { from_ym: [2025, 1], rule: abs, new_entities: false, mso: true, src: "PT-M24: narrowed in fall 2024; the ABS-only portion closed to new applications from the end of 2024 [S] A s5" }
+      - { from_ym: [2027, 9], rule: lawyers_only, new_entities: false, mso: true, src: "PT-M24: the sandbox's authorisation ends August 2027 [S] A s5; entities admitted earlier continue (a decision: what follows is not known)" }
+    src: "PT-M24 (the product manager, 2026-12-08); admission [A] by analogy with Texas"
   - key: ew
     label: England and Wales
     country: gb
@@ -89,7 +127,7 @@ jurisdictions:
     ownership:
       - { from_ym: [2005, 1], rule: lawyers_only }
       - { from_ym: [2009, 3], rule: limited_non_lawyer, src: "legal disciplinary practices (Legal Services Act 2007), up to 25% non-lawyer managers [A] dossier s6" }
-      - { from_ym: [2011, 10], rule: abs, src: "the first ABS licences (6 October 2011) [A] dossier s6" }
+      - { from_ym: [2011, 10], rule: abs, listing: true, licence_months: 6, licence_cents: 2500000, src: "the first ABS licences (6 October 2011) [A] dossier s6; PT-M24: the SRA licensed solicitors' ABSs from January 2012 (first licences March 2012), so a licence takes months [S] outside-capital A s1; listing allowed (Gateley 2015) [S] B s4; licence time and cost [A]" }
     src: "[A] dossier s6: qualifying as a solicitor by the QLTT (to 2010), QLTS (2010-2021) or SQE (from 2021)"
   - key: ew_rfl
     label: Registered foreign lawyer (England and Wales)
@@ -97,7 +135,7 @@ jurisdictions:
     regulator: Solicitors Regulation Authority
     admission: { exam: false, exam_months: [1], results_months: 2 }
     registration_of: ew
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de] # the US bars
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut] # the US bars
     src: "[A] dossier s6: registration, not admission; it lets a US lawyer be a partner in London and lead non-contentious work"
   # PT-M20: France, Germany, Belgium, the EU institutions in Brussels and the Irish roll
   # (docs/research/europe.md part A, s7 the closing table; part E1 the gap pass). Money in
@@ -232,7 +270,7 @@ jurisdictions:
     regulator: UAE Ministry of Justice; the emirates' legal affairs departments
     admission: { exam: false, results_months: 1 }
     registration_of: ae
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew]
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew]
     src: "[A] gulf.md s2.4: a foreign lawyer works onshore as a registered legal consultant"
   - key: ae_difc
     label: DIFC (register of practitioners)
@@ -266,7 +304,7 @@ jurisdictions:
     regulator: Ministry of Justice
     admission: { exam: false, results_months: 1 }
     registration_of: sa
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew]
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew]
     src: "[A] gulf.md s2.5: foreign lawyers advise on home-country and international law (WTO modes 1-3, G17)"
   - key: qa
     label: Qatar (onshore)
@@ -284,7 +322,7 @@ jurisdictions:
     regulator: Ministry of Justice (Qatar)
     admission: { exam: false, results_months: 1 }
     registration_of: qa
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew]
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew]
     src: "[A] gulf.md s2.6"
   - key: qa_qfc
     label: QFC (register of practitioners)
@@ -311,7 +349,7 @@ jurisdictions:
     regulator: Law Society of Hong Kong
     admission: { exam: false, exam_months: [1], results_months: 1 }
     registration_of: hk
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew] # the US bars and England and Wales
     src: "[S] dossier s1.4, s8.2: Legal Practitioners Ordinance Part IIIA; about 4 weeks to register"
   - key: sg
     label: Singapore (advocate and solicitor)
@@ -327,7 +365,7 @@ jurisdictions:
     regulator: Legal Services Regulatory Authority
     admission: { exam: false, exam_months: [1], results_months: 3 }
     registration_of: sg
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew] # the US bars and England and Wales
     src: "[S] dossier s1.2; months to register [A]"
   - key: jp
     label: Japan (bengoshi)
@@ -343,7 +381,7 @@ jurisdictions:
     regulator: Ministry of Justice; JFBA
     admission: { exam: false, exam_months: [1], results_months: 3 }
     registration_of: jp
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew] # the US bars and England and Wales
     src: "[S] dossier s1.3: 3 years' experience (at most 1 in Japan to August 2020, 2 after); months to register [A]"
   - key: cn
     label: PRC (lawyer)
@@ -359,7 +397,7 @@ jurisdictions:
     regulator: Ministry of Justice
     admission: { exam: false, exam_months: [1], results_months: 3 }
     registration_of: cn
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew] # the US bars and England and Wales
     src: "[S] dossier s1.1: 2 years' practice outside China (3 for the chief representative), 6 months' residence a year; the MOJ decides within 6 months (3 months used) [A]"
   - key: cn_ftz
     label: PRC (lawyer, Shanghai Free Trade Zone)
@@ -377,6 +415,8 @@ jurisdictions:
     foreign_lawyers: "Open: a registered foreign lawyer practises foreign law only (no Australian law, no court appearances); a foreign firm hires Australian practitioners for Australian-law work."
     foreign_lead: true
     llp: false
+    ownership:
+      - { from_ym: [2005, 1], rule: abs, listing: true, licence_months: 2, licence_cents: 300000, src: "PT-M24: incorporated legal practices from 1 July 2001 (NSW), no cap on outside shareholders, a legal practitioner director [A] outside-capital A s3; the first listing May 2007 [S] B s1; notice and cost [A]" }
     src: "[S] dossier s1.5; admission's months, cost and pass rate [A]"
   - key: au_rfl
     label: Registered foreign lawyer (Australia)
@@ -384,7 +424,7 @@ jurisdictions:
     regulator: Law Society of NSW
     admission: { exam: false, exam_months: [1], results_months: 3 }
     registration_of: au_nsw
-    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, ew] # the US bars and England and Wales
+    registration_from: [us_ny, us_dc, us_il, us_ma, us_ca, us_tx, us_de, us_az, us_ut, ew] # the US bars and England and Wales
     src: "[S] dossier s1.5: the Legal Profession Uniform Law from 1 July 2015 (state Acts before); months to register [A]"
 # Where each court sits (courts.yaml keys); arbitration needs no admission.
 courts:

@@ -101,6 +101,10 @@ class _Books:
         self.entries.append(entry)
         self.balances = apply_entries(self.balances, (entry,))
 
+    def post(self, entry: LedgerEntry) -> None:
+        self.entries.append(entry)
+        self.balances = apply_entries(self.balances, (entry,))
+
     def cash(self, firm_id: int) -> int:
         return cash(self.balances, firm_id)
 
@@ -175,14 +179,17 @@ def financing_month(
     balance: Balance,
     data: GameData,
 ) -> MoneyMonth:
+    from ptk.sim.ownership import hook
     from ptk.sim.partnership.comp import allocate_year
 
+    owners = hook()  # PT-M24 (ADR PT-0026 1): inert unless a firm has converted
     books = _Books(state, balances)
     month = ym(state)[1]
     for fp0 in state.partnership.firms:
         firm = fp0.firm_id
         fp = fp0
         del fp0
+        skips = owners.financing_skips(books.state, firm)
         # 0. each January the bank resets the facility to a share of last year's revenue
         if month == 1 and fp.last_revenue_cents:
             scenario = data.scenario(state.save_meta.scenario_id)
@@ -192,7 +199,7 @@ def financing_month(
             )
             fp = replace(fp, facility_cents=max(floor, sized))
         # 1. capital instalments
-        for p in fp.partners:
+        for p in fp.partners if "capital" not in skips else ():
             due = min(p.capital_instalment_cents, p.capital_required_cents - p.capital_cents)
             if due > 0:
                 books.move(firm, "Partner capital instalment", CASH, PARTNERS_CAPITAL, due)
@@ -223,17 +230,20 @@ def financing_month(
         if month in balance.partnership.reforecast_months:
             fp = reforecast(fp)
         total_draws = 0
-        for p in fp.partners:
+        for p in fp.partners if "draws" not in skips else ():
             d = monthly_draw_cents(p, fp, state.turn)
             if d:
                 total_draws += d
                 fp = with_partner(fp, replace(p, drawn_ytd_cents=p.drawn_ytd_cents + d))
         books.move(firm, "Partner draws", DRAWINGS, CASH, total_draws)
         # 5. the true-up
-        if month in balance.partnership.true_up_months:
+        if month in balance.partnership.true_up_months and "true_up" not in skips:
             fp = _true_up(books, fp, balance)
         # 6. December
         if month == 12:  # tunable-exempt: the firm's year ends in December (ADR PT-0002)
+            for entry in owners.year_end_entries(books.state, firm, books.balances):
+                books.post(entry)  # PT-M24: an outside holder's share, before the pool
+        if month == 12 and "allocation" not in skips:
             revenue, costs = cumulative_pnl(books.balances, firm)
             wc = working_capital_cents(books.balances, firm)
             drawn = sum(p.drawn_ytd_cents for p in fp.equity_partners)

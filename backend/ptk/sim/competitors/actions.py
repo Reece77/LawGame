@@ -112,9 +112,9 @@ def apply_competitor_action(
         if centre is None:
             raise InvalidActionError("the firm has no centre")
         city = data.competitors.centre_city(centre.city)
-        if centre.used_tenths >= out.capacity_tenths(centre, city, state.turn + 1):
+        starts = max(state.turn, centre.open_turn)  # a matter sent early waits for it to open
+        if centre.used_tenths >= out.capacity_tenths(centre, city, max(starts, state.turn + 1)):
             raise InvalidActionError("the centre is full")
-        starts = max(state.turn, centre.open_turn)
     else:
         p = out.provider_def(action.provider, data)
         if p is None or not out.provider_open(p, state):

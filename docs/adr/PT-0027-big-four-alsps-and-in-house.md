@@ -25,3 +25,11 @@ PT-M25 adds competitors that are not law firms: the Big Four's legal arms, ALSPs
 - Rivals' code gains extension points owned by lane B for this milestone; their existing balance keys stay PT-M27's.
 - Matter carries one more optional field and billing one more posting path (disbursements), shared additively with PT-M26.
 - In-house teams and ALSPs redistribute history's demand rather than remove it, so the market's calibration to 2025 is kept.
+
+## Implementation notes (PT-M25, 2026-12-09)
+
+- **Registry, not a new `RivalKind`:** competitors live in `ptk/sim/competitors/` with their own sub-state (`CompetitorsState`: audits, seats, panel status, outsourced matters, centres, pending recoveries) and keys `c:<id>`. `player_share(..., others=0.0)`, `fee_factor` (1.0) and `contenders` ([] without drawing) are the hooks; with `competitors.yaml` absent every result is identical (`tests/unit/test_pt_m25_off.py`).
+- **Bars and presence** are dated rows in `competitors.yaml` (the US always to 2025, mainland China from July 2022); an arm auditing a client never bids for it.
+- **Matter.provider** (default `None`, omitted from the state cache when unset) names an ALSP or `centre`; the exposed tasks' hours move there and bill as a disbursement (accounts 1300, 6600; the centre's own costs 1500, 6050, 5100).
+- **Keep-back** is normalised within the client's sector, so each sector keeps history's demand; with no panel status a firm sees it exactly (`in_house.panel_share` 0.0), and panel status lessens its keep-back.
+- **API:** `GET /api/saves/{slug}/competitors`; `POST .../matters/{id}/outsource`, `.../matters/{id}/recall`, `.../centre`, `.../centre/close`. Schema v21 (`0021_competitors`).

@@ -208,9 +208,10 @@ TRIAD: Final = ("steady", "outsource", "centre")  # the field `centre` is judged
 
 
 def competitor_rows(results: Sequence[RunResult]) -> list[Row]:
-    """PT-M25's readings: T23 (ALSPs in 2015 and 2025; the Big Four in Europe from 2015, over
-    the runs with European clients), `centre` against steady and outsource (best on at most
-    60% of seeds, a gate), and the cost of exposed work (printed)."""
+    """PT-M25's readings: T23 (ALSPs in 2015 and 2025; the Big Four in Europe in 2015, 2020 and
+    2025, over the runs with European clients; each the median of runs, as T20 and T21 are),
+    `centre` against steady and outsource (best on at most 60% of seeds, a gate), and the cost
+    of exposed work (printed)."""
     from ptk.balance import report as rp
 
     rows: list[Row] = []
@@ -220,6 +221,7 @@ def competitor_rows(results: Sequence[RunResult]) -> list[Row]:
         if not vals:
             continue
         mid = rp._med(vals)
+        assert mid is not None
         rows.append(
             rp.Row(
                 f"T23.alsp.{year}",
@@ -231,18 +233,22 @@ def competitor_rows(results: Sequence[RunResult]) -> list[Row]:
                 score=mid,
             )
         )
-    b4 = [c.big_four_europe for _, c in readings if c.big_four_europe is not None]
-    if b4:
-        lo, hi = BIG_FOUR_BAND
+    lo, hi = BIG_FOUR_BAND
+    for year in READ_YEARS:
+        b4 = [c.big_four_europe for _, c in readings if c.year == year and c.big_four_europe]
+        if not b4:
+            continue
+        mid = rp._med(b4)
+        assert mid is not None
         rows.append(
             rp.Row(
-                "T23.big_four",
-                "Big Four's share of business-law fees in Europe, 2015-2025",
-                f"{min(b4):.1%}-{max(b4):.1%} (median {rp._med(b4):.1%}, {len(b4)} readings)",
+                f"T23.big_four.{year}",
+                f"Big Four's share of business-law fees in Europe, {year} (median of runs)",
+                f"{mid:.1%} (runs {min(b4):.1%}-{max(b4):.1%}, {len(b4)})",
                 f"{lo:.0%}-{hi:.0%}",
-                all(lo <= v <= hi for v in b4),
+                lo <= mid <= hi,
                 gate=True,
-                score=rp._med(b4),
+                score=mid,
             )
         )
     field = [r for r in results if r.difficulty == "standard" and r.strategy in TRIAD]

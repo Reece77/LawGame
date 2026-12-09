@@ -4,31 +4,31 @@
       1,
       "1000_cash",
       "USD",
-      148348681
+      117024788
     ],
     [
       1,
       "1100_unbilled_wip",
       "USD",
-      24850648
+      11131384
     ],
     [
       1,
       "1110_wip_provision",
       "USD",
-      -2400005
+      -982962
     ],
     [
       1,
       "1200_receivables",
       "USD",
-      41258157
+      17620929
     ],
     [
       1,
       "1210_bad_debt_provision",
       "USD",
-      -478966
+      -176208
     ],
     [
       1,
@@ -46,19 +46,19 @@
       1,
       "2700_partner_current_accounts",
       "USD",
-      -71467589
+      -51944748
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -76881092
+      -65080040
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      4991895035
+      4843269595
     ],
     [
       1,
@@ -70,7 +70,7 @@
       1,
       "4000_fees",
       "USD",
-      -6258500165
+      -6065371811
     ],
     [
       1,
@@ -118,7 +118,7 @@
       1,
       "6300_insurance",
       "USD",
-      89009250
+      84688457
     ],
     [
       1,
@@ -130,19 +130,19 @@
       1,
       "6700_write_offs",
       "USD",
-      2649801
+      3563833
     ],
     [
       1,
       "6800_interest",
       "USD",
-      573738
+      27723
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      331258052
+      326344605
     ],
     [
       101,
@@ -5356,7 +5356,7 @@
     ],
     [
       "collapsed",
-      2
+      1
     ],
     [
       "done",
@@ -5375,14 +5375,14 @@
       3
     ]
   ],
-  "matters": "98be5412c2a7e60759766934202bb371ae1b357852172e7d47b2859201d5a75a",
+  "matters": "8fa73fdba548f3e33d5a37453bf5153874461a466ce0fc5f1e8e7d4afd6fb12a",
   "names": [
     "Jennifer King",
     "Kevin Carter",
     "Ashley Cook",
     "Whitney Brown"
   ],
-  "people": "993c96f1582fe7ea89fdad10d3ebb5fa70876738c74c5eb36e9a43f8792a5f32",
-  "relationships": "223d7a538231521d609ab8b5ffd877e9928e4281e93576e74261d7575dbafbdc",
-  "sha256": "fa2c0e6c23447902316b9d9c39964dc19ba07e7d923ae768d97088217f1bb038"
+  "people": "a799b82bb0bbf209610fba047633930d01235da21a4d4b27da7911a8a44950dc",
+  "relationships": "004c94aa7744b449c38e21aa609189a205915e67e88f8263997e1a6d9eada312",
+  "sha256": "7b2a6f0d306a61d5cc085d7e0f2f0a5a4cf3f5a81c47dbc90f780355b250f614"
 }

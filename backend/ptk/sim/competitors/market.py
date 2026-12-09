@@ -47,14 +47,6 @@ def keep_back(data: CompetitorsData, sector: str, year: float, base_year: int) -
     return max(0.0, (row.share(year) - base) / (1.0 - base))
 
 
-def mean_keep_back(data: CompetitorsData, year: float, base_year: int) -> float:
-    if not data.in_house:
-        return 0.0
-    return sum(keep_back(data, r.sector, year, base_year) for r in data.in_house) / len(
-        data.in_house
-    )
-
-
 _EXPOSURES: dict[int, tuple[GameData, Balance, dict[str, float], float]] = {}
 
 
@@ -116,11 +108,12 @@ def fee_factor(
     factor = 1.0
     ih = cb.in_house
     k = keep_back(cd, client.sector, year, ih.base_year)
-    k_mean = mean_keep_back(cd, year, ih.base_year)
-    if k > 0 or k_mean > 0:
+    if k > 0:
+        # Normalised within the client's sector, so the sector keeps history's demand: work
+        # moves only between firms with and without the client's panel status (M2).
         panel = client.id in state.competitors.panel_status
         kept = k * (1.0 - ih.panel_relief) if panel else k
-        factor *= (1.0 - kept) / (1.0 - k_mean * (1.0 - ih.panel_relief * ih.panel_share))
+        factor *= (1.0 - kept) / (1.0 - k * (1.0 - ih.panel_relief * ih.panel_share))
     cov = coverage(state, firm_id)
     if cov > 0:
         take = alsp_take(practice, year, data, balance)

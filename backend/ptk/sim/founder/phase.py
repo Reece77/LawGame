@@ -97,9 +97,9 @@ def financing(
     start = state.save_meta.start_ym
     owners = hook()
     for book in fl.books:
-        m = personal.mirror(
-            book, ix.partner_account(state, firm, book.person_id), state.turn, start, balance
-        )
+        view = ix.partner_account(state, firm, book.person_id)
+        view = owners.mirror_account(state, firm, book.person_id, view)  # PT-M24
+        m = personal.mirror(book, view, state.turn, start, balance)
         b, more = (
             personal.returns(
                 m.book,

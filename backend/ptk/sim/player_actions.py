@@ -37,6 +37,7 @@ from ptk.sim.billing.actions import (
     BillingAction,
     apply_billing_action,
 )
+from ptk.sim.capital.conversion import CAPITAL_ACTION_TYPES, ProposeConversion, propose
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import GameOverError
 from ptk.sim.firmevents.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
@@ -93,6 +94,7 @@ type Action = (
     | EnterPractice
     | RiskAction
     | MergerAction
+    | ProposeConversion
 )
 
 HIRING_ACTION_TYPES: Final[dict[str, type[Any]]] = {
@@ -163,6 +165,7 @@ for _kinds, _handler in (
         lambda c, a: apply_geo_action(c.state, a, c.rng, c.balance, c.data, c.ledger_balances),
     ),
     (RISK_ACTION_TYPES, _risk),
+    (CAPITAL_ACTION_TYPES, lambda c, a: propose(c.state, a, c.balance, c.data)),  # PT-M24
     (MERGER_ACTION_TYPES, lambda c, a: apply_merger_action(c.state, a, c.rng, c.balance, c.data)),
     (EVENT_ACTION_TYPES, lambda c, a: apply_event_action(c.state, a, c.balance, c.data)),
     ({"answer_pitch": AnswerPitch}, _pitch),

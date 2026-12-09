@@ -159,6 +159,7 @@ energy: # the founding partner's monthly energy (TST formulas.md 6, M4c values; 
     merger_approach: 15 # PT-M13: approach a firm about a merger or a verein (spec 8.8; the MP's time)
     merger_diligence: 6 # PT-M13: commission a level of due diligence (TST 28.2)
     merger_terms: 10 # PT-M13: put terms, or answer a counter
+    capital_convert: 15 # PT-M24: propose converting to an ABS, a company or an MSO (the MP's time)
     press_answer: 2 # PT-M16: answer a press moment (spec 12.2)
     submission: 6 # PT-M16: the March directory submission (spec 12.3)
     draws: 2 # suspend or restore partners' draws
@@ -1831,3 +1832,33 @@ timing: # PT-M23a (Reece, 2026-12-05): T12's CI gate relative to the runner (tes
     dubai_2034: 1.40 # ratio: 1.11 (1.00, 1.11, 1.15); x 1.25 = 1.39
     four_regions_2025: 1.85 # ratio: 194 / 132 = 1.47 (decision 17); x 1.25 = 1.84
     four_regions_2034: 1.85 # ratio: 191 / 132 = 1.45 (decision 17); x 1.25 = 1.81
+
+# PT-M24: outside capital (ptk/sim/capital; ADR PT-0026; dossier docs/research/outside-capital.md).
+capital:
+  conversion:
+    vote_bp: 6667 # the partners' threshold to convert, bp of votes cast (a change to the deed: two thirds, as a merger) [A]
+    utility_base: -0.3 # utility points before noise: partners are wary of giving up the partnership [A]
+    confidence_weight: 0.5 # utility per (confidence - 50) / 50, on top of every vote's: converting is a bet on the MP [A]
+    near_retirement_years: 5 # years: partners this close to the retirement age favour converting (shares to sell) [A; dossier F30]
+    near_retirement_bonus: 1.0 # utility points for them [A]
+    company_salary_bp: 6000 # a shareholder-employee's salary, bp of their last comp; the rest comes as dividends [A; dossier F38]
+    payout_bp: 7000 # a company's dividends, bp of the year's profit after tax [S dossier F40-F42: listed firms paid 60-80%]
+    shares_issued: 1000000 # shares a new entity issues (a count, not money)
+    good_leaver_bp: 10000 # a retiring partner's shares bought back at bp of their nominal (paid-in) value [A; dossier F33]
+    bad_leaver_bp: 5000 # a partner leaving for a rival, bp of nominal [A; dossier F33]
+  corporation_tax: # bp of profit, by jurisdiction, dated (a converted entity pays it; a partnership is transparent) [S]
+    ew:
+      - { from_ym: [2005, 1], bp: 3000 }
+      - { from_ym: [2008, 4], bp: 2800 }
+      - { from_ym: [2011, 4], bp: 2600 }
+      - { from_ym: [2012, 4], bp: 2400 }
+      - { from_ym: [2013, 4], bp: 2300 }
+      - { from_ym: [2014, 4], bp: 2100 }
+      - { from_ym: [2015, 4], bp: 2000 }
+      - { from_ym: [2017, 4], bp: 1900 }
+      - { from_ym: [2023, 4], bp: 2500 }
+    us:
+      - { from_ym: [2005, 1], bp: 3900 } # federal 35% and a typical state rate
+      - { from_ym: [2018, 1], bp: 2600 } # federal 21% (TCJA) and a typical state rate
+    au:
+      - { from_ym: [2005, 1], bp: 3000 }

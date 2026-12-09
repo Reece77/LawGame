@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from ptk.db import core
 from ptk.db.automation_io import write_area_decisions, write_automation
 from ptk.db.billing_io import write_billing
+from ptk.db.capital_io import write_capital
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.events_io import add_text_requests, write_events, write_pending
 from ptk.db.founder_io import write_founder_life
@@ -210,6 +211,7 @@ def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> 
         write_automation(session, outcome.state.automation)  # PT-M9
         write_geo(session, outcome.state.geo)  # PT-M11
         write_mergers(session, outcome.state.mergers)  # PT-M13
+        write_capital(session, outcome.state.capital)  # PT-M24
         write_founder_life(session, outcome.state.founder_life, outcome.state.family)  # PT-M17
         write_standing(session, outcome.state.standing)  # PT-M16: the press, the submission
         write_tech(session, outcome.state.tech)  # PT-M14

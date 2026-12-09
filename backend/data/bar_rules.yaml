@@ -110,7 +110,7 @@ jurisdictions:
       - { from_ym: [2020, 8], rule: abs, licence_months: 4, licence_cents: 500000, src: "PT-M24: the regulatory sandbox from 14 August 2020 (Standing Order 15), extended in 2021 to August 2027 [S] outside-capital A s5; no listing [A]; licence time and cost [A]" }
       - { from_ym: [2024, 1], rule: abs, licence_months: 4, licence_cents: 500000, mso: true, src: "PT-M24: and MSOs as elsewhere [A] A s7" }
       - { from_ym: [2025, 1], rule: abs, new_entities: false, mso: true, src: "PT-M24: narrowed in fall 2024; the ABS-only portion closed to new applications from the end of 2024 [S] A s5" }
-      - { from_ym: [2027, 9], rule: lawyers_only, new_entities: false, mso: true, src: "PT-M24: the sandbox's authorisation ends August 2027 [S] A s5; entities admitted earlier continue (a decision: what follows is not known)" }
+      - { from_ym: [2027, 9], rule: abs, new_entities: false, mso: true, src: "PT-M24: the sandbox's authorisation ends August 2027 [S] A s5; entities admitted earlier continue and none are new (a decision: what follows is not known)" }
     src: "PT-M24 (the product manager, 2026-12-08); admission [A] by analogy with Texas"
   - key: ew
     label: England and Wales

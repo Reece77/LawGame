@@ -17,8 +17,10 @@ is exactly what it was (golden snapshots and the state cache unchanged; a test c
 3. **Tax by entity type** (`ptk.sim.geo.consolidation.local_tax_entries`): `tax_bp` may
    replace an office's jurisdiction rate (a company pays corporation tax; a partnership is
    transparent).
-4. **The founder's book** (`ptk.sim.founder.phase.financing`): `personal_month` posts salary,
-   dividends and shares to a player's own book after the partnership's mirror.
+4. **The founder's book** (`ptk.sim.founder.phase.financing`): `mirror_account` may hide a
+   player's partnership account from the mirror (a shareholder-employee has no draws, capital
+   or allocation; the loan still runs), and `personal_month` posts salary, dividends and
+   shares to a player's own book after it.
 5. **Votes** (`ptk.sim.partnership.governance` and `effects`): kinds other than the
    partnership's own are registered with `register_vote_kind` (threshold, utility, title,
    effect); `veto` lets a holder with a veto (an investor's seat) block a passed vote.
@@ -38,6 +40,7 @@ if TYPE_CHECKING:
     from ptk.sim.founder.models import PersonalBook, PersonalEntry
     from ptk.sim.geo.jurisdictions import JurisdictionDef
     from ptk.sim.geo.models import Office
+    from ptk.sim.interfaces import PartnerAccountView
     from ptk.sim.ledger import LedgerBalances, LedgerEntry
     from ptk.sim.log import LogItem
     from ptk.sim.partnership.models import FirmPartnership, Partner, Vote
@@ -84,6 +87,11 @@ class OwnershipHook:
         return default_bp
 
     # 4. the founder's book
+    def mirror_account(
+        self, state: GameState, firm_id: int, person_id: int, account: PartnerAccountView | None
+    ) -> PartnerAccountView | None:
+        return account
+
     def personal_month(
         self, state: GameState, book: PersonalBook
     ) -> tuple[PersonalBook, tuple[PersonalEntry, ...]]:

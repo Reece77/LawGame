@@ -22,6 +22,7 @@ from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
+from ptk.sim.capital.models import EMPTY_CAPITAL, CapitalState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.firmorg.kinds import EMPTY_ORG
 from ptk.sim.founder.models import EMPTY_FOUNDER_LIFE, FounderLifeState
@@ -142,6 +143,7 @@ class GameState(RootState):
     geo: GeoState = EMPTY_GEO  # offices, admissions, the UK path (PT-M11)
     risk: RiskState = EMPTY_RISK  # claims, insurance, discipline, trust accounts (PT-M15)
     mergers: MergersState = EMPTY_MERGERS  # deals, integrations, the verein, the exit (PT-M13)
+    capital: CapitalState = EMPTY_CAPITAL  # entities, holdings, investors (PT-M24)
 
     @property
     def ended(self) -> bool:
@@ -296,6 +298,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("geo", GeoState, EMPTY_GEO),
         SubStateSpec("risk", RiskState, EMPTY_RISK),
         SubStateSpec("mergers", MergersState, EMPTY_MERGERS),
+        SubStateSpec("capital", CapitalState, EMPTY_CAPITAL),
     )
 ).freeze()
 GameState.__substates__ = SUB_STATES

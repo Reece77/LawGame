@@ -331,6 +331,15 @@ Practices, roles and familiarities: `practices.yaml` appends the ten v2 practice
 
 PT-M12 also adds `contested` to a merger's integration record (`mergers.data_json` `integrations[]`: the practices, sorted, where each firm had at least `mergers.integration.contested_min_share` of its own lawyers before closing; empty in saves from before it).
 
+## Schema v21 (`0021_capital`, PT-M24; chained after `0020_currencies`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `capital` | `id` | int, pk | Always 1 (no row: no firm has converted) |
+| | `data_json` | text | `ptk.sim.capital.models.CapitalState` as JSON. `entities` (id from 1): firm, `route` abs/company/mso, `bar` (bar_rules.yaml key), `jurisdiction`, `proposed_turn`, `effective_turn`, `status` licensing/active/unwound, `holdings` (kind firm/person/investor/public, holder id (0 for the firm and the public), shares), `salaries` ([person, cents a month], a company's), `revenue` and `profit` (the last 24 months, cents), `paid` ([person, salary to date, dividends to date]), `outside_dividends_cents`, `cities` and `tax_bp` (refreshed monthly), `nominal_cents` (share capital at conversion, less buy-backs), `good_leaver_bp`, `bad_leaver_bp`, `converted` ([person, current account paid out, overdraft set off]), `bought_back` ([person, cents paid]), `income_tax_bp`. Also `next_id`. |
+
+New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity (equity); 5030 shareholder salaries, 6985 management fee and 6990 outside share (expense). New personal accounts (`ptk/sim/founder/models.py`): 9450 salary and 9460 dividends.
+
 ## Schema v19 (`0019_risk`, PT-M15; chained after PT-M13's `0018_mergers`)
 
 | Table | Column | Type | Notes |

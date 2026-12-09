@@ -30,6 +30,7 @@ from ptk.sim.automation.run import automation_month, seat_masks
 from ptk.sim.billing.kpis import firm_snapshot
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.billing.phase import billing_month
+from ptk.sim.capital import phase as capital
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import GameOverError
@@ -161,6 +162,8 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
     ctx = ctx.log(*left, *resolved, *started, *talks.log, *votes, *closed.log)
     state, trained, joined = geo.phase_one(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M11
     ctx = replace(ctx, state=state).post(*trained).log(*joined)
+    state, licensed, converted = capital.phase_one(ctx.state, ctx.balance, ctx.data)  # PT-M24
+    ctx = replace(ctx, state=state).post(*licensed).log(*converted)
     return ctx.take(rival_phase.answer_approaches(ctx.state, ctx.rng, ctx.data, ctx.balance))
 
 
@@ -219,6 +222,8 @@ def payroll_and_operating_costs(ctx: TurnContext) -> TurnContext:
     state, leases, _ = geo.phase_six(ctx.state, ctx.balance, ctx.data)  # PT-M11: offices
     shared = mergers.phase_six(state, ctx.balances, ctx.balance)  # PT-M13: the verein's costs
     ctx = replace(ctx, state=shared.state).post(*entries, *leases, *shared.entries).log(*logs)
+    state, salaries = capital.phase_six(ctx.state, ctx.balance)  # PT-M24: shareholder salaries
+    ctx = replace(ctx, state=state).post(*salaries)
     month = risk.month(
         ctx.state, ctx.start or ctx.state, ctx.rng, ctx.balance, ctx.data, ctx.balances
     )
@@ -455,6 +460,9 @@ def _resolve(
     # PT-M19: offices' local tax on the month's profit (ADR PT-0022 5), then the month's
     # translation history after every posting (ADR PT-0021 7)
     ctx = ctx.post(*local_tax_entries(ctx.state, ctx.entries, data))
+    # PT-M24: entities' months, a company's corporation tax and December dividends
+    state, taxed, paid = capital.month_end(ctx.state, ctx.entries, ctx.balances, balance, data)
+    ctx = replace(ctx, state=state).post(*taxed).log(*paid)
     ctx = replace(ctx, state=fx_month(ctx.state, ctx.balances, data))
     if ctx.snapshot is None:
         raise RuntimeError("snapshot phase did not run")

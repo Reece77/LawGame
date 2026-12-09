@@ -40,6 +40,17 @@
    - Arizona: an Arizona ABS needs a Phoenix office. Arizona and Utah are added as data rows in the shared YAML files; Utah's sandbox is dated 2020-2027. Entities without an office get no frame change. US private equity also goes through an MSO that owns no legal practice. PT-M25 reads the Arizona row after this merges.
    - T22 approved and recorded in `docs/balance-targets.md`: listing multiples 1.3-3.0x revenue and 7-18x earnings; 30-70% of listed firms (history plus game) below their offer price or insolvent five years after listing.
 
+5. **Sub-task 2: conversion (2026-12-09).** These decisions are recorded in ADR PT-0026 decisions 8-13.
+   - An ABS or MSO is owned by the partnership; its partners stay partners of the parent.
+   - Only a firm whose home city's bar allows outside owners can convert whole into a `company`. In the shipped data that means none, because every scenario starts in New York; England and Wales, Arizona and Utah firms are reachable only by moving home.
+   - A company starts in January, so a firm year is never split.
+   - A company pays salaries at 60% of last comp, and dividends of 70% of profit after tax in December (dossier F38-F42).
+   - Leavers' shares are bought back at 100% of nominal for retirees and 50% for those who leave for rivals.
+   - Corporation tax is dated by jurisdiction (England and Wales 30% to 19% to 25%; the US 39% then 26% from 2018; Australia 30%).
+   - These are new keys in the new `capital` section; no existing key changed.
+   - One hook was added beyond the frame patch: `mirror_account`, which lets a company hide a partner's account from the founder's mirror.
+   - An overdraft larger than a partner's capital stays owed on their current account.
+
 ## Follow-ups
 
 (The session records follow-ups here.)

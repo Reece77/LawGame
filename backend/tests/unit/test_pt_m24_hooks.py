@@ -161,6 +161,7 @@ def test_registered_vote_kinds_and_vetoes(data: GameData, balance: Balance) -> N
         title=lambda state, vote: "convert to a company",
         effect=lambda state, vote: (state, [], []),
     )
+    real = ownership._KINDS.get("conversion")  # capital.conversion's, registered at import
     ownership._KINDS["conversion"] = spec
     try:
         with pytest.raises(ValueError):
@@ -179,4 +180,17 @@ def test_registered_vote_kinds_and_vetoes(data: GameData, balance: Balance) -> N
         set_hook(Veto())
         assert count_vote(state, fp, vote, g.rng, balance, data).status == "failed"
     finally:
-        ownership._KINDS.pop("conversion", None)
+        if real is None:
+            ownership._KINDS.pop("conversion", None)
+        else:  # put the real kind back: later tests on this worker convert firms
+            ownership._KINDS["conversion"] = real
+
+
+def test_the_new_cities_come_last_so_every_city_keeps_its_streams(data: GameData) -> None:
+    """A city's position keys its demand and client streams (`city_index`). Phoenix and Salt
+    Lake City sat before London once, and every London game drew differently from main's."""
+    from ptk.sim.geo.markets import city_index
+
+    keys = [c.key for c in data.geo.cities]
+    assert keys[-2:] == ["phoenix", "salt_lake_city"]
+    assert city_index(data, "london") < city_index(data, "phoenix")

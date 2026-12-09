@@ -99,6 +99,13 @@
 
 11. **An inherited property failure (CLAUDE.md section 9 rule 3, 2026-12-09).** A local `make check` drew an example on which `tests/property/test_billing.py::test_every_entry_balances_and_the_client_book_is_whole` fails: seed 265, 13 lawyers, 14 months, Hypothesis seed 265952948629150242493706705883037977005. Risk's discipline (`ptk/sim/risk/discipline.py`) posts a `C1900_shortfall` line to the client book, and the property allows only `C1000_client_bank` and `C2000_owed_to_clients`. The same example fails the same way on a clean `main` (355cb84, run in a separate worktree). This lane touches neither file. It is reported for the next fix milestone and not added to any known-miss list. CI's `check` draws other examples and passes.
 
+12. **A regression of this lane's own, found and fixed (CLAUDE.md section 12 rule 4, 2026-12-09).** Two PT-M23 guards failed on both of this branch's nightlies: London profitable in 2014-2015 on 26 of 40 seeds (at least 70%), and `asia` alive in December 2025 on 26 of 40 (bounded at 29).
+    - Main reads London at 30 of 40 (`355cb84`, run locally in a separate worktree with sim-core v0.6.0).
+    - Cause: Phoenix and Salt Lake City had been inserted in `cities.yaml` before London. A city's position keys its demand and client streams (`ptk.sim.geo.markets.city_index`), so every city after them drew differently. `london-lift` on seed 1 matched main to March 2007 and diverged from April. With main's `cities.yaml` the branch matched main exactly.
+    - The two cities now come last, and `tests/unit/test_pt_m24_hooks.py` checks it. Golden snapshots and the state cache never saw the shift because their games have no office outside New York.
+    - The capital readings in decision 10 were taken in the shifted world; the next nightly re-reads them.
+    - A test leak was fixed on the way: `test_registered_vote_kinds_and_vetoes` replaced the real `conversion` vote kind and then removed it, so conversion tests dealt to the same worker afterwards failed. It now restores the real kind.
+
 ## Follow-ups
 
 - **Rivals taking outside capital after 2025** (the product manager's decision): PT-M27.

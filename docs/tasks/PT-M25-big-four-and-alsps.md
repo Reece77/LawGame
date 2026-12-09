@@ -48,9 +48,24 @@
 11. **Arizona.** KPMG Law US's 2025 licence is a history line in `competitors.yaml`; the US stays barred to 2025 for every arm, and PT-M24 owns the ABS rows that would open it.
 12. **Golden snapshots regenerated and the state cache re-recorded** once, with the data on: the arms bid from 2005 in Europe and keep-back moves work from 2006, so every seed differs.
 
+13. **Keep-back built but its rows deferred to PT-M27 (Reece, 2026-12-09).** The branch's first nightly (run 48257180309, seeds 1-40) found keep-back to be the only part of PT-M25 that changes a US firm: with no in-house rows, steady's December 2015 PEP matches `main` seed by seed. With them on, three guards that pass on `main` failed. My own keys could not fix all three (steady, seeds 1-40, median PEP December 2015 / dissolved):
+
+    | setting | T4.steady | dissolved |
+    |---|---|---|
+    | `main` (PT-M25 off) | $1.242M | 2 |
+    | on, no in-house rows | $1.242M | 2 |
+    | on, panel_relief 0.5, panel_share 0.0 (built) | $1.354M | 2 |
+    | panel_relief 0.2 | $1.260M | 4 |
+    | panel_share 0.5 | $1.267M | 5 |
+    | panel_share 1.0 (zero-sum in each sector) | $1.213M | 5 |
+
+    The other two: PT-M15's cowboy had lower PEP than steady on 20 of 40 seeds (at least 24 needed; it passes on `main`), and PT-M19's US-only fixture differed from month 11 (seed 2, revenue $760,300.36 against $760,283.94). Reece chose to defer: `competitors.yaml` ships `in_house: []` with the dossier's rows commented out beneath it, and the rows and their tuning (and the `in_house` balance keys) pass to PT-M27. The engine, the per-sector normalisation and panel status stay built and tested on the dossier's rows (`tests/unit/test_pt_m25.py`); the US-only guard passes again. Golden snapshots and the state cache re-recorded once more, without keep-back.
+14. **The nightly plays PT-M25's runs.** The first nightly read neither the centre gate nor the Big Four's 2020 and 2025 rows (no `centre` or `outsource` run in the field, and Europe's runs end in 2015). `outsource` and `centre` join the variant runs (132 turns) and `europe-2025` (PT-M20's script to December 2025) the long runs; none of the three enters T8's pool, which reads every other standard run, so T8's measure stays `main`'s. The first nightly's readings: T23.alsp 2.8% (2015) and 6.2% (2025), T23.big_four.2015 3.3% (runs 2.2-5.3%, 38 runs); T9.heeded 4/40; T11 7.9%, T11.2025 9.5%.
+
 ## Follow-ups
 
 - Secondments' effect on in-house keep-back (PT-M30).
 - Panel status is won in panel reviews only; secondments as a second route to it (PT-M30).
 - More centre cities (Manila, Johannesburg) and ALSP mergers in history (UnitedLex's, Epiq's acquisitions) once a balance milestone asks for them.
 - The Big Four's US entry when PT-M24's Arizona ABS rows merge.
+- **PT-M27:** turn on in-house keep-back (the commented rows in `competitors.yaml`) and tune `competitors.in_house` against T4.steady, PT-M15's cowboy guard and T5, with the US-only fixture re-recorded on approval (Decisions made 13).

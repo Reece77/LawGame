@@ -14,6 +14,7 @@ from ptk.config import get_settings
 from ptk.loader import load_balance, load_game_data
 from ptk.sim.competitors import bigfour, market
 from ptk.sim.competitors.actions import CloseCentre, OpenCentre, OutsourceMatter, RecallMatter
+from ptk.sim.competitors.config import InHouse
 from ptk.sim.competitors.models import Audit, CompetitorsState, Seat, competitor_key
 from ptk.sim.competitors.outsourcing import CENTRE, matter_view, provider_tenths
 from ptk.sim.data_models import Balance, GameData
@@ -261,15 +262,39 @@ def test_an_own_centre_costs_capex_then_takes_exposed_work() -> None:
 # --- In-house keep-back ------------------------------------------------------------------------
 
 
-def test_keep_back_is_zero_in_2005_keeps_history_and_panel_status_loses_less() -> None:
+_GROWING = ((2005, 0.38), (2015, 0.46), (2025, 0.53))  # competitors.yaml's commented technology
+_FLAT = ((2005, 0.30), (2015, 0.33), (2025, 0.36))  # ... and real estate (rows for PT-M27)
+
+
+def _with_in_house(data: GameData, sector: str) -> GameData:
+    """The shipped data has no in-house rows (deferred to PT-M27); the engine is tested on
+    the dossier's rows for two sectors and the client's."""
+    rows = {"technology": _GROWING, "real_estate": _FLAT, sector: _GROWING}
+    cd = data.competitors.model_copy(
+        update={"in_house": tuple(InHouse(sector=k, points=v) for k, v in sorted(rows.items()))}
+    )
+    return data.model_copy(update={"competitors": cd})
+
+
+def test_shipped_data_has_no_keep_back() -> None:
     data, balance = _loaded()
+    g = _game_at(0)
+    client = g.state.market.clients[0]
+    assert data.competitors.in_house == ()
+    later = replace(g.state, turn=240)
+    assert market.fee_factor(later, 1, client, "tax", data, balance) == 1.0
+
+
+def test_keep_back_is_zero_in_2005_keeps_history_and_panel_status_loses_less() -> None:
+    loaded, balance = _loaded()
+    g = _game_at(0)
+    client = g.state.market.clients[0]
+    data = _with_in_house(loaded, client.sector)
     cd = data.competitors
     assert market.keep_back(cd, "technology", 2005, 2005) == 0.0
     assert market.keep_back(cd, "technology", 2025, 2005) > market.keep_back(
         cd, "real_estate", 2025, 2005
     )
-    g = _game_at(0)
-    client = g.state.market.clients[0]
     state = replace(g.state, turn=240)
     off = market.fee_factor(state, 1, client, "tax", data, balance)
     # without panel status the sector's history, exactly (panel_share 0.0; M2)

@@ -128,6 +128,7 @@ class PracticeSave:
     risk_demo: bool = False  # PT-M15: stage a claim, a second on its way and a shortfall
     brussels_demo: bool = False  # PT-M20: a Brussels office with an EU merger filing open
     capital_demo: str = ""  # PT-M24: "london" (a London office) or "offer" (an ABS, an offer)
+    funding_demo: bool = False  # PT-M26: open mass-torts cases a funder will take as a portfolio
 
 
 PRACTICE_SAVES: Final = {
@@ -204,6 +205,19 @@ PRACTICE_SAVES: Final = {
         lateral_book_cents=350_000_000,  # tunable-exempt: as pt-2016
         fees_per_lawyer_cents=100_000_000,  # tunable-exempt: as pt-2016
         capital_demo="offer",
+    ),
+    # PT-M26 (the e2e): take a portfolio deal over contingency cases; draw against receivables
+    "pt-funding": PracticeSave(
+        key="pt-funding",
+        label="June 2016: contingency cases a funder will take as a portfolio",
+        seed=2022,  # tunable-exempt: as pt-2016
+        scenario="biglaw_spinout",
+        until_ym=(2016, 5),
+        capital_cents=2_500_000_000,  # tunable-exempt: as pt-2016
+        lateral_comp_cents=200_000_000,  # tunable-exempt: as pt-2016
+        lateral_book_cents=350_000_000,  # tunable-exempt: as pt-2016
+        fees_per_lawyer_cents=100_000_000,  # tunable-exempt: as pt-2016
+        funding_demo=True,
     ),
     # PT-M14 (the brief's manual check): decide the firm's AI strategy a month after ChatGPT
     "pt-2022": PracticeSave(
@@ -457,6 +471,9 @@ def create_practice_save(
         entries += more
     if spec.capital_demo:
         state, more = capital_demo(state, spec, data, balance, entries)
+        entries += more
+    if spec.funding_demo:
+        state, more = funding_demo(state, spec, data, balance, entries)
         entries += more
     meta = replace(state.save_meta, name=slug or spec.key)
     state = replace(state, save_meta=meta)
@@ -758,3 +775,83 @@ def capital_demo(
     )
     state, _ = offers_month(state, rng, sure, data)
     return state, more
+
+
+FUNDING_PRACTICE: Final = "mass_torts"
+FUNDING_KIND: Final = "plaintiff_class_action"
+FUNDING_CASES: Final = 5  # tunable-exempt: the demo's cases (a funder needs three unfunded)
+
+
+def funding_demo(
+    state: GameState,
+    spec: PracticeSave,
+    data: GameData,
+    balance: Balance,
+    entries: list[LedgerEntry],
+) -> tuple[GameState, list[LedgerEntry]]:
+    """PT-M26's demo, through the engine's own calls: the founder takes plaintiff class actions
+    for the five largest clients in mass torts that the conflicts check clears (intake's
+    `new_matter` and `open_checked`, as `brussels_demo`), then the month is played once so
+    billing draws their terms (most become contingency cases, unfunded). Only the
+    relationships are written by hand, as `_panels` gives every practice save its clients."""
+    from ptk.sim.matters.conflicts import conflict_index
+    from ptk.sim.matters.intake import key_clients, new_matter, open_checked
+    from ptk.sim.matters.market import client_weight
+    from ptk.sim.mergers.verein import verein_clients
+
+    rng = RngFactory(spec.seed)
+    firm = state.player.id
+    founder = state.founder_of(firm)
+    assert founder is not None
+    practice = data.practice(FUNDING_PRACTICE)
+    kind = next(k for k in practice.matter_kinds if k.key == FUNDING_KIND)
+    opened = 0
+    clients = sorted(
+        state.market.clients,
+        key=lambda c: (-client_weight(c, practice.key, data, balance), c.id),
+    )
+    for client in clients:
+        if opened >= FUNDING_CASES:
+            break
+        rel = state.market.relationship(client.id, firm)
+        rel = Relationship(
+            client_id=client.id,
+            firm_id=firm,
+            score=rel.score if rel else 55.0,
+            partner_id=rel.partner_id if rel else founder,
+            practices=tuple(sorted({*(rel.practices if rel else ()), practice.key})),
+            since_turn=rel.since_turn if rel else state.turn,
+            last_instructed_turn=state.turn,
+        )
+        market = with_relationship(state.market, rel)
+        matter = new_matter(
+            market.next_matter_id,
+            firm,
+            client,
+            rel,
+            practice,
+            kind,
+            kind.median_cents,
+            rng.stream(state.turn, "misc", client.id),
+            market,
+            state.turn,
+            data,
+            balance,
+        )
+        key = key_clients(market, firm, balance)
+        index = conflict_index(market, firm, state.turn, balance, verein_clients(state, firm))
+        before = replace(state, market=market)
+        after, _ = open_checked(before, matter, index, data, balance, key)
+        m = after.market.matter(matter.id)
+        if m is None or m.status == "conflicted":
+            continue
+        state = after
+        opened += 1
+    balances = dict(apply_entries({}, entries))
+    writer = Writer(MockLLMAdapter(), LLMSettings(), lambda: 1_000_000.0)
+    result = advance_turn(state, Decisions(), rng, balance, data, balances, answer_critical=True)
+    balances = dict(apply_entries(balances, result.ledger_entries))
+    state = write_pending_events(
+        result.new_state, reported(balances, firm, CASH), writer, balance, data
+    )
+    return state, list(result.ledger_entries)

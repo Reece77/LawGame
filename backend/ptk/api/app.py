@@ -16,6 +16,7 @@ from ptk.api.capital import make_capital_router
 from ptk.api.events import blocking_event_id, make_events_router
 from ptk.api.finance import make_finance_router
 from ptk.api.founder import make_founder_router
+from ptk.api.funding import make_funding_router
 from ptk.api.history import make_history_router
 from ptk.api.leadership import make_leadership_router
 from ptk.api.market import make_market_router
@@ -39,6 +40,7 @@ from ptk.sim.errors import (
     CriticalEventOpenError,
     EventActionError,
     FamilyError,
+    FinanceActionError,
     FounderLifeError,
     GameOverError,
     InsufficientCashError,
@@ -100,6 +102,7 @@ _STATUS: dict[type[SimError], int] = {
     BillingActionError: 409,
     TechActionError: 409,  # PT-M14
     RiskActionError: 409,  # PT-M15
+    FinanceActionError: 409,  # PT-M26
     # PT-M17: the founder's life, family and succession
     FounderLifeError: 409,
     FamilyError: 409,
@@ -345,6 +348,7 @@ def create_app() -> FastAPI:
     app.include_router(make_events_router(errors))
     app.include_router(make_screens_router(errors))
     app.include_router(make_finance_router(errors))
+    app.include_router(make_funding_router(errors))  # PT-M26
     app.include_router(make_market_router(errors))  # PT-M5
     app.include_router(make_partnership_router(errors))
     app.include_router(make_history_router(errors))  # PT-M7

@@ -25,6 +25,8 @@ from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
 from ptk.balance.capital import SCRIPTS as CAPITAL_SCRIPTS
 from ptk.balance.capital import CapitalRun, capital_rows, capital_run
 from ptk.balance.europe import europe_rows
+from ptk.balance.funded import SCRIPTS as FUNDED_SCRIPTS
+from ptk.balance.funded import FundedRun, funded_rows, funded_run
 from ptk.balance.game import PLAYER, Game, Month, start_game
 from ptk.balance.global_targets import T20_RATIO, T21_SHARE, WorldReading, world_reading
 from ptk.balance.global_targets import YEARS as WORLD_YEARS
@@ -112,6 +114,8 @@ class RunResult:
     ai_era: AiEraReading | None = None  # PT-M18 (T18): an `ai-era` pseudo-run's reading
     # PT-M24: a `capital:<script>` pseudo-run's reading (ptk.balance.capital), long runs only
     capital: CapitalRun | None = None
+    # PT-M26: a `funded:<script>` pseudo-run's reading (ptk.balance.funded), long runs only
+    funded: FundedRun | None = None
     # PT-M23 (item 3; the long runs only): each free-play rival merger 2026-2034, True when the
     # target's region differs from the buyer's
     free_mergers: tuple[bool, ...] = ()
@@ -343,17 +347,42 @@ def run_all(
     ai_seeds = list(seeds) if long_runs else []  # PT-M18 (T18): the AI era, a seed each
     # PT-M24: the capital strategies against their base, a seed each, to December 2034
     capital = [(s, seed) for s in CAPITAL_SCRIPTS for seed in seeds] if long_runs else []
+    # PT-M26: the funded strategy against its base, a seed each, to December 2025
+    funded = [(s, seed) for s in FUNDED_SCRIPTS for seed in seeds] if long_runs else []
     if jobs <= 1:
         return (
             [play_ai_era(seed, data_dir) for seed in ai_seeds]
             + [play_capital(s, seed) for s, seed in capital]
+            + [play_funded(s, seed) for s, seed in funded]
             + [play(s, seed, n, d, data_dir) for s, seed, d, n in plan]
         )
     with ProcessPoolExecutor(jobs) as pool:
         futures = [pool.submit(play_ai_era, seed, data_dir) for seed in ai_seeds]
         futures += [pool.submit(play_capital, s, seed) for s, seed in capital]
+        futures += [pool.submit(play_funded, s, seed) for s, seed in funded]
         futures += [pool.submit(play, s, seed, n, d, data_dir) for s, seed, d, n in plan]
         return [f.result() for f in futures]
+
+
+def play_funded(script: str, seed: int) -> RunResult:
+    """PT-M26's reading of one script on one seed (`ptk.balance.funded`), a pseudo-run as
+    `play_capital`'s: judged in the PT-M26 and T24 rows only."""
+    started = time.perf_counter()
+    run = funded_run(script, seed)
+    return RunResult(
+        strategy=f"funded:{script}",
+        seed=seed,
+        difficulty="standard",
+        turns=LONG_TURNS,
+        seconds=time.perf_counter() - started,
+        game_state="reading",
+        ended_turn=None,
+        months=(),
+        class_size=0,
+        class_equity=0,
+        rivals=None,
+        funded=run,
+    )
 
 
 def play_capital(script: str, seed: int) -> RunResult:
@@ -486,9 +515,11 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
     readings = [r.ai_era for r in results if r.ai_era is not None]
     capital = [r.capital for r in results if r.capital is not None]
     # T18's and PT-M24's pseudo-runs are read in their own rows
-    results = [r for r in results if r.ai_era is None and r.capital is None]
+    funded = [r.funded for r in results if r.funded is not None]
+    results = [r for r in results if r.ai_era is None and r.capital is None and r.funded is None]
     return [
         *capital_rows(capital),  # PT-M24 (ptk/balance/capital.py)
+        *funded_rows(funded),  # PT-M26 (ptk/balance/funded.py)
         *_t1(results),
         *_t2(results),
         *_t3(results),
@@ -1154,8 +1185,8 @@ def runs_table(results: Sequence[RunResult]) -> str:
     head = ("strategy", "seed", "diff", "state", "lawyers", "revenue 2015", "PEP", "09/08", "secs")
     lines = [" ".join(f"{h:>10s}" for h in head)]
     for r in sorted(results, key=lambda r: (r.strategy, r.difficulty, r.seed)):
-        if r.ai_era is not None or r.capital is not None:
-            continue  # T18's and PT-M24's readings print in their rows
+        if r.ai_era is not None or r.capital is not None or r.funded is not None:
+            continue  # T18's, PT-M24's and PT-M26's readings print in their rows
         last = r.december(FINAL_YEAR) or (r.months[-1] if r.months else None)
         change = _change(r)
         lines.append(

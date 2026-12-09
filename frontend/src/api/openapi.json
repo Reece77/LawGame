@@ -5580,6 +5580,617 @@
         }
       }
     },
+    "/api/saves/{slug}/finance/funding": {
+      "get": {
+        "summary": "Get Funding",
+        "operationId": "getFunding",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/portfolio/seek": {
+      "post": {
+        "summary": "Seek",
+        "operationId": "seekPortfolio",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeekPortfolioIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/offers/{offer_id}/answer": {
+      "post": {
+        "summary": "Answer",
+        "operationId": "answerPortfolio",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerPortfolioIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/facility": {
+      "post": {
+        "summary": "Open Facility",
+        "operationId": "openFacility",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/facility/draw": {
+      "post": {
+        "summary": "Draw",
+        "operationId": "drawAdvance",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ptk__api__funding__AmountIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/facility/repay": {
+      "post": {
+        "summary": "Repay",
+        "operationId": "repayAdvance",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ptk__api__funding__AmountIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/arm": {
+      "post": {
+        "summary": "Open Arm",
+        "operationId": "openArm",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenArmIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/finance/funding/arm/close": {
+      "post": {
+        "summary": "Close Arm",
+        "operationId": "closeArm",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundingOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/market": {
       "get": {
         "summary": "Get Market",
@@ -6218,7 +6829,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AmountIn"
+                "$ref": "#/components/schemas/ptk__api__partnership__AmountIn"
               }
             }
           }
@@ -7261,7 +7872,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AmountIn"
+                "$ref": "#/components/schemas/ptk__api__partnership__AmountIn"
               }
             }
           }
@@ -12710,19 +13321,6 @@
         ],
         "title": "AgeIn"
       },
-      "AmountIn": {
-        "properties": {
-          "amount_cents": {
-            "type": "integer",
-            "title": "Amount Cents"
-          }
-        },
-        "type": "object",
-        "required": [
-          "amount_cents"
-        ],
-        "title": "AmountIn"
-      },
       "AnnuityIn": {
         "properties": {
           "share_bp": {
@@ -12768,6 +13366,19 @@
           "remaining_cents"
         ],
         "title": "AnnuityOut"
+      },
+      "AnswerPortfolioIn": {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "title": "Accept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accept"
+        ],
+        "title": "AnswerPortfolioIn"
       },
       "AppointIn": {
         "properties": {
@@ -13194,6 +13805,49 @@
           "kpis"
         ],
         "title": "AreaRowOut"
+      },
+      "ArmOut": {
+        "properties": {
+          "opened": {
+            "type": "string",
+            "title": "Opened"
+          },
+          "entity_id": {
+            "type": "integer",
+            "title": "Entity Id"
+          },
+          "commitment_cents": {
+            "type": "integer",
+            "title": "Commitment Cents"
+          },
+          "invested_cents": {
+            "type": "integer",
+            "title": "Invested Cents"
+          },
+          "open_tranches": {
+            "type": "integer",
+            "title": "Open Tranches"
+          },
+          "resolved_tranches": {
+            "type": "integer",
+            "title": "Resolved Tranches"
+          },
+          "declined": {
+            "type": "integer",
+            "title": "Declined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "opened",
+          "entity_id",
+          "commitment_cents",
+          "invested_cents",
+          "open_tranches",
+          "resolved_tranches",
+          "declined"
+        ],
+        "title": "ArmOut"
       },
       "AssignIn": {
         "properties": {
@@ -16195,6 +16849,79 @@
         ],
         "title": "ExplainOut"
       },
+      "FacilityOut": {
+        "properties": {
+          "opened": {
+            "type": "string",
+            "title": "Opened"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "limit_cents": {
+            "type": "integer",
+            "title": "Limit Cents"
+          },
+          "base_cents": {
+            "type": "integer",
+            "title": "Base Cents"
+          },
+          "available_cents": {
+            "type": "integer",
+            "title": "Available Cents"
+          },
+          "drawn_cents": {
+            "type": "integer",
+            "title": "Drawn Cents"
+          },
+          "receivables_bp": {
+            "type": "integer",
+            "title": "Receivables Bp"
+          },
+          "wip_bp": {
+            "type": "integer",
+            "title": "Wip Bp"
+          },
+          "rate_bp": {
+            "type": "integer",
+            "title": "Rate Bp"
+          },
+          "interest_cents": {
+            "type": "integer",
+            "title": "Interest Cents"
+          },
+          "pledged_receivables_cents": {
+            "type": "integer",
+            "title": "Pledged Receivables Cents"
+          },
+          "pledged_wip_cents": {
+            "type": "integer",
+            "title": "Pledged Wip Cents"
+          },
+          "over_months": {
+            "type": "integer",
+            "title": "Over Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "opened",
+          "status",
+          "limit_cents",
+          "base_cents",
+          "available_cents",
+          "drawn_cents",
+          "receivables_bp",
+          "wip_bp",
+          "rate_bp",
+          "interest_cents",
+          "pledged_receivables_cents",
+          "pledged_wip_cents",
+          "over_months"
+        ],
+        "title": "FacilityOut"
+      },
       "FamiliarityOut": {
         "properties": {
           "practice": {
@@ -16857,6 +17584,142 @@
           "opinions"
         ],
         "title": "FounderOut"
+      },
+      "FundingOut": {
+        "properties": {
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/FundingRuleOut"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioOfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "portfolios": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioOut"
+            },
+            "type": "array",
+            "title": "Portfolios"
+          },
+          "facility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FacilityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_open_facility": {
+            "type": "boolean",
+            "title": "Can Open Facility"
+          },
+          "arm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArmOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "arm_entity_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm Entity Id"
+          },
+          "arm_min_commit_cents": {
+            "type": "integer",
+            "title": "Arm Min Commit Cents"
+          },
+          "exposure_cents": {
+            "type": "integer",
+            "title": "Exposure Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rules",
+          "offers",
+          "portfolios",
+          "facility",
+          "can_open_facility",
+          "arm",
+          "arm_entity_id",
+          "arm_min_commit_cents",
+          "exposure_cents"
+        ],
+        "title": "FundingOut"
+      },
+      "FundingRuleOut": {
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "single": {
+            "type": "boolean",
+            "title": "Single"
+          },
+          "portfolio": {
+            "type": "boolean",
+            "title": "Portfolio"
+          },
+          "contingency": {
+            "type": "boolean",
+            "title": "Contingency"
+          },
+          "contingency_cap_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contingency Cap Bp"
+          },
+          "ate": {
+            "type": "boolean",
+            "title": "Ate"
+          },
+          "share_binds": {
+            "type": "boolean",
+            "title": "Share Binds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jurisdiction",
+          "name",
+          "single",
+          "portfolio",
+          "contingency",
+          "contingency_cap_bp",
+          "ate",
+          "share_binds"
+        ],
+        "title": "FundingRuleOut"
       },
       "FxOut": {
         "properties": {
@@ -20987,6 +21850,20 @@
         ],
         "title": "OnIn"
       },
+      "OpenArmIn": {
+        "properties": {
+          "commitment_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Commitment Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "commitment_cents"
+        ],
+        "title": "OpenArmIn"
+      },
       "OpenOfficeIn": {
         "properties": {
           "city": {
@@ -23328,6 +24205,152 @@
           "exposure_cents"
         ],
         "title": "PolicyOut"
+      },
+      "PortfolioOfferOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "funder": {
+            "type": "string",
+            "title": "Funder"
+          },
+          "funded_bp": {
+            "type": "integer",
+            "title": "Funded Bp"
+          },
+          "return_bp": {
+            "type": "integer",
+            "title": "Return Bp"
+          },
+          "share_bp": {
+            "type": "integer",
+            "title": "Share Bp"
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases"
+          },
+          "expires": {
+            "type": "string",
+            "title": "Expires"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "jurisdiction",
+          "funder",
+          "funded_bp",
+          "return_bp",
+          "share_bp",
+          "cases",
+          "expires"
+        ],
+        "title": "PortfolioOfferOut"
+      },
+      "PortfolioOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "jurisdiction": {
+            "type": "string",
+            "title": "Jurisdiction"
+          },
+          "funder": {
+            "type": "string",
+            "title": "Funder"
+          },
+          "funded_bp": {
+            "type": "integer",
+            "title": "Funded Bp"
+          },
+          "return_bp": {
+            "type": "integer",
+            "title": "Return Bp"
+          },
+          "share_bp": {
+            "type": "integer",
+            "title": "Share Bp"
+          },
+          "signed": {
+            "type": "string",
+            "title": "Signed"
+          },
+          "window_end": {
+            "type": "string",
+            "title": "Window End"
+          },
+          "window_open": {
+            "type": "boolean",
+            "title": "Window Open"
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases"
+          },
+          "advanced_cents": {
+            "type": "integer",
+            "title": "Advanced Cents"
+          },
+          "repaid_cents": {
+            "type": "integer",
+            "title": "Repaid Cents"
+          },
+          "paid_cents": {
+            "type": "integer",
+            "title": "Paid Cents"
+          },
+          "outstanding_cents": {
+            "type": "integer",
+            "title": "Outstanding Cents"
+          },
+          "fees_cents": {
+            "type": "integer",
+            "title": "Fees Cents"
+          },
+          "recoveries_cents": {
+            "type": "integer",
+            "title": "Recoveries Cents"
+          },
+          "renegotiated": {
+            "type": "boolean",
+            "title": "Renegotiated"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "jurisdiction",
+          "funder",
+          "funded_bp",
+          "return_bp",
+          "share_bp",
+          "signed",
+          "window_end",
+          "window_open",
+          "cases",
+          "advanced_cents",
+          "repaid_cents",
+          "paid_cents",
+          "outstanding_cents",
+          "fees_cents",
+          "recoveries_cents",
+          "renegotiated",
+          "status"
+        ],
+        "title": "PortfolioOut"
       },
       "PracticeBandsOut": {
         "properties": {
@@ -25879,6 +26902,20 @@
         ],
         "title": "SeatSlotOut"
       },
+      "SeekPortfolioIn": {
+        "properties": {
+          "jurisdiction": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Jurisdiction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "jurisdiction"
+        ],
+        "title": "SeekPortfolioIn"
+      },
       "SettingsIn": {
         "properties": {
           "area": {
@@ -27429,6 +28466,20 @@
         ],
         "title": "StatementOut"
       },
+      "ptk__api__funding__AmountIn": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_cents"
+        ],
+        "title": "AmountIn"
+      },
       "ptk__api__leadership__AnswerIn": {
         "properties": {
           "answer": {
@@ -27495,6 +28546,19 @@
           "year_profit_cents"
         ],
         "title": "PnlOut"
+      },
+      "ptk__api__partnership__AmountIn": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_cents"
+        ],
+        "title": "AmountIn"
       },
       "ptk__api__partnership__TermsIn": {
         "properties": {

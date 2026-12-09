@@ -44,8 +44,8 @@ from tests.balance.test_pt_m5 import (
     T12_CAPITAL,
     T12_LAST_YEAR,
     T12_LAWYERS,
-    T12_MS,
     T12_YEAR,
+    t12_gate,
     t12_ms,
 )
 from tests.matters_support import grown_firm, top_up
@@ -99,7 +99,8 @@ def test_each_region_strategy_is_a_believable_path(strategy: str) -> None:
 #    four associates each), its turns of December 2025 and of December 2034, run alone (`make
 #    check-timing`). The gate is T12's (the minimum of five runs' median turns, at most 250 ms);
 #    the brief's criterion (the median of five, at most 200 ms in 2025 and 250 ms in 2034) is
-#    printed beside it.
+#    printed beside it. PT-M23a: the gate is the case's ratio to the reference, at most its cap
+#    (`t12_gate`).
 FOUR_REGIONS = (  # (city, practice, rival lifted from, jurisdiction): one office a region
     ("london", "banking_finance", "clifford_chance", "ew"),
     ("hong_kong", "capital_markets", "deacons", "hk"),
@@ -111,7 +112,7 @@ FOUR_LIFT = (2, 4)  # tunable-exempt: partners and associates each office lifts
 @pytest.mark.timing
 @pytest.mark.parametrize("year", [T12_YEAR, T12_LAST_YEAR])
 def test_t12_turn_time_with_offices_in_four_regions(
-    data: GameData, balance: Balance, year: int
+    data: GameData, balance: Balance, year: int, t12_reference: float
 ) -> None:
     partners, associates = FOUR_LIFT
     lifted = len(FOUR_REGIONS) * (partners + associates)
@@ -150,6 +151,5 @@ def test_t12_turn_time_with_offices_in_four_regions(
         result = advance_turn(state, Decisions(), rng, balance, data, balances)
         balances = dict(apply_entries(balances, result.ledger_entries))
         state = top_up(result.new_state, data, balance, before)
-    gate = t12_ms(turns, rng, data, balance)
-    print(f"\nT12 (four regions): gate {gate:.0f} ms at December {year}")
-    assert gate <= T12_MS
+    ms = t12_ms(turns, rng, data, balance)
+    t12_gate(f"four_regions_{year}", ms, t12_reference, balance)  # PT-M23a

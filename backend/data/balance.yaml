@@ -1812,3 +1812,22 @@ mergers:
     free_max_ratio: 0.5 # the smaller firm at most this share of the larger's lawyers and (PT-M18, T15) of its last 12 months' fees
     free_personalities: [global_verein, regional_champion, performance_machine, volume_mid_market]
     free_cross_region_bp: 5000 # PT-M23: a free-play merger's target is in another region than the buyer's with this chance (bp); 2005-2025's large combinations among the modelled regions: 21 cross-region of 40 [D] docs/research/rival-combinations.md
+timing: # PT-M23a (Reece, 2026-12-05): T12's CI gate relative to the runner (tests only; `make check-timing`)
+  # Each case's fastest of five (the minimum of five runs' median turns) over the reference's
+  # (plain T12, December 2025, timed in the same job; it keeps T12's absolute 250 ms) is at most
+  # its cap: the case's ratio on the reference machine plus 25% headroom, rounded up to 0.05.
+  # Ratios: PT-M23 decision 17's local medians where it read the case (plain 132 ms, December
+  # 2025); otherwise the median of PT-M23a's three local `make check-timing` jobs, run alone
+  # (references 153, 125 and 120 ms; the three ratios after each case)
+  t12_ratio_caps:
+    plain_2034: 1.30 # ratio: 137 / 132 = 1.04 (decision 17); x 1.25 = 1.30
+    two_offices_2025: 1.65 # ratio: 1.29 (1.12, 1.29, 1.31); x 1.25 = 1.61
+    merger_verein_2025: 1.55 # ratio: 1.21 (1.18, 1.21, 1.25); x 1.25 = 1.51
+    brussels_2025: 1.40 # ratio: 1.11 (0.99, 1.11, 1.16); x 1.25 = 1.39
+    brussels_2034: 1.40 # ratio: 1.10 (0.98, 1.10, 1.11); x 1.25 = 1.38
+    hong_kong_2025: 1.65 # ratio: 1.31 (1.19, 1.31, 1.37); x 1.25 = 1.64
+    hong_kong_2034: 1.50 # ratio: 1.20 (1.20, 1.20, 1.24); x 1.25 = 1.50
+    dubai_2025: 1.45 # ratio: 1.16 (1.12, 1.16, 1.22); x 1.25 = 1.45
+    dubai_2034: 1.40 # ratio: 1.11 (1.00, 1.11, 1.15); x 1.25 = 1.39
+    four_regions_2025: 1.85 # ratio: 194 / 132 = 1.47 (decision 17); x 1.25 = 1.84
+    four_regions_2034: 1.85 # ratio: 191 / 132 = 1.45 (decision 17); x 1.25 = 1.81

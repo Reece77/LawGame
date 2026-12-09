@@ -340,6 +340,15 @@ PT-M12 also adds `contested` to a merger's integration record (`mergers.data_jso
 
 New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity (equity); 5030 shareholder salaries, 6985 management fee and 6990 outside share (expense). New personal accounts (`ptk/sim/founder/models.py`): 9450 salary and 9460 dividends.
 
+## Schema v22 (`0022_finance`, PT-M26; chained after `0021_capital`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `finance` | `id` | int, pk | Always 1 (no row: no funding deal, facility or arm) |
+| | `data_json` | text | `ptk.sim.finance.models.FinanceState` as JSON (ADR PT-0028). `offers` (id, firm, jurisdiction, funder key, `funded_bp`, `return_bp` (the funder's multiple of its advances), `share_bp` (its share of recoveries, England and Wales only, 0 elsewhere), `matter_ids` (the open cases it would cover), made and expiry turns); `portfolios` (id, firm, jurisdiction, funder, terms as above, `signed_turn`, `matter_ids` (every case it has covered), `window_end_turn` (cases opened to then join), `advanced_cents`, `repaid_cents`, `paid_cents` (all paid to the funder), `fees_cents` and `recoveries_cents` (of closed cases), `renegotiated` (PACCAR), `closed_turn`, `released_cents` (outstanding advances released to 4400 at the end)); `facilities` (id, firm, `opened_turn`, `limit_cents`, `receivables_bp`, `wip_bp`, `spread_bp`, `drawn_cents`, `status` open/called/closed, `over_months`, `called_turn`, `interest_cents`); `arms` (id, firm, PT-M24 entity, `opened_turn`, `commitment_cents`, `declined` (tranches refused as adverse to a client), `closed_turn`); `tranches` (id, arm, `bought_turn`, `cost_cents`, `matures_turn`, hidden `proceeds_cents` (drawn when bought, never served), `status`); `next_id`. |
+
+`billing.data_json`'s engagements gain `portfolio_id` (the portfolio deal funding a contingency case; null otherwise). New accounts (`data/accounts.yaml`): 1520 arm investments (asset), 2810 monetisation advances (liability), 4500 funding income (revenue), 6760 funding losses and 6810 monetisation interest (expense). New data file `data/finance.yaml`: funding rules by jurisdiction (dates for single-case and portfolio funding, contingency fees and their caps, PACCAR, ATE), owned-arm rules, real funders (firm-level facts only) and the US prime rate by year. `inbox_item` gains templates `portfolio_offer`, `portfolio_signed`, `portfolio_ended`, `paccar_renegotiated` and `facility_called` (link kind `finance`).
+
 ## Schema v19 (`0019_risk`, PT-M15; chained after PT-M13's `0018_mergers`)
 
 | Table | Column | Type | Notes |

@@ -1,0 +1,199 @@
+"""PT-M26 (ADR PT-0028): funding exists only where and when its rules allow; PACCAR's effect is
+dated and its reversal seeded; the revolver's hook is inert without a facility; an owned arm
+needs an entity that may hold one and never funds the firm's own cases."""
+
+from __future__ import annotations
+
+from collections import Counter
+from dataclasses import replace
+
+import pytest
+from simcore.kernel.calendar import ym_to_turn
+
+from ptk.sim.capital.models import Entity
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.errors import FinanceActionError
+from ptk.sim.finance import arm as am
+from ptk.sim.finance import rules as ru
+from ptk.sim.finance.actions import CloseArm, OpenArm, OpenFacility, apply_finance_action
+from ptk.sim.finance.facility import Collateral, pledged_cents, pledged_split
+from ptk.sim.finance.models import Facility, Portfolio
+from ptk.sim.finance.portfolio import active_funders, share_binds
+from ptk.sim.partnership.phase import financing
+from ptk.sim.streams import RngFactory
+from tests.partnership_support import start
+
+
+def _ew(data: GameData) -> ru.FundingRule:
+    rule = ru.rule_of(data, "ew")
+    assert rule is not None
+    return rule
+
+
+def test_dbas_from_april_2013_and_their_caps(data: GameData) -> None:
+    ew = _ew(data)
+    assert not ru.contingency_allowed(ew, (2013, 3))
+    assert ru.contingency_allowed(ew, (2013, 4))
+    assert ru.contingency_cap_bp(ew, "employment") == 3500
+    assert ru.contingency_cap_bp(ew, "commercial_litigation") == 5000
+    us = ru.rule_of(data, "us")
+    assert ru.contingency_allowed(us, (2005, 1)) and ru.contingency_cap_bp(us, "employment") is None
+    assert ru.contingency_allowed(None, (2005, 1))  # a jurisdiction with no rule: unchanged
+
+
+def test_funding_exists_only_from_its_dates(data: GameData) -> None:
+    ew, us = _ew(data), ru.rule_of(data, "us")
+    assert not ru.portfolio_allowed(us, (2009, 12)) and ru.portfolio_allowed(us, (2010, 1))
+    assert not ru.portfolio_allowed(ew, (2011, 10)) and ru.portfolio_allowed(ew, (2011, 11))
+    assert not ru.portfolio_allowed(None, (2030, 1))  # no rule, no portfolio deals
+    assert ru.ate_recoverable(ew, (2013, 3)) and not ru.ate_recoverable(ew, (2013, 4))
+    # funders write deals only while they are in the market
+    keys = {f.key for f in active_funders(data, "us", (2014, 1))}
+    assert "juridica" in keys and "burford" in keys
+    assert "juridica" not in {f.key for f in active_funders(data, "us", (2016, 1))}
+    assert not active_funders(data, "us", (2007, 12))
+
+
+def test_paccar_voids_share_terms_until_a_forward_only_reversal(data: GameData) -> None:
+    ew = _ew(data)
+    reversal = (2028, 6)
+    signed = (2019, 1)
+    assert ru.share_enforceable(ew, signed, (2023, 6), reversal)
+    assert not ru.share_enforceable(ew, signed, (2023, 7), reversal)
+    assert not ru.share_enforceable(ew, signed, (2030, 1), reversal)  # forward-only
+    assert ru.share_enforceable(ew, (2028, 6), (2028, 6), reversal)
+    assert not ru.share_terms_offered(ew, (2025, 1), reversal)
+    assert ru.share_terms_offered(ew, (2029, 1), reversal)
+    assert not ru.share_terms_offered(ru.rule_of(data, "us"), (2015, 1), reversal)  # US: multiples
+
+
+def test_paccars_reversal_is_seeded(balance: Balance) -> None:
+    cfg = balance.finance
+    draws = [ru.paccar_reversal(RngFactory(seed), cfg) for seed in range(1, 401)]
+    assert draws == [ru.paccar_reversal(RngFactory(seed), cfg) for seed in range(1, 401)]
+    never = sum(1 for d in draws if d == ru.NEVER)
+    assert 20 <= never <= 70  # about 10% never pass
+    passed = [d for d in draws if d != ru.NEVER]
+    assert all(cfg.paccar.reversal_from <= d <= cfg.paccar.reversal_to for d in passed)
+    years = Counter(d[0] for d in passed)
+    assert set(years) == {2027, 2028, 2029}
+
+
+def test_a_portfolios_share_binds_by_paccar(data: GameData, balance: Balance) -> None:
+    g = start(data, balance, seed=4)
+    p = Portfolio(
+        id=1,
+        firm_id=1,
+        jurisdiction="ew",
+        funder="harbour",
+        funded_bp=6000,
+        return_bp=20000,
+        share_bp=2000,
+        signed_turn=ym_to_turn(2015, 1, (2005, 1)),
+        window_end_turn=0,
+    )
+    before = replace(g.state, turn=ym_to_turn(2023, 6, (2005, 1)))
+    after = replace(g.state, turn=ym_to_turn(2023, 7, (2005, 1)))
+    assert share_binds(p, before, g.rng, balance.finance, data)
+    assert not share_binds(p, after, g.rng, balance.finance, data)
+    assert not share_binds(replace(p, renegotiated=True), before, g.rng, balance.finance, data)
+
+
+def test_pledged_collateral_backs_the_drawn_balance() -> None:
+    f = Facility(
+        id=1,
+        firm_id=1,
+        opened_turn=0,
+        limit_cents=10**9,
+        receivables_bp=7500,
+        wip_bp=2000,
+        spread_bp=400,
+    )
+    c = Collateral(receivables_cents=1_000_000, wip_cents=2_000_000)
+    assert pledged_split(f, c) == (0, 0)  # nothing drawn: nothing pledged
+    ar, wip = pledged_split(replace(f, drawn_cents=300_000), c)
+    assert (ar, wip) == (400_000, 0)  # receivables first, at the advance rate
+    ar, wip = pledged_split(replace(f, drawn_cents=900_000), c)
+    assert ar == 1_000_000 and wip == 750_000  # then WIP: (900k - 750k) / 20%
+    assert pledged_split(replace(f, drawn_cents=10**9), c) == (1_000_000, 2_000_000)
+
+
+def test_the_revolvers_hook_is_inert_without_a_drawn_facility(
+    data: GameData, balance: Balance
+) -> None:
+    g = start(data, balance, seed=3, scenario="biglaw_spinout")
+    g.advance(14)
+    plain = financing(g.state, g.balances, balance, data)
+    g.act(OpenFacility(g.founder))
+    assert pledged_cents(g.state, 1, balance) == (0, 0)
+    opened = financing(g.state, g.balances, balance, data)
+    assert plain.entries == opened.entries
+    # once drawn, the pledged collateral leaves the bank's base
+    f = g.state.finance.facility_of(1)
+    assert f is not None
+    drawn = replace(f, drawn_cents=f.limit_cents)
+    state = replace(g.state, finance=replace(g.state.finance, facilities=(drawn,)))
+    ar, wip = pledged_cents(state, 1, balance)
+    assert ar > 0 or wip > 0
+
+
+def _with_entity(g: object, bar: str = "ew", route: str = "abs", status: str = "active") -> object:
+    state = g.state  # type: ignore[attr-defined]
+    e = Entity(
+        id=1,
+        firm_id=1,
+        route=route,
+        bar=bar,
+        jurisdiction=bar,
+        proposed_turn=0,  # type: ignore[arg-type]
+        effective_turn=0,
+        status=status,
+    )  # type: ignore[arg-type]
+    return replace(state, capital=replace(state.capital, entities=(e,)))
+
+
+def test_an_arm_needs_an_entity_that_may_hold_one(data: GameData, balance: Balance) -> None:
+    g = start(data, balance, seed=2, scenario="biglaw_spinout")
+    g.advance(2)
+    with pytest.raises(FinanceActionError):  # no entity
+        apply_finance_action(g.state, OpenArm(g.founder, 10**8), g.rng, balance, data, g.balances)
+    ew = _with_entity(g)
+    e = ew.capital.entities[0]  # type: ignore[attr-defined]
+    assert am.arm_rule(data, e, (2011, 12)) is None  # England and Wales from January 2012
+    assert am.arm_rule(data, e, (2012, 1)) is not None
+    assert am.arm_rule(data, replace(e, status="licensing"), (2015, 1)) is None
+    assert am.arm_rule(data, replace(e, route="mso"), (2015, 1)) is None
+
+
+def test_an_arm_buys_others_cases_and_runs_off(data: GameData, balance: Balance) -> None:
+    g = start(data, balance, seed=2, scenario="biglaw_spinout")
+    g.advance(1)
+    g.state = replace(_with_entity(g), turn=ym_to_turn(2012, 3, g.state.save_meta.start_ym))  # type: ignore[assignment]
+    capital = 10**12
+    with pytest.raises(FinanceActionError):
+        g.act(OpenArm(g.founder, 1))  # below the minimum
+    g.balances = {**g.balances}
+    from ptk.sim.ledger import PARTNERS_CAPITAL, LedgerEntry, LedgerLine
+
+    cash = LedgerLine("1000_cash", capital)
+    paid_in = LedgerEntry(
+        turn=g.state.turn,
+        firm_id=1,
+        memo="capital",
+        lines=(cash, LedgerLine(PARTNERS_CAPITAL, -capital)),
+    )
+    g.post([paid_in])
+    g.act(OpenArm(g.founder, 10**9))
+    arm = g.state.finance.arm_of(1)
+    assert arm is not None and arm.entity_id == 1
+    g.advance(60)
+    tranches = [t for t in g.state.finance.tranches if t.arm_id == arm.id]
+    assert tranches, "the arm bought no tranche"
+    assert all(t.cost_cents > 0 for t in tranches)
+    outstanding = sum(t.cost_cents for t in tranches if t.status == "open")
+    assert outstanding <= arm.commitment_cents
+    assert any(t.status != "open" for t in tranches)  # some matured
+    g.act(CloseArm(g.founder))
+    n = len(g.state.finance.tranches)
+    g.advance(12)
+    assert len(g.state.finance.tranches) == n  # closed: it buys nothing more

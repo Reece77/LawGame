@@ -11,6 +11,7 @@ accounts:
   - { code: 1400_prepaid, name: "Prepaid expenses", type: asset }
   - { code: 1500_ppe, name: "Property, equipment and fit-out", type: asset }
   - { code: 1510_right_of_use, name: "Right-of-use assets (office leases)", type: asset } # PT-M11
+  - { code: 1520_arm_investments, name: "Funding arm: others' cases at cost", type: asset } # PT-M26, ADR PT-0028
   - { code: 2000_payables, name: "Payables", type: liability }
   - { code: 2100_accrued_comp, name: "Accrued salaries and bonuses", type: liability }
   - { code: 2200_deferred_fees, name: "Deferred fee income (retainers)", type: liability }
@@ -20,6 +21,7 @@ accounts:
   - { code: 2600_retired_partner_annuities, name: "Retired-partner annuities", type: liability }
   - { code: 2700_partner_current_accounts, name: "Partner current accounts", type: liability }
   - { code: 2800_funder_advances, name: "Litigation funders' advances (non-recourse)", type: liability } # PT-M12, ADR PT-0018
+  - { code: 2810_monetisation_advances, name: "Advances against WIP and receivables (recourse)", type: liability } # PT-M26, ADR PT-0028
   - { code: 3000_partners_capital, name: "Partners' capital", type: equity }
   - { code: 3100_undistributed_profit, name: "Undistributed profit", type: equity }
   - { code: 3200_drawings, name: "Drawings", type: equity }
@@ -32,6 +34,7 @@ accounts:
   - { code: 4200_disbursement_recoveries, name: "Disbursement recoveries", type: income }
   - { code: 4300_interest_income, name: "Interest income", type: income }
   - { code: 4400_funded_fees, name: "Funded fees (advances a funder bears)", type: income } # PT-M12, ADR PT-0018
+  - { code: 4500_funding_income, name: "Funding arm: gains on others' cases", type: income } # PT-M26, ADR PT-0028
   - { code: 5000_associate_salaries, name: "Associate and counsel salaries", type: expense }
   - { code: 5010_bonuses, name: "Bonuses", type: expense }
   - { code: 5020_income_partner_salaries, name: "Income-partner salaries", type: expense }
@@ -50,7 +53,9 @@ accounts:
   - { code: 6600_professional_fees, name: "Professional fees", type: expense }
   - { code: 6700_write_offs, name: "Write-offs", type: expense }
   - { code: 6750_funding_costs, name: "Litigation funding costs", type: expense } # PT-M12, ADR PT-0018
+  - { code: 6760_funding_losses, name: "Funding arm: losses on others' cases", type: expense } # PT-M26, ADR PT-0028
   - { code: 6800_interest, name: "Interest expense", type: expense }
+  - { code: 6810_monetisation_interest, name: "Interest on advances against WIP and receivables", type: expense } # PT-M26, ADR PT-0028
   - { code: 6900_general_admin, name: "General and administrative", type: expense }
   - { code: 6950_lobbying, name: "Lobbying and bar politics", type: expense }
   - { code: 6970_fines, name: "Fines and sanctions", type: expense }

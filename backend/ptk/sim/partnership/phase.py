@@ -137,10 +137,16 @@ def financing(
     balance: Balance,
     data: GameData,
 ) -> MoneyMonth:
-    ar = {
-        fp.firm_id: receivables_cents(state.billing, fp.firm_id) for fp in state.partnership.firms
-    }
-    wip = {fp.firm_id: wip_cents(state.billing, fp.firm_id) for fp in state.partnership.firms}
+    from ptk.sim.finance.facility import pledged_cents  # PT-M26 (ADR PT-0028 3)
+
+    ar: dict[int, int] = {}
+    wip: dict[int, int] = {}
+    for fp in state.partnership.firms:
+        # the revolver's base, less the collateral a monetisation facility holds ((0, 0) when
+        # nothing is drawn: the base, and every result, unchanged)
+        held_ar, held_wip = pledged_cents(state, fp.firm_id, balance)
+        ar[fp.firm_id] = receivables_cents(state.billing, fp.firm_id) - held_ar
+        wip[fp.firm_id] = wip_cents(state.billing, fp.firm_id) - held_wip
     return financing_month(state, balances, ar, wip, balance, data)
 
 

@@ -1,0 +1,120 @@
+# PT-M26 (ADR PT-0028): litigation finance as a business. Sources: docs/research/litigation-finance.md
+# (Part A the market, B lending and the US rules, C England and Wales). S sourced, D derived,
+# A assumed. Real funders are firm-level facts only (ADR PT-0013).
+#
+# rules: where and when funding exists, by jurisdictions.yaml key (a matter's jurisdiction is its
+#   city's; a jurisdiction with no row keeps PT-M12's single-case funding and its own billing
+#   models unchanged).
+#   single_from: single-case funding of contingency cases; portfolio_from: portfolio deals;
+#   contingency_from: contingency fees (England and Wales: damages-based agreements) allowed from;
+#     before it a contingency draw becomes a conditional fee (the `success` model);
+#   contingency_cap_bp: the cap on a contingency fee, bp of the recovery, by practice ("*" the rest);
+#   share_void_from: share-of-recoveries terms are unenforceable from (PACCAR) until the seeded
+#     reversal (balance.yaml finance.paccar), for deals signed before the reversal;
+#   ate: cases carry after-the-event insurance; ate_recoverable_to: its premium is recoverable from
+#     the loser until then (LASPO), afterwards paid out of the damages.
+rules:
+  - jurisdiction: us
+    single_from: [2010, 1] # PT-M12's date (the US commercial market from about 2010) [A] practices-v2.md s6
+    portfolio_from: [2010, 1] # portfolio deals are about two-thirds of US commitments by 2019 [S] A s2.3; earlier [A]
+    src: "[S] A s1.1, s2.3; B s2.1-2.2 (champerty's NY safe harbour; NYC Bar 2018-5 is advisory, not binding [S, excerpt] B s2.2)"
+  - jurisdiction: ew
+    single_from: [2005, 1] # third-party funding lawful (Arkin v Borchard Lines, May 2005) [S] C s4
+    portfolio_from: [2011, 11] # the Association of Litigation Funders' code, November 2011 [S-x] C s4
+    contingency_from: [2013, 4] # the Damages-Based Agreements Regulations 2013, from 1 April 2013 [S] C s3
+    contingency_cap_bp: { employment: 3500, mass_torts: 2500, "*": 5000 } # DBA caps: PI 25%, employment 35%, other 50% [S] C s3
+    share_void_from: [2023, 7] # R (PACCAR) v CAT, UK Supreme Court, 26 July 2023 [S] C s5
+    ate: true
+    ate_recoverable_to: [2013, 3] # LASPO: ATE premiums recoverable from the loser until 31 March 2013 [S] C s1-s2
+    src: "[S] C s1-s5"
+
+# arms: where a firm's entity (PT-M24's ABS or company) may own a funding arm.
+arms:
+  - { bar: ew, from_ym: [2012, 1], src: "[S-x] C s6: the SRA licenses ABSs from January 2012; a funder held an ABS licence from 2016" }
+  - { bar: us_az, from_ym: [2021, 1], src: "[S] B s2.6: Arizona ABSs from January 2021" }
+  - { bar: au_nsw, from_ym: [2005, 1], src: "[S-x] C s7: incorporated legal practices and listed funders in Australia" }
+
+# funders: real funders writing new deals, firm-level facts only. jurisdictions: where they deal.
+funders:
+  - key: burford
+    name: Burford Capital
+    jurisdictions: [us, ew]
+    from_ym: [2009, 10]
+    facts: "Founded in Guernsey in 2009; AIM-listed from October 2009 and NYSE-listed from October 2020; group portfolio about $7.5bn by 2025. Its largest asset, a 2023 New York judgment against Argentina, was reversed on appeal in March 2026."
+    src: "[S] A s4"
+  - key: juridica
+    name: Juridica Investments
+    jurisdictions: [us]
+    from_ym: [2008, 1] # AIM listing 2007 not confirmed [A]
+    to_ym: [2015, 11]
+    facts: "An AIM-listed closed-end fund; stopped new investments in November 2015 and proposed winding up in 2018."
+    src: "[S, excerpt] A s4"
+  - key: parabellum
+    name: Parabellum Capital
+    jurisdictions: [us]
+    from_ym: [2012, 1]
+    facts: "A US funder founded in 2012; over $1.8bn committed across six funds by 2024."
+    src: "[S, excerpt] A s4"
+  - key: fortress
+    name: Fortress Investment Group
+    jurisdictions: [us, ew]
+    from_ym: [2016, 1] # the start of its legal-assets strategy not found [A]
+    facts: "An asset manager with about $6.8bn of legal-asset commitments; took over the day-to-day management of a large UK funder's portfolio in 2025."
+    src: "[S, excerpt] A s4"
+  - key: omni_bridgeway
+    name: Omni Bridgeway (IMF Bentham)
+    jurisdictions: [us, ew]
+    from_ym: [2019, 11] # IMF Bentham, ASX-listed from 2001, merged with Omni Bridgeway in November 2019
+    facts: "IMF Bentham was founded and ASX-listed in 2001 and merged with Omni Bridgeway in 2019; an 89% success rate reported for 2019."
+    src: "[S] A s3.2, s4"
+  - key: harbour
+    name: Harbour Litigation Funding
+    jurisdictions: [ew]
+    from_ym: [2007, 1]
+    facts: "A London funder founded in 2007; committed £150m to a law firm's own funding vehicle in 2021."
+    src: "[S, excerpt] A s4; C s6"
+  - key: therium
+    name: Therium
+    jurisdictions: [ew]
+    from_ym: [2009, 1] # founding year not found [A]
+    to_ym: [2025, 10]
+    facts: "A London funder; cut staff in April 2025 and passed the management of much of its portfolio to another manager in October 2025."
+    src: "[S] A s4"
+  - key: vannin
+    name: Vannin Capital
+    jurisdictions: [ew]
+    from_ym: [2011, 6]
+    facts: "A funder launched in June 2011."
+    src: "[S, excerpt] A s4"
+  - key: augusta
+    name: Augusta Ventures
+    jurisdictions: [ew]
+    from_ym: [2014, 1] # sources give 2013 or 2014 [A]
+    facts: "A London funder founded in 2013 or 2014."
+    src: "[S, excerpt] A s4"
+  - key: lcm
+    name: Litigation Capital Management
+    jurisdictions: [ew]
+    from_ym: [2018, 1]
+    to_ym: [2026, 9]
+    facts: "Of Australian origin; AIM-listed from 2018; paused fundraising in 2025 and went into run-off in October 2026."
+    src: "[S] A s4"
+
+# prime: the US prime rate, yearly average, bp (FRED DPRIME) [S] B s1.1; 2008 [A] (5.09%, the
+# series' average, not in the dossier's table). After 2025 the last year's rate holds.
+prime:
+  - { year: 2005, bp: 619 }
+  - { year: 2006, bp: 796 }
+  - { year: 2007, bp: 805 }
+  - { year: 2008, bp: 509 }
+  - { year: 2009, bp: 325 }
+  - { year: 2016, bp: 351 }
+  - { year: 2017, bp: 410 }
+  - { year: 2018, bp: 490 }
+  - { year: 2019, bp: 529 }
+  - { year: 2020, bp: 353 }
+  - { year: 2021, bp: 325 }
+  - { year: 2022, bp: 485 }
+  - { year: 2023, bp: 820 }
+  - { year: 2024, bp: 831 }
+  - { year: 2025, bp: 737 }

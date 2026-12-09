@@ -104,6 +104,10 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "capital_market": 302,  # (entity_id,): a listed entity's monthly sentiment shock
         "capital_bid": 303,  # (entity_id,): a take-private bid and its premium
         "capital_history": 304,  # (firm_index, year): a real listed firm's year after 2025
+        # PT-M26 (lane C, ids 320-329): litigation finance (ptk.sim.finance; ADR PT-0028)
+        "portfolio": 320,  # (firm_id, rule_index): a funder's portfolio terms this month
+        "paccar": 321,  # () at turn 0: PACCAR's seeded reversal (never, and its month)
+        "arm_tranche": 322,  # (arm_id, n): a tranche's life, outcome, multiple and conflict
     }
 )
 

@@ -91,6 +91,9 @@
 | `capital_market` | 302 | `(entity_id,)` | A listed entity's monthly sentiment shock (`simcore.markets.quote.month_step`) | PT-M24 |
 | `capital_bid` | 303 | `(entity_id,)` | A take-private bid: whether one comes, its premium, investor and horizon | PT-M24 |
 | `capital_history` | 304 | `(firm_index, year)` at turn 0 | A real listed firm's year after the history ends: its price change and any take-private (stateless; ADR PT-0026 22) | PT-M24 |
+| `portfolio` | 320 | `(firm_id, rule_index)` | A portfolio offer's funder, funded share, multiple and share of recoveries (`ptk.sim.finance.portfolio`; lane C's range 320-329, ADR PT-0028) | PT-M26 |
+| `paccar` | 321 | `()` at turn 0 | The seeded date of PACCAR's forward-only reversal, or never (ADR PT-0028 6) | PT-M26 |
+| `arm_tranche` | 322 | `(arm_id, tranche_no)` | An owned arm's quarterly tranche: conflict, months to resolve, loss and value (`ptk.sim.finance.arm`) | PT-M26 |
 
 ## Consequences
 

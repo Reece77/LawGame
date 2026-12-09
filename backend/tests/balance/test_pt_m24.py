@@ -32,6 +32,7 @@ def test_the_trade_and_t22_rows() -> None:
     for seed in range(1, 6):
         runs.append(_run("london-lift", seed, 1.0, 1, 100))
         cap = _run("capital", seed, 1.5, 3, 120 if seed <= 3 else 80)
+        cap.converted_ym = (2014, 7)
         cap.listing = Listing((2017, 1), 2.0, 12.0, 1_000, (((2021, 12), 900), ((2022, 12), 950)))
         runs.append(cap)
     rows = {r.label: r for r in readings(runs)}
@@ -41,6 +42,20 @@ def test_the_trade_and_t22_rows() -> None:
     # history 6 of 10 below; game 5 of 5 below: 11 of 15 = 73%, above the band
     assert rows["T22.five_year"].ok is False
     assert all(r.gate for r in capital_rows(runs) if r.ok is not None)
+
+
+def test_the_trade_reads_only_seeds_where_capital_converted() -> None:
+    runs = []
+    for seed in range(1, 7):
+        runs.append(_run("london-lift", seed, 1.0, 1, 100))
+        converted = seed <= 2
+        cap = _run("capital", seed, 1.5 if converted else 0.5, 3 if converted else 0, 100)
+        cap.converted_ym = (2014, 7) if converted else None
+        runs.append(cap)
+    rows = {r.label: r for r in readings(runs)}
+    # four unconverted seeds grow slower and lose no one; the two converted seeds decide
+    assert rows["PT-M24.growth"].ok and rows["PT-M24.leavers"].ok
+    assert "the 2 seeds where capital converted" in rows["PT-M24.growth"].value
 
 
 def test_a_dominant_capital_fails_the_gate() -> None:

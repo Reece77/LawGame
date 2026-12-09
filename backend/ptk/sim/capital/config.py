@@ -66,6 +66,8 @@ class ListingBalance(_Strict):
     place_max_bp: int = Field(ge=0, le=10_000)  # a placing's most new shares, bp of the register
     base_rate_pct: float  # the multiple's base rate (held at its pivot: rates are not modelled)
     multiple: MultipleBalance  # a revenue multiple for a services business (T22)
+    min_margin_bp: int = Field(ge=0, le=10_000)  # a listing needs a year at this margin or more
+    growth_cap: float = Field(gt=0)  # the growth the multiple reads, at most this either way
     sentiment: SentimentBalance
     demand: DemandBalance
     first_day: FirstDayBalance
@@ -81,6 +83,8 @@ class PeopleBalance(_Strict):
 
     lock_months: int = Field(ge=0)  # partners are bound this long after a stake or a listing
     lock_leave_bp: int = Field(ge=0)  # their monthly chance to leave, bp of the usual
+    release_months: int = Field(ge=0)  # after the lock ends, partners leave more for this long
+    release_leave_bp: int = Field(ge=0)  # ... their chance to leave, bp of the usual
     earn_out_bp: int = Field(ge=0, le=10_000)  # of the cash a deal raises, paid to partners ...
     earn_out_months: int = Field(ge=1)  # ... vesting monthly over this long
     pressure_months: int = Field(ge=1)  # months under an investor's margin target ...

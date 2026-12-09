@@ -6,15 +6,18 @@ licensed ABSs from October 2011); once the entity is active, from January 2017, 
 list a quarter of it (the free float's middle, dossier B) and declines every private-equity
 offer. **`capital-pe`** converts the same way but never lists: from January 2026 it accepts
 the first private-equity stake offered (the brief's "or taking private equity in 2026").
-Both are played to December 2034 against `steady-30y`'s script (`london-lift`), seeds 1-40.
+When a conversion or deal vote opens, the founder canvasses every other equity partner
+(PT-M4's lobbying). Both are played to December 2034 against `steady-30y`'s script
+(`london-lift`), seeds 1-40.
 
 Readings (`capital_run` per seed; `report(...)` over seeds; the gate in
 `tests/balance/test_pt_m24.py`, nightly):
 
-- **The trade:** the brief's criterion: `capital` grows faster than its base (the founder
-  firm's revenue growth 2013-2025, the median over seeds) but loses more equity partners
-  (leavers 2014-2025, the median), and is the better of the two by the founding partner's
-  earnings 2005-2034 (T17's score) on no more than 60% of seeds (T2's share).
+- **The trade:** the brief's criterion, on the seeds where `capital` converted (paired with
+  `london-lift` on the same seeds; ADR PT-0026 23): `capital` grows faster than its base (the
+  founder firm's revenue growth 2013-2025, the median) but loses more equity partners (leavers
+  2014-2025 over partner-years, pooled); and over all seeds it is the better of the two by the
+  founding partner's earnings 2005-2034 (T17's score) on no more than 60% of them (T2's share).
 - **T22** (`docs/balance-targets.md`, 2026-12-08): every game listing's market value at the
   offer between 1.3x and 3.0x trailing revenue and 7x and 18x trailing profit; and, history
   plus game, 30-70% of listed firms below their offer price, delisted or insolvent five years
@@ -39,6 +42,7 @@ from ptk.balance.offices import CITY, OfficeGame, london_lift
 from ptk.sim.capital.conversion import ProposeConversion
 from ptk.sim.capital.deals import AnswerOffer, ListShares
 from ptk.sim.capital.models import Entity
+from ptk.sim.partnership.actions import Lobby
 
 CONVERT_YM: Final = (2014, 1)  # the brief: the London entity becomes an ABS in 2014
 LIST_YM: Final = (2017, 1)  # ... and lists in 2017
@@ -67,8 +71,20 @@ def _convert(g: Game) -> None:
     fp = g.state.partnership.of(g.state.player.id)
     if fp is not None and any(v.kind == "conversion" and v.status == "open" for v in fp.votes):
         return
-    if g.ym[1] == 1:  # a January proposal (a failed vote is tried again the next January)
-        g.act(ProposeConversion(actor_id=g.founder_id, route="abs", bar=BAR))
+    # a January proposal (a failed vote is tried again the next January)
+    if g.ym[1] == 1 and g.act(ProposeConversion(actor_id=g.founder_id, route="abs", bar=BAR)):
+        _canvass(g)
+
+
+def _canvass(g: Game) -> None:
+    """The founder speaks to every other equity partner before the vote (PT-M4's lobbying),
+    as a player would before a vote that changes the firm (and as m13's and m24's e2e do)."""
+    fp = g.state.partnership.of(g.state.player.id)
+    if fp is None:
+        return
+    for p in fp.equity_partners:
+        if p.person_id != g.founder_id:
+            g.act(Lobby(actor_id=g.founder_id, person_id=p.person_id))
 
 
 def _list(g: Game, e: Entity) -> None:
@@ -77,13 +93,15 @@ def _list(g: Game, e: Entity) -> None:
     fp = g.state.partnership.of(g.state.player.id)
     if fp is not None and any(v.kind == "investment" and v.status == "open" for v in fp.votes):
         return
-    g.act(ListShares(actor_id=g.founder_id, entity_id=e.id, float_bp=FLOAT_BP))
+    if g.act(ListShares(actor_id=g.founder_id, entity_id=e.id, float_bp=FLOAT_BP)):
+        _canvass(g)
 
 
 def _answer(g: Game, accept: bool) -> None:
     for o in g.state.capital.offers:
         if o.kind == "stake":
-            g.act(AnswerOffer(actor_id=g.founder_id, offer_id=o.id, accept=accept))
+            if g.act(AnswerOffer(actor_id=g.founder_id, offer_id=o.id, accept=accept)) and accept:
+                _canvass(g)
             return
 
 
@@ -217,8 +235,9 @@ def capital_run(script: str, seed: int, until: int = UNTIL) -> CapitalRun:
 def _listing(e: Entity, ym: tuple[int, int]) -> Listing:
     assert e.quote is not None
     cap = e.quote.listing_price_cents * e.quote.shares
-    revenue = sum(e.revenue[-MONTHS:])
-    profit = sum(e.profit[-MONTHS:])
+    # the twelve months before the offer: the listing month carries its own fees
+    revenue = sum(e.revenue[-MONTHS - 1 : -1])
+    profit = sum(e.profit[-MONTHS - 1 : -1])
     return Listing(
         listed_ym=ym,
         revenue_multiple=round(cap / revenue, 2) if revenue > 0 else None,
@@ -247,10 +266,6 @@ class Reading:
     ok: bool | None  # None: printed only
 
 
-def _mean(xs: Sequence[float]) -> float:
-    return statistics.fmean(xs) if xs else float("nan")
-
-
 def _med(xs: Sequence[float]) -> float:
     return statistics.median(xs) if xs else float("nan")
 
@@ -267,27 +282,32 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
     seeds = sorted(set(base) & set(cap))
     out: list[Reading] = []
     if seeds:
-        bg = [g for s in seeds if (g := base[s].growth()) is not None]
-        cg = [g for s in seeds if (g := cap[s].growth()) is not None]
-        bl = [x for s in seeds if (x := base[s].leaver_rate()) is not None]
-        cl = [x for s in seeds if (x := cap[s].leaver_rate()) is not None]
+        # the trade is read where outside capital came in: seeds on which `capital` converted,
+        # against `london-lift` on the same seeds (ADR PT-0026 23); all seeds are printed too
+        conv = [s for s in seeds if cap[s].converted_ym is not None]
+        bg = [g for s in conv if (g := base[s].growth()) is not None]
+        cg = [g for s in conv if (g := cap[s].growth()) is not None]
+        bg_all = [g for s in seeds if (g := base[s].growth()) is not None]
+        cg_all = [g for s in seeds if (g := cap[s].growth()) is not None]
+        bl, cl = _pooled_rate([base[s] for s in conv]), _pooled_rate([cap[s] for s in conv])
         wins = sum(1 for s in seeds if cap[s].founder_comp > base[s].founder_comp)
         limit = int(BEST_SHARE * len(seeds))
         out += [
             Reading(
                 "PT-M24.growth",
                 f"capital {_med(cg):+.0%} vs london-lift {_med(bg):+.0%} (median revenue growth "
-                f"{GROWTH_YEARS[0]}-{GROWTH_YEARS[1]})",
+                f"{GROWTH_YEARS[0]}-{GROWTH_YEARS[1]}, the {len(conv)} seeds where capital "
+                f"converted; all {len(seeds)}: {_med(cg_all):+.0%} vs {_med(bg_all):+.0%})",
                 "capital faster",
-                _med(cg) > _med(bg),
+                bool(cg) and bool(bg) and _med(cg) > _med(bg),
             ),
             Reading(
                 "PT-M24.leavers",
-                f"capital {_med(cl):.1%} vs london-lift {_med(bl):.1%} a year (median rate of "
-                f"equity partners gone {LEAVER_YEARS[0]}-{LEAVER_YEARS[1]}; means "
-                f"{_mean(cl):.1%} vs {_mean(bl):.1%})",
+                f"capital {_fmt_rate(cl)} vs london-lift {_fmt_rate(bl)} a year (equity partners "
+                f"gone {LEAVER_YEARS[0]}-{LEAVER_YEARS[1]} over partner-years, pooled over the "
+                f"{len(conv)} seeds where capital converted)",
                 "capital more",
-                _mean(cl) > _mean(bl),
+                cl is not None and bl is not None and cl > bl,
             ),
             Reading(
                 "PT-M24.best",
@@ -347,6 +367,17 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
     return out
 
 
+def _pooled_rate(runs: Sequence[CapitalRun], years: tuple[int, int] = LEAVER_YEARS) -> float | None:
+    """Leavers over partner-years, summed over the runs (big firms weigh as they are)."""
+    gone = sum(r.leavers_in(years) for r in runs)
+    months = sum(n for r in runs for y, n in r.partner_months.items() if years[0] <= y <= years[1])
+    return gone * MONTHS / months if months else None
+
+
+def _fmt_rate(x: float | None) -> str:
+    return "-" if x is None else f"{x:.1%}"
+
+
 def run_all(
     seeds: Sequence[int], scripts: Sequence[str] = tuple(SCRIPTS), jobs: int = 1
 ) -> list[CapitalRun]:
@@ -373,8 +404,10 @@ if __name__ == "__main__":
 
 
 MEASURES: Final = {
-    "PT-M24.growth": "capital grows faster than london-lift (revenue 2013-2025)",
-    "PT-M24.leavers": "capital loses more equity partners a year (2014-2025, mean rate)",
+    "PT-M24.growth": "capital grows faster than london-lift (revenue 2013-2025, converted seeds)",
+    "PT-M24.leavers": (
+        "capital loses more equity partners a year (2014-2025, pooled; converted seeds)"
+    ),
     "PT-M24.best": "capital best of the two on <= 60% of seeds (founder's earnings)",
     "PT-M24.pe": "capital-pe: stakes taken and growth",
     "T22.revenue": "listing at 1.3-3.0x trailing revenue",

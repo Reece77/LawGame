@@ -6,11 +6,14 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import pytest
+
 from ptk.sim.capital import people
 from ptk.sim.capital.deals import AnswerOffer, ListShares, PlaceShares
 from ptk.sim.capital.hook import CapitalHook
 from ptk.sim.capital.models import Entity, Investor, with_entity, with_investor
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo.models import Office
 from ptk.sim.ledger import MANAGEMENT_FEE, OUTSIDE_EQUITY, OUTSIDE_SHARE, PROFESSIONAL_FEES
 from ptk.sim.partnership.governance import open_vote
@@ -221,6 +224,22 @@ def test_pressure_and_lock_ins_scale_the_chance_to_leave(data: GameData, balance
     assert mult == cfg.lock_leave_bp * cfg.pressure_leave_bp // 10_000 / 10_000
 
 
+def test_partners_leave_more_once_a_lock_ends(data: GameData, balance: Balance) -> None:
+    g = _company(data, balance)
+    g.state = replace(g.state, turn=g.state.turn + 120)  # a lock set at least once (turn > 0)
+    cfg = balance.capital.people
+    for ends, want in (
+        (g.state.turn - 1, cfg.release_leave_bp),
+        (g.state.turn - cfg.release_months + 1, cfg.release_leave_bp),
+        (g.state.turn - cfg.release_months, 10_000),
+        (g.state.turn + 1, cfg.lock_leave_bp),
+    ):
+        e = replace(g.state.capital.entities[0], lock_until_turn=ends)
+        state = replace(g.state, capital=with_entity(g.state.capital, e))
+        state = people.refresh_leave(state, cfg)
+        assert CapitalHook().leave_multiplier(state, g.founder) == want / 10_000
+
+
 def test_a_partner_admitted_to_a_company_is_granted_shares(
     data: GameData, balance: Balance
 ) -> None:
@@ -234,3 +253,35 @@ def test_a_partner_admitted_to_a_company_is_granted_shares(
     e = g.state.capital.entities[0]
     assert e.held("person", pid) == before * balance.capital.people.grant_bp // 10_000
     assert e.salary(pid) > 0
+
+
+def test_a_thin_margin_cannot_list(data: GameData, balance: Balance) -> None:
+    g = _company(data, balance)
+    e = g.state.capital.entities[0]
+    thin = replace(e, revenue=(5_000_000_00,) * 24, profit=(400_000_00,) * 24)  # 8%
+    g.state = replace(g.state, capital=with_entity(g.state.capital, thin))
+    with pytest.raises(InvalidActionError, match="margin"):
+        g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
+    young = replace(e, revenue=(5_000_000_00,) * 6, profit=(1_000_000_00,) * 6)
+    g.state = replace(g.state, capital=with_entity(g.state.capital, young))
+    with pytest.raises(InvalidActionError, match="year of results"):
+        g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
+
+
+def test_the_multiple_reads_capped_growth_and_bounds_after_the_climate(
+    data: GameData, balance: Balance
+) -> None:
+    from simcore.markets import formulas as mf
+
+    from ptk.sim.capital.market import _quoted, results
+
+    e = Entity(1, 1, "abs", "ew", "ew", 0, 0)
+    one = replace(e, revenue=(100,) * 12 + (300,) * 12, profit=(0,) * 12 + (60,) * 12)
+    assert results(one).growth == 2.0
+    assert results(one, 0.3).growth == 0.3
+    assert results(replace(e, revenue=(300,) * 18, profit=(60,) * 18)).growth == 0.0  # < 2 years
+    mb = balance.capital.listing.multiple
+    for v in (0.6, 1.0, 1.6):
+        for margin in (-0.2, 0.1, 0.5):
+            m = mf.multiple(0.0, margin, 3.0, v, _quoted(mb, v))
+            assert mb.bounds.lo - 1e-9 <= m <= mb.bounds.hi + 1e-9

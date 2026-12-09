@@ -1850,6 +1850,8 @@ capital:
   people: # ADR PT-0026 18-21 [A unless marked]
     lock_months: 36 # partners bound for three years after a stake or a listing [S dossier F30-F33: listed firms' lock-ins 2-5 years]
     lock_leave_bp: 3000 # while bound, a partner's monthly chance to leave is 30% of the usual
+    release_months: 24 # for two years after the lock ends ... (dossier D3: "flight rises when they end") [A]
+    release_leave_bp: 25000 # ... partners, paid out and free to sell, are 2.5 times as likely to leave [A]
     earn_out_bp: 3000 # 30% of the cash a deal raises goes to the partners of the day ...
     earn_out_months: 48 # ... vesting monthly over four years; a leaver forfeits the rest [S dossier F34-F36]
     pressure_months: 6 # six months under an investor's margin target is pressure ...
@@ -1876,7 +1878,9 @@ capital:
     lock_months: 24 # former partners may not sell for two years [S dossier F30-F33]
     place_max_bp: 1000 # a placing issues at most 10% new shares (pre-emption limits) [S]
     base_rate_pct: 3.0 # held at the multiple's pivot: rates are not modelled here
-    multiple: { base: 1.0, growth: 4.0, margin: 4.0, rate: 0.0, rate_pivot: 3.0, bounds: [1.3, 3.0] } # revenue multiple m = clamp(1 + 4 g + 4 margin, 1.3, 3.0) x issuance (the bounds: the dossier's listings, C1; were [0.5, 4.0]): a 5%-growth, 20%-margin firm lists near 2.0x revenue, 10x earnings (T22: 1.3-3.0x revenue, 7-18x earnings)
+    multiple: { base: 0.3, growth: 1.5, margin: 8.0, rate: 0.0, rate_pivot: 3.0, bounds: [1.4, 2.8] } # revenue multiple m = clamp(0.3 + 1.5 g + 8 margin) x issuance, the quoted multiple bounded to [1.4, 2.8] after the issuance climate (ADR PT-0026 26; inside the dossier's listings, C1, with room for the month between the vote and the reading). Margin carries the weight, so the earnings multiple stays near 7-14x: a 5%-growth, 20%-margin firm lists near 2.0x revenue, 10x earnings (T22: 1.3-3.0x revenue, 7-18x earnings). Were base 1.0, growth 4.0, margin 4.0, bounds [0.5, 4.0] before the climate
+    growth_cap: 0.3 # the growth the multiple reads is held to +-30% a year: the market does not capitalise a one-off leap (a seed's 90% year listed at 2.8x revenue and 17.8x earnings) [A]
+    min_margin_bp: 1000 # a sponsor lists only a year of results at a 10% margin or more: thinner earnings cannot carry a listing's value (at the floor of 1.4x revenue a 10% margin is 14x earnings; T22's 7-18x) [A]
     sentiment: { phi: 0.92, sd: 0.07, bounds: [0.4, 1.6] } # S' = 1 + phi (S - 1) + N(0, sd), clamped; small caps swing more than TST's tech (dossier C4 price paths)
     demand: { mean: 1.0, climate: 0.6, sd: 0.2, bounds: [0.3, 3.0] } # book demand (TST's)
     first_day: { demand: 0.25, ambition: 0.15, step: 0.15, bounds: [-0.3, 0.8] } # first day's return (TST's)

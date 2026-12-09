@@ -21,6 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from simcore.markets import formulas as mf
+from simcore.markets.config import Bounds, MultipleBalance
 from simcore.markets.quote import month_step, value_of
 
 from ptk.sim.capital.config import OutsideCapitalBalance
@@ -56,12 +57,17 @@ class Results:
     margin: float
 
 
-def results(e: Entity) -> Results:
+def results(e: Entity, growth_cap: float | None = None) -> Results:
     year = sum(e.revenue[-MONTHS:])
     prior = sum(e.revenue[-2 * MONTHS : -MONTHS])
     profit = sum(e.profit[-MONTHS:])
+    # growth needs two full years: a new entity's first year against its part-year before
+    # would read as a leap (ADR PT-0026 26)
+    full = len(e.revenue) >= 2 * MONTHS
     # money-exact: ratio
-    growth = year / prior - 1 if prior > 0 else 0.0
+    growth = year / prior - 1 if full and prior > 0 else 0.0
+    if growth_cap is not None:
+        growth = max(-growth_cap, min(growth_cap, growth))
     # money-exact: ratio
     margin = profit / year if year > 0 else 0.0
     return Results(year, growth, margin)
@@ -71,7 +77,16 @@ def fair_value_cents(
     state: GameState, e: Entity, cfg: OutsideCapitalBalance, data: GameData
 ) -> int:
     lc = cfg.listing
-    return value_of(results(e), lc.base_rate_pct, climate(state, data), lc.multiple)
+    v = climate(state, data)
+    return value_of(results(e, lc.growth_cap), lc.base_rate_pct, v, _quoted(lc.multiple, v))
+
+
+def _quoted(mb: MultipleBalance, v: float) -> MultipleBalance:
+    """The multiple's bounds bind the quoted multiple, the climate included (ADR PT-0026 26):
+    sim-core clamps before the climate, so the bounds are divided by it here."""
+    if v <= 0:
+        return mb
+    return mb.model_copy(update={"bounds": Bounds(lo=mb.bounds.lo / v, hi=mb.bounds.hi / v)})
 
 
 def climate(state: GameState, data: GameData, series: str = "issuance") -> float:
@@ -249,7 +264,9 @@ def market_month(
     for e in cs.entities:
         if e.active and e.quote is not None:
             gen = _market_stream(rng, state.turn, e.id)
-            q = month_step(e.quote, results(e), lc.base_rate_pct, v, gen, lc.multiple, lc.sentiment)
+            mb = _quoted(lc.multiple, v)
+            fundamentals = results(e, lc.growth_cap)
+            q = month_step(e.quote, fundamentals, lc.base_rate_pct, v, gen, mb, lc.sentiment)
             cs = with_entity(cs, replace(e, quote=q))
     for inv in cs.investors:
         if inv.status != "holding":

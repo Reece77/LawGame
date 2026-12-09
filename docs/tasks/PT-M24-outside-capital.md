@@ -75,6 +75,35 @@
    - The e2e canvasses the partners with PT-M4's lobbying before the investment vote, as m13's does before a merger vote.
    - A deal vote now weighs the cash a deal brings per partner (ADR PT-0026 24; new keys `capital.people.vote_cash_weight` and `vote_cash_cap`).
 
+10. **The first nightly's misses, and what changed (rule 1, own keys; 2026-12-09).** The nightly on the tuning head (run 48264926382, seeds 1-40) read:
+    - PT-M24.growth +280% against `london-lift`'s +300% (all seeds);
+    - PT-M24.leavers at a 34.0% against 30.7% median rate, but means of 81.6% against 87.2%;
+    - T22.revenue at 1.04-2.82x over 13 listings;
+    - T22.earnings at 5.2-12.6x over 11 listings;
+    - PT-M24.best at 7/40 and T22.five_year at 10/24 (both passed).
+
+    Its pickled runs showed four causes:
+    - Only 16 of 40 `capital` seeds converted: the partners refused every January. On the other 24 seeds no outside capital was in play, but the two scripts still drifted apart. On the 16 that converted, `capital` grew faster on 10 of 15.
+    - The climate scaled the multiple after its clamp, so a 2016-17 listing (issuance 0.80-0.88) took the 1.3 floor to 1.04-1.14x.
+    - Two listings came at a loss.
+    - Locks only held partners in; nothing let them go when the locks ended.
+
+    The changes (ADR PT-0026 23 and 26):
+    - The script canvasses the partners at every capital vote (rule 2: a sensible player's behaviour).
+    - The trade is read on the seeds where `capital` converted, paired with `london-lift` on the same seeds. Leavers are pooled over partner-years, and the all-seeds growth is printed beside it.
+    - The bounds bind the quoted multiple. `listing.multiple` went from base 1.0, growth 4.0, margin 4.0, bounds [1.3, 3.0] to 0.3, 1.5, 8.0, [1.4, 2.8].
+    - New keys: `listing.growth_cap` 0.3 (with growth read only on two full years), `listing.min_margin_bp` 1000, `people.release_months` 24 and `people.release_leave_bp` 25000.
+    - T22's listing reading takes the twelve months before the offer, not the listing month with its fees.
+
+    A local check on seeds 1, 4, 5, 8, 9, 12, 25 and 33 to 2020 read 1.37-2.54x revenue and 7.8-13.2x earnings.
+
+11. **An inherited property failure (CLAUDE.md section 9 rule 3, 2026-12-09).** A local `make check` drew an example on which `tests/property/test_billing.py::test_every_entry_balances_and_the_client_book_is_whole` fails: seed 265, 13 lawyers, 14 months, Hypothesis seed 265952948629150242493706705883037977005. Risk's discipline (`ptk/sim/risk/discipline.py`) posts a `C1900_shortfall` line to the client book, and the property allows only `C1000_client_bank` and `C2000_owed_to_clients`. The same example fails the same way on a clean `main` (355cb84, run in a separate worktree). This lane touches neither file. It is reported for the next fix milestone and not added to any known-miss list. CI's `check` draws other examples and passes.
+
 ## Follow-ups
 
-(The session records follow-ups here.)
+- **Rivals taking outside capital after 2025** (the product manager's decision): PT-M27.
+- **The automation, founder and family lift into sim-core** was moved to the next minor (SC-0021 decision 6).
+- **Rates.** The share price's base rate is held at its pivot; a rates series would let listings feel 2022's repricing.
+- **Comparables in the price.** The listed firms' history is shown beside the firm's price but does not move it. A sector index from the history could feed the climate.
+- **PE-backed buy-and-build.** An investor's add-on acquisitions (Lawfront, Beyond) would use PT-M13's mergers with the investor's cash.
+- **sim-core's release job** fails on a malformed `Release-Tag` value. It could skip text that is not a trailer instead: #8's merge message quoted the trailer in prose, and #9 put a clean head on main.

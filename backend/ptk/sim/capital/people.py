@@ -137,6 +137,15 @@ def locked(state: GameState, firm_id: int) -> bool:
     return any(e.lock_until_turn > state.turn for e in state.capital.of_firm(firm_id))
 
 
+def released(state: GameState, firm_id: int, cfg: PeopleBalance) -> bool:
+    """In the `release_months` after a lock ends (ADR PT-0026 26)."""
+    return any(
+        e.lock_until_turn > 0
+        and e.lock_until_turn <= state.turn < e.lock_until_turn + cfg.release_months
+        for e in state.capital.of_firm(firm_id)
+    )
+
+
 def grant_shares(e: Entity, person_id: int, cfg: PeopleBalance) -> Entity:
     """New shares for a partner admitted to a company: `grant_bp` of the register."""
     if e.held("person", person_id) > 0 or cfg.grant_bp <= 0:
@@ -154,6 +163,8 @@ def refresh_leave(state: GameState, cfg: PeopleBalance) -> GameState:
         mult = BP
         if locked(state, firm):
             mult = mult * cfg.lock_leave_bp // BP
+        elif released(state, firm, cfg):
+            mult = mult * cfg.release_leave_bp // BP
         if pressured(cs, firm, cfg):
             mult = mult * cfg.pressure_leave_bp // BP
         if mult != BP:

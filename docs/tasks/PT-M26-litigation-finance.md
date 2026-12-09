@@ -30,7 +30,7 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Sub-task 1 (2026-12-09): the dossier is `docs/research/litigation-finance.md`; the frame check (its Part D) finds one missing hook.** The bank revolver's borrowing base counts every open bill and all on-book WIP (`backend/ptk/sim/partnership/phase.py:140-144`, `books.py:116-127`, `formulas.py:317-318`), so money advanced against the same receivables or WIP would be borrowed twice. The proposed hook: the base less the collateral PT-M26's facilities hold, zero when none is drawn. It lies in PT-M4's partnership code, outside lane C. Building stopped and the gap was reported before any building, as the brief requires.
 
 ## Follow-ups
 

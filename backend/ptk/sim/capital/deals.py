@@ -300,17 +300,21 @@ def take_offer(
 
 
 def sponsor_refuses(state: GameState, e: Entity, balance: Balance, data: GameData) -> str:
-    """Why a sponsor will not take an entity to market now, or "" (ADR PT-0026 26): it needs a
-    year of results at a margin of at least `min_margin_bp`, revenue no lower than the year
-    before, and an issuance window open to at least `min_issuance`."""
+    """Why a sponsor will not take an entity to market now, or "" (ADR PT-0026 26): it needs
+    two years of results (a track record), the last at a margin of at least `min_margin_bp`,
+    fees no lower than the year before and up by no more than `max_list_growth` (a one-off),
+    and an issuance window open to at least `min_issuance`."""
     lc = balance.capital.listing
-    if len(e.revenue) < MONTHS:
-        return "a listing needs a year of results"
+    if len(e.revenue) < 2 * MONTHS:
+        return "a listing needs two years of results"
     revenue, profit = sum(e.revenue[-MONTHS:]), sum(e.profit[-MONTHS:])
     if revenue <= 0 or profit * BP < revenue * lc.min_margin_bp:
         return f"a listing needs a year of results at a {lc.min_margin_bp // 100}% margin"
-    if results(e).growth < 0:
+    growth = results(e).growth
+    if growth < 0:
         return "a sponsor will not list a firm whose fees fell over the last year"
+    if growth > lc.max_list_growth:
+        return "a sponsor will not list on a one-off year: fees rose too far to be a record"
     if climate(state, data) < lc.min_issuance:
         return "the issuance window is shut: no sponsor will take a listing to market now"
     return ""

@@ -68,6 +68,7 @@ class ListingBalance(_Strict):
     multiple: MultipleBalance  # a revenue multiple for a services business (T22)
     min_margin_bp: int = Field(ge=0, le=10_000)  # a listing needs a year at this margin or more
     growth_cap: float = Field(gt=0)  # the growth the multiple reads, at most this either way
+    max_list_growth: float = Field(gt=0)  # a sponsor lists no year with fees up by more
     min_issuance: float = Field(ge=0)  # a sponsor lists only at this issuance index or more
     sentiment: SentimentBalance
     demand: DemandBalance

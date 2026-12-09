@@ -121,6 +121,17 @@
 
     The `capital` script's January retry lists in the next open year. The multiple's keys are unchanged.
 
+    The third nightly (run 48331887274 on `4803bee`) read:
+    - T22.earnings 7.8-13.7x (passed) and T22.revenue 1.40-2.80x (passed).
+    - T22.five_year 22/30 = 73% (game 16/20): still a miss.
+    - Growth +235% against +234%, leavers 66.3% against 63.1%, best 19/40 (all passed).
+
+    The listings showed why five_year missed. The firms' revenue grew 1.5-2.9 times in the five years after their listings, yet their prices ended at 0.1-0.6 of the offer. The listed ABS holds the London offices only, and the script had listed small, lumpy branches at a peak. Seed 6's London (ten lawyers, one equity partner) listed on a year of 3.9 times its fees, then fell back to a third. Seed 22's entity was too young for its growth to read.
+
+    So a sponsor now needs a track record:
+    - two full years of the entity's results;
+    - fees up no more than `listing.max_list_growth` (new, 0.5) on the year before.
+
 14. **`capital` spends what it raises (rule 2, the script; 2026-12-09).** The brief's `capital` "takes investors' money to grow, hire and buy". The script now does that: for five years after a stake or a listing, it hires a lateral partner with a book of $1M or more each spring and autumn, while the bank is quiet (`_deploy`). Without this step, the money sat in the bank and `capital` grew no faster than `london-lift`.
 
 ## Follow-ups

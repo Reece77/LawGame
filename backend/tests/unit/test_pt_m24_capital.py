@@ -264,11 +264,11 @@ def test_a_thin_margin_cannot_list(data: GameData, balance: Balance) -> None:
         g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
     young = replace(e, revenue=(5_000_000_00,) * 6, profit=(1_000_000_00,) * 6)
     g.state = replace(g.state, capital=with_entity(g.state.capital, young))
-    with pytest.raises(InvalidActionError, match="year of results"):
+    with pytest.raises(InvalidActionError, match="two years of results"):
         g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
 
 
-def test_a_sponsor_refuses_a_shrinking_firm_or_a_shut_window(
+def test_a_sponsor_refuses_a_shrinking_firm_a_one_off_year_or_a_shut_window(
     data: GameData, balance: Balance
 ) -> None:
     g = _company(data, balance)
@@ -280,6 +280,14 @@ def test_a_sponsor_refuses_a_shrinking_firm_or_a_shut_window(
     )
     g.state = replace(g.state, capital=with_entity(g.state.capital, shrinking))
     with pytest.raises(InvalidActionError, match="fell"):
+        g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
+    spike = replace(
+        e,
+        revenue=(2_000_000_00,) * 12 + (5_000_000_00,) * 12,
+        profit=(1_000_000_00,) * 24,
+    )
+    g.state = replace(g.state, capital=with_entity(g.state.capital, spike))
+    with pytest.raises(InvalidActionError, match="one-off"):
         g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
     _with_history(g)
     lc = balance.capital.listing

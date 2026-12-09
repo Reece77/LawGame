@@ -268,6 +268,35 @@ def test_a_thin_margin_cannot_list(data: GameData, balance: Balance) -> None:
         g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
 
 
+def test_a_sponsor_refuses_a_shrinking_firm_or_a_shut_window(
+    data: GameData, balance: Balance
+) -> None:
+    g = _company(data, balance)
+    e = g.state.capital.entities[0]
+    shrinking = replace(
+        e,
+        revenue=(5_000_000_00,) * 12 + (4_000_000_00,) * 12,
+        profit=(1_000_000_00,) * 24,
+    )
+    g.state = replace(g.state, capital=with_entity(g.state.capital, shrinking))
+    with pytest.raises(InvalidActionError, match="fell"):
+        g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
+    _with_history(g)
+    lc = balance.capital.listing
+    shut = balance.model_copy(
+        update={
+            "capital": balance.capital.model_copy(
+                update={"listing": lc.model_copy(update={"min_issuance": 9.0})}
+            )
+        }
+    )
+    g.balance = shut
+    with pytest.raises(InvalidActionError, match="window"):
+        g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))
+    g.balance = balance
+    g.act(ListShares(actor_id=g.founder, entity_id=e.id, float_bp=3_000))  # steady: proposed
+
+
 def test_the_multiple_reads_capped_growth_and_bounds_after_the_climate(
     data: GameData, balance: Balance
 ) -> None:

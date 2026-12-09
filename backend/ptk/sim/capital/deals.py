@@ -19,7 +19,7 @@ from simcore.markets.offering import Terms, price_offering
 from simcore.markets.quote import Quote
 from simcore.markets.register import issue, transfer
 
-from ptk.sim.capital.market import MONTHS, climate, fair_value_cents
+from ptk.sim.capital.market import MONTHS, climate, fair_value_cents, results
 from ptk.sim.capital.models import RANKS, DealOffer, Entity, Investor, with_entity, with_investor
 from ptk.sim.capital.people import grant_earn_outs
 from ptk.sim.capital.rules import may_list, outside_cap_bp, still_allowed
@@ -123,9 +123,9 @@ def apply_deal_action(
     if isinstance(a, ListShares):
         if e.quote is not None:
             raise InvalidActionError("already listed")
-        if not sponsorable(e, lc.min_margin_bp):
-            pct = lc.min_margin_bp // 100
-            raise InvalidActionError(f"a listing needs a year of results at a {pct}% margin")
+        refused = sponsor_refuses(state, e, balance, data)
+        if refused:
+            raise InvalidActionError(refused)
         if not may_list(data, e, ym(state)):
             raise InvalidActionError("the bar's rules do not allow this entity to list")
         lo, hi = lc.float_bp
@@ -233,10 +233,9 @@ def run_approved(
     for deal, ref, fl in queue:
         if deal == "listing":
             e = state.capital.entity(ref)
-            lc = balance.capital.listing
             if e is None or not e.active or e.quote is not None:
                 continue
-            if not sponsorable(e, lc.min_margin_bp):  # results fell while the partners voted
+            if sponsor_refuses(state, e, balance, data):  # results or the window turned
                 continue
             state, more, log = list_entity(state, e, fl, rng, balance, data)
         else:
@@ -300,13 +299,21 @@ def take_offer(
     return state, entries, [log]
 
 
-def sponsorable(e: Entity, min_margin_bp: int) -> bool:
-    """A sponsor takes an entity to market only on a year of results at a margin of at least
-    `min_margin_bp` (ADR PT-0026 26)."""
+def sponsor_refuses(state: GameState, e: Entity, balance: Balance, data: GameData) -> str:
+    """Why a sponsor will not take an entity to market now, or "" (ADR PT-0026 26): it needs a
+    year of results at a margin of at least `min_margin_bp`, revenue no lower than the year
+    before, and an issuance window open to at least `min_issuance`."""
+    lc = balance.capital.listing
     if len(e.revenue) < MONTHS:
-        return False
+        return "a listing needs a year of results"
     revenue, profit = sum(e.revenue[-MONTHS:]), sum(e.profit[-MONTHS:])
-    return revenue > 0 and profit * BP >= revenue * min_margin_bp
+    if revenue <= 0 or profit * BP < revenue * lc.min_margin_bp:
+        return f"a listing needs a year of results at a {lc.min_margin_bp // 100}% margin"
+    if results(e).growth < 0:
+        return "a sponsor will not list a firm whose fees fell over the last year"
+    if climate(state, data) < lc.min_issuance:
+        return "the issuance window is shut: no sponsor will take a listing to market now"
+    return ""
 
 
 def _listing_stream(rng: RngFactory, turn: int, entity_id: int):  # type: ignore[no-untyped-def]

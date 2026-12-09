@@ -106,6 +106,23 @@
     - The capital readings in decision 10 were taken in the shifted world; the next nightly re-reads them.
     - A test leak was fixed on the way: `test_registered_vote_kinds_and_vetoes` replaced the real `conversion` vote kind and then removed it, so conversion tests dealt to the same worker afterwards failed. It now restores the real kind.
 
+13. **The second nightly, after the cities fix, and the last changes (rule 1, own keys; 2026-12-09).** Run 48309207114 on `0b446e8`, seeds 1-40:
+    - Every PT-M23 guard passed: the nightly test shards were green.
+    - PT-M24.growth +285% against `london-lift`'s +234% over the 28 converted seeds (+251% against +223% on all 40); leavers 66.3% against 63.1% a year, pooled; best on 19/40. All three passed.
+    - T22.revenue 1.40-2.80x over 21 listings (median 2.31x): passed.
+    - T22.earnings 6.1-13.7x: a miss. Seed 39 listed in January 2023 at a 32% margin with the issuance index near 0.70, so the climate took 9x earnings to 6.1x.
+    - T22.five_year 22/31 = 71%: a miss by one listing (history 6/10, game 16/21). Seed 22's replay shows why: it listed in January 2017 on fees that had fallen from $93M in 2015 to $78M in 2016, then lost 40% of its staff over two years, and the price followed its value down.
+    - Capital-pe took a stake on 13/40 seeds, with growth of +265% (printed).
+    - T12 read 399 ms, which is non-gating and reads over its budget on `main` too.
+
+    The last change (ADR PT-0026 26) is a sponsor's two conditions, in `deals.sponsor_refuses`:
+    - The issuance index must be at least `listing.min_issuance` (new, 0.85): the window shuts in a downturn.
+    - The last year's fees must be no lower than the year before's.
+
+    The `capital` script's January retry lists in the next open year. The multiple's keys are unchanged.
+
+14. **`capital` spends what it raises (rule 2, the script; 2026-12-09).** The brief's `capital` "takes investors' money to grow, hire and buy". The script now does that: for five years after a stake or a listing, it hires a lateral partner with a book of $1M or more each spring and autumn, while the bank is quiet (`_deploy`). Without this step, the money sat in the bank and `capital` grew no faster than `london-lift`.
+
 ## Follow-ups
 
 - **Rivals taking outside capital after 2025** (the product manager's decision): PT-M27.

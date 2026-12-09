@@ -98,6 +98,12 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "integration": 135,  # (deal_id, client_id): a book client's balk at the merged card
         "rival_merger": 136,  # (0,) a month's approach to the player; (1,) a free-play merger
         "verein": 137,  # (verein_id, member_firm_id): a member's quarterly introduction
+        # PT-M24 (lane A, ids 300-309): outside capital (ptk.sim.capital; ADR PT-0026)
+        "capital_offer": 300,  # (entity_id,): a month's private-equity offer and its terms
+        "capital_listing": 301,  # (entity_id,): a listing's book demand
+        "capital_market": 302,  # (entity_id,): a listed entity's monthly sentiment shock
+        "capital_bid": 303,  # (entity_id,): a take-private bid and its premium
+        "capital_history": 304,  # (firm_index, year): a real listed firm's year after 2025
     }
 )
 

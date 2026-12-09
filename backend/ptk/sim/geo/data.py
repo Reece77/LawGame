@@ -103,8 +103,21 @@ class CourtAccess(_Strict):
 
 
 class OwnershipRule(_Strict):
+    """Who may own a firm here from `from_ym` (ADR PT-0010). PT-M24 (ADR PT-0026): where the
+    rule is `abs` or `any_owner`, `outside_max_bp` caps outside holders' share (10,000: no cap),
+    `listing` allows a listing, `new_entities` False closes the route to new conversions
+    (those made earlier continue), `licence_months` and `licence_cents` are the licence's time
+    and cost; `mso` allows outside capital through a management-services company that owns no
+    legal practice (under any rule)."""
+
     from_ym: tuple[int, int]
     rule: Ownership
+    outside_max_bp: int = Field(default=10_000, ge=0, le=10_000)
+    listing: bool = False
+    new_entities: bool = True
+    licence_months: int = Field(default=0, ge=0)
+    licence_cents: int = Field(default=0, ge=0)
+    mso: bool = False
     src: str = ""
 
 

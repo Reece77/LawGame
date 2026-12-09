@@ -117,6 +117,13 @@ CHART: Final = Chart(
         ),
     ),
 )
+# PT-M24 (ADR PT-0026): outside capital
+SHARE_CAPITAL: Final = "3300_share_capital"
+OUTSIDE_EQUITY: Final = "3400_outside_equity"
+SHAREHOLDER_SALARIES: Final = "5030_shareholder_salaries"
+MANAGEMENT_FEE: Final = "6985_management_fee"
+OUTSIDE_SHARE: Final = "6990_outside_share"
+
 ENGINE_ACCOUNTS: Final = (
     CASH,
     WIP,
@@ -158,6 +165,11 @@ ENGINE_ACCOUNTS: Final = (
     HEAD_OFFICE,
     TRANSLATION_RESERVE,
     LOCAL_TAX,
+    SHARE_CAPITAL,
+    OUTSIDE_EQUITY,
+    SHAREHOLDER_SALARIES,
+    MANAGEMENT_FEE,
+    OUTSIDE_SHARE,
 )
 
 

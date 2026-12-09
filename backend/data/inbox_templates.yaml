@@ -435,6 +435,37 @@ templates:
   arbitration_decided:
     title: "The fee arbitration is decided"
     body: "The arbitrator awarded the client {award_cents} of the disputed {amount_cents}."
+  # PT-M24: outside capital (ADR PT-0026)
+  capital_vote_opened:
+    title: "Partners' vote: {title}"
+    body: "The partners vote this month on whether to {title}. Two thirds of votes cast are needed."
+  capital_converting:
+    title: "The partners voted to {title}"
+    body: "The licence and registration take {months} months. The Capital screen shows the new entity."
+  capital_converted:
+    title: "The new entity is licensed"
+    body: "The firm's {route} entity is now in force. Shares are issued and the books follow its rules."
+  capital_dividend:
+    title: "The company pays its dividend"
+    body: "The year's dividend of {amount_cents} has been paid to shareholders."
+  capital_offer:
+    title: "{name} offers to invest"
+    body: "{name} offers {price_cents} for a stake of {stake_bp} basis points. Answer on the Capital screen before it lapses."
+  capital_bid:
+    title: "{name} bids for every public share"
+    body: "{name} offers a premium of {premium_bp} basis points over the price to take the firm private. Answer on the Capital screen."
+  capital_invested:
+    title: "{name} is now a shareholder"
+    body: "The deal has closed. {name}'s seats and terms are on the Capital screen."
+  capital_listed:
+    title: "The firm's shares are listed"
+    body: "The listing raised {amount_cents} at {price_cents} a share."
+  capital_placed:
+    title: "New shares placed"
+    body: "The placing raised {amount_cents}."
+  capital_exit:
+    title: "{name} sells its shares"
+    body: "{name} has reached its exit and sold ({how})."
   # PT-M13: mergers and the verein (spec 8.8)
   merger_talks:
     title: "Talks open with {firm}"

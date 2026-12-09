@@ -127,6 +127,7 @@ class PracticeSave:
     copies: int = 1  # PT-M14: the GROWTH table hired this many times (pt-2022: stage 3)
     risk_demo: bool = False  # PT-M15: stage a claim, a second on its way and a shortfall
     brussels_demo: bool = False  # PT-M20: a Brussels office with an EU merger filing open
+    capital_demo: str = ""  # PT-M24: "london" (a London office) or "offer" (an ABS, an offer)
 
 
 PRACTICE_SAVES: Final = {
@@ -178,6 +179,31 @@ PRACTICE_SAVES: Final = {
         lateral_comp_cents=200_000_000,  # tunable-exempt: $2M
         lateral_book_cents=350_000_000,  # tunable-exempt: $3.5M
         fees_per_lawyer_cents=100_000_000,  # tunable-exempt: $1M
+    ),
+    # PT-M24 (the e2e): convert a London office to an ABS; take a private-equity stake in one
+    "pt-london": PracticeSave(
+        key="pt-london",
+        label="May 2016: a London office that may become an ABS",
+        seed=2022,  # tunable-exempt: as pt-2016
+        scenario="biglaw_spinout",
+        until_ym=(2016, 5),
+        capital_cents=2_500_000_000,  # tunable-exempt: as pt-2016
+        lateral_comp_cents=200_000_000,  # tunable-exempt: as pt-2016
+        lateral_book_cents=350_000_000,  # tunable-exempt: as pt-2016
+        fees_per_lawyer_cents=100_000_000,  # tunable-exempt: as pt-2016
+        capital_demo="london",
+    ),
+    "pt-capital": PracticeSave(
+        key="pt-capital",
+        label="November 2017: a London ABS with a private-equity offer on the desk",
+        seed=2022,  # tunable-exempt: as pt-2016
+        scenario="biglaw_spinout",
+        until_ym=(2016, 5),
+        capital_cents=2_500_000_000,  # tunable-exempt: as pt-2016
+        lateral_comp_cents=200_000_000,  # tunable-exempt: as pt-2016
+        lateral_book_cents=350_000_000,  # tunable-exempt: as pt-2016
+        fees_per_lawyer_cents=100_000_000,  # tunable-exempt: as pt-2016
+        capital_demo="offer",
     ),
     # PT-M14 (the brief's manual check): decide the firm's AI strategy a month after ChatGPT
     "pt-2022": PracticeSave(
@@ -429,6 +455,9 @@ def create_practice_save(
     if spec.brussels_demo:
         state, more = brussels_demo(state, spec, data, balance, entries)
         entries += more
+    if spec.capital_demo:
+        state, more = capital_demo(state, spec, data, balance, entries)
+        entries += more
     meta = replace(state.save_meta, name=slug or spec.key)
     state = replace(state, save_meta=meta)
     save_dir.mkdir(parents=True, exist_ok=True)
@@ -627,4 +656,105 @@ def brussels_demo(
     key = key_clients(state.market, firm, balance)
     index = conflict_index(state.market, firm, state.turn, balance, verein_clients(state, firm))
     state, _ = open_checked(state, matter, index, data, balance, key)
+    return state, more
+
+
+LONDON: Final = {"city": "london", "practice": "banking_finance", "rival_key": "clifford_chance"}
+LONDON_SEATS: Final = 15  # tunable-exempt: the demo's lease (PT-M11's London lift)
+LONDON_TEAM: Final = (3, 7)  # tunable-exempt: partners and associates lifted (PT-M11's)
+RESULTS_MONTHS: Final = 12  # tunable-exempt: the year of results a private-equity offer needs
+
+
+def capital_demo(
+    state: GameState,
+    spec: PracticeSave,
+    data: GameData,
+    balance: Balance,
+    entries: list[LedgerEntry],
+) -> tuple[GameState, list[LedgerEntry]]:
+    """PT-M24's demos, through the engine's own calls. `london`: open London by a banking team
+    lifted from Clifford Chance (`apply_action(OpenOffice)`), May 2016. `offer`: then propose
+    the London ABS (`ProposeConversion`), with its vote made unanimous by hand (the partners'
+    vote is the partnership's, tested there), play on until the ABS has a year of results
+    (November 2017), and run phase 9's offers once with every entity offered a stake (a copy of
+    the balance with the month's chance at 100%), so the e2e answers an offer at once."""
+    from ptk.sim.capital.conversion import ProposeConversion
+    from ptk.sim.capital.market import offers_month
+    from ptk.sim.geo.actions import OpenOffice
+    from ptk.sim.partnership.common import put
+    from ptk.sim.partnership.models import with_vote
+    from ptk.sim.player_actions import apply_action
+
+    rng = RngFactory(spec.seed)
+    firm = state.player.id
+    founder = state.founder_of(firm)
+    assert founder is not None
+    partners, associates = LONDON_TEAM
+    balances = dict(apply_entries({}, entries))
+    out = apply_action(
+        state,
+        OpenOffice(
+            actor_id=founder,
+            city=LONDON["city"],
+            seats=LONDON_SEATS,
+            how="team_lift",
+            practice=LONDON["practice"],
+            rival_key=LONDON["rival_key"],
+            partners=partners,
+            associates=associates,
+        ),
+        seq=1,
+        rng=rng,
+        balance=balance,
+        data=data,
+        ledger_balances=balances,
+    )
+    state, more = out.state, list(out.entries)
+    if spec.capital_demo == "london":
+        return state, more
+    balances = dict(apply_entries(balances, more))
+    out = apply_action(
+        state,
+        ProposeConversion(actor_id=founder, route="abs", bar="ew"),
+        seq=2,
+        rng=rng,
+        balance=balance,
+        data=data,
+        ledger_balances=balances,
+    )
+    state = out.state
+    more += out.entries
+    balances = dict(apply_entries(balances, out.entries))
+    fp = state.partnership.of(firm)
+    assert fp is not None
+    for v in fp.votes:
+        if v.kind == "conversion" and v.status == "open":
+            fp = with_vote(fp, replace(v, threshold_bp=0))
+    state = put(state, fp)
+    writer = Writer(MockLLMAdapter(), LLMSettings(), lambda: 1_000_000.0)
+    while not state.ended:
+        entity = next(iter(state.capital.of_firm(firm)), None)
+        if entity is not None and entity.active and len(entity.revenue) >= RESULTS_MONTHS:
+            break
+        result = advance_turn(
+            state, Decisions(), rng, balance, data, balances, answer_critical=True
+        )
+        more += result.ledger_entries
+        balances = dict(apply_entries(balances, result.ledger_entries))
+        state = write_pending_events(
+            result.new_state, reported(balances, firm, CASH), writer, balance, data
+        )
+    cap = balance.capital
+    sure = balance.model_copy(
+        update={
+            "capital": cap.model_copy(
+                update={
+                    "private_equity": cap.private_equity.model_copy(
+                        update={"offer_chance_bp": 10_000}
+                    )
+                }
+            )
+        }
+    )
+    state, _ = offers_month(state, rng, sure, data)
     return state, more

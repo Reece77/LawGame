@@ -53,6 +53,10 @@ From PT-M19e Partner Track pins **`v0.4.0`** (ADR PT-0023). The events framework
 
 From PT-M23a Partner Track pins **`v0.6.0`** (`4399669`), from `v0.4.0`; 0.4.1 and 0.5.0 are passed over. None of the three releases moves a consumer's results unless it opts in (sim-core's CHANGELOG): 0.4.1 changes no library code, 0.5.0's additions are defaults equal to 0.4's or opt-ins (PT's contexts keep "resigned", track energy and count area hours; `retire_unhired` is not called), and 0.6.0's `RngFactory(..., exact=False)` default hands out numpy's own generator on an unchanged derivation. Partner Track **does not opt in** to exact draws (`ptk/sim/streams.py` builds its factory unchanged; an exact `beta` for `risk/claims.py` would be needed first). `ui/` and its `MANIFEST.json` are unchanged since 0.4.0 (`tools/check_vendored.py` keeps the manifest's SHA-256), and 0.5 and 0.6 lift nothing (`LIFTED` gains empty entries), so the no-copy guard is unchanged. Golden snapshots and the state cache are unchanged on 0.6.0. No file is copied.
 
+## sim-core 0.7 (PT-M24)
+
+From PT-M24 Partner Track pins **`v0.7.0`** (`d40ebd4`), from `v0.6.0`. 0.7.0 adds `simcore.markets` (SC-0021), TST's share market lifted for both games. PT's outside capital (`ptk/sim/capital/`) uses its register, quote, offering and formulas, with PT's balance in `capital.listing`. Nothing else moves: 0.7.0 changes no existing module, so golden snapshots and the state cache are unchanged. `ui/` and its `MANIFEST.json` are unchanged (`tools/check_vendored.py` names the tag). `simcore.markets` was lifted from TST, not PT, so PT's no-copy guard (`LIFTED`) is unchanged. No file is copied.
+
 ## Tech Startup Tycoon
 
 | Local | Upstream | Mark | SHA-256 after rename |

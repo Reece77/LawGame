@@ -2411,6 +2411,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/capital": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Capital */
+        get: operations["getCapital"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capital/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Convert */
+        post: operations["proposeConversion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capital/offers/{offer_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answerCapitalOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capital/entities/{entity_id}/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** List Shares */
+        post: operations["listShares"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capital/entities/{entity_id}/place": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place Shares */
+        post: operations["placeShares"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/offices": {
         parameters: {
             query?: never;
@@ -3043,6 +3128,231 @@ export interface components {
             pending_offer_id: number | null;
             /** Expires Label */
             expires_label: string;
+        };
+        /** CapitalAnswerIn */
+        CapitalAnswerIn: {
+            /** Accept */
+            accept: boolean;
+        };
+        /** CapitalConvertIn */
+        CapitalConvertIn: {
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "abs" | "company" | "mso";
+            /** Bar */
+            bar: string;
+        };
+        /** CapitalEarnOutOut */
+        CapitalEarnOutOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Total Cents */
+            total_cents: number;
+            /** Vested Cents */
+            vested_cents: number;
+            /** Unvested Cents */
+            unvested_cents: number;
+            /** Forfeited */
+            forfeited: boolean;
+        };
+        /** CapitalEntityOut */
+        CapitalEntityOut: {
+            /** Id */
+            id: number;
+            /** Route */
+            route: string;
+            /** Bar */
+            bar: string;
+            /** Bar Label */
+            bar_label: string;
+            /** Status */
+            status: string;
+            /** Proposed Label */
+            proposed_label: string;
+            /** Effective Label */
+            effective_label: string;
+            /** Total Shares */
+            total_shares: number;
+            /** Outside Bp */
+            outside_bp: number;
+            /** Holders */
+            holders: components["schemas"]["CapitalHolderOut"][];
+            /** Salaries */
+            salaries: components["schemas"]["CapitalSalaryOut"][];
+            /** Outside Dividends Cents */
+            outside_dividends_cents: number;
+            /** Listed */
+            listed: boolean;
+            /** May List */
+            may_list: boolean;
+            /** Listed Label */
+            listed_label: string;
+            /** Delisted Label */
+            delisted_label: string;
+            /** Listing Price Cents */
+            listing_price_cents: number | null;
+            /** Price Cents */
+            price_cents: number | null;
+            /** Market Cap Cents */
+            market_cap_cents: number | null;
+            /** Prices */
+            prices: number[];
+            /** Lock Until Label */
+            lock_until_label: string;
+        };
+        /** CapitalHolderOut */
+        CapitalHolderOut: {
+            /** Kind */
+            kind: string;
+            /** Holder Id */
+            holder_id: number;
+            /** Name */
+            name: string;
+            /** Shares */
+            shares: number;
+            /** Bp */
+            bp: number;
+        };
+        /** CapitalInvestorOut */
+        CapitalInvestorOut: {
+            /** Id */
+            id: number;
+            /** Entity Id */
+            entity_id: number;
+            /** Name */
+            name: string;
+            /** Invested Label */
+            invested_label: string;
+            /** Paid Cents */
+            paid_cents: number;
+            /** Seats */
+            seats: number;
+            /** Veto */
+            veto: boolean;
+            /** Margin Target Bp */
+            margin_target_bp: number;
+            /** Exit Label */
+            exit_label: string;
+            /** Status */
+            status: string;
+        };
+        /** CapitalListIn */
+        CapitalListIn: {
+            /** Float Bp */
+            float_bp: number;
+        };
+        /** CapitalListedFirmOut */
+        CapitalListedFirmOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Exchange */
+            exchange: string;
+            /** Currency */
+            currency: string;
+            /** Listed Label */
+            listed_label: string;
+            /** Offer Minor */
+            offer_minor: number;
+            /** Price Minor */
+            price_minor: number;
+            /** Price Bp */
+            price_bp: number;
+            /** Peak Bp */
+            peak_bp: number;
+            /** Status */
+            status: string;
+            /** Outcome Label */
+            outcome_label: string;
+            /** Revenue Multiple */
+            revenue_multiple: number | null;
+            /** Earnings Multiple */
+            earnings_multiple: number | null;
+        };
+        /** CapitalNewsOut */
+        CapitalNewsOut: {
+            /** Label */
+            label: string;
+            /** Key */
+            key: string;
+            /** Text */
+            text: string;
+        };
+        /** CapitalOfferOut */
+        CapitalOfferOut: {
+            /** Id */
+            id: number;
+            /** Entity Id */
+            entity_id: number;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+            /** Price Cents */
+            price_cents: number;
+            /** Shares */
+            shares: number;
+            /** Seats */
+            seats: number;
+            /** Veto */
+            veto: boolean;
+            /** Margin Target Bp */
+            margin_target_bp: number;
+            /** Horizon Months */
+            horizon_months: number;
+            /** Expires Label */
+            expires_label: string;
+        };
+        /** CapitalOptionOut */
+        CapitalOptionOut: {
+            /** Route */
+            route: string;
+            /** Bar */
+            bar: string;
+            /** Bar Label */
+            bar_label: string;
+            /** Allowed */
+            allowed: boolean;
+            /** Reason */
+            reason: string;
+        };
+        /** CapitalPlaceIn */
+        CapitalPlaceIn: {
+            /** Share Bp */
+            share_bp: number;
+        };
+        /** CapitalSalaryOut */
+        CapitalSalaryOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Cents */
+            cents: number;
+        };
+        /** CapitalScreenOut */
+        CapitalScreenOut: {
+            /** Home Bar */
+            home_bar: string;
+            /** Options */
+            options: components["schemas"]["CapitalOptionOut"][];
+            /** Entities */
+            entities: components["schemas"]["CapitalEntityOut"][];
+            /** Investors */
+            investors: components["schemas"]["CapitalInvestorOut"][];
+            /** Offers */
+            offers: components["schemas"]["CapitalOfferOut"][];
+            /** Earn Outs */
+            earn_outs: components["schemas"]["CapitalEarnOutOut"][];
+            /** Comparables */
+            comparables: components["schemas"]["CapitalListedFirmOut"][];
+            /** News */
+            news: components["schemas"]["CapitalNewsOut"][];
         };
         /** CaseOut */
         CaseOut: {
@@ -16181,6 +16491,315 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RiskScreenOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCapital: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalScreenOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    proposeConversion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapitalConvertIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalScreenOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answerCapitalOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapitalAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalScreenOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listShares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                entity_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapitalListIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalScreenOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    placeShares: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                entity_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CapitalPlaceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalScreenOut"];
                 };
             };
             /** @description Bad Request */

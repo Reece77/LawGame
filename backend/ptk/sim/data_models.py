@@ -62,6 +62,7 @@ from simcore.people.config import (
 
 from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
+from ptk.sim.capital.config import CapitalData, OutsideCapitalBalance
 from ptk.sim.firmevents.data import CATALOG, EventsBalance, LawTemplate
 from ptk.sim.firmorg.seat_data import (
     AuthorityBalance,
@@ -354,6 +355,8 @@ ENERGY_ACTIONS: Final = (
     "merger_approach",  # approach a firm about a merger or a verein (spec 8.8)
     "merger_diligence",  # a level of due diligence (TST 28.2)
     "merger_terms",  # put terms, or answer a counter (spec 8.8)
+    "capital_convert",  # PT-M24: propose converting (ADR PT-0026)
+    "capital_deal",  # PT-M24: accept an offer, propose a listing, place shares
 )
 LATERAL_CHANNELS: Final = ("referral", "job_post", "recruiter")
 
@@ -1239,6 +1242,7 @@ class Balance(_Strict):
     risk: RiskBalance  # PT-M15 (ptk.sim.risk.config)
     mergers: MergersBalance  # PT-M13 (ptk.sim.mergers.config): mergers and the verein
     timing: TimingBalance  # PT-M23a: T12's ratio caps (tests only)
+    capital: OutsideCapitalBalance  # PT-M24 (ptk.sim.capital.config): outside capital
 
 
 # --- People seed data (PT-M1a) ------------------------------------------------------------
@@ -1715,6 +1719,7 @@ class GameData(_Strict):
     fx: FxData = FxData()
     world: JurisdictionsData = JurisdictionsData()
     regions: RegionsData = RegionsData()  # PT-M19c: regions.yaml
+    capital: CapitalData = CapitalData()  # PT-M24: capital.yaml
 
     @model_validator(mode="after")
     def _regions(self) -> GameData:

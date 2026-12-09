@@ -31,7 +31,9 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Sub-task 1 done; PT-M24 paused (2026-12-09).** The dossier is `docs/research/outside-capital.md`. Its frame check (Part E) found six missing hooks: a converted firm's financing in phase 7, flight under lock-ins and shareholder pressure, corporation tax on a converted entity, the founder's personal book, rivals' capital events, and partners' votes and investors' seats. It also found one design question: the brief's Arizona ABS route, since the world has no Arizona or Utah bar and no entity without an office. Per the brief, nothing is built until a frame patch adds the hooks and the product manager answers the question.
+2. **Five premises corrected by the research** (dossier B): DWF listed at 122p, not 100p; Knights at 145p; Ince's administration was April 2023; Rosenblatt placed at 95p; Allegro's 2023 bid was A$0.55 after a 100:1 consolidation.
+3. **T22's band** is only proposed (dossier C5) and goes to the product manager before any tuning.
 
 ## Follow-ups
 

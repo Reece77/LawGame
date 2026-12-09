@@ -22,7 +22,13 @@ from typing import Final
 from simcore.kernel.calendar import ym_to_turn
 
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
-from ptk.balance.competitors import CompetitorReading, competitor_rows
+from ptk.balance.competitors import (
+    EUROPE_LONG,
+    EUROPE_LONG_TURNS,
+    PT_M25_RUNS,
+    CompetitorReading,
+    competitor_rows,
+)
 from ptk.balance.competitors import record as record_competitors
 from ptk.balance.europe import europe_rows
 from ptk.balance.game import PLAYER, Game, Month, start_game
@@ -49,6 +55,8 @@ VARIANT_RUNS: Final = (
     "specialist",
     "full-service",
     "europe",  # PT-M20: Brussels in 2008, Paris in 2012 (ptk/balance/europe.py)
+    "outsource",  # PT-M25: T23's field and the centre gate (ptk/balance/competitors.py)
+    "centre",
 )
 # PT-M10: steady played to December 2034 (360 turns): T11 at 2020 and 2025, the 2020 shock,
 # and the 30-year steady run printed for information (PT-M18 sets 30-year targets)
@@ -342,6 +350,8 @@ def run_all(
         plan += [(v, seed, "standard", turns) for v in VARIANT_RUNS for seed in seeds]
     if long_runs:  # PT-M18 (T17): every strategy to 2034, steady's first (the longest)
         plan = [(s, seed, "standard", LONG_TURNS) for s in LONG_STRATEGIES for seed in seeds] + plan
+        # PT-M25 (T23): europe to December 2025, for the Big Four's 2020 and 2025 readings
+        plan += [(EUROPE_LONG, seed, "standard", EUROPE_LONG_TURNS) for seed in seeds]
     ai_seeds = list(seeds) if long_runs else []  # PT-M18 (T18): the AI era, a seed each
     if jobs <= 1:
         return [play_ai_era(seed, data_dir) for seed in ai_seeds] + [
@@ -720,6 +730,8 @@ def _t8(results: Sequence[RunResult]) -> list[Row]:
     corporate, restructuring = [], []
     for r in results:
         if r.difficulty != "standard" or r.strategy in LONG_STRATEGIES:  # long runs repeat 2005-15
+            continue
+        if r.strategy in PT_M25_RUNS:  # PT-M25: T8's pool stays main's
             continue
         mix = r.year_practice_revenue(2008)
         total = sum(mix.values())

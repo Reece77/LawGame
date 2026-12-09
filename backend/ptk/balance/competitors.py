@@ -112,13 +112,24 @@ def outsource(g: Game) -> None:
     steady(g)
 
 
-COMPETITOR_VARIANTS: Final = {"centre": centre, "outsource": outsource}
+def europe_2025(g: Game) -> None:
+    """PT-M20's `europe` script played to December 2025: T23's Big Four reading in 2020 and
+    2025 needs a firm with European clients after 2015 (the 30-year runs are US firms)."""
+    from ptk.balance.europe import europe
+
+    europe(g)
 
 
 # --- Readings (T23; PT-M25's criteria) ---------------------------------------------------------
 
 EUROPE: Final = ("uk", "france", "germany", "benelux")  # tunable-exempt: T23's European regions
 READ_YEARS: Final = (2015, 2020, 2025)  # tunable-exempt: T23's years (2015, 2025) and between
+EUROPE_LONG: Final = "europe-2025"  # T23's Big Four reading after 2015 (report.run_all)
+EUROPE_LONG_TURNS: Final = 252  # tunable-exempt: January 2005 to December 2025
+# The nightly's PT-M25 runs (report.VARIANT_RUNS and run_all); none of them enters T8's pool,
+# which reads every other standard run (main's measure)
+PT_M25_RUNS: Final = ("outsource", "centre", EUROPE_LONG)
+COMPETITOR_VARIANTS: Final = {"centre": centre, "outsource": outsource, EUROPE_LONG: europe_2025}
 
 
 @dataclass(frozen=True, slots=True)

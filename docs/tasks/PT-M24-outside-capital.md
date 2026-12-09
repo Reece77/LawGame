@@ -132,6 +132,23 @@
     - two full years of the entity's results;
     - fees up no more than `listing.max_list_growth` (new, 0.5) on the year before.
 
+15. **The final readings (nightly run 48352429112 on `dc079c4`, seeds 1-40; every gate passed).**
+
+    | Row | Reading | Band |
+    |---|---|---|
+    | PT-M24.growth | +348% against `london-lift`'s +234% (28 converted seeds); all 40: +265% | capital faster |
+    | PT-M24.leavers | 63.2% against 63.1% of equity partners a year, pooled | capital more |
+    | PT-M24.best | capital best on 17 of 40 seeds | at most 24 of 40 |
+    | T22.revenue | 16 listings at 1.40-2.80x (median 2.28x) | 1.3-3.0x each |
+    | T22.earnings | 9.0-11.9x (median 10.0x) | 7-18x each |
+    | T22.five_year | 17/25 = 68% below the offer or gone (history 6/10, game 11/15) | 30-70% |
+    | PT-M24.pe | capital-pe took a stake on 13 of 40 seeds; growth +265% | printed |
+
+    - T1-T21, PT-M12 and PT-M20 read as on `main`.
+    - The PT-M23 guards passed in the nightly's test shards.
+    - T12 (timing, non-gating) read 466 ms; it is over its 250 ms budget on `main` too.
+    - The leavers row passes by a tenth of a point. The next balance milestone should watch it.
+
 14. **`capital` spends what it raises (rule 2, the script; 2026-12-09).** The brief's `capital` "takes investors' money to grow, hire and buy". The script now does that: for five years after a stake or a listing, it hires a lateral partner with a book of $1M or more each spring and autumn, while the bank is quiet (`_deploy`). Without this step, the money sat in the bank and `capital` grew no faster than `london-lift`.
 
 ## Follow-ups

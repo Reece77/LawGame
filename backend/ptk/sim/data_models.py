@@ -1166,6 +1166,22 @@ class PartnershipBalance(_Strict):
     cfo_warning_cooldown: int = Field(ge=0)
 
 
+class TimingBalance(_Strict):
+    """PT-M23a: T12's CI gate relative to the runner (`timing:` in balance.yaml; read by the
+    tests marked `timing`, never by the engine). Each case's fastest-of-five median turn over
+    the reference's (plain T12, December 2025, timed in the same job) is at most its cap."""
+
+    t12_ratio_caps: dict[str, float]
+
+    @field_validator("t12_ratio_caps")
+    @classmethod
+    def _positive(cls, v: dict[str, float]) -> dict[str, float]:
+        bad = sorted(k for k, cap in v.items() if cap <= 0)
+        if bad:
+            raise ValueError(f"T12 ratio caps must be positive: {bad}")
+        return v
+
+
 class Balance(_Strict):
     campaign: CampaignBalance
     backups: BackupBalance
@@ -1222,6 +1238,7 @@ class Balance(_Strict):
     fx: FxBalance = FxBalance(episode_scale=())  # PT-M19 (ptk.sim.geo.fx): seeded FX paths
     risk: RiskBalance  # PT-M15 (ptk.sim.risk.config)
     mergers: MergersBalance  # PT-M13 (ptk.sim.mergers.config): mergers and the verein
+    timing: TimingBalance  # PT-M23a: T12's ratio caps (tests only)
 
 
 # --- People seed data (PT-M1a) ------------------------------------------------------------

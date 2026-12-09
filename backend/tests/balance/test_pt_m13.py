@@ -3,6 +3,7 @@
 - T12 with a merged firm and a verein member: the median turn of December 2025 is at most
   250 ms on a firm of steady's size (150 lawyers) of which a generated firm merged in January
   2025 brought the larger part, with a London verein member, run alone (`make check-timing`).
+  PT-M23a: the gate is the case's ratio to the reference, at most its cap (`t12_gate`).
 - T13 (nightly): the `merger` strategy's partners lost within 24 months of closing, on seeds
   1-40 (PT-M18), inside the band `docs/balance-targets.md` proposes (10-20% of the combined
   partnership at closing).
@@ -40,9 +41,9 @@ from ptk.sim.turn import advance_turn
 from tests.balance.test_pt_m5 import (
     T12_CAPITAL,
     T12_LAWYERS,
-    T12_MS,
     T12_YEAR,
     _pinned,
+    t12_gate,
     t12_ms,
 )
 from tests.conftest import DATA_DIR
@@ -124,7 +125,7 @@ def _lawyers(state: GameState, data: GameData) -> int:
 
 @pytest.mark.timing
 def test_t12_turn_time_at_december_2025_with_a_merger_and_a_verein(
-    data: GameData, balance: Balance
+    data: GameData, balance: Balance, t12_reference: float
 ) -> None:
     """T12's measure (a firm of steady's size, 150 lawyers, 2025's turns) on a firm that merged
     with a generated firm in January 2006 and has a London verein member."""
@@ -133,17 +134,16 @@ def test_t12_turn_time_at_december_2025_with_a_merger_and_a_verein(
     )
     assert _lawyers(state, data) == T12_LAWYERS
     assert state.mergers.integrations and state.mergers.vereins
-    median = _median_2025(state, rng, data, balance)
-    print(
-        f"\nT12 ({T12_LAWYERS} lawyers, {theirs} by a 2006 merger, a London verein member):"
-        f" median turn {median:.0f} ms at December {T12_YEAR}"
-    )
-    assert median <= T12_MS
+    ms = _median_2025(state, rng, data, balance)
+    print(f"\nT12 ({T12_LAWYERS} lawyers, {theirs} by a 2006 merger, a London verein member)")
+    t12_gate("merger_verein_2025", ms, t12_reference, balance)  # PT-M23a
 
 
 @pytest.mark.timing
 @pytest.mark.nightly
-def test_t12_reading_a_merger_closed_in_2025(data: GameData, balance: Balance) -> None:
+def test_t12_reading_a_merger_closed_in_2025(
+    data: GameData, balance: Balance, t12_reference: float
+) -> None:
     """For information: a merger closed in January 2025 (the smallest generated New York firm
     then holds 160 lawyers, so the firm is larger than T12's 150), integration running."""
     state, theirs, rng = _merged_firm(
@@ -152,7 +152,8 @@ def test_t12_reading_a_merger_closed_in_2025(data: GameData, balance: Balance) -
     median = _median_2025(state, rng, data, balance)
     print(
         f"\nT12 reading ({_lawyers(state, data)} lawyers, {theirs} by a 2025 merger): median turn"
-        f" {median:.0f} ms at December {T12_YEAR}"
+        f" {median:.0f} ms at December {T12_YEAR}, ratio {median / t12_reference:.2f} to the"
+        f" reference's {t12_reference:.0f} ms (PT-M23a; not gated)"
     )
 
 

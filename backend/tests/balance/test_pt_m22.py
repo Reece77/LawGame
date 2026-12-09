@@ -41,8 +41,8 @@ from tests.balance.test_pt_m5 import (
     T12_CAPITAL,
     T12_LAST_YEAR,
     T12_LAWYERS,
-    T12_MS,
     T12_YEAR,
+    t12_gate,
     t12_ms,
 )
 from tests.matters_support import grown_firm, top_up
@@ -151,13 +151,16 @@ def test_the_gulf_strategy(seed: int) -> None:
 #    150 lawyers) with 12 of them in a DIFC office lifted from Al Tamimi, its turns of December
 #    2025 and of December 2034, run alone (`make check-timing`). The gate is T12's (the minimum
 #    of five runs' median turns, at most 250 ms); the brief's criterion (the median of five, at
-#    most 200 ms in 2025 and 250 ms in 2034) is printed.
+#    most 200 ms in 2025 and 250 ms in 2034) is printed. PT-M23a: the gate is the case's ratio
+#    to the reference, at most its cap (`t12_gate`).
 DUBAI_LIFT = (3, 9)  # tunable-exempt: partners and associates (PT-M11's London lift's size)
 
 
 @pytest.mark.timing
 @pytest.mark.parametrize("year", [T12_YEAR, T12_LAST_YEAR])
-def test_t12_turn_time_with_a_dubai_office(data: GameData, balance: Balance, year: int) -> None:
+def test_t12_turn_time_with_a_dubai_office(
+    data: GameData, balance: Balance, year: int, t12_reference: float
+) -> None:
     partners, associates = DUBAI_LIFT
     state = grown_firm(data, balance, T12_LAWYERS - partners - associates, 1)
     rng = RngFactory(1)
@@ -193,6 +196,5 @@ def test_t12_turn_time_with_a_dubai_office(data: GameData, balance: Balance, yea
         result = advance_turn(state, Decisions(), rng, balance, data, balances)
         balances = dict(apply_entries(balances, result.ledger_entries))
         state = top_up(result.new_state, data, balance, before)
-    gate = t12_ms(turns, rng, data, balance)
-    print(f"\nT12 (a Dubai office): gate {gate:.0f} ms at December {year}")
-    assert gate <= T12_MS
+    ms = t12_ms(turns, rng, data, balance)
+    t12_gate(f"dubai_{year}", ms, t12_reference, balance)  # PT-M23a

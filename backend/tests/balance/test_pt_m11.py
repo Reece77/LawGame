@@ -10,7 +10,8 @@
    (`london-organic`) takes longer (both printed; nightly: twenty five-year runs).
 3. T12 with two offices: the median turn of December 2025 is at most 250 ms on a firm of
    steady's size (150 lawyers) with offices in London (a team lift) and Washington (a lateral
-   group), run alone (`make check-timing`).
+   group), run alone (`make check-timing`). PT-M23a: the gate is the case's ratio to the
+   reference, at most its cap (`t12_gate`).
 """
 
 from __future__ import annotations
@@ -34,9 +35,9 @@ from ptk.sim.turn import advance_turn
 from tests.balance.test_pt_m5 import (
     T12_CAPITAL,
     T12_LAWYERS,
-    T12_MS,
     T12_YEAR,
     _pinned,
+    t12_gate,
     t12_ms,
 )
 from tests.geo_support import open_london
@@ -123,7 +124,9 @@ def test_a_london_team_lift_pays_within_three_years_and_organic_is_slower() -> N
 
 
 @pytest.mark.timing
-def test_t12_turn_time_at_december_2025_with_two_offices(data: GameData, balance: Balance) -> None:
+def test_t12_turn_time_at_december_2025_with_two_offices(
+    data: GameData, balance: Balance, t12_reference: float
+) -> None:
     # a firm of steady's size (T12's 150 lawyers) with 18 of them in its two offices
     state = grown_firm(data, balance, T12_LAWYERS - LIFT_LAWYERS - GROUP_LAWYERS, 1)
     rng = RngFactory(1)
@@ -151,6 +154,5 @@ def test_t12_turn_time_at_december_2025_with_two_offices(data: GameData, balance
         result = advance_turn(state, Decisions(), rng, balance, data, balances)
         balances = dict(apply_entries(balances, result.ledger_entries))
         state = top_up(result.new_state, data, balance, before)
-    median = t12_ms(turns, rng, data, balance)
-    print(f"\nT12 (two offices): median turn {median:.0f} ms at December {T12_YEAR}")
-    assert median <= T12_MS
+    ms = t12_ms(turns, rng, data, balance)
+    t12_gate("two_offices_2025", ms, t12_reference, balance)  # PT-M23a

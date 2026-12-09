@@ -7,8 +7,9 @@ list a quarter of it (the free float's middle, dossier B) and declines every pri
 offer. **`capital-pe`** converts the same way but never lists: from January 2026 it accepts
 the first private-equity stake offered (the brief's "or taking private equity in 2026").
 When a conversion or deal vote opens, the founder canvasses every other equity partner
-(PT-M4's lobbying). Both are played to December 2034 against `steady-30y`'s script
-(`london-lift`), seeds 1-40.
+(PT-M4's lobbying); for five years after outside money comes in, both spend it on a lateral
+partner with a book each spring and autumn. Both are played to December 2034 against
+`steady-30y`'s script (`london-lift`), seeds 1-40.
 
 Readings (`capital_run` per seed; `report(...)` over seeds; the gate in
 `tests/balance/test_pt_m24.py`, nightly):
@@ -36,6 +37,7 @@ from dataclasses import dataclass, field
 from dataclasses import fields as dc_fields
 from typing import Any, Final
 
+from ptk.balance import moves as mv
 from ptk.balance.game import Game
 from ptk.balance.gulf import parse_seeds
 from ptk.balance.offices import CITY, OfficeGame, london_lift
@@ -57,6 +59,8 @@ REVENUE_BAND: Final = (1.3, 3.0)  # tunable-exempt: T22 (docs/balance-targets.md
 EARNINGS_BAND: Final = (7.0, 18.0)  # tunable-exempt: T22
 FIVE_YEAR_BAND: Final = (0.30, 0.70)  # tunable-exempt: T22
 MONTHS: Final = 12  # tunable-exempt: months in a year
+DEPLOY_MONTHS: Final = 60  # the raise is spent on lateral books for five years after it ...
+DEPLOY_IN: Final = (4, 5, 6, 10, 11, 12)  # ... a search each spring and autumn (a step a month)
 
 
 def _entity(g: Game) -> Entity | None:
@@ -97,6 +101,27 @@ def _list(g: Game, e: Entity) -> None:
         _canvass(g)
 
 
+def _raised_turn(g: Game, e: Entity) -> int | None:
+    turns = [inv.invested_turn for inv in g.state.capital.investors_in(e.id)]
+    if e.listed_turn is not None:
+        turns.append(e.listed_turn)
+    return min(turns) if turns else None
+
+
+def _deploy(g: Game, e: Entity) -> None:
+    """Outside money buys growth: for five years after it comes in, a lateral partner with a
+    book each spring and autumn while the bank is quiet (the brief: "takes investors' money to
+    grow, hire and buy"). `london-lift` hires only on 80% utilisation and its own cash."""
+    from ptk.balance.strategies import _busiest
+
+    since = _raised_turn(g, e)
+    if since is None or g.state.turn - since > DEPLOY_MONTHS or g.ym[1] not in DEPLOY_IN:
+        return
+    held = mv.practices_held(g)
+    if held and mv.bank_quiet(g):
+        mv.lateral_partner(g, _busiest(g, held)[-1], mv.LateralRule(min_book_cents=100_000_000))
+
+
 def _answer(g: Game, accept: bool) -> None:
     for o in g.state.capital.offers:
         if o.kind == "stake":
@@ -111,6 +136,7 @@ def capital(g: Game) -> None:
     if e is not None:
         _list(g, e)
         _answer(g, accept=False)
+        _deploy(g, e)
     london_lift(g)
 
 
@@ -119,6 +145,7 @@ def capital_pe(g: Game) -> None:
     e = _entity(g)
     if e is not None and e.active:
         _answer(g, accept=g.ym >= PE_YM and not g.state.capital.investors_in(e.id))
+        _deploy(g, e)
     london_lift(g)
 
 

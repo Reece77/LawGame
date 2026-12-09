@@ -12,20 +12,77 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from simcore.markets.quote import Quote
+from simcore.markets.register import Holding as Holding
+
 type Route = Literal["abs", "company", "mso"]
 type EntityStatus = Literal["licensing", "active", "unwound"]
 type HolderKind = Literal["firm", "person", "investor", "public"]
+type OfferKind = Literal["stake", "take_private"]
+type InvestorStatus = Literal["holding", "exited"]
 
 # Each holding kind's sort rank: the firm, people, investors, the public.
 _RANK: Final[dict[str, int]] = {"firm": 0, "person": 1, "investor": 2, "public": 3}
 HISTORY_MONTHS: Final = 24  # tunable-exempt: months of results an entity keeps (two years)
 
 
+RANKS: Final = ("firm", "person", "investor", "public")  # a register's holder kinds, in order
+# (`Holding` is sim-core's: kind, holder id (a person's or investor's; 0 for the firm and the
+# public), shares)
+
+
 @dataclass(frozen=True, slots=True)
-class Holding:
-    kind: HolderKind
-    holder_id: int  # a person's or investor's id; 0 for the firm and the public
-    shares: int
+class Investor:
+    """A private-equity house holding shares in an entity (ADR PT-0026 14). Its terms are fixed
+    when it invests: board seats, a veto over mergers and further conversions, a margin it
+    expects and the turn it plans to sell."""
+
+    id: int
+    entity_id: int
+    name: str  # generated (data/capital.yaml); never a real house
+    invested_turn: int
+    paid_cents: int  # what it paid for its shares
+    seats: int
+    veto: bool
+    margin_target_bp: int
+    exit_turn: int
+    status: InvestorStatus = "holding"
+    below_target_months: int = 0  # consecutive months the entity's margin missed the target
+
+
+@dataclass(frozen=True, slots=True)
+class EarnOut:
+    id: int
+    entity_id: int
+    person_id: int
+    total_cents: int
+    vested_cents: int
+    start_turn: int
+    months: int
+    forfeited: bool = False
+
+    @property
+    def unvested_cents(self) -> int:
+        return 0 if self.forfeited else self.total_cents - self.vested_cents
+
+
+@dataclass(frozen=True, slots=True)
+class DealOffer:
+    """An offer waiting for the managing partner's answer: a stake by private equity, or a bid
+    for every public share (a take-private). Shown with its terms; expires unanswered."""
+
+    id: int
+    entity_id: int
+    kind: OfferKind
+    name: str
+    price_cents: int  # a share
+    shares: int  # new shares (a stake) or the public's shares (a take-private)
+    seats: int
+    veto: bool
+    margin_target_bp: int
+    horizon_months: int
+    made_turn: int
+    expires_turn: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +117,10 @@ class Entity:
     converted: tuple[tuple[int, int, int], ...] = ()
     bought_back: tuple[tuple[int, int], ...] = ()  # (person id, cents paid for their shares)
     income_tax_bp: int = 0  # the founder's tax on salary and dividends (refreshed monthly)
+    quote: Quote | None = None  # while listed (sim-core's: sentiment and value hidden)
+    listed_turn: int | None = None
+    delisted_turn: int | None = None
+    lock_until_turn: int = 0  # holders who were partners may not sell before this turn
 
     @property
     def total_shares(self) -> int:
@@ -98,6 +159,11 @@ def with_holding(entity: Entity, h: Holding) -> Entity:
     return replace(entity, holdings=tuple(sorted(rest, key=lambda x: (_RANK[x.kind], x.holder_id))))
 
 
+def with_investor(cs: CapitalState, i: Investor) -> CapitalState:
+    rest = [x for x in cs.investors if x.id != i.id]
+    return replace(cs, investors=tuple(sorted([*rest, i], key=lambda x: x.id)))
+
+
 def add_shares(entity: Entity, kind: HolderKind, holder_id: int, shares: int) -> Entity:
     return with_holding(entity, Holding(kind, holder_id, entity.held(kind, holder_id) + shares))
 
@@ -120,6 +186,14 @@ def with_month(entity: Entity, revenue: int, profit: int) -> Entity:
 class CapitalState:
     entities: tuple[Entity, ...] = ()  # by id
     next_id: int = 1
+    investors: tuple[Investor, ...] = ()  # by id
+    offers: tuple[DealOffer, ...] = ()  # by id, open only
+    next_investor_id: int = 1
+    next_offer_id: int = 1
+    approved: tuple[tuple[str, int, int], ...] = ()  # passed deals for phase 1: (deal, id, float)
+    earn_outs: tuple[EarnOut, ...] = ()  # by id
+    next_earn_out_id: int = 1
+    leave_bp: tuple[tuple[int, int], ...] = ()  # (firm id, bp) leave multipliers, monthly
 
     def entity(self, entity_id: int) -> Entity | None:
         return next((e for e in self.entities if e.id == entity_id), None)
@@ -130,6 +204,14 @@ class CapitalState:
     def company(self, firm_id: int) -> Entity | None:
         """The firm itself as an active company, if it converted whole."""
         return next((e for e in self.of_firm(firm_id) if e.route == "company" and e.active), None)
+
+    def investors_in(self, entity_id: int) -> tuple[Investor, ...]:
+        return tuple(
+            i for i in self.investors if i.entity_id == entity_id and i.status == "holding"
+        )
+
+    def offer(self, offer_id: int) -> DealOffer | None:
+        return next((o for o in self.offers if o.id == offer_id), None)
 
 
 EMPTY_CAPITAL: Final = CapitalState()

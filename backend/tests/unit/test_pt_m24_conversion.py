@@ -42,7 +42,7 @@ def _pass_open_votes(g: Game) -> None:
     """Make every open conversion vote unanimous (the vote itself is the partnership's)."""
     fp = g.fp
     for v in fp.votes:
-        if v.kind == "conversion" and v.status == "open":
+        if v.kind in ("conversion", "investment") and v.status == "open":
             fp = with_vote(fp, replace(v, threshold_bp=0))
     g.state = put(g.state, fp)
 
@@ -100,7 +100,8 @@ def test_a_london_company_converts_and_pays_salaries_and_dividends(
     pool = sum(en.lines[0].amount for en in paid)
     assert 0 < pool <= 12 * 10_000_000_00 * balance.capital.conversion.payout_bp // 10_000
     founder_cut = e.paid_to(g.founder)[1]
-    assert founder_cut == pool * e.held("person", g.founder) // e.total_shares
+    exact_cut = pool * e.held("person", g.founder) // e.total_shares
+    assert exact_cut <= founder_cut <= exact_cut + 1  # the remainder goes to the largest
     g.state = replace(state, capital=with_entity(state.capital, e))
     g.post(paid)
     g.advance(1)
@@ -162,7 +163,7 @@ def test_a_london_abs_holds_the_london_office_and_pays_corporation_tax(
     g.state = replace(g.state, turn=e.effective_turn)
     from ptk.sim.capital.phase import phase_one
 
-    g.state, _, _ = phase_one(g.state, balance, data)
+    g.state, _, _ = phase_one(g.state, g.rng, balance, data)
     e = g.state.capital.entities[0]
     assert e.active and e.cities == ("london",) and e.tax_bp == 2100  # 21% from April 2014
     fee = LedgerEntry(

@@ -162,7 +162,9 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
     ctx = ctx.log(*left, *resolved, *started, *talks.log, *votes, *closed.log)
     state, trained, joined = geo.phase_one(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M11
     ctx = replace(ctx, state=state).post(*trained).log(*joined)
-    state, licensed, converted = capital.phase_one(ctx.state, ctx.balance, ctx.data)  # PT-M24
+    state, licensed, converted = capital.phase_one(
+        ctx.state, ctx.rng, ctx.balance, ctx.data
+    )  # PT-M24
     ctx = replace(ctx, state=state).post(*licensed).log(*converted)
     return ctx.take(rival_phase.answer_approaches(ctx.state, ctx.rng, ctx.data, ctx.balance))
 
@@ -276,7 +278,9 @@ def market_and_macro_update(ctx: TurnContext) -> TurnContext:
     ctx = ctx.take(rival_phase.market(ctx.state, ctx.rng, ctx.data, ctx.balance))
     step = mergers.phase_nine(ctx.state, ctx.rng, ctx.data, ctx.balance)  # PT-M13
     ctx = replace(ctx, state=step.state, rival_moves=ctx.rival_moves + step.moves)
-    return ctx.log(*step.log)
+    ctx = ctx.log(*step.log)
+    state, logs = capital.phase_nine(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M24
+    return replace(ctx, state=state).log(*logs)
 
 
 def stage_checks(ctx: TurnContext) -> TurnContext:

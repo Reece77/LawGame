@@ -73,6 +73,7 @@ def load_game_data(data_dir: Path) -> GameData:
             legal_eras=_read(data_dir / "legal_eras.yaml"),  # PT-M14
             geo={**_read(data_dir / "cities.yaml"), **_read(data_dir / "bar_rules.yaml")},  # PT-M11
             insurance=_read(data_dir / "insurance.yaml"),  # PT-M15
+            capital=_read(data_dir / "capital.yaml"),  # PT-M24
             fx=load_fx(_read(data_dir / "currencies.yaml"), _read(data_dir / "fx_history.yaml")),
             world=_read(data_dir / "jurisdictions.yaml"),  # PT-M19
             regions=_read(data_dir / "regions.yaml"),  # PT-M19c

@@ -17,10 +17,15 @@ from collections.abc import Iterable
 from dataclasses import replace
 
 from simcore.kernel.money import pct_of
+from simcore.markets.register import split_by_shares
 
 from ptk.sim.capital import hook as _hook  # noqa: F401  (installs the ownership hook)
 from ptk.sim.capital.conversion import take_effect
+from ptk.sim.capital.deals import run_approved
+from ptk.sim.capital.hook import outside_share_cents
+from ptk.sim.capital.market import market_month, offers_month
 from ptk.sim.capital.models import Entity, with_entity, with_month, with_paid
+from ptk.sim.capital.people import grant_shares, pressured, refresh_leave, vest_month
 from ptk.sim.capital.rules import entity_offices
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.local import month_of
@@ -29,6 +34,7 @@ from ptk.sim.geo.offices import office_pnl
 from ptk.sim.ledger import (
     CASH,
     LOCAL_TAX,
+    MANAGEMENT_FEE,
     SHAREHOLDER_SALARIES,
     UNDISTRIBUTED_PROFIT,
     LedgerBalances,
@@ -42,6 +48,7 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.partnership.common import put
 from ptk.sim.partnership.models import with_partner
 from ptk.sim.state import GameState
+from ptk.sim.streams import RngFactory
 
 MONTHS = 12  # tunable-exempt: months in a year
 DECEMBER = 12  # tunable-exempt
@@ -53,12 +60,18 @@ def _active(state: GameState) -> tuple[Entity, ...]:
 
 
 def phase_one(
-    state: GameState, balance: Balance, data: GameData
+    state: GameState, rng: RngFactory, balance: Balance, data: GameData
 ) -> tuple[GameState, list[LedgerEntry], list[LogItem]]:
     if not state.capital.entities:
         return state, [], []
     state, entries, logs = take_effect(state, balance, data)
-    return refresh(state, balance, data), entries, logs
+    state = refresh(state, balance, data)
+    state = refresh_leave(state, balance.capital.people)
+    if state.capital.approved:
+        state, more, done = run_approved(state, rng, balance, data)
+        entries += more
+        logs += done
+    return state, entries, logs
 
 
 def refresh(state: GameState, balance: Balance, data: GameData) -> GameState:
@@ -74,27 +87,45 @@ def refresh(state: GameState, balance: Balance, data: GameData) -> GameState:
     return replace(state, capital=cs)
 
 
-def _salary_list(state: GameState, e: Entity, balance: Balance) -> tuple[tuple[int, int], ...]:
+def _salary_list(
+    state: GameState, e: Entity, balance: Balance
+) -> tuple[Entity, tuple[tuple[int, int], ...]]:
+    """Equity partners' salaries: a partner admitted since conversion is put on salary and
+    granted shares; in January, an investor's pressure cuts every salary."""
     fp = state.partnership.of(e.firm_id)
     if fp is None:
-        return ()
+        return e, ()
     bp = balance.capital.conversion.company_salary_bp
+    pcfg = balance.capital.people
+    cut = month_of(state)[1] == 1 and pressured(state.capital, e.firm_id, pcfg)
     out: list[tuple[int, int]] = []
     for p in fp.equity_partners:
         cents = e.salary(p.person_id)
         if not cents:
             cents = max(p.comp_last_cents, p.budget_cents) * bp // BP // MONTHS
+            e = grant_shares(e, p.person_id, pcfg)
+        elif cut:
+            cents -= cents * pcfg.pressure_cut_bp // BP
         out.append((p.person_id, cents))
-    return tuple(sorted(out))
+    return e, tuple(sorted(out))
 
 
 def phase_six(state: GameState, balance: Balance) -> tuple[GameState, list[LedgerEntry]]:
     entries: list[LedgerEntry] = []
+    if not state.capital.entities:
+        return state, entries
+    state, vested = vest_month(state)
+    entries += vested
     cs = state.capital
     for e in _active(state):
         if e.route != "company":
             continue
-        e = replace(e, salaries=_salary_list(state, e, balance))
+        if month_of(state)[1] == 1 or any(not e.salary(p) for p in _equity_ids(state, e)):
+            e, salaries = _salary_list(state, e, balance)
+            e = replace(e, salaries=salaries)
+        else:
+            keep = set(_equity_ids(state, e))
+            e = replace(e, salaries=tuple(x for x in e.salaries if x[0] in keep))
         for pid, cents in e.salaries:
             if cents <= 0:
                 continue
@@ -111,6 +142,11 @@ def phase_six(state: GameState, balance: Balance) -> tuple[GameState, list[Ledge
             e = with_paid(e, pid, cents, 0)
         cs = with_entity(cs, e)
     return replace(state, capital=cs), entries
+
+
+def _equity_ids(state: GameState, e: Entity) -> list[int]:
+    fp = state.partnership.of(e.firm_id)
+    return [] if fp is None else [p.person_id for p in fp.equity_partners]
 
 
 def _month_split(
@@ -162,6 +198,26 @@ def month_end(
                     )
                 )
                 made -= tax
+        if december:  # the hook's year-end share was posted in phase 7 from this history
+            e = replace(
+                e, outside_dividends_cents=e.outside_dividends_cents + outside_share_cents(e)
+            )
+        if e.route == "mso" and e.outside_shares > 0:
+            firm_fees = sum(fees.values())
+            fee = firm_fees * balance.capital.listing.mso_fee_bp // BP if firm_fees > 0 else 0
+            cents = fee * e.outside_shares // e.total_shares
+            if cents > 0:
+                out.append(
+                    LedgerEntry.transfer(
+                        turn=state.turn,
+                        firm_id=e.firm_id,
+                        memo="Management fee: the MSO's outside holders",
+                        debit=MANAGEMENT_FEE,
+                        credit=CASH,
+                        amount=cents,
+                    )
+                )
+                e = replace(e, outside_dividends_cents=e.outside_dividends_cents + cents)
         e = with_month(e, revenue, made)
         if e.route == "company" and december:
             state, e, paid, log = _dividends(state, e, balances, balance)
@@ -183,23 +239,27 @@ def _dividends(
     entries: list[LedgerEntry] = []
     got: dict[int, int] = {}
     if pool > 0 and total > 0:
-        people = [h for h in e.holdings if h.kind == "person"]
-        for h in people:
-            cents = pool * h.shares // total
+        outside = 0
+        for h, cents in split_by_shares(e.holdings, pool):
             if cents <= 0:
                 continue
-            got[h.holder_id] = cents
+            who = f"person {h.holder_id}" if h.kind == "person" else h.kind
             entries.append(
                 LedgerEntry.transfer(
                     turn=state.turn,
                     firm_id=e.firm_id,
-                    memo=f"Dividend: person {h.holder_id}",
+                    memo=f"Dividend: {who}",
                     debit=UNDISTRIBUTED_PROFIT,
                     credit=CASH,
                     amount=cents,
                 )
             )
-            e = with_paid(e, h.holder_id, 0, cents)
+            if h.kind == "person":
+                got[h.holder_id] = got.get(h.holder_id, 0) + cents
+                e = with_paid(e, h.holder_id, 0, cents)
+            else:
+                outside += cents
+        e = replace(e, outside_dividends_cents=e.outside_dividends_cents + outside)
     fp = state.partnership.of(e.firm_id)
     if fp is not None:
         for p in fp.equity_partners:
@@ -214,3 +274,14 @@ def _dividends(
         amount_cents=sum(got.values()),
     )
     return state, e, entries, [log]
+
+
+def phase_nine(
+    state: GameState, rng: RngFactory, balance: Balance, data: GameData
+) -> tuple[GameState, list[LogItem]]:
+    """The market: listed prices, investors' months and exits, then new offers."""
+    if not state.capital.entities:
+        return state, []
+    state, logs = market_month(state, rng, balance, data)
+    state, more = offers_month(state, rng, balance, data)
+    return state, logs + more

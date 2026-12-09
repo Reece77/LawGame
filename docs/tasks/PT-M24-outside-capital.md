@@ -51,6 +51,25 @@
    - One hook was added beyond the frame patch: `mirror_account`, which lets a company hide a partner's account from the founder's mirror.
    - An overdraft larger than a partner's capital stays owed on their current account.
 
+6. **Sub-tasks 3-4: investors, the market and people (2026-12-09).** These are ADR PT-0026 decisions 14-21.
+   - sim-core 0.7.0 (SC-0021) lifts TST's market as `simcore.markets`. This lane released it as the only phase-2 session writing sim-core, after checking that no other sim-core pull request was open. TST's v0.3.0 pin is unaffected.
+   - Streams 300-303 are `capital_offer`, `capital_listing`, `capital_market` and `capital_bid`.
+   - Every value is a new key in `capital.*` (private equity, listing, people); no existing key changed.
+   - A passed deal vote is queued and carried out in phase 1, because a vote kind's effect sees no stream, balance or data.
+   - The leave multiplier is cached per firm each month, because the hook reads no balance.
+   - Rates are not modelled: the multiple's base rate is held at its pivot.
+7. **Sub-tasks 5-6: history and the strategies (2026-12-09).** These are ADR PT-0026 decisions 22-23.
+   - The listed firms' history is in `data/capital.yaml`, not `firms.yaml`. `firms.yaml` holds the rivals, which PT-M25 is changing, and these firms are not rivals (decision 4).
+   - It is computed on read, never stored, so no save or golden snapshot changes. Stream 304 is `capital_history`.
+   - Post-2025 behaviour: new keys `capital.history.*`. A failure after 2025 is written as "delisted after a long fall", never as a person's act.
+   - Two dossier points were placed by derivation and tagged D in the data: RBG's -39% at the end of 2020, and Knights' March 2022 fall.
+   - The gate's base is `london-lift`, so the comparison isolates outside capital from the London office.
+8. **Sub-task 7: the Capital screen (2026-12-09).**
+   - The API (`ptk/api/capital.py`, schemas prefixed `Capital` to avoid clashes with Risk's) shows contract terms and prices only. A quote's sentiment and value, fair value and every chance stay in the engine (an integration test checks the schemas and a response).
+   - Two practice saves feed the e2e. `pt-london` is pt-2016 plus a London office lifted from Clifford Chance by the engine's `OpenOffice`. `pt-capital` takes that save on to November 2017 with the London ABS active: the conversion vote is made unanimous by hand, and phase 9's offers run once at a 100% chance.
+   - The e2e canvasses the partners with PT-M4's lobbying before the investment vote, as m13's does before a merger vote.
+   - A deal vote now weighs the cash a deal brings per partner (ADR PT-0026 24; new keys `capital.people.vote_cash_weight` and `vote_cash_cap`).
+
 ## Follow-ups
 
 (The session records follow-ups here.)

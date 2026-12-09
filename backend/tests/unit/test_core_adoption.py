@@ -247,6 +247,7 @@ HOMONYMS: typing.Final = frozenset(
         "ptk.sim.tech.config.Band",  # tech's own bands
         "ptk.sim.interfaces.manager_morale_term",  # the state-level term over seats and units
         "ptk.sim.partnership.phase.people_month",  # the partnership's month for its people
+        "ptk.sim.reputation.formulas.Fundamentals",  # PT-M24: reputation's, not the market's
     }
 )
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from ptk.sim.capital.models import Entity, Holding, with_entity, with_holding
+from ptk.sim.capital.people import forfeit, unvested
 from ptk.sim.founder.models import (
     DIVIDENDS,
     FIRM_CAPITAL,
@@ -23,8 +24,17 @@ from ptk.sim.founder.models import (
 from ptk.sim.geo.jurisdictions import JurisdictionDef
 from ptk.sim.geo.models import Office
 from ptk.sim.interfaces import PartnerAccountView
-from ptk.sim.ledger import CASH, SHARE_CAPITAL, UNDISTRIBUTED_PROFIT, LedgerEntry, LedgerLine
+from ptk.sim.ledger import (
+    CASH,
+    OUTSIDE_SHARE,
+    SHARE_CAPITAL,
+    UNDISTRIBUTED_PROFIT,
+    LedgerBalances,
+    LedgerEntry,
+    LedgerLine,
+)
 from ptk.sim.ownership import FINANCING_STEPS, NONE, OwnershipHook, set_hook
+from ptk.sim.partnership.models import Vote
 from ptk.sim.state import GameState
 
 BP = 10_000  # tunable-exempt: basis points in one
@@ -37,7 +47,49 @@ def _company(state: GameState, firm_id: int) -> Entity | None:
     return state.capital.company(firm_id)
 
 
+def outside_share_cents(e: Entity) -> int:
+    """An ABS's (or MSO's, nothing: its fee is monthly) outside holders' share of its last
+    twelve months' profit, taken before the partners' allocation (ADR PT-0026 2, 16)."""
+    if e.route != "abs" or not e.active or e.outside_shares <= 0:
+        return 0
+    year = sum(e.profit[-12:])
+    return year * e.outside_shares // e.total_shares if year > 0 else 0
+
+
+VETOED_KINDS = frozenset({"merger", "conversion"})  # what an investor's veto blocks
+
+
 class CapitalHook(OwnershipHook):
+    def year_end_entries(
+        self, state: GameState, firm_id: int, balances: LedgerBalances
+    ) -> tuple[LedgerEntry, ...]:
+        out: list[LedgerEntry] = []
+        for e in state.capital.entities:
+            if e.firm_id != firm_id:
+                continue
+            cents = outside_share_cents(e)
+            if cents:
+                out.append(
+                    LedgerEntry.transfer(
+                        turn=state.turn,
+                        firm_id=firm_id,
+                        memo=f"Outside holders' share of entity {e.id}'s profit",
+                        debit=OUTSIDE_SHARE,
+                        credit=CASH,
+                        amount=cents,
+                    )
+                )
+        return tuple(out)
+
+    def veto(self, state: GameState, vote: Vote) -> str | None:
+        if vote.kind not in VETOED_KINDS or not state.capital.investors:
+            return None
+        for e in state.capital.of_firm(vote.firm_id):
+            for inv in state.capital.investors_in(e.id):
+                if inv.veto:
+                    return f"{inv.name} used its veto"
+        return None
+
     def financing_skips(self, state: GameState, firm_id: int) -> frozenset[str]:
         return FINANCING_STEPS if _company(state, firm_id) is not None else NONE
 
@@ -55,11 +107,28 @@ class CapitalHook(OwnershipHook):
                 return max(default_bp, e.tax_bp)
         return default_bp
 
+    def leave_multiplier(self, state: GameState, person_id: int) -> float:
+        """A lock-in or an investor's pressure (cached monthly, `people.refresh_leave`)."""
+        for firm, bp in state.capital.leave_bp:
+            fp = state.partnership.of(firm)
+            if fp is not None and fp.partner(person_id) is not None:
+                return bp / BP
+        return 1.0
+
+    def retention_cents(self, state: GameState, person_id: int) -> int:
+        """An unvested earn-out, forfeited by leaving."""
+        if not state.capital.earn_outs:
+            return 0
+        return unvested(state.capital, person_id)
+
     def on_departure(
         self, state: GameState, firm_id: int, person_id: int, reason: str
     ) -> tuple[GameState, tuple[LedgerEntry, ...]]:
-        """A company buys back a leaver's shares and cancels them: at the good-leaver price
-        (bp of their nominal) if they retire, the bad-leaver price otherwise."""
+        """A leaver forfeits an unvested earn-out. A company buys back a leaver's shares and
+        cancels them: at the good-leaver price (bp of their nominal) if they retire, the
+        bad-leaver price otherwise."""
+        if state.capital.earn_outs and unvested(state.capital, person_id):
+            state = replace(state, capital=forfeit(state.capital, person_id))
         e = _company(state, firm_id)
         if e is None:
             return state, ()

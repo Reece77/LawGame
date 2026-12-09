@@ -159,6 +159,8 @@ energy: # the founding partner's monthly energy (TST formulas.md 6, M4c values; 
     merger_approach: 15 # PT-M13: approach a firm about a merger or a verein (spec 8.8; the MP's time)
     merger_diligence: 6 # PT-M13: commission a level of due diligence (TST 28.2)
     merger_terms: 10 # PT-M13: put terms, or answer a counter
+    capital_convert: 15 # PT-M24: propose converting to an ABS, a company or an MSO (the MP's time)
+    capital_deal: 10 # PT-M24: accept an offer, propose a listing, or place shares
     press_answer: 2 # PT-M16: answer a press moment (spec 12.2)
     submission: 6 # PT-M16: the March directory submission (spec 12.3)
     draws: 2 # suspend or restore partners' draws
@@ -1812,3 +1814,102 @@ mergers:
     free_max_ratio: 0.5 # the smaller firm at most this share of the larger's lawyers and (PT-M18, T15) of its last 12 months' fees
     free_personalities: [global_verein, regional_champion, performance_machine, volume_mid_market]
     free_cross_region_bp: 5000 # PT-M23: a free-play merger's target is in another region than the buyer's with this chance (bp); 2005-2025's large combinations among the modelled regions: 21 cross-region of 40 [D] docs/research/rival-combinations.md
+timing: # PT-M23a (Reece, 2026-12-05): T12's CI gate relative to the runner (tests only; `make check-timing`)
+  # Each case's fastest of five (the minimum of five runs' median turns) over the reference's
+  # (plain T12, December 2025, timed in the same job; it keeps T12's absolute 250 ms) is at most
+  # its cap: the case's ratio on the reference machine plus 25% headroom, rounded up to 0.05.
+  # Ratios: PT-M23 decision 17's local medians where it read the case (plain 132 ms, December
+  # 2025); otherwise the median of PT-M23a's three local `make check-timing` jobs, run alone
+  # (references 153, 125 and 120 ms; the three ratios after each case)
+  t12_ratio_caps:
+    plain_2034: 1.30 # ratio: 137 / 132 = 1.04 (decision 17); x 1.25 = 1.30
+    two_offices_2025: 1.65 # ratio: 1.29 (1.12, 1.29, 1.31); x 1.25 = 1.61
+    merger_verein_2025: 1.55 # ratio: 1.21 (1.18, 1.21, 1.25); x 1.25 = 1.51
+    brussels_2025: 1.40 # ratio: 1.11 (0.99, 1.11, 1.16); x 1.25 = 1.39
+    brussels_2034: 1.40 # ratio: 1.10 (0.98, 1.10, 1.11); x 1.25 = 1.38
+    hong_kong_2025: 1.65 # ratio: 1.31 (1.19, 1.31, 1.37); x 1.25 = 1.64
+    hong_kong_2034: 1.50 # ratio: 1.20 (1.20, 1.20, 1.24); x 1.25 = 1.50
+    dubai_2025: 1.45 # ratio: 1.16 (1.12, 1.16, 1.22); x 1.25 = 1.45
+    dubai_2034: 1.40 # ratio: 1.11 (1.00, 1.11, 1.15); x 1.25 = 1.39
+    four_regions_2025: 1.85 # ratio: 194 / 132 = 1.47 (decision 17); x 1.25 = 1.84
+    four_regions_2034: 1.85 # ratio: 191 / 132 = 1.45 (decision 17); x 1.25 = 1.81
+
+# PT-M24: outside capital (ptk/sim/capital; ADR PT-0026; dossier docs/research/outside-capital.md).
+capital:
+  conversion:
+    vote_bp: 6667 # the partners' threshold to convert, bp of votes cast (a change to the deed: two thirds, as a merger) [A]
+    utility_base: -0.3 # utility points before noise: partners are wary of giving up the partnership [A]
+    confidence_weight: 0.5 # utility per (confidence - 50) / 50, on top of every vote's: converting is a bet on the MP [A]
+    near_retirement_years: 5 # years: partners this close to the retirement age favour converting (shares to sell) [A; dossier F30]
+    near_retirement_bonus: 1.0 # utility points for them [A]
+    company_salary_bp: 6000 # a shareholder-employee's salary, bp of their last comp; the rest comes as dividends [A; dossier F38]
+    payout_bp: 7000 # a company's dividends, bp of the year's profit after tax [S dossier F40-F42: listed firms paid 60-80%]
+    shares_issued: 1000000 # shares a new entity issues (a count, not money)
+    good_leaver_bp: 10000 # a retiring partner's shares bought back at bp of their nominal (paid-in) value [A; dossier F33]
+    bad_leaver_bp: 5000 # a partner leaving for a rival, bp of nominal [A; dossier F33]
+  people: # ADR PT-0026 18-21 [A unless marked]
+    lock_months: 36 # partners bound for three years after a stake or a listing [S dossier F30-F33: listed firms' lock-ins 2-5 years]
+    lock_leave_bp: 3000 # while bound, a partner's monthly chance to leave is 30% of the usual
+    release_months: 24 # for two years after the lock ends ... (dossier D3: "flight rises when they end") [A]
+    release_leave_bp: 25000 # ... partners, paid out and free to sell, are 2.5 times as likely to leave [A]
+    earn_out_bp: 3000 # 30% of the cash a deal raises goes to the partners of the day ...
+    earn_out_months: 48 # ... vesting monthly over four years; a leaver forfeits the rest [S dossier F34-F36]
+    pressure_months: 6 # six months under an investor's margin target is pressure ...
+    pressure_cut_bp: 1000 # ... a company's salaries fall 10% at the next January
+    pressure_leave_bp: 15000 # and partners are 1.5 times as likely to leave
+    grant_bp: 200 # a partner admitted to a company is granted 2% of the register in new shares
+    vote_cash_weight: 1.0 # deal votes: utility points per year's pay of the cash a deal brings the firm, shared among the equity partners (part vests to them as an earn-out; the rest is the firm's capital) [A; dossier B: partners took most of the early listings' cash]
+    vote_cash_cap: 1.0 # ... at most this many utility points [A]
+  private_equity: # ADR PT-0026 14 [A unless marked; dossier C]
+    min_months: 12 # months of an entity's results before any offer
+    offer_chance_bp: 300 # a month's chance of an offer at pe index 1.0 (about one a year at 2007 or 2021 levels)
+    stake: [0.2, 0.45] # the share of the enlarged register offered for [S dossier B: UK and US PE stakes in firms, 2020s]
+    discount_bp: 1500 # a private buyer's price under fair value per share (illiquidity)
+    veto_from_bp: 2500 # a stake of a quarter or more brings a veto over mergers and conversions
+    seats_per_10pct: 0.5 # board seats for each 10% held
+    margin_uplift_bp: 300 # the investor's margin target: the entity's margin plus three points
+    horizon_months: [48, 84] # exit after four to seven years [S dossier C: typical PE holds]
+    offer_months: 3 # an offer lapses unanswered after this
+    max_outside_bp: 4900 # no further stake once outsiders hold 49%
+  listing: # ADR PT-0026 15 (simcore.markets; T22)
+    float_bp: [2000, 4000] # a listing floats 20-40% of the enlarged register [S dossier F1-F12: Gateley 2015, DWF 2019, Knights 2018]
+    fee: 0.04 # the sponsor's fee, a share of the gross [S dossier: small-cap UK listings 3-5%]
+    prospectus_cents: 150000000 # fixed listing costs (lawyers, accountants, the exchange) [A]
+    lock_months: 24 # former partners may not sell for two years [S dossier F30-F33]
+    place_max_bp: 1000 # a placing issues at most 10% new shares (pre-emption limits) [S]
+    base_rate_pct: 3.0 # held at the multiple's pivot: rates are not modelled here
+    multiple: { base: 0.3, growth: 1.5, margin: 8.0, rate: 0.0, rate_pivot: 3.0, bounds: [1.4, 2.8] } # revenue multiple m = clamp(0.3 + 1.5 g + 8 margin) x issuance, the quoted multiple bounded to [1.4, 2.8] after the issuance climate (ADR PT-0026 26; inside the dossier's listings, C1, with room for the month between the vote and the reading). Margin carries the weight, so the earnings multiple stays near 7-14x: a 5%-growth, 20%-margin firm lists near 2.0x revenue, 10x earnings (T22: 1.3-3.0x revenue, 7-18x earnings). Were base 1.0, growth 4.0, margin 4.0, bounds [0.5, 4.0] before the climate
+    growth_cap: 0.3 # the growth the multiple reads is held to +-30% a year: the market does not capitalise a one-off leap (a seed's 90% year listed at 2.8x revenue and 17.8x earnings) [A]
+    min_margin_bp: 1000 # a sponsor lists only a year of results at a 10% margin or more: thinner earnings cannot carry a listing's value (at the floor of 1.4x revenue a 10% margin is 14x earnings; T22's 7-18x) [A]
+    max_list_growth: 0.5 # a sponsor needs two years of an entity's results, and lists no year with fees up more than 50% on the one before: a one-off year is not a record (a ten-lawyer London ABS listed on a year of 3.9 times its fees, then fell back to a third; the UK's listing rules ask for a trading record) [A]
+    min_issuance: 0.85 # ... and only while the issuance index is 0.85 or more: the window shuts in a downturn (2008-09, 2011-12, mid-2020, 2022-23), when a listing would price under 7x earnings (a 2023 listing read 6.1x); a sponsor also needs fees no lower than the year before (ADR PT-0026 26) [A]
+    sentiment: { phi: 0.92, sd: 0.07, bounds: [0.4, 1.6] } # S' = 1 + phi (S - 1) + N(0, sd), clamped; small caps swing more than TST's tech (dossier C4 price paths)
+    demand: { mean: 1.0, climate: 0.6, sd: 0.2, bounds: [0.3, 3.0] } # book demand (TST's)
+    first_day: { demand: 0.25, ambition: 0.15, step: 0.15, bounds: [-0.3, 0.8] } # first day's return (TST's)
+    deals: { buyback_premium_bp: 200, placing_discount_bp: 500, take_private: [0.2, 0.5] } # bp over or under the price; a take-private's premium 20-50% [S dossier B: DWF 2023 Inflexion bid +60% on a depressed price; A]
+    bid_below_bp: 6000 # a price under 60% of fair value per share ...
+    bid_months: 12 # ... for a year invites a take-private bid
+    bid_chance_bp: 800 # a month's chance of a bid once invited
+    mso_fee_bp: 1500 # an MSO's management fee, bp of the firm's fees (the MSO carries premises, staff and technology) [S dossier A s7: reported 10-20%]
+  history: # ADR PT-0026 22: the real listed firms still listed at the end of 2025 move on, seeded [D from dossier C4 unless marked]
+    drift: 0.02 # a year's mean log change in price: the survivors' slow drift after the 2022-23 de-rating [A]
+    volatility: 0.35 # a year's standard deviation of the log change: the AIM cohort lost 30-90% from its peaks
+    take_private_bp: 400 # a year's chance of a take-private, bp: two in about sixty listed years (DWF, Anexo)
+    premium: [0.13, 0.72] # a take-private's premium to the price, drawn uniformly (B9, B10, C1)
+    delist_below_bp: 1000 # a price under this share of the offer, bp, ends in delisting (Ince, RBG) [A]
+  corporation_tax: # bp of profit, by jurisdiction, dated (a converted entity pays it; a partnership is transparent) [S]
+    ew:
+      - { from_ym: [2005, 1], bp: 3000 }
+      - { from_ym: [2008, 4], bp: 2800 }
+      - { from_ym: [2011, 4], bp: 2600 }
+      - { from_ym: [2012, 4], bp: 2400 }
+      - { from_ym: [2013, 4], bp: 2300 }
+      - { from_ym: [2014, 4], bp: 2100 }
+      - { from_ym: [2015, 4], bp: 2000 }
+      - { from_ym: [2017, 4], bp: 1900 }
+      - { from_ym: [2023, 4], bp: 2500 }
+    us:
+      - { from_ym: [2005, 1], bp: 3900 } # federal 35% and a typical state rate
+      - { from_ym: [2018, 1], bp: 2600 } # federal 21% (TCJA) and a typical state rate
+    au:
+      - { from_ym: [2005, 1], bp: 3000 }

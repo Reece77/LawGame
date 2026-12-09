@@ -12,6 +12,7 @@ from simcore.kernel.calendar import format_turn, ym_to_turn
 from ptk import loader
 from ptk.api import recruitment
 from ptk.api.automation import make_automation_router
+from ptk.api.capital import make_capital_router
 from ptk.api.events import blocking_event_id, make_events_router
 from ptk.api.finance import make_finance_router
 from ptk.api.founder import make_founder_router
@@ -353,6 +354,7 @@ def create_app() -> FastAPI:
     app.include_router(make_standing_router(errors))  # PT-M16
     app.include_router(make_tech_router(errors))  # PT-M14
     app.include_router(make_risk_router(errors))  # PT-M15
+    app.include_router(make_capital_router(errors))  # PT-M24
     app.include_router(make_offices_router(errors))  # PT-M11
     app.include_router(make_mergers_router(errors))  # PT-M13
     return app

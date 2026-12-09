@@ -29,6 +29,7 @@ from simcore.kernel.money import BP_DENOMINATOR
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
+from ptk.sim.ownership import hook, vote_kind
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import (
     book_cents,
@@ -141,6 +142,9 @@ def threshold_for(fp: FirmPartnership, kind: str, params: dict[str, Param]) -> i
     if kind == "merger":  # PT-M13: mergers.vote_bp, carried on the vote (spec 8.8)
         value = params.get("threshold_bp")
         return value if isinstance(value, int) else a.terms_bp
+    spec = vote_kind(kind)  # PT-M24 (ADR PT-0026 5): a kind another system registered
+    if spec is not None:
+        return spec.threshold(fp, params)
     return a.admission_bp  # election: a simple majority
 
 
@@ -274,6 +278,8 @@ def base_utility(
         deal = state.mergers.deal(int(vote.param("deal_id") or 0))
         if deal is not None:
             u += our_utility(state, deal, data, balance)
+    elif (spec := vote_kind(vote.kind)) is not None:  # PT-M24 (ADR PT-0026 5)
+        u += spec.utility(state, fp, vote, p)
     elif vote.kind == "election":
         u = cfg.election_weight * (p.confidence - 50) / 50
         if p.lobbied_turn == state.turn:
@@ -334,6 +340,8 @@ def count_vote(
         yes, no = (yes + w, no) if ok else (yes, no + w)
     total = yes + no
     passed = total > 0 and yes * BP_DENOMINATOR >= vote.threshold_bp * total
+    if passed and hook().veto(state, vote) is not None:  # PT-M24 (ADR PT-0026 5)
+        passed = False
     return replace(
         vote,
         status="passed" if passed else "failed",
@@ -407,6 +415,9 @@ def vote_title(state: GameState, vote: Vote) -> str:
         from ptk.sim.mergers.views import deal_title
 
         return deal_title(state, int(vote.param("deal_id") or 0))
+    spec = vote_kind(vote.kind)  # PT-M24 (ADR PT-0026 5)
+    if spec is not None:
+        return spec.title(state, vote)
     return f"managing partner: the MP against {who}"
 
 

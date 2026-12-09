@@ -44,6 +44,7 @@ from ptk.sim.ledger import (
 from ptk.sim.log import LinkKind, LogItem, inbox_item
 from ptk.sim.macro import lateral_heat
 from ptk.sim.matters.intake import with_relationship
+from ptk.sim.ownership import hook
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import (
     book_cents,
@@ -150,6 +151,9 @@ class FlightHook:
             star,
             cfg,
         )
+        mult = hook().leave_multiplier(state, person_id)  # PT-M24 (ADR PT-0026 2)
+        if mult != 1.0:
+            chance = min(cfg.cap_bp, round(chance * mult))
         if state.mergers.integrations:  # PT-M13: integration raises it (ptk.sim.mergers)
             from ptk.sim.mergers.integration import flight_multiplier
 
@@ -230,8 +234,10 @@ class FlightHook:
         if a.counter_points and fp.equity_partners:
             total = sum(q.points for q in fp.equity_partners) or 1.0
             points_value = round(max(fp.last_profit_cents or 0, 0) * a.counter_points / total)
+        # PT-M24 (ADR PT-0026 2): what leaving forfeits (unvested shares, an earn-out)
+        kept = hook().retention_cents(state, a.person_id)
         return fx.stay_probability(
-            firm_comp_cents(p) + a.counter_comp_cents + points_value,
+            firm_comp_cents(p) + a.counter_comp_cents + points_value + kept,
             a.offer_comp_cents,
             person.personality["loyalty"],
             p.confidence,
@@ -524,6 +530,9 @@ def depart_partner(
     if fp.mp_id == person_id:
         fp = replace(fp, mp_id=state.founder_of(firm))
     state = put(state, fp)
+    # PT-M24 (ADR PT-0026 2): a leaver's shares, under good-leaver and bad-leaver terms
+    state, settled = hook().on_departure(state, firm, person_id, reason)
+    entries += settled
     group = [
         d.person_id
         for d in fp.departures

@@ -152,6 +152,9 @@ def local_tax_entries(
     if not state.geo.offices or not data.world.jurisdictions:
         return ()
     ym = month_of(state)
+    from ptk.sim.ownership import hook
+
+    owners = hook()
     out: list[LedgerEntry] = []
     by_firm: dict[int, list[LedgerEntry]] = {}
     for e in entries:
@@ -161,6 +164,7 @@ def local_tax_entries(
             continue
         jur = of_office(data, office)  # PT-M19d: the jurisdiction it chose
         bp = provider(jur).tax_bp(jur, ym)
+        bp = owners.tax_bp(state, office, jur, ym, bp)  # PT-M24 (ADR PT-0026 3): by entity type
         if bp <= 0:
             continue
         profit = office_pnl(by_firm[office.firm_id], office.firm_id, data).get(office.id, 0)

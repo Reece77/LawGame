@@ -43,6 +43,8 @@ TRUE_UP: Final = "9410_true_up"
 GAINS: Final = "9420_investment_gains"
 LOSSES: Final = "9430_investment_losses"
 ANNUITY: Final = "9440_annuity_income"
+SALARY: Final = "9450_salary"  # PT-M24: a shareholder-employee's salary from a company
+DIVIDENDS: Final = "9460_dividends"  # PT-M24: dividends on shares held (ADR PT-0026 4)
 CAPITAL_LOAN: Final = "9500_capital_loan"
 TAX_PAYABLE: Final = "9510_tax_payable"
 OPENING: Final = "9900_opening_net_worth"
@@ -65,12 +67,14 @@ PERSONAL_ACCOUNTS: Final = (
     GAINS,
     LOSSES,
     ANNUITY,
+    SALARY,
+    DIVIDENDS,
     CAPITAL_LOAN,
     TAX_PAYABLE,
     OPENING,
 )
 ASSETS: Final = (PERSONAL_CASH, INVESTMENTS, FIRM_CAPITAL, FAMILY_OFFICE, TRUST)
-INCOME: Final = (DRAWS, TRUE_UP, ANNUITY)  # cash from the firm (and annuities)
+INCOME: Final = (DRAWS, TRUE_UP, ANNUITY, SALARY, DIVIDENDS)  # cash from the firm (and annuities)
 
 
 @dataclass(frozen=True, slots=True)

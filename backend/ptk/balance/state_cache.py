@@ -111,6 +111,7 @@ _LABELS: dict[type, bytes] = {}
 DEFAULT_OMITTED: Final[Mapping[str, tuple[str, ...]]] = {
     "ptk.sim.geo.models.Office": ("jurisdiction",),
     "ptk.sim.matters.models.Matter": ("law", "advocate"),
+    "ptk.sim.state.GameState": ("capital",),  # PT-M24: hashed once a firm converts
 }
 _UNSET: Final = object()
 

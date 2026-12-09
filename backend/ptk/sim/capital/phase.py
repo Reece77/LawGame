@@ -198,6 +198,11 @@ def month_end(
                     )
                 )
                 made -= tax
+        if e.route == "abs" and made > 0:
+            # an ABS's partners keep their allocation, but its profit is recorded after their
+            # notional salaries (a company's share of comp), as listed firms report earnings:
+            # the market, the outside holders' share and T22 read this (ADR PT-0026 25)
+            made -= pct_of(made, balance.capital.conversion.company_salary_bp)
         if december:  # the hook's year-end share was posted in phase 7 from this history
             e = replace(
                 e, outside_dividends_cents=e.outside_dividends_cents + outside_share_cents(e)

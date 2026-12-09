@@ -142,6 +142,7 @@ class CapitalRun:
     seed: int
     revenue: dict[int, int] = field(default_factory=dict)  # year -> fees
     leavers: dict[int, int] = field(default_factory=dict)  # year -> equity partners gone
+    partner_months: dict[int, int] = field(default_factory=dict)  # year -> equity partners x months
     founder_comp: int = 0  # T17's score: the founding partner's allocations 2005-2034
     converted_ym: tuple[int, int] | None = None
     invested_ym: tuple[int, int] | None = None
@@ -150,10 +151,16 @@ class CapitalRun:
 
     def growth(self) -> float | None:
         a, b = (self.revenue.get(y, 0) for y in GROWTH_YEARS)
-        return b / a - 1 if a > 0 and self.dissolved is None else None
+        alive = self.dissolved is None or self.dissolved > (GROWTH_YEARS[1], MONTHS)
+        return b / a - 1 if a > 0 and alive else None
 
     def leavers_in(self, years: tuple[int, int] = LEAVER_YEARS) -> int:
         return sum(n for y, n in self.leavers.items() if years[0] <= y <= years[1])
+
+    def leaver_rate(self, years: tuple[int, int] = LEAVER_YEARS) -> float | None:
+        """Equity partners gone a partner-year: leavers over the years' partner-months x 12."""
+        months = sum(n for y, n in self.partner_months.items() if years[0] <= y <= years[1])
+        return self.leavers_in(years) * MONTHS / months if months else None
 
 
 def _equity(g: Game) -> set[int]:
@@ -176,8 +183,10 @@ def capital_run(script: str, seed: int, until: int = UNTIL) -> CapitalRun:
     while g.ym[0] <= until and not g.state.ended:
         fill_seats(g)
         play(g)
-        seen |= _equity(g)
+        equity = _equity(g)
+        seen |= equity
         ym = g.ym
+        run.partner_months[ym[0]] = run.partner_months.get(ym[0], 0) + len(equity)
         g.turn()
         g.entries = []
         m = g.months[-1]
@@ -238,6 +247,10 @@ class Reading:
     ok: bool | None  # None: printed only
 
 
+def _mean(xs: Sequence[float]) -> float:
+    return statistics.fmean(xs) if xs else float("nan")
+
+
 def _med(xs: Sequence[float]) -> float:
     return statistics.median(xs) if xs else float("nan")
 
@@ -256,8 +269,8 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
     if seeds:
         bg = [g for s in seeds if (g := base[s].growth()) is not None]
         cg = [g for s in seeds if (g := cap[s].growth()) is not None]
-        bl = [base[s].leavers_in() for s in seeds]
-        cl = [cap[s].leavers_in() for s in seeds]
+        bl = [x for s in seeds if (x := base[s].leaver_rate()) is not None]
+        cl = [x for s in seeds if (x := cap[s].leaver_rate()) is not None]
         wins = sum(1 for s in seeds if cap[s].founder_comp > base[s].founder_comp)
         limit = int(BEST_SHARE * len(seeds))
         out += [
@@ -270,11 +283,11 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
             ),
             Reading(
                 "PT-M24.leavers",
-                f"capital {_med(cl):.1f} vs london-lift {_med(bl):.1f} (median equity partners "
-                f"gone {LEAVER_YEARS[0]}-{LEAVER_YEARS[1]}; means {statistics.fmean(cl):.2f} vs "
-                f"{statistics.fmean(bl):.2f})",
+                f"capital {_med(cl):.1%} vs london-lift {_med(bl):.1%} a year (median rate of "
+                f"equity partners gone {LEAVER_YEARS[0]}-{LEAVER_YEARS[1]}; means "
+                f"{_mean(cl):.1%} vs {_mean(bl):.1%})",
                 "capital more",
-                statistics.fmean(cl) > statistics.fmean(bl),
+                _mean(cl) > _mean(bl),
             ),
             Reading(
                 "PT-M24.best",
@@ -361,7 +374,7 @@ if __name__ == "__main__":
 
 MEASURES: Final = {
     "PT-M24.growth": "capital grows faster than london-lift (revenue 2013-2025)",
-    "PT-M24.leavers": "capital loses more equity partners (2014-2025)",
+    "PT-M24.leavers": "capital loses more equity partners a year (2014-2025, mean rate)",
     "PT-M24.best": "capital best of the two on <= 60% of seeds (founder's earnings)",
     "PT-M24.pe": "capital-pe: stakes taken and growth",
     "T22.revenue": "listing at 1.3-3.0x trailing revenue",

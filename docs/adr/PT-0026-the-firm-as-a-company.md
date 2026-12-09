@@ -89,6 +89,8 @@ The partnership, partner flight, local tax, the founder's own book and the partn
 
 24. **Partners weigh a deal's cash.** A deal vote (a stake or a listing) carries the cash the deal would bring the firm, divided among the equity partners of the day (`cash_per_partner`, fixed when the vote opens). A partner's utility gains `people.vote_cash_weight` per year of their own last pay that this share represents, up to `people.vote_cash_cap`. Without it, partners voted against every stake on the conversion's wary base: in the e2e save the stake was refused 1-3 although it brought about $3.9M a partner. A take-private brings the firm no cash and adds nothing.
 
+25. **An ABS reports earnings after notional salaries.** An ABS's partners keep their partnership allocation. But the profit it records each month (`Entity.profit`) is after their notional salaries at the company's share of comp (`conversion.company_salary_bp`, 60%), because that is how listed firms report earnings (dossier C2). The market's margin, the outside holders' year-end share and T22's earnings all read this figure. Before, an ABS showed a 40-50% margin, so it listed at 2.3-3.8x revenue but only 4.6-8.7x earnings (local preview, seeds 1-8).
+
 ## Not done (the product manager's decisions, 2026-12-08)
 
 - **No rivals' capital hook.** The listed firms are capital-market history (price paths, outcomes, comparables for the share price and T22), not rivals. Rivals' event and action lists are not edited, because PT-M25 is changing them. Rivals taking outside capital after 2025 is a PT-M27 follow-up.

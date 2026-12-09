@@ -64,7 +64,12 @@
    - Post-2025 behaviour: new keys `capital.history.*`. A failure after 2025 is written as "delisted after a long fall", never as a person's act.
    - Two dossier points were placed by derivation and tagged D in the data: RBG's -39% at the end of 2020, and Knights' March 2022 fall.
    - The gate's base is `london-lift`, so the comparison isolates outside capital from the London office.
-8. **Sub-task 7: the Capital screen (2026-12-09).**
+8. **Tuning to T22 and the trade (rule 1, own keys; 2026-12-09).** A local preview on seeds 1-8 read listings at 2.34-3.77x revenue and 4.6-8.7x earnings (T22: 1.3-3.0x and 7-18x).
+   - An ABS's recorded profit is now after notional salaries (ADR PT-0026 25).
+   - `capital.listing.multiple.bounds` went from [0.5, 4.0] to [1.3, 3.0], the dossier's listings (C1).
+   - The leaver reading is a rate (equity partners gone a partner-year), not a count. The base firm grows to about 80 equity partners and sheds most of them in the 2020 shock, so raw counts measured size, not the trade.
+   - Growth counts every run alive at the end of 2025.
+9. **Sub-task 7: the Capital screen (2026-12-09).**
    - The API (`ptk/api/capital.py`, schemas prefixed `Capital` to avoid clashes with Risk's) shows contract terms and prices only. A quote's sentiment and value, fair value and every chance stay in the engine (an integration test checks the schemas and a response).
    - Two practice saves feed the e2e. `pt-london` is pt-2016 plus a London office lifted from Clifford Chance by the engine's `OpenOffice`. `pt-capital` takes that save on to November 2017 with the London ABS active: the conversion vote is made unanimous by hand, and phase 9's offers run once at a 100% chance.
    - The e2e canvasses the partners with PT-M4's lobbying before the investment vote, as m13's does before a merger vote.

@@ -22,6 +22,7 @@ def _run(script: str, seed: int, growth: float, leavers: int, comp: int) -> Capi
     r = CapitalRun(script, seed)
     r.revenue = {2013: 100, 2025: round(100 * (1 + growth))}
     r.leavers = {2015: leavers}
+    r.partner_months = {2015: 120}
     r.founder_comp = comp
     return r
 

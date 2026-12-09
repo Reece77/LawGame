@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import statistics
 import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 
 import pytest
@@ -59,18 +60,19 @@ def t12_ms(
     rng: RngFactory,
     data: GameData,
     balance: Balance,
+    advance: Callable[..., object] = advance_turn,
 ) -> float:
     """T12's gate (docs/balance-targets.md, 2026-11-26): the last `T12_TIMED` turns of the year,
     each replayed from its own state (the sim is pure: every run does the same work), timed
     `T12_RUNS` times; the minimum of the runs' median turns, in ms (2026-11-25 to 11-26: the
-    median of them)."""
+    median of them). `advance` is the turn (a test's planted slowdown replaces it)."""
     assert len(turns) >= T12_TIMED, f"the firm dissolved before December {T12_YEAR}"
     runs = []
     for _ in range(T12_RUNS):
         times = []
         for state, balances in turns[-T12_TIMED:]:
             t0 = time.perf_counter()
-            advance_turn(state, Decisions(), rng, balance, data, balances)
+            advance(state, Decisions(), rng, balance, data, balances)
             times.append(time.perf_counter() - t0)
         runs.append(statistics.median(times))
     # PT-M18: printed beside the gate, the brief's criterion (the median of the five runs'
@@ -80,6 +82,22 @@ def t12_ms(
         f"{min(runs) * 1000:.0f}, median of five {statistics.median(runs) * 1000:.0f}"
     )
     return min(runs) * 1000
+
+
+def t12_gate(case: str, ms: float, reference: float, balance: Balance) -> None:
+    """PT-M23a (Reece, 2026-12-05): a case's gate is relative to the runner. Its fastest of five
+    (`t12_ms`) over the reference's (plain T12, December 2025, timed in the same job: the
+    `t12_reference` fixture) is at most its cap in `balance.yaml` (`timing.t12_ratio_caps`), so
+    a slow runner raises every reading and the limit together. The reference keeps T12's
+    absolute gate (`T12_MS`). Both readings are printed, so a real slowdown in one system
+    still shows."""
+    cap = balance.timing.t12_ratio_caps[case]
+    ratio = ms / reference
+    print(
+        f"\nT12 [{case}]: {ms:.0f} ms, reference {reference:.0f} ms, ratio {ratio:.2f}"
+        f" (cap {cap:.2f})"
+    )
+    assert ratio <= cap, f"T12 {case}: ratio {ratio:.2f} over its cap {cap:.2f}"
 
 
 def _pinned(data: GameData, year: int) -> dict[str, int]:
@@ -189,20 +207,63 @@ def _year_turns(
 
 
 @pytest.mark.timing
-def test_t12_turn_time_at_december_2025(data: GameData, balance: Balance) -> None:
-    """A 150-lawyer firm's turns in 2025 (`_year_turns`); the last 12 are timed."""
-    turns, rng = _year_turns(T12_YEAR, data, balance)
-    median = t12_ms(turns, rng, data, balance)
-    print(f"\nT12: median turn {median:.0f} ms at December {T12_YEAR} ({T12_LAWYERS} lawyers)")
-    assert median <= T12_MS
+def test_t12_turn_time_at_december_2025(t12_reference: float) -> None:
+    """The reference (`t12_reference`: a 150-lawyer firm's turns in 2025, `_year_turns`, the last
+    12 timed) keeps T12's absolute gate: at most 250 ms, the fastest of five."""
+    print(
+        f"\nT12 [reference]: {t12_reference:.0f} ms at December {T12_YEAR} ({T12_LAWYERS} lawyers)"
+    )
+    assert t12_reference <= T12_MS
 
 
 @pytest.mark.timing
-def test_t12_turn_time_at_december_2034(data: GameData, balance: Balance) -> None:
+def test_t12_turn_time_at_december_2034(
+    data: GameData, balance: Balance, t12_reference: float
+) -> None:
     """PT-M18 sub-task 6: the same firm's turns in 2034, the campaign's last year (the seeded
-    world's rivals and demand nine years past history), timed as December 2025's, at the same
-    budget (PT-M18's criterion: at most 250 ms in December 2034)."""
+    world's rivals and demand nine years past history), timed as December 2025's; gated by
+    its ratio to the reference (PT-M23a)."""
     turns, rng = _year_turns(T12_LAST_YEAR, data, balance)
-    median = t12_ms(turns, rng, data, balance)
-    print(f"\nT12: median turn {median:.0f} ms at December {T12_LAST_YEAR} ({T12_LAWYERS} lawyers)")
-    assert median <= T12_MS
+    ms = t12_ms(turns, rng, data, balance)
+    t12_gate("plain_2034", ms, t12_reference, balance)
+
+
+# PT-M23a: the gate itself. A planted sleep stands in for the turn (`advance`, in this test
+# only): the reference and the case each sleep a fixed time a turn, so the ratio is known.
+GATE_TURN_S = 0.01  # tunable-exempt: the reference's planted turn, in seconds
+GATE_CASE = "four_regions_2025"  # tunable-exempt: the case the test gates
+GATE_SHARE = 1.2  # tunable-exempt: the case's turn over the reference's, inside its cap
+GATE_SLOW = 2.0  # tunable-exempt: the planted slowdown (CI's runners vary about twofold)
+
+
+def _planted(seconds: float) -> Callable[..., object]:
+    def advance(*_: object) -> None:
+        time.sleep(seconds)
+
+    return advance
+
+
+def _gate_reading(
+    case_s: float, reference_s: float, data: GameData, balance: Balance
+) -> tuple[float, float]:
+    """(the case's ms, the reference's ms), each timed by `t12_ms` with a planted turn."""
+    turns: list[tuple[GameState, dict[tuple[int, str], int]]]
+    turns = [(None, {})] * T12_TIMED  # type: ignore[list-item]
+    rng = RngFactory(1)
+    reference = t12_ms(turns, rng, data, balance, _planted(reference_s))
+    return t12_ms(turns, rng, data, balance, _planted(case_s)), reference
+
+
+@pytest.mark.timing
+def test_t12_gate_fails_when_one_case_alone_is_slowed(data: GameData, balance: Balance) -> None:
+    """The same planted slowdown (twice as slow) fails the gate when it is in one case's path
+    alone, and passes when every case, the reference included, is slowed equally."""
+    assert GATE_SHARE < balance.timing.t12_ratio_caps[GATE_CASE] < GATE_SHARE * GATE_SLOW
+    case_s = GATE_TURN_S * GATE_SHARE
+    ms, reference = _gate_reading(case_s, GATE_TURN_S, data, balance)
+    t12_gate(GATE_CASE, ms, reference, balance)  # unslowed: inside the cap
+    ms, reference = _gate_reading(case_s * GATE_SLOW, GATE_TURN_S, data, balance)
+    with pytest.raises(AssertionError, match="over its cap"):
+        t12_gate(GATE_CASE, ms, reference, balance)  # one case alone slowed
+    ms, reference = _gate_reading(case_s * GATE_SLOW, GATE_TURN_S * GATE_SLOW, data, balance)
+    t12_gate(GATE_CASE, ms, reference, balance)  # every case slowed equally

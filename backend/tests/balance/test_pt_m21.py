@@ -11,7 +11,8 @@
 3. The `asia` strategy (Hong Kong 2007, Singapore 2010) on seeds 1-40 to December 2015, beside
    steady: the seeds alive, and the Hong Kong office's profit since opening (printed).
 4. T12 with a Hong Kong office: the median turn is at most 200 ms in December 2025 and 250 ms
-   in December 2034, run alone (`make check-timing`).
+   in December 2034, run alone (`make check-timing`). PT-M23a: the gate is the case's ratio
+   to the reference, at most its cap (`t12_gate`).
 """
 
 from __future__ import annotations
@@ -42,14 +43,13 @@ from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, apply_entries
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
-from tests.balance.test_pt_m5 import T12_CAPITAL, T12_LAWYERS, T12_MS, t12_ms
+from tests.balance.test_pt_m5 import T12_CAPITAL, T12_LAWYERS, t12_gate, t12_ms
 from tests.geo_support import open_london
 from tests.matters_support import grown_firm, top_up
 from tests.rivals_support import play_until, rivals_month, start, turn_of
 
 REGIONS = ("hk", "cn", "sg", "jp", "au")
 PRC_PROVIDER = "prc_rules"
-T12_LATE_MS = 250  # tunable-exempt: the brief's December 2034 budget
 HK_LAWYERS = 6  # tunable-exempt: T12's Hong Kong team lift (2 partners, 4 associates)
 
 
@@ -228,11 +228,10 @@ def _hk_turns(
 
 
 @pytest.mark.timing
-@pytest.mark.parametrize(("year", "budget"), [(2025, T12_MS), (2034, T12_LATE_MS)])
+@pytest.mark.parametrize("year", [2025, 2034])
 def test_t12_with_a_hong_kong_office(
-    data: GameData, balance: Balance, year: int, budget: int
+    data: GameData, balance: Balance, year: int, t12_reference: float
 ) -> None:
     turns = _hk_turns(data, balance, year)
-    median = t12_ms(turns, RngFactory(1), data, balance)  # type: ignore[arg-type]
-    print(f"\nT12 (a Hong Kong office): median turn {median:.0f} ms at December {year}")
-    assert median <= budget
+    ms = t12_ms(turns, RngFactory(1), data, balance)  # type: ignore[arg-type]
+    t12_gate(f"hong_kong_{year}", ms, t12_reference, balance)  # PT-M23a

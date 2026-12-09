@@ -5,6 +5,7 @@ T12 with a Brussels office (the brief's acceptance criterion): a firm of steady'
 its turns of December 2025 and of December 2034, run alone (`make check-timing`). The gate is
 T12's (the minimum of five runs' median turns, at most 250 ms); the brief's criterion (the
 median of five, at most 200 ms in 2025 and 250 ms in 2034) is read from the printed value.
+PT-M23a: the gate is the case's ratio to the reference, at most its cap (`t12_gate`).
 
 T11 extended to Europe: every European rival's revenue within +-15% of its sourced path in
 December 2009, 2015, 2020 and 2025 (the points sourced that year, the firms alive then in
@@ -32,9 +33,9 @@ from tests.balance.test_pt_m5 import (
     T12_CAPITAL,
     T12_LAST_YEAR,
     T12_LAWYERS,
-    T12_MS,
     T12_YEAR,
     _pinned,
+    t12_gate,
     t12_ms,
 )
 from tests.matters_support import grown_firm, top_up
@@ -81,7 +82,9 @@ BRUSSELS_LIFT = (3, 9)  # tunable-exempt: partners and associates (PT-M11's Lond
 
 @pytest.mark.timing
 @pytest.mark.parametrize("year", [T12_YEAR, T12_LAST_YEAR])
-def test_t12_turn_time_with_a_brussels_office(data: GameData, balance: Balance, year: int) -> None:
+def test_t12_turn_time_with_a_brussels_office(
+    data: GameData, balance: Balance, year: int, t12_reference: float
+) -> None:
     partners, associates = BRUSSELS_LIFT
     state = grown_firm(data, balance, T12_LAWYERS - partners - associates, 1)
     rng = RngFactory(1)
@@ -117,6 +120,5 @@ def test_t12_turn_time_with_a_brussels_office(data: GameData, balance: Balance, 
         result = advance_turn(state, Decisions(), rng, balance, data, balances)
         balances = dict(apply_entries(balances, result.ledger_entries))
         state = top_up(result.new_state, data, balance, before)
-    gate = t12_ms(turns, rng, data, balance)
-    print(f"\nT12 (a Brussels office): gate {gate:.0f} ms at December {year}")
-    assert gate <= T12_MS
+    ms = t12_ms(turns, rng, data, balance)
+    t12_gate(f"brussels_{year}", ms, t12_reference, balance)  # PT-M23a

@@ -37,6 +37,11 @@
 2. **T23's band is proposed, not adopted** (dossier s5): ALSPs' share of clients' outside spend 1.5-4% (2015) to 4-9% (2025); the Big Four's share of business-law fees in Europe 3-6% from 2015; the US and the barred markets as tests, not bands. For the product manager's approval before anything is tuned to it.
 3. **Proposed defaults needing no frame change** (dossier s6.2): audit relationships kept in lane B's own data and sub-state (not a `Client` field); the Big Four's dated bars in lane B's own table, `bar_rules.yaml` untouched (PT-M24 owns ownership and Arizona); own centres as lane B's own rows, not `cities.yaml` offices.
 
+4. **The frame check's answers (Reece and the product manager, 2026-12-08; ADR PT-0027).** M1: lane B adds the competitor hooks inside its lane (open `RivalKind` or a registry; bids in panel reviews and RFPs; counted in `player_share`), with results identical while no new competitor exists (golden snapshots and the state cache unchanged, tested). M2: keep-back is the change from 2005 and moves work without shrinking history's demand; T11 holds to 2025. M3: a provider field on `Matter`, outsourcing posted as a matter disbursement; additive beside PT-M26's funding fields. M4: panel status only. The s6.2 defaults are approved. Arizona: PT-M24's rows; KPMG Law US's licence recorded as history until they merge. T23 approved as proposed and recorded in `docs/balance-targets.md`. Lane B waits for `pt-m23a-done`, merges `main` and continues from sub-task 2.
+
 ## Follow-ups
+
+- Secondments' effect on in-house keep-back (PT-M30).
+
 
 (The session records follow-ups here.)

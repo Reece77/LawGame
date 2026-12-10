@@ -8,6 +8,7 @@
 
 Sources: the phase 2 briefs' and PT-M23's "Decisions made" and "Follow-ups".
 
+0. **The client book and trust shortfalls, first** (PT-M25 decision 15). PT-M6's property test `test_every_entry_balances_and_the_client_book_is_whole` rejects PT-M15's `C1900_shortfall`, on `main` too, on a rare Hypothesis example (seed 265: 13 lawyers, 14 months), so it can fail any lane's CI at random. Decide it as money, not as a test change: a shortfall may appear in the client book only together with its recorded shortfall event, and the firm must make it good from its own funds within the period PT-M15's rules set. Change the test to assert exactly that (it does not get weaker: a shortfall without its event, or one left unmade-good, still fails), and add an example-pinned test for seed 265.
 1. **In-house keep-back on** (PT-M25): fill the `in_house` rows and tune them with T4.steady, PT-M15's cowboy guard and T23. With keep-back on, PT-M25 read T4.steady at $1.354M against main's $1.242M, the cowboy below steady on 20 of 40 seeds (24 needed), and dissolutions at 4-5 of 40 against main's 2. Re-record PT-M19's US-only fixture **once**, with the reason in `CHANGELOG.md` (Reece approves this re-record in advance).
 2. **Rivals taking outside capital after 2025** (PT-M24): rivals' ownership state and capital events, by the seeded world's rules.
 3. **Capital's follow-ups** (PT-M24), if cheap: a rates series for the share price (2022's repricing), the listed firms' history as a sector index feeding the climate. Investors' buy-and-build goes to v4's list unless it is small.

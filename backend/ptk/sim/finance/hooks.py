@@ -82,6 +82,14 @@ class PortfolioBook:
         self.items: dict[int, Portfolio] = {p.id: p for p in state.finance.portfolios}
         self.changed = False
 
+    def capped(self, e: Engagement, cents: int) -> int:
+        """A month's advance on a case: a portfolio case's within its funder's budget."""
+        if e.portfolio_id is None:
+            return cents
+        from ptk.sim.finance.actions import case_budget
+
+        return pf.capped_advance(cents, e.advances_cents, case_budget(self.state, e, self.balance))
+
     def advance(self, e: Engagement, cents: int) -> None:
         if e.portfolio_id is None or cents <= 0:
             return

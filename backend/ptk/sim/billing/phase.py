@@ -807,7 +807,7 @@ class _Run:
             e = self.eng[mid]
             if e.model == "contingency":
                 # a funder advances its share of the case's month of WIP (2800)
-                advance = funding.advance_cents(cents, e.funded_bp)
+                advance = self.portfolios.capped(e, funding.advance_cents(cents, e.funded_bp))
                 office = self.office(e.client_id)
                 self.books.move(bk.FUNDING, CASH, FUNDER_ADVANCES, advance, e.practice, office)
                 self.portfolios.advance(e, advance)  # PT-M26: a portfolio case's advance

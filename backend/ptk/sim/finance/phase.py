@@ -156,7 +156,7 @@ class _Month:
         )
         if not new:
             return p
-        state, p, entries = join_cases(self.state, p, new)
+        state, p, entries = join_cases(self.state, p, new, self.balance)
         self.state = state
         for e in entries:
             self.entries.append(e)

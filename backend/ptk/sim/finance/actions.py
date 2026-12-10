@@ -21,6 +21,7 @@ from simcore.kernel.money import pct_of
 
 from ptk.sim.billing import books as bk
 from ptk.sim.billing.funding import advance_cents
+from ptk.sim.billing.models import Engagement
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import FinanceActionError
 from ptk.sim.finance import arm as am
@@ -210,7 +211,7 @@ def _answer(state: GameState, firm: int, a: AnswerPortfolio, b: Balance) -> Outc
         signed_turn=state.turn,
         window_end_turn=window,
     )
-    state, p, entries = join_cases(state, p, cases)
+    state, p, entries = join_cases(state, p, cases, b)
     fs = state.finance
     fs = replace(fs, offers=offers, portfolios=(*fs.portfolios, p))
     log = inbox_item(
@@ -225,9 +226,10 @@ def _answer(state: GameState, firm: int, a: AnswerPortfolio, b: Balance) -> Outc
 
 
 def join_cases(
-    state: GameState, p: Portfolio, matter_ids: tuple[int, ...]
+    state: GameState, p: Portfolio, matter_ids: tuple[int, ...], b: Balance
 ) -> tuple[GameState, Portfolio, tuple[LedgerEntry, ...]]:
-    """Cases join a portfolio: each is marked, and its WIP to date is advanced at once (2800)."""
+    """Cases join a portfolio: each is marked, and its WIP to date is advanced at once (2800),
+    within the funder's budget for the case (`pf.budget_cents`)."""
     if not matter_ids:
         return state, p, ()
     from ptk.sim.geo.cities import client_office_id
@@ -238,7 +240,9 @@ def join_cases(
     advanced = 0
     for e in state.billing.engagements:
         if e.matter_id in joining:
-            adv = advance_cents(e.wip_cents, p.funded_bp)
+            adv = pf.capped_advance(
+                advance_cents(e.wip_cents, p.funded_bp), e.advances_cents, case_budget(state, e, b)
+            )
             e = replace(
                 e,
                 funded_bp=p.funded_bp,
@@ -272,6 +276,13 @@ def join_cases(
     )
     state = replace(state, billing=replace(state.billing, engagements=tuple(engagements)))
     return state, p, tuple(entries)
+
+
+def case_budget(state: GameState, e: Engagement, b: Balance) -> int:
+    """A portfolio funder's budget for one case (ADR PT-0028 2): by its claim."""
+    m = state.market.matter(e.matter_id)
+    stakes = m.stakes_cents if m is not None else 0
+    return pf.budget_cents(stakes, e.share_bp, b.billing.recovery_bp, b.finance.portfolio.budget_bp)
 
 
 # --- facilities ------------------------------------------------------------------------------

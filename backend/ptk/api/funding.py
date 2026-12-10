@@ -150,7 +150,7 @@ def _funder(data: GameData, key: str) -> str:
 
 def _jurisdictions(state: GameState, data: GameData) -> list[str]:
     """The funding jurisdictions of the firm's offices, the home office's included."""
-    from ptk.sim.geo.cities import HOME_OFFICE_ID
+    from ptk.sim.geo.models import HOME_OFFICE_ID
 
     firm = state.player.id
     offices = {HOME_OFFICE_ID, *(o.id for o in state.geo.firm_offices(firm))}

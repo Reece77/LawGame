@@ -197,3 +197,13 @@ def test_an_arm_buys_others_cases_and_runs_off(data: GameData, balance: Balance)
     n = len(g.state.finance.tranches)
     g.advance(12)
     assert len(g.state.finance.tranches) == n  # closed: it buys nothing more
+
+
+def test_a_portfolio_funder_budgets_by_the_claim() -> None:
+    from ptk.sim.finance.portfolio import budget_cents, capped_advance
+
+    # stakes $10m, 60% recovered on a win, a 30% fee: $1.8m; a 30% budget is $540k
+    assert budget_cents(1_000_000_000, 3_000, 6_000, 3_000) == 54_000_000
+    assert capped_advance(10_000_000, 50_000_000, 54_000_000) == 4_000_000
+    assert capped_advance(10_000_000, 54_000_000, 54_000_000) == 0
+    assert capped_advance(10_000_000, 0, 54_000_000) == 10_000_000

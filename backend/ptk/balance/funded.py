@@ -276,6 +276,14 @@ class Reading:
     value: str
     band: str
     ok: bool | None  # None: printed only
+    # a known miss's bound reads this (higher is worse; known_misses.py): how far outside its
+    # band the reading is, or for the trade's rows the measure itself
+    score: float | None = None
+
+
+def _gap(x: float, band: tuple[float, float]) -> float:
+    """How far `x` lies outside `band` (0 inside; nan stays nan)."""
+    return max(band[0] - x, x - band[1], 0.0)
 
 
 def _med(xs: Sequence[float]) -> float:
@@ -321,12 +329,14 @@ def _trade(base: dict[int, FundedRun], fun: dict[int, FundedRun]) -> list[Readin
             "beyond their advances, pooled)",
             "> 0",
             rec > 0 and cost > 0,
+            -share if rec else None,
         ),
         Reading(
             "PT-M26.best",
             f"funded best on {wins}/{len(seeds)} (founding partner's earnings 2005-{UNTIL})",
             f"<= {limit}/{len(seeds)}",
             wins <= limit,
+            wins / len(seeds),
         ),
     ]
 
@@ -376,12 +386,14 @@ def _t24(runs: Sequence[FundedRun], single_band: tuple[int, int]) -> list[Readin
             "advanced, pooled)",
             f"{ROIC_BAND[0]:.0%}-{ROIC_BAND[1]:.0%}",
             bool(adv) and _inside(roic, ROIC_BAND),
+            _gap(roic, ROIC_BAND) if adv else None,
         ),
         Reading(
             "T24.loss",
             f"{loss:.0%} of advances on concluded deals never repaid (lost cases and releases)",
             f"{LOSS_BAND[0]:.0%}-{LOSS_BAND[1]:.0%}",
             bool(adv) and _inside(loss, LOSS_BAND),
+            _gap(loss, LOSS_BAND) if adv else None,
         ),
     ]
     years = [
@@ -395,6 +407,7 @@ def _t24(runs: Sequence[FundedRun], single_band: tuple[int, int]) -> list[Readin
             f"median {_med(years):.1f} years funding to resolution ({len(years)} cases)",
             f"{DURATION_BAND[0]}-{DURATION_BAND[1]} years",
             bool(years) and _inside(_med(years), DURATION_BAND),
+            _gap(_med(years), DURATION_BAND) if years else None,
         )
     )
     rates = [r.advance_bp / BP for r in runs if r.advance_bp is not None]
@@ -493,7 +506,13 @@ def funded_rows(runs: Sequence[FundedRun]) -> list[Any]:
         return []
     return [
         rp.Row(
-            r.label, MEASURES.get(r.label, r.label), r.value, r.band, r.ok, gate=r.ok is not None
+            r.label,
+            MEASURES.get(r.label, r.label),
+            r.value,
+            r.band,
+            r.ok,
+            gate=r.ok is not None,
+            score=r.score,
         )
         for r in readings(runs)
     ]

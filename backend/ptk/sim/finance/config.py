@@ -23,6 +23,10 @@ class PortfolioBalance(_Strict):
     return_bp: tuple[int, int]  # the multiple on its advances (bp), uniform
     share_bp: tuple[int, int]  # E&W only: bp of the gross recoveries ("greater of"), uniform
     offer_months: int = Field(ge=1)  # an offer stands this long once drawn
+    # the most a funder advances on one case: bp of the fee the case would pay if won (its
+    # stakes x billing.recovery_bp x its fee share); a funder budgets by the claim (ADR
+    # PT-0028 2, amended 2026-12-10)
+    budget_bp: int = Field(ge=0, le=10_000)
 
 
 class FacilityBalance(_Strict):

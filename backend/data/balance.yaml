@@ -1921,6 +1921,7 @@ finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research
     return_bp: [15000, 25000] # the funder's multiple on its advances (1.5-2.5x), uniform: below single cases' 2-3x [S/D] A s2.2, s6 (1.5-3x)
     share_bp: [1500, 3000] # England and Wales: "the greater of" the multiple and this bp of gross recoveries, uniform [S/D] A s6 (15-30%)
     offer_months: 3 # months an offer stands once made [A]
+    budget_bp: 3000 # the most a funder advances on a case, bp of the fee it would pay if won: funders budget by the claim (damages about 10x the budget at a fee share of about a third) [A]; loose by the PM's decision of 2026-12-10, tightened by PT-M27 once contingency yields are fixed
   facility:
     receivables_bp: 7500 # advance rate on billed receivables no older than max_age_months [S] B s1.1 (70-85%; law-firm lines 75-80%)
     max_age_months: 3 # months: bills older than 90 days are not eligible [S] B s1.1

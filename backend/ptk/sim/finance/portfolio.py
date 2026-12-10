@@ -74,6 +74,17 @@ def close_case(
     return p, CaseClose(repaid_cents=repaid, cost_cents=pay - repaid)
 
 
+def budget_cents(stakes_cents: int, share_bp: int, recovery_bp: int, budget_bp: int) -> int:
+    """The most a portfolio funder advances on one case: `budget_bp` of the fee the case would
+    pay if won (its stakes, the share of stakes a won case recovers, the firm's fee share)."""
+    return pct_of(pct_of(pct_of(max(0, stakes_cents), recovery_bp), share_bp), budget_bp)
+
+
+def capped_advance(want_cents: int, advanced_cents: int, budget: int) -> int:
+    """A portfolio case's advance this month: what its WIP asks, within what the budget leaves."""
+    return max(0, min(want_cents, budget - advanced_cents))
+
+
 def eligible_cases(
     state: GameState, firm_id: int, jurisdiction: str, data: GameData
 ) -> tuple[Engagement, ...]:

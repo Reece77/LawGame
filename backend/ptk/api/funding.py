@@ -39,6 +39,7 @@ from ptk.sim.finance.actions import (
     RepayAdvance,
     SeekPortfolio,
 )
+from ptk.sim.finance.rules import ContingencyTerms
 from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
@@ -48,8 +49,8 @@ class FundingRuleOut(BaseModel):
     name: str
     single: bool
     portfolio: bool
-    contingency: bool
-    contingency_cap_bp: int | None  # the firm's mass-torts or default cap; None: no cap
+    contingency: ContingencyTerms  # open: no rule; cfa: a conditional fee; dba: capped
+    contingency_cap_bp: int | None  # the mass-torts cap under a DBA; None: no cap
     ate: bool
     share_binds: bool  # a share of damages is enforceable in an agreement signed now
 
@@ -165,14 +166,17 @@ def _rules(state: GameState, data: GameData, balance: Balance) -> list[FundingRu
     out = []
     for key in _jurisdictions(state, data):
         rule = ru.rule_of(data, key)
+        terms = ru.contingency_terms(rule, ym)
         out.append(
             FundingRuleOut(
                 jurisdiction=key,
                 name=next((j.label for j in data.world.jurisdictions if j.key == key), key),
                 single=ru.single_allowed(rule, ym),
                 portfolio=ru.portfolio_allowed(rule, ym),
-                contingency=ru.contingency_allowed(rule, ym),
-                contingency_cap_bp=ru.contingency_cap_bp(rule, "mass_torts"),
+                contingency=terms,
+                contingency_cap_bp=(
+                    ru.contingency_cap_bp(rule, "mass_torts") if terms == "dba" else None
+                ),
                 ate=ru.ate_applies(rule),
                 share_binds=ru.share_enforceable(rule, ym, ym, reversal),
             )

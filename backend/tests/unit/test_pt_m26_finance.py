@@ -32,13 +32,14 @@ def _ew(data: GameData) -> ru.FundingRule:
 
 def test_dbas_from_april_2013_and_their_caps(data: GameData) -> None:
     ew = _ew(data)
-    assert not ru.contingency_allowed(ew, (2013, 3))
-    assert ru.contingency_allowed(ew, (2013, 4))
+    assert ru.contingency_terms(ew, (2013, 3)) == "cfa"
+    assert ru.contingency_terms(ew, (2013, 4)) == "dba"
     assert ru.contingency_cap_bp(ew, "employment") == 3500
     assert ru.contingency_cap_bp(ew, "commercial_litigation") == 5000
     us = ru.rule_of(data, "us")
-    assert ru.contingency_allowed(us, (2005, 1)) and ru.contingency_cap_bp(us, "employment") is None
-    assert ru.contingency_allowed(None, (2005, 1))  # a jurisdiction with no rule: unchanged
+    assert ru.contingency_terms(us, (2005, 1)) == "open"
+    assert ru.contingency_cap_bp(us, "employment") is None
+    assert ru.contingency_terms(None, (2005, 1)) == "open"  # no rule: unchanged
 
 
 def test_funding_exists_only_from_its_dates(data: GameData) -> None:
@@ -253,3 +254,32 @@ def test_an_ate_case_closes_through_the_client_book(data: GameData, balance: Bal
     bank = sum(ln.amount for ln in book if ln.account == CLIENT_BANK)
     owed = sum(ln.amount for ln in book if ln.account == OWED_TO_CLIENTS)
     assert bank == -owed == month.state.billing.funds_of(m.client_id, 1)
+
+
+def test_a_conditional_fee_before_dbas_keeps_no_win_no_fee_terms(
+    data: GameData, balance: Balance
+) -> None:
+    """Before April 2013 an England and Wales contingency case is a conditional fee: it keeps
+    PT-M12's contingency model (nothing billed on a loss) with no cap; from April 2013 it is a
+    DBA within its caps. (Regression: it once became the `success` model, which bills monthly
+    win or lose, and cost London's office its profit; ADR PT-0028 4.)"""
+    from ptk.sim.finance import hooks
+    from tests.billing_support import played
+    from tests.unit.test_billing import _open_matter
+
+    ew = _ew(data)
+    rules = tuple(
+        r.model_copy(update={"contingency_cap_bp": ew.contingency_cap_bp, "dba_from": ew.dba_from})
+        if r.jurisdiction == "us"
+        else r
+        for r in data.finance.rules
+    )
+    capped = data.model_copy(update={"finance": data.finance.model_copy(update={"rules": rules})})
+    game = played(capped, balance, 24, 4, seed=3)
+    mid = _open_matter(game.state)
+    before = hooks.case_terms(game.state, capped, mid, "employment", "contingency", (2013, 3))
+    after = hooks.case_terms(game.state, capped, mid, "employment", "contingency", (2013, 4))
+    assert before == ("contingency", None)
+    assert after == ("contingency", 3500)
+    hourly = hooks.case_terms(game.state, capped, mid, "employment", "hourly", (2013, 4))
+    assert hourly == ("hourly", None)

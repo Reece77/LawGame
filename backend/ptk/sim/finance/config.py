@@ -104,7 +104,8 @@ class FundingRule(_Strict):
     jurisdiction: str
     single_from: YM  # single-case funding of contingency cases
     portfolio_from: YM  # portfolio deals
-    contingency_from: YM | None = None  # contingency (DBA) fees allowed; None: always
+    dba_from: YM | None = None  # contingency fees are DBAs (a capped share of damages) from;
+    # before it a contingency case is a conditional fee (no win, no fee) on PT-M12's terms, uncapped
     contingency_cap_bp: dict[str, int] = {}  # by practice ("*": the rest), bp of the recovery
     share_void_from: YM | None = None  # share-based terms unenforceable from (PACCAR) until the
     # seeded reversal (finance.paccar), for deals signed before it

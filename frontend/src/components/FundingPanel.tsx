@@ -59,11 +59,13 @@ function Rules({ f }: { f: Funding }) {
             <Table.Td>{r.single ? 'Allowed' : 'Not yet'}</Table.Td>
             <Table.Td>{r.portfolio ? 'Allowed' : 'Not yet'}</Table.Td>
             <Table.Td>
-              {r.contingency
+              {r.contingency === 'dba'
                 ? r.contingency_cap_bp !== null
-                  ? `Capped at ${formatBpPercent(r.contingency_cap_bp)}`
-                  : 'Allowed'
-                : 'Not allowed'}
+                  ? `DBA, capped at ${formatBpPercent(r.contingency_cap_bp)}`
+                  : 'DBA'
+                : r.contingency === 'cfa'
+                  ? 'Conditional fee'
+                  : 'Allowed'}
               {r.ate ? ' (ATE insurance)' : ''}
             </Table.Td>
             <Table.Td>{r.share_binds ? 'Enforceable' : 'Multiple only'}</Table.Td>

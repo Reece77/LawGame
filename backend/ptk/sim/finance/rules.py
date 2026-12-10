@@ -7,7 +7,7 @@ A case's jurisdiction is its office's (the client's office, PT-M11), through the
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, Literal
 
 from simcore.kernel.calendar import turn_to_ym
 
@@ -43,9 +43,18 @@ def rule_of(data: GameData, jurisdiction: str) -> FundingRule | None:
     return data.finance.rule(jurisdiction)
 
 
-def contingency_allowed(rule: FundingRule | None, ym: YM) -> bool:
-    """Contingency fees (England and Wales: DBAs, from April 2013)."""
-    return rule is None or rule.contingency_from is None or ym >= rule.contingency_from
+type ContingencyTerms = Literal["open", "cfa", "dba"]
+
+
+def contingency_terms(rule: FundingRule | None, ym: YM) -> ContingencyTerms:
+    """How a no-win-no-fee case is paid in the jurisdiction: `open` (PT-M12's terms, no
+    rule), `cfa` (England and Wales before April 2013: a conditional fee, read as PT-M12's
+    terms, uncapped) or `dba` (a damages-based agreement within its caps)."""
+    if rule is None or not rule.contingency_cap_bp:
+        return "open"
+    if rule.dba_from is not None and ym < rule.dba_from:
+        return "cfa"
+    return "dba"
 
 
 def contingency_cap_bp(rule: FundingRule | None, practice: str) -> int | None:

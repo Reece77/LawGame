@@ -28,9 +28,11 @@ def case_terms(
     state: GameState, data: GameData, matter_id: int, practice: str, model: BillingModel, ym: YM
 ) -> tuple[BillingModel, int | None]:
     """A new case's billing model and its contingency cap (bp of the recovery) under its
-    jurisdiction's rules: in England and Wales a contingency fee is a damages-based agreement,
-    lawful from April 2013 within its caps; before that the firm takes a conditional fee
-    (the `success` model). Elsewhere: unchanged, no cap."""
+    jurisdiction's rules: in England and Wales a contingency fee is a damages-based agreement
+    from April 2013, within its caps; before that it is a conditional fee, no win, no fee, read
+    as PT-M12's contingency terms, uncapped. Elsewhere: unchanged, no cap. The model never
+    changes (a CFA bills nothing on a loss, so it is not the `success` model, which bills
+    monthly win or lose)."""
     if model != "contingency" or not data.finance.rules:
         return model, None
     m = state.market.matter(matter_id)
@@ -39,8 +41,8 @@ def case_terms(
     rule = ru.rule_of(data, ru.matter_jurisdiction(state, m, data))
     if rule is None:
         return model, None
-    if not ru.contingency_allowed(rule, ym):
-        return "success", None
+    if ru.contingency_terms(rule, ym) != "dba":
+        return model, None
     return model, ru.contingency_cap_bp(rule, practice)
 
 

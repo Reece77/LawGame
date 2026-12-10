@@ -15802,6 +15802,14 @@
         ],
         "title": "ConflictChecksOut"
       },
+      "ContingencyTerms": {
+        "type": "string",
+        "enum": [
+          "open",
+          "cfa",
+          "dba"
+        ]
+      },
       "ContractOut": {
         "properties": {
           "office_id": {
@@ -17685,8 +17693,7 @@
             "title": "Portfolio"
           },
           "contingency": {
-            "type": "boolean",
-            "title": "Contingency"
+            "$ref": "#/components/schemas/ContingencyTerms"
           },
           "contingency_cap_bp": {
             "anyOf": [

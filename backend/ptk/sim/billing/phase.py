@@ -271,7 +271,7 @@ class _Run:
         if model == "contingency" and v.stakes_cents <= 0:
             model = "hourly"
         # PT-M26 (ADR PT-0028 4): England and Wales's rules (DBAs from April 2013, capped;
-        # a conditional fee before); every other case unchanged
+        # a conditional fee, uncapped, before); every other case unchanged
         model, contingency_cap = finance.case_terms(
             self.state, self.data, v.matter_id, v.practice, model, self.ym
         )

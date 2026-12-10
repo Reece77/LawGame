@@ -52,7 +52,7 @@ def test_no_hidden_value_in_any_funding_schema_or_response(save_dir: Path) -> No
     assert body["arm"]["invested_cents"] == 12_345_000 and body["arm"]["open_tranches"] == 1
     # February 2005 in New York: no portfolio funding yet (the US market from 2010)
     (us,) = [r for r in body["rules"] if r["jurisdiction"] == "us"]
-    assert not us["portfolio"] and us["contingency"]
+    assert not us["portfolio"] and us["contingency"] == "open"
     refused = client.post(
         "/api/saves/fd/finance/funding/portfolio/seek", json={"jurisdiction": "us"}
     )

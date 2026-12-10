@@ -3764,6 +3764,8 @@ export interface components {
             /** Enabled */
             enabled: boolean;
         };
+        /** @enum {string} */
+        ContingencyTerms: "open" | "cfa" | "dba";
         /** ContractOut */
         ContractOut: {
             /** Office Id */
@@ -4415,8 +4417,7 @@ export interface components {
             single: boolean;
             /** Portfolio */
             portfolio: boolean;
-            /** Contingency */
-            contingency: boolean;
+            contingency: components["schemas"]["ContingencyTerms"];
             /** Contingency Cap Bp */
             contingency_cap_bp: number | null;
             /** Ate */

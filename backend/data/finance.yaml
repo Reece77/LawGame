@@ -6,8 +6,9 @@
 #   city's; a jurisdiction with no row keeps PT-M12's single-case funding and its own billing
 #   models unchanged).
 #   single_from: single-case funding of contingency cases; portfolio_from: portfolio deals;
-#   contingency_from: contingency fees (England and Wales: damages-based agreements) allowed from;
-#     before it a contingency draw becomes a conditional fee (the `success` model);
+#   dba_from: contingency fees are damages-based agreements (within contingency_cap_bp) from;
+#     before it a contingency case is a conditional fee: no win, no fee, read as PT-M12's
+#     contingency terms and uncapped (the success fee was recoverable from the loser);
 #   contingency_cap_bp: the cap on a contingency fee, bp of the recovery, by practice ("*" the rest);
 #   share_void_from: share-of-recoveries terms are unenforceable from (PACCAR) until the seeded
 #     reversal (balance.yaml finance.paccar), for deals signed before the reversal;
@@ -21,7 +22,7 @@ rules:
   - jurisdiction: ew
     single_from: [2005, 1] # third-party funding lawful (Arkin v Borchard Lines, May 2005) [S] C s4
     portfolio_from: [2011, 11] # the Association of Litigation Funders' code, November 2011 [S-x] C s4
-    contingency_from: [2013, 4] # the Damages-Based Agreements Regulations 2013, from 1 April 2013 [S] C s3
+    dba_from: [2013, 4] # the Damages-Based Agreements Regulations 2013, from 1 April 2013 [S] C s3
     contingency_cap_bp: { employment: 3500, mass_torts: 2500, "*": 5000 } # DBA caps: PI 25%, employment 35%, other 50% [S] C s3
     share_void_from: [2023, 7] # R (PACCAR) v CAT, UK Supreme Court, 26 July 2023 [S] C s5
     ate: true

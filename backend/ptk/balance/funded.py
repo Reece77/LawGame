@@ -315,6 +315,7 @@ def _trade(base: dict[int, FundedRun], fun: dict[int, FundedRun]) -> list[Readin
             f"{len(seeds)} seeds)",
             "funded smoother",
             bool(fv) and bool(bv) and _med(fv) < _med(bv),
+            _med(fv) - _med(bv) if fv and bv else None,
         ),
         Reading(
             "PT-M26.cases",

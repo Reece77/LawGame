@@ -1929,7 +1929,7 @@ competitors: # PT-M25 (ADR PT-0027; ptk/sim/competitors/, data/competitors.yaml;
     fight_weight: 0.6 # how far full coverage of exposed work by cheap providers cuts the firm's cost index on it (0-1) [A]
     elasticity: 2.0 # ALSPs' take from a firm's clients scales with its cost index to this power [A]
   centre:
-    bill_bp: 5500 # bp of the firm's junior rate the own centre's hours are billed at (cheaper than the firm's own lawyers) [A]
+    bill_bp: 3500 # bp of the firm's junior rate the own centre's hours are billed at: about an ALSP's price for the same work (providers 3000-3500) [A, tuned to the centre gate: 5500 -> 3500, centre best on 30 -> 22 of 40]
     error_bp: 200 # bp chance a month of the own centre's work has a quality failure (the firm's own staff: fewer than an ALSP's) [A]
     life_months: 120 # months over which the centre's capex is depreciated [A]
     from_year: 2005 # first year a firm may build its own centre (Orrick Wheeling 2002, Allen & Overy Belfast 2011, dossier s3.6) [S]

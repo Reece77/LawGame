@@ -672,6 +672,15 @@ class CapitalRow(Base):
     data_json: Mapped[str] = mapped_column(Text)
 
 
+class CompetitorsRow(Base):
+    """PT-M25 (schema v22): the one row holding the competitors state as JSON
+    (ptk.db.competitors_io)."""
+
+    __tablename__ = "competitors"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
 class RiskRow(Base):
     """PT-M15 (schema v19): claims, policies, cases and the rest as JSON (`ptk.db.risk_io`)."""
 

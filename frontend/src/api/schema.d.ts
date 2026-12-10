@@ -1289,6 +1289,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/competitors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Competitors */
+        get: operations["getCompetitors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/matters/{matter_id}/outsource": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Outsource */
+        post: operations["outsourceMatter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/matters/{matter_id}/recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recall */
+        post: operations["recallMatter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/centre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Centre */
+        post: operations["openCentre"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/centre/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Centre */
+        post: operations["closeCentre"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/partnership": {
         parameters: {
             query?: never;
@@ -2899,6 +2984,25 @@ export interface components {
             /** Kpis */
             kpis: components["schemas"]["KpiOut"][];
         };
+        /** ArmOut */
+        ArmOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Network */
+            network: string;
+            /** Regions */
+            regions: string[];
+            /** Strong */
+            strong: string[];
+            /** Seats */
+            seats: number;
+            /** Clients Audited */
+            clients_audited: number;
+            /** History */
+            history: string[];
+        };
         /** AssignIn */
         AssignIn: {
             /** Person Id */
@@ -3391,6 +3495,38 @@ export interface components {
              */
             name?: string;
         };
+        /** CentreCityOut */
+        CentreCityOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Pay Bp */
+            pay_bp: number;
+            /** Capex Cents */
+            capex_cents: number;
+            /** Capacity Tenths */
+            capacity_tenths: number;
+            /** Ramp Months */
+            ramp_months: number;
+            /** Open Months */
+            open_months: number;
+        };
+        /** CentreOut */
+        CentreOut: {
+            /** City */
+            city: string;
+            /** Label */
+            label: string;
+            /** Opened Label */
+            opened_label: string;
+            /** Open */
+            open: boolean;
+            /** Capacity Tenths */
+            capacity_tenths: number;
+            /** Used Tenths */
+            used_tenths: number;
+        };
         /** ChannelOptionOut */
         ChannelOptionOut: {
             /** Key */
@@ -3600,6 +3736,24 @@ export interface components {
              * @default 0
              */
             adjust_bp?: number;
+        };
+        /** CompetitorsOut */
+        CompetitorsOut: {
+            /** On */
+            on: boolean;
+            /** Big Four */
+            big_four: components["schemas"]["ArmOut"][];
+            /** Alsp Share Bp */
+            alsp_share_bp: number;
+            /** Providers */
+            providers: components["schemas"]["ProviderOut"][];
+            /** Centre Cities */
+            centre_cities: components["schemas"]["CentreCityOut"][];
+            centre: components["schemas"]["CentreOut"] | null;
+            /** Outsourced */
+            outsourced: components["schemas"]["OutsourcedOut"][];
+            /** Centre From Year */
+            centre_from_year: number | null;
         };
         /** ConflictChecksIn */
         ConflictChecksIn: {
@@ -5652,6 +5806,11 @@ export interface components {
             /** On */
             on: boolean;
         };
+        /** OpenCentreIn */
+        OpenCentreIn: {
+            /** City */
+            city: string;
+        };
         /** OpenOfficeIn */
         OpenOfficeIn: {
             /** City */
@@ -5774,6 +5933,30 @@ export interface components {
             members: components["schemas"]["OrgMemberOut"][];
             /** Campus Target */
             campus_target: number | null;
+        };
+        /** OutsourceIn */
+        OutsourceIn: {
+            /** Provider */
+            provider: string;
+        };
+        /** OutsourcedOut */
+        OutsourcedOut: {
+            /** Matter Id */
+            matter_id: number;
+            /** Matter */
+            matter: string;
+            /** Provider */
+            provider: string;
+            /** Provider Name */
+            provider_name: string;
+            /** Started */
+            started: boolean;
+            /** Tenths */
+            tenths: number;
+            /** Cost Cents */
+            cost_cents: number;
+            /** Errors */
+            errors: number;
         };
         /** OwnerRecordOut */
         OwnerRecordOut: {
@@ -6679,6 +6862,21 @@ export interface components {
             track: "equity" | "income" | "counsel" | "not_this_year";
             /** Sponsor Id */
             sponsor_id?: number | null;
+        };
+        /** ProviderOut */
+        ProviderOut: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
+            /** Cost Bp */
+            cost_bp: number;
+            /** Lead Months */
+            lead_months: number;
+            /** Available */
+            available: boolean;
         };
         /** RaiseIn */
         RaiseIn: {
@@ -12452,6 +12650,306 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCompetitors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outsourceMatter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutsourceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recallMatter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    openCentre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenCentreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    closeCentre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompetitorsOut"];
                 };
             };
             /** @description Bad Request */

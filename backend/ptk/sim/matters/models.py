@@ -197,6 +197,9 @@ class Matter:
     # the office's jurisdiction's), and the bar of the local advocate leading it in court, if any
     law: str = ""
     advocate: str | None = None
+    # PT-M25 (ADR PT-0027 3): who does the matter's exposed tasks when not the firm's own
+    # lawyers: an ALSP's key, or "centre" for the firm's own low-cost centre (None: the firm)
+    provider: str | None = None
 
     @property
     def pro_bono(self) -> bool:

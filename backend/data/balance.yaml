@@ -1913,3 +1913,27 @@ capital:
       - { from_ym: [2018, 1], bp: 2600 } # federal 21% (TCJA) and a typical state rate
     au:
       - { from_ym: [2005, 1], bp: 3000 }
+
+competitors: # PT-M25 (ADR PT-0027; ptk/sim/competitors/, data/competitors.yaml; numbers from docs/research/big-four-and-alsps.md, tags there). Remove the section to switch PT-M25 off.
+  big_four:
+    seat_bp: 8000 # bp chance an arm allowed for a client holds a seat on its panel when the client first appears [A, tuned to T23]
+    entry_bp: 100 # bp chance each January an allowed arm without a seat joins a client's panel [A, tuned to T23]
+    scale_weight: 0.2 # logit points per e-fold of the arm's lawyers worldwide (its network's legal arm's growth, dossier s1.6) [A]
+    scale_ref_lawyers: 2500 # lawyers worldwide at which the scale term is 0 (about the arms' 2015 size, dossier s1.6) [D]
+    bid_bp: 3000 # bp chance an allowed arm without a seat bids in an RFP award [A]
+    mid_audited_bp: 6000 # bp of mid-sized companies a Big Four network audits (large ones: all; dossier s2.5) [A]
+  outsourcing:
+    min_firm_share: 0.15 # share of an outsourced exposed task's hours the firm's lawyers still spend, supervising (dossier s3.4) [A]
+    recovery_bp: 9000 # bp of a provider's disbursement the client pays back next month; the rest the firm absorbs (6600) [A]
+    error_relationship: 3.0 # relationship points (0-100) a client takes off for a provider's quality failure [A]
+    fight_weight: 0.6 # how far full coverage of exposed work by cheap providers cuts the firm's cost index on it (0-1) [A]
+    elasticity: 2.0 # ALSPs' take from a firm's clients scales with its cost index to this power [A]
+  centre:
+    bill_bp: 3500 # bp of the firm's junior rate the own centre's hours are billed at: about an ALSP's price for the same work (providers 3000-3500) [A, tuned to the centre gate: 5500 -> 3500, centre best on 30 -> 22 of 40]
+    error_bp: 200 # bp chance a month of the own centre's work has a quality failure (the firm's own staff: fewer than an ALSP's) [A]
+    life_months: 120 # months over which the centre's capex is depreciated [A]
+    from_year: 2005 # first year a firm may build its own centre (Orrick Wheeling 2002, Allen & Overy Belfast 2011, dossier s3.6) [S]
+  in_house:
+    panel_relief: 0.5 # share of a client's keep-back a firm on its panel (won its latest review) does not lose (spec ideas; dossier s4.5) [A]
+    panel_share: 0.0 # share of the calibrated market's work held through panel status, the share of the sector's work the relief is measured against (normalised within each sector): 0, so a firm without panel status sees exactly its sectors' history (ADR PT-0027 2) and panel status only lessens its keep-back [D]
+    base_year: 2005 # keep-back is the change from this year (ADR PT-0027 2: the calibrated market already holds history's) [D]

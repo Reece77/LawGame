@@ -16,6 +16,7 @@ import { Link, useParams } from 'react-router';
 import { AttributeRange } from '../core/components/AttributeRange';
 import { Explain } from '../components/Explain';
 import { StrainBar } from '../components/StrainBar';
+import { OutsourcePanel } from '../components/Competitors';
 import {
   useMatter,
   useMatterAction,
@@ -176,6 +177,7 @@ export function MatterScreen() {
         bills
         {m.ai_product && ' · priced by a fixed-fee product'}
       </Text>
+      {m.status === 'open' && <OutsourcePanel slug={slug} matterId={m.id} />}
       <PhaseTimeline m={m} />
       {board.data && (
         <StaffingBoardPanel

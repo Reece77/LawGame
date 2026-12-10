@@ -104,6 +104,11 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "capital_market": 302,  # (entity_id,): a listed entity's monthly sentiment shock
         "capital_bid": 303,  # (entity_id,): a take-private bid and its premium
         "capital_history": 304,  # (firm_index, year): a real listed firm's year after 2025
+        # PT-M25 (lane B, ids 310-319): competitors (ptk.sim.competitors; ADR PT-0027)
+        "competitor_rfp": 310,  # (rfp_id,): the Big Four arms' bids and noise in an award
+        "competitor_audit": 311,  # (client_id,) at turn 0: the client's auditor
+        "competitor_seat": 312,  # (client_id, 0 | year) at turn 0: first seats; January entries
+        "outsourcing": 313,  # (matter_id,): a provider's month: its quality failure
     }
 )
 

@@ -183,10 +183,13 @@ def player_share(
     appeals: Mapping[str, tuple[float, ...]] | None = None,
     price_term: float = 0.0,
     reach: float = 0.0,
+    others: float = 0.0,
 ) -> float:
     """s_f = e^A_f / Σ_g e^A_g over the client's panel (spec 7.1). `appeals` (PT-M5): the
     rival firms' live appeal by practice (`RivalsState.appeals`); the static panel appeal
-    stands in for a key it does not hold. `price_term` (PT-M7a): `rates.price_term`."""
+    stands in for a key it does not hold. `price_term` (PT-M7a): `rates.price_term`.
+    `others` (PT-M25, ADR PT-0027 1): Σ e^A of the competitors on the panel that are not law
+    firms (`competitors.bigfour.others_weight`); 0.0 adds nothing."""
     if practice not in rel.practices:
         return 0.0
     mine = dmath.exp(player_appeal(client, rel, reputation, conflicted, balance, price_term, reach))
@@ -197,4 +200,4 @@ def player_share(
         rivals += dmath.exp(
             live[index] if live is not None else rival_appeal(k, practice, data, balance)
         )
-    return mine / (mine + rivals)
+    return mine / (mine + rivals + others)

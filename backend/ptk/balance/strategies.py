@@ -329,6 +329,8 @@ VARIANTS: Final[dict[str, Script]] = {
     **__import__("ptk.balance.europe").balance.europe.EUROPE_VARIANTS,  # PT-M20 (europe.py)
     **__import__("ptk.balance.asia").balance.asia.ASIA_VARIANTS,  # PT-M21: asia (asia.py)
     **__import__("ptk.balance.capital").balance.capital.CAPITAL_VARIANTS,  # PT-M24 (capital.py)
+    # PT-M25: centre, outsource (competitors.py)
+    **__import__("ptk.balance.competitors").balance.competitors.COMPETITOR_VARIANTS,
 }
 # PT-M18 (T17, the product manager's approval of 2026-11-27): every strategy played to
 # December 2034 ("steady-30y" is PT-M10's)

@@ -51,6 +51,7 @@ from simcore.kernel.money import round_half_even
 from simcore.people.models import Person, WorkMonth
 from simcore.people.strain import monthly_capacity_tenths
 
+from ptk.sim.competitors.outsourcing import matter_view
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData, KindDef
 from ptk.sim.interfaces import (
     NO_TECH_HOURS,
@@ -414,7 +415,7 @@ def staff_matter(
         balance,
         state.founder_of(matter.firm_id),
         state.firm(matter.firm_id).billable_target_hours,  # PT-M7b: the hours policy
-        tech_hours(state, matter.firm_id, data, balance),  # PT-M14
+        matter_view(state, matter, tech_hours(state, matter.firm_id, data, balance), data, balance),
         _lead_rule(state, matter, data),  # PT-M11: bar admissions
     )
     return replace(matter, lead_id=lead, team=team)
@@ -644,7 +645,7 @@ def month_hours(
         plan = {tm.person_id: tm.planned_tenths for tm in m.team if tm.person_id in by_id}
         tasks = current_tasks(m, kind)
         planned = sum(plan.values())
-        hf = tech.factor(tasks)
+        hf = matter_view(state, m, tech, data, balance).factor(tasks)  # PT-M25
         f_team = (
             sum(
                 t * expected_output(by_id[pid].person, tasks, m.practice, data, balance, hf)

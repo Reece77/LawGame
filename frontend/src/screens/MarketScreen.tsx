@@ -14,6 +14,7 @@ import {
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { CompetitorsPanel } from '../components/Competitors';
 import { DataTable } from '../components/DataTable';
 import { useTableViews } from '../hooks/useTableViews';
 import {
@@ -150,6 +151,7 @@ export function MarketScreen() {
           />
         )}
       </div>
+      <CompetitorsPanel slug={slug} />
       {m && <FreeAgents slug={slug} count={m.free_agents} />}
       {m && <News news={m.news} slug={slug} />}
     </Stack>

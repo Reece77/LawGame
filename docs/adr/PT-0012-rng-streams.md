@@ -91,6 +91,10 @@
 | `capital_market` | 302 | `(entity_id,)` | A listed entity's monthly sentiment shock (`simcore.markets.quote.month_step`) | PT-M24 |
 | `capital_bid` | 303 | `(entity_id,)` | A take-private bid: whether one comes, its premium, investor and horizon | PT-M24 |
 | `capital_history` | 304 | `(firm_index, year)` at turn 0 | A real listed firm's year after the history ends: its price change and any take-private (stateless; ADR PT-0026 22) | PT-M24 |
+| `competitor_rfp` | 310 | `(rfp_id,)` | The Big Four arms' bids and noise in an RFP award, in data order | PT-M25 |
+| `competitor_audit` | 311 | `(client_id,)` at turn 0 | A client's auditor (a Big Four network or none), drawn once | PT-M25 |
+| `competitor_seat` | 312 | `(client_id, 0 \| year)` at turn 0 | An arm's first seat on a new client's panel (0); January entries (the year) | PT-M25 |
+| `outsourcing` | 313 | `(matter_id,)` | A provider's month on a matter: its quality failure | PT-M25 |
 
 ## Consequences
 

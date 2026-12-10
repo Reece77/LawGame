@@ -201,11 +201,14 @@ def test_a_facility_is_recourse_and_balances(
             if room > 0 and month % 6 == 0:
                 assert _act(game, DrawAdvance(founder, max(1, pct_of(room, share))), data, balance)
             assert not _act(game, DrawAdvance(founder, max(1, room) + 1), data, balance)
+        drawn_before = sum(x.drawn_cents for x in game.state.finance.facilities if x.firm_id == 1)
         game.advance(data, balance)
         f = next(x for x in game.state.finance.facilities if x.firm_id == 1)
         assert -game.balance_of(MONETISATION) == f.drawn_cents >= 0
-        if f.status == "open" and f.drawn_cents > 0:
-            c = fc.collateral(game.state.billing, 1, game.state.turn, cfg)
-            # recourse: above the base only within its cure months
-            if f.drawn_cents > min(f.limit_cents, c.base_cents(f)):
-                assert 0 < f.over_months <= cfg.cure_months
+        # recourse: the month's phase judges the base at its own month (bills age out at the
+        # turn's end, so the base read here can be the next month's); an open facility is
+        # never over it beyond its cure months, and a called one only pays down
+        if f.status == "open":
+            assert f.over_months <= cfg.cure_months
+        if f.status == "called":
+            assert f.drawn_cents <= drawn_before

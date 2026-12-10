@@ -1,4 +1,4 @@
-"""Load and write PT-M25's competitors (schema v21): one row holding the `CompetitorsState` as
+"""Load and write PT-M25's competitors (schema v22): one row holding the `CompetitorsState` as
 JSON (audits, the Big Four's seats, panel status, outsourcing, own centres, recoveries), as
 `ptk.db.mergers_io` does. A save from before PT-M25, or one with PT-M25 off, has no row.
 """

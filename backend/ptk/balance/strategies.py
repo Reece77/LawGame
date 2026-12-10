@@ -328,6 +328,7 @@ VARIANTS: Final[dict[str, Script]] = {
     **__import__("ptk.balance.gulf").balance.gulf.GULF_VARIANTS,  # PT-M22: gulf (gulf.py)
     **__import__("ptk.balance.europe").balance.europe.EUROPE_VARIANTS,  # PT-M20 (europe.py)
     **__import__("ptk.balance.asia").balance.asia.ASIA_VARIANTS,  # PT-M21: asia (asia.py)
+    **__import__("ptk.balance.capital").balance.capital.CAPITAL_VARIANTS,  # PT-M24 (capital.py)
     # PT-M25: centre, outsource (competitors.py)
     **__import__("ptk.balance.competitors").balance.competitors.COMPETITOR_VARIANTS,
 }

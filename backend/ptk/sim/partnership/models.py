@@ -29,6 +29,8 @@ type VoteKind = Literal[
     "deequity",  # December: an equity partner to income partner, or out
     "election",  # the MP election
     "merger",  # PT-M13: a merger or a verein (spec 8.8: two thirds; ptk.sim.mergers.terms)
+    "conversion",  # PT-M24: to a company (ADR PT-0026 5; registered by ptk.sim.capital)
+    "investment",  # PT-M24: outside capital's terms (registered by ptk.sim.capital)
 ]
 type VoteStatus = Literal["open", "passed", "failed", "withdrawn"]
 type Track = Literal["equity", "income", "counsel", "not_this_year"]

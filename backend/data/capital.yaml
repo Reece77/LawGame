@@ -1,0 +1,199 @@
+# PT-M24: outside capital's data (ptk.sim.capital.config.CapitalData; ADR PT-0026).
+# Investor names are generated for the game: none is a real private-equity house (CLAUDE.md
+# section 5 and the brief: firm-level facts only, and real firms appear only as history).
+src: "[A] invented names"
+investors:
+  - Halden Bridge Capital
+  - Merrow Street Partners
+  - Ashcombe Equity
+  - Larkfield Investors
+  - Tolland Square Capital
+  - Penrose Hill Equity
+  - Caldwell Arch Partners
+  - Wexmoor Capital
+  - Brantley Row Equity
+  - Silverdale Holdings
+  - Orrin Gate Capital
+  - Fenwick Lane Investors
+
+# Sub-task 5: the real listed law firms' paths to 2025 (dossier Parts B and C), as capital-market
+# history and comparables, never as rivals (the product manager, 2026-12-08). Firm-level facts
+# only: no person appears. Prices are an index of the offer price in bp (10000 = the offer), so
+# no money figure is a float; `offer_minor` is the offer in the currency's minor unit (pence or
+# Australian cents). Millions are in the listing currency. Paths are points [year, month, bp];
+# the price between points is the last point's. `five_year` is the dossier C4 reading five
+# years after listing (T22). Firms still listed at the history's end move on after
+# `capital.history` in balance.yaml, seeded (stream `capital_history`).
+history_end_ym: [2025, 12]
+history:
+  - key: slater_gordon
+    name: Slater and Gordon
+    exchange: ASX
+    currency: AUD
+    listed_ym: [2007, 5]
+    offer_minor: 100
+    market_cap_m: 108.0
+    revenue_m: 63.0
+    path: [[2007, 5, 14000], [2008, 5, 14500], [2014, 6, 60000], [2015, 2, 78700],
+           [2015, 11, 9400], [2017, 2, 1250], [2017, 12, 600]]
+    outcome: lenders
+    outcome_ym: [2017, 12]
+    five_year: above
+    events:
+      - {ym: [2007, 5], text: "Slater and Gordon lists on the ASX at A$1.00, the first listed law firm; it closes its first day at A$1.40."}
+      - {ym: [2015, 3], text: "Slater and Gordon buys Quindell's professional services division for about GBP 637m, funded by an A$890m share offer and debt."}
+      - {ym: [2015, 11], text: "Slater and Gordon's shares fall 51% in a day, 88% below their April level."}
+      - {ym: [2017, 12], text: "Slater and Gordon recapitalises: its lenders take about 95% of the company."}
+      - {ym: [2023, 4], text: "Slater and Gordon is taken private at A$0.55 a share after a 100-to-1 consolidation and leaves the ASX."}
+    src: "S dossier B1 (F1-F10); five_year A (year 7 about +500%)"
+  - key: shine
+    name: Shine Justice
+    exchange: ASX
+    currency: AUD
+    listed_ym: [2013, 5]
+    offer_minor: 100
+    market_cap_m: 155.0
+    revenue_m: 85.0
+    earnings_m: 15.0
+    path: [[2013, 5, 15000], [2015, 3, 33000], [2016, 1, 5400], [2018, 5, 6000], [2025, 12, 6000]]
+    outcome: listed
+    five_year: below
+    events:
+      - {ym: [2013, 5], text: "Shine Justice lists on the ASX at a market value of about A$155m; insiders keep about 65%."}
+      - {ym: [2016, 1], text: "Shine Justice's shares fall 73% in a day after it halves its guidance."}
+    src: "S dossier B2 (F11-F14); path D from C4"
+  - key: iph
+    name: IPH
+    exchange: ASX
+    currency: AUD
+    listed_ym: [2014, 11]
+    offer_minor: 210
+    market_cap_m: 326.0
+    path: [[2014, 11, 15000], [2022, 8, 49600], [2025, 12, 17000]]
+    outcome: listed
+    five_year: above
+    events:
+      - {ym: [2014, 11], text: "IPH, a group of patent and trade mark attorneys, lists on the ASX at A$2.10 and opens 50% higher."}
+      - {ym: [2020, 12], text: "IPH's acquisitions take its market value to about A$1.5bn."}
+    src: "S dossier B3 (F15-F18); peak A"
+  - key: gateley
+    name: Gateley
+    exchange: AIM
+    currency: GBP
+    listed_ym: [2015, 6]
+    offer_minor: 95
+    market_cap_m: 100.0
+    revenue_m: 60.9
+    earnings_m: 7.8
+    path: [[2016, 6, 11300], [2020, 6, 15300], [2021, 9, 27160], [2021, 12, 24370],
+           [2022, 12, 18420], [2023, 12, 16260], [2024, 12, 14630], [2025, 12, 10890]]
+    outcome: listed
+    five_year: above
+    events:
+      - {ym: [2015, 6], text: "Gateley becomes the first UK law firm to list, on AIM at 95p, raising GBP 30m."}
+      - {ym: [2019, 10], text: "Gateley's partners agree a further five-year lock-in."}
+    src: "S dossier B4 (F19-F28); earnings D (PBT 9.8m at 20% tax)"
+  - key: keystone
+    name: Keystone Law
+    exchange: AIM
+    currency: GBP
+    listed_ym: [2017, 11]
+    offer_minor: 160
+    market_cap_m: 50.0
+    revenue_m: 31.6
+    path: [[2017, 11, 12000], [2020, 11, 31600], [2021, 9, 54060], [2021, 12, 51880],
+           [2022, 12, 27500], [2023, 12, 31880], [2024, 12, 35880], [2025, 12, 39130]]
+    outcome: listed
+    five_year: above
+    events:
+      - {ym: [2017, 11], text: "Keystone Law lists on AIM at 160p, raising GBP 15m; its shares rise 20% on the first day."}
+    src: "S dossier B5 (F29-F32); path D from C4"
+  - key: ince
+    name: Gordon Dadds / The Ince Group
+    exchange: AIM
+    currency: GBP
+    listed_ym: [2017, 8]
+    offer_minor: 140
+    market_cap_m: 40.0
+    revenue_m: 25.0
+    path: [[2019, 2, 13500], [2020, 8, 4480], [2020, 12, 3180], [2021, 12, 2500], [2022, 12, 370]]
+    outcome: insolvent
+    outcome_ym: [2023, 4]
+    five_year: insolvent
+    events:
+      - {ym: [2017, 8], text: "Gordon Dadds joins AIM by a reverse takeover with a placing at 140p."}
+      - {ym: [2019, 1], text: "Gordon Dadds places shares at 140p, 25% below the market, after acquisitions triple its revenue."}
+      - {ym: [2023, 4], text: "The Ince Group enters administration; its business is sold and its shares delisted."}
+    src: "S dossier B6 (F33-F36); path D from C4"
+  - key: knights
+    name: Knights
+    exchange: AIM
+    currency: GBP
+    listed_ym: [2018, 6]
+    offer_minor: 145
+    market_cap_m: 103.5
+    revenue_m: 35.0
+    earnings_m: 6.8
+    path: [[2020, 10, 32410], [2021, 6, 28300], [2021, 12, 28280], [2022, 3, 15000],
+           [2022, 12, 7380], [2023, 6, 4410], [2023, 12, 7660], [2024, 12, 7240], [2025, 12, 12340]]
+    outcome: listed
+    five_year: below
+    events:
+      - {ym: [2018, 6], text: "Knights lists on AIM at 145p, raising GBP 50m; its largest holding is locked in for three years."}
+      - {ym: [2022, 3], text: "Knights' shares fall about 47% in a morning on a profit warning."}
+    src: "S dossier B7 (F37-F39); earnings: adjusted operating profit; March 2022 point D"
+  - key: rbg
+    name: Rosenblatt / RBG Holdings
+    exchange: AIM
+    currency: GBP
+    listed_ym: [2018, 5]
+    offer_minor: 95
+    market_cap_m: 76.0
+    path: [[2020, 12, 6100], [2021, 7, 17420], [2023, 12, 1180], [2024, 12, 300]]
+    outcome: insolvent
+    outcome_ym: [2025, 1]
+    five_year: below
+    events:
+      - {ym: [2018, 5], text: "Rosenblatt lists on AIM, placing at 95p and raising about GBP 43m."}
+      - {ym: [2023, 7], text: "RBG Holdings suspends its dividend after writing its case investments down to nothing."}
+      - {ym: [2025, 1], text: "RBG Holdings gives notice of administration and is wound down."}
+    src: "S dossier B8 (F40-F42); the -39% point placed at the end of 2020, D"
+  - key: anexo
+    name: Anexo
+    exchange: AIM
+    currency: GBP
+    listed_ym: [2018, 6]
+    offer_minor: 100
+    path: [[2019, 6, 17300], [2020, 12, 13000], [2021, 12, 13400], [2022, 12, 10550],
+           [2023, 12, 6800], [2024, 12, 6900]]
+    outcome: taken_private
+    outcome_ym: [2025, 7]
+    outcome_bp: 6000
+    five_year: below
+    events:
+      - {ym: [2018, 6], text: "Anexo lists on AIM at 100p, raising GBP 25m."}
+      - {ym: [2025, 7], text: "Anexo is taken private at 60p by an investor and its lawyer-owners together."}
+    src: "S dossier B10 (F47-F49)"
+  - key: dwf
+    name: DWF Group
+    exchange: LSE
+    currency: GBP
+    listed_ym: [2019, 3]
+    offer_minor: 122
+    market_cap_m: 366.0
+    revenue_m: 272.4
+    earnings_m: 20.4
+    path: [[2019, 12, 10080], [2020, 12, 6680], [2021, 12, 9340], [2022, 12, 6590], [2023, 7, 5370]]
+    outcome: taken_private
+    outcome_ym: [2023, 10]
+    outcome_bp: 8200
+    five_year: below
+    events:
+      - {ym: [2019, 3], text: "DWF lists on the Main Market at 122p, the first law firm on the premium segment."}
+      - {ym: [2023, 10], text: "DWF is taken private by Inflexion at 100p, about GBP 342m, 53% above its July price."}
+    src: "S dossier B9 (F43-F46); earnings D (adjusted EPS 6.8p on 300m shares)"
+# Private equity into UK law (dossier B11): dated market news, firm-level.
+deals:
+  - {ym: [2021, 8], text: "Lawfront begins buying regional firms that keep their own names, backed by private equity."}
+  - {ym: [2024, 1], text: "Private equity puts a record GBP 534m into UK law firms over 2024; Beyond Law Group starts a buy-and-build."}
+  - {ym: [2024, 12], text: "CBPE takes a 30% minority stake in HF, a regional firm."}

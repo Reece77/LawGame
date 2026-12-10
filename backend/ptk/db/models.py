@@ -664,8 +664,16 @@ class MergersRow(Base):
     data_json: Mapped[str] = mapped_column(Text)
 
 
+class CapitalRow(Base):
+    """PT-M24 (schema v21): outside capital's entities as JSON (`ptk.db.capital_io`)."""
+
+    __tablename__ = "capital"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
 class CompetitorsRow(Base):
-    """PT-M25 (schema v21): the one row holding the competitors state as JSON
+    """PT-M25 (schema v22): the one row holding the competitors state as JSON
     (ptk.db.competitors_io)."""
 
     __tablename__ = "competitors"

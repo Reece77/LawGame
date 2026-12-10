@@ -32,4 +32,4 @@ PT-M25 adds competitors that are not law firms: the Big Four's legal arms, ALSPs
 - **Bars and presence** are dated rows in `competitors.yaml` (the US always to 2025, mainland China from July 2022); an arm auditing a client never bids for it.
 - **Matter.provider** (default `None`, omitted from the state cache when unset) names an ALSP or `centre`; the exposed tasks' hours move there and bill as a disbursement (accounts 1300, 6600; the centre's own costs 1500, 6050, 5100).
 - **Keep-back** is normalised within the client's sector, so each sector keeps history's demand; with no panel status a firm sees it exactly (`in_house.panel_share` 0.0), and panel status lessens its keep-back. Its data rows ship empty in PT-M27's keeping (Reece, 2026-12-09; brief, Decisions made 13).
-- **API:** `GET /api/saves/{slug}/competitors`; `POST .../matters/{id}/outsource`, `.../matters/{id}/recall`, `.../centre`, `.../centre/close`. Schema v21 (`0021_competitors`).
+- **API:** `GET /api/saves/{slug}/competitors`; `POST .../matters/{id}/outsource`, `.../matters/{id}/recall`, `.../centre`, `.../centre/close`. Schema v22 (`0022_competitors`).

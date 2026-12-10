@@ -23,6 +23,8 @@ accounts:
   - { code: 3000_partners_capital, name: "Partners' capital", type: equity }
   - { code: 3100_undistributed_profit, name: "Undistributed profit", type: equity }
   - { code: 3200_drawings, name: "Drawings", type: equity }
+  - { code: 3300_share_capital, name: "Share capital (partners and shareholder-employees)", type: equity } # PT-M24 (ADR PT-0026)
+  - { code: 3400_outside_equity, name: "Outside holders' equity (investors and the public)", type: equity } # PT-M24
   - { code: 3800_head_office, name: "Head office (the firm's position with its offices abroad)", type: equity } # PT-M19 (ADR PT-0021)
   - { code: 3900_translation_reserve, name: "Translation reserve", type: equity } # PT-M19: shown on consolidation
   - { code: 4000_fees, name: "Fees", type: income }
@@ -33,6 +35,7 @@ accounts:
   - { code: 5000_associate_salaries, name: "Associate and counsel salaries", type: expense }
   - { code: 5010_bonuses, name: "Bonuses", type: expense }
   - { code: 5020_income_partner_salaries, name: "Income-partner salaries", type: expense }
+  - { code: 5030_shareholder_salaries, name: "Shareholder-employees' salaries (a company's former equity partners)", type: expense } # PT-M24
   - { code: 5100_staff_salaries, name: "Staff salaries", type: expense }
   - { code: 5200_benefits, name: "Benefits", type: expense }
   - { code: 6000_rent, name: "Rent", type: expense }
@@ -52,5 +55,7 @@ accounts:
   - { code: 6950_lobbying, name: "Lobbying and bar politics", type: expense }
   - { code: 6970_fines, name: "Fines and sanctions", type: expense }
   - { code: 6980_local_tax, name: "Local tax on offices' profits", type: expense } # PT-M19 (ADR PT-0022 5)
+  - { code: 6985_management_fee, name: "Management fee to the MSO (its margin)", type: expense } # PT-M24
+  - { code: 6990_outside_share, name: "Outside holders' share of an entity's profit (dividends)", type: expense } # PT-M24
   - { code: C1000_client_bank, name: "Client bank account", type: asset, book: client }
   - { code: C2000_owed_to_clients, name: "Owed to clients", type: liability, book: client }

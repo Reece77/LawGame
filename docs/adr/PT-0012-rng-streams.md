@@ -86,6 +86,11 @@
 | `integration` | 135 | `(deal_id, client_id)` | A book client's monthly balk at the merged rate card | PT-M13 |
 | `rival_merger` | 136 | `(0,)` a rival's approach to the player; `(1,)` a quarter's free-play merger from 2026 | Rivals' merger decisions | PT-M13 |
 | `verein` | 137 | `(verein_id, member_firm_id)` | A member's quarterly referral | PT-M13 |
+| `capital_offer` | 300 | `(entity_id,)` | A month's private-equity offer: whether one comes, its stake, investor and horizon (`ptk.sim.capital.market`; lane A's range 300-309, ADR PT-0026) | PT-M24 |
+| `capital_listing` | 301 | `(entity_id,)` | A listing's book demand (`simcore.markets.offering`) | PT-M24 |
+| `capital_market` | 302 | `(entity_id,)` | A listed entity's monthly sentiment shock (`simcore.markets.quote.month_step`) | PT-M24 |
+| `capital_bid` | 303 | `(entity_id,)` | A take-private bid: whether one comes, its premium, investor and horizon | PT-M24 |
+| `capital_history` | 304 | `(firm_index, year)` at turn 0 | A real listed firm's year after the history ends: its price change and any take-private (stateless; ADR PT-0026 22) | PT-M24 |
 | `competitor_rfp` | 310 | `(rfp_id,)` | The Big Four arms' bids and noise in an RFP award, in data order | PT-M25 |
 | `competitor_audit` | 311 | `(client_id,)` at turn 0 | A client's auditor (a Big Four network or none), drawn once | PT-M25 |
 | `competitor_seat` | 312 | `(client_id, 0 \| year)` at turn 0 | An arm's first seat on a new client's panel (0); January entries (the year) | PT-M25 |

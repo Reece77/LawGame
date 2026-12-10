@@ -56,7 +56,7 @@ def test_default_omitted_fields_exist_with_defaults() -> None:
     classes = {
         "ptk.sim.geo.models.Office": Office,
         "ptk.sim.matters.models.Matter": Matter,
-        "ptk.sim.state.GameState": GameState,  # PT-M25 (ADR PT-0027 1)
+        "ptk.sim.state.GameState": GameState,  # PT-M24 (capital), PT-M25 (ADR PT-0027 1)
     }
     assert set(m30.DEFAULT_OMITTED) == set(classes)
     for name, fields in m30.DEFAULT_OMITTED.items():

@@ -11604,6 +11604,418 @@
         }
       }
     },
+    "/api/saves/{slug}/capital": {
+      "get": {
+        "summary": "Get Capital",
+        "operationId": "getCapital",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capital/convert": {
+      "post": {
+        "summary": "Convert",
+        "operationId": "proposeConversion",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapitalConvertIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capital/offers/{offer_id}/answer": {
+      "post": {
+        "summary": "Answer",
+        "operationId": "answerCapitalOffer",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapitalAnswerIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capital/entities/{entity_id}/list": {
+      "post": {
+        "summary": "List Shares",
+        "operationId": "listShares",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entity Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapitalListIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capital/entities/{entity_id}/place": {
+      "post": {
+        "summary": "Place Shares",
+        "operationId": "placeShares",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Entity Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapitalPlaceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalScreenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/offices": {
       "get": {
         "summary": "Get Offices",
@@ -13865,6 +14277,642 @@
           "expires_label"
         ],
         "title": "CandidateOut"
+      },
+      "CapitalAnswerIn": {
+        "properties": {
+          "accept": {
+            "type": "boolean",
+            "title": "Accept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "accept"
+        ],
+        "title": "CapitalAnswerIn"
+      },
+      "CapitalConvertIn": {
+        "properties": {
+          "route": {
+            "type": "string",
+            "enum": [
+              "abs",
+              "company",
+              "mso"
+            ],
+            "title": "Route"
+          },
+          "bar": {
+            "type": "string",
+            "title": "Bar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route",
+          "bar"
+        ],
+        "title": "CapitalConvertIn"
+      },
+      "CapitalEarnOutOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "total_cents": {
+            "type": "integer",
+            "title": "Total Cents"
+          },
+          "vested_cents": {
+            "type": "integer",
+            "title": "Vested Cents"
+          },
+          "unvested_cents": {
+            "type": "integer",
+            "title": "Unvested Cents"
+          },
+          "forfeited": {
+            "type": "boolean",
+            "title": "Forfeited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "total_cents",
+          "vested_cents",
+          "unvested_cents",
+          "forfeited"
+        ],
+        "title": "CapitalEarnOutOut"
+      },
+      "CapitalEntityOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "bar": {
+            "type": "string",
+            "title": "Bar"
+          },
+          "bar_label": {
+            "type": "string",
+            "title": "Bar Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "proposed_label": {
+            "type": "string",
+            "title": "Proposed Label"
+          },
+          "effective_label": {
+            "type": "string",
+            "title": "Effective Label"
+          },
+          "total_shares": {
+            "type": "integer",
+            "title": "Total Shares"
+          },
+          "outside_bp": {
+            "type": "integer",
+            "title": "Outside Bp"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalHolderOut"
+            },
+            "type": "array",
+            "title": "Holders"
+          },
+          "salaries": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalSalaryOut"
+            },
+            "type": "array",
+            "title": "Salaries"
+          },
+          "outside_dividends_cents": {
+            "type": "integer",
+            "title": "Outside Dividends Cents"
+          },
+          "listed": {
+            "type": "boolean",
+            "title": "Listed"
+          },
+          "may_list": {
+            "type": "boolean",
+            "title": "May List"
+          },
+          "listed_label": {
+            "type": "string",
+            "title": "Listed Label"
+          },
+          "delisted_label": {
+            "type": "string",
+            "title": "Delisted Label"
+          },
+          "listing_price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Price Cents"
+          },
+          "price_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Cents"
+          },
+          "market_cap_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Cap Cents"
+          },
+          "prices": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Prices"
+          },
+          "lock_until_label": {
+            "type": "string",
+            "title": "Lock Until Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "route",
+          "bar",
+          "bar_label",
+          "status",
+          "proposed_label",
+          "effective_label",
+          "total_shares",
+          "outside_bp",
+          "holders",
+          "salaries",
+          "outside_dividends_cents",
+          "listed",
+          "may_list",
+          "listed_label",
+          "delisted_label",
+          "listing_price_cents",
+          "price_cents",
+          "market_cap_cents",
+          "prices",
+          "lock_until_label"
+        ],
+        "title": "CapitalEntityOut"
+      },
+      "CapitalHolderOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "holder_id": {
+            "type": "integer",
+            "title": "Holder Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "shares": {
+            "type": "integer",
+            "title": "Shares"
+          },
+          "bp": {
+            "type": "integer",
+            "title": "Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "holder_id",
+          "name",
+          "shares",
+          "bp"
+        ],
+        "title": "CapitalHolderOut"
+      },
+      "CapitalInvestorOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "entity_id": {
+            "type": "integer",
+            "title": "Entity Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "invested_label": {
+            "type": "string",
+            "title": "Invested Label"
+          },
+          "paid_cents": {
+            "type": "integer",
+            "title": "Paid Cents"
+          },
+          "seats": {
+            "type": "integer",
+            "title": "Seats"
+          },
+          "veto": {
+            "type": "boolean",
+            "title": "Veto"
+          },
+          "margin_target_bp": {
+            "type": "integer",
+            "title": "Margin Target Bp"
+          },
+          "exit_label": {
+            "type": "string",
+            "title": "Exit Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entity_id",
+          "name",
+          "invested_label",
+          "paid_cents",
+          "seats",
+          "veto",
+          "margin_target_bp",
+          "exit_label",
+          "status"
+        ],
+        "title": "CapitalInvestorOut"
+      },
+      "CapitalListIn": {
+        "properties": {
+          "float_bp": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Float Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "float_bp"
+        ],
+        "title": "CapitalListIn"
+      },
+      "CapitalListedFirmOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "exchange": {
+            "type": "string",
+            "title": "Exchange"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "listed_label": {
+            "type": "string",
+            "title": "Listed Label"
+          },
+          "offer_minor": {
+            "type": "integer",
+            "title": "Offer Minor"
+          },
+          "price_minor": {
+            "type": "integer",
+            "title": "Price Minor"
+          },
+          "price_bp": {
+            "type": "integer",
+            "title": "Price Bp"
+          },
+          "peak_bp": {
+            "type": "integer",
+            "title": "Peak Bp"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "outcome_label": {
+            "type": "string",
+            "title": "Outcome Label"
+          },
+          "revenue_multiple": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revenue Multiple"
+          },
+          "earnings_multiple": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earnings Multiple"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "exchange",
+          "currency",
+          "listed_label",
+          "offer_minor",
+          "price_minor",
+          "price_bp",
+          "peak_bp",
+          "status",
+          "outcome_label",
+          "revenue_multiple",
+          "earnings_multiple"
+        ],
+        "title": "CapitalListedFirmOut"
+      },
+      "CapitalNewsOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "key",
+          "text"
+        ],
+        "title": "CapitalNewsOut"
+      },
+      "CapitalOfferOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "entity_id": {
+            "type": "integer",
+            "title": "Entity Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price_cents": {
+            "type": "integer",
+            "title": "Price Cents"
+          },
+          "shares": {
+            "type": "integer",
+            "title": "Shares"
+          },
+          "seats": {
+            "type": "integer",
+            "title": "Seats"
+          },
+          "veto": {
+            "type": "boolean",
+            "title": "Veto"
+          },
+          "margin_target_bp": {
+            "type": "integer",
+            "title": "Margin Target Bp"
+          },
+          "horizon_months": {
+            "type": "integer",
+            "title": "Horizon Months"
+          },
+          "expires_label": {
+            "type": "string",
+            "title": "Expires Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "entity_id",
+          "kind",
+          "name",
+          "price_cents",
+          "shares",
+          "seats",
+          "veto",
+          "margin_target_bp",
+          "horizon_months",
+          "expires_label"
+        ],
+        "title": "CapitalOfferOut"
+      },
+      "CapitalOptionOut": {
+        "properties": {
+          "route": {
+            "type": "string",
+            "title": "Route"
+          },
+          "bar": {
+            "type": "string",
+            "title": "Bar"
+          },
+          "bar_label": {
+            "type": "string",
+            "title": "Bar Label"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "route",
+          "bar",
+          "bar_label",
+          "allowed",
+          "reason"
+        ],
+        "title": "CapitalOptionOut"
+      },
+      "CapitalPlaceIn": {
+        "properties": {
+          "share_bp": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Share Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "share_bp"
+        ],
+        "title": "CapitalPlaceIn"
+      },
+      "CapitalSalaryOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cents": {
+            "type": "integer",
+            "title": "Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "cents"
+        ],
+        "title": "CapitalSalaryOut"
+      },
+      "CapitalScreenOut": {
+        "properties": {
+          "home_bar": {
+            "type": "string",
+            "title": "Home Bar"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalOptionOut"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalEntityOut"
+            },
+            "type": "array",
+            "title": "Entities"
+          },
+          "investors": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalInvestorOut"
+            },
+            "type": "array",
+            "title": "Investors"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalOfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "earn_outs": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalEarnOutOut"
+            },
+            "type": "array",
+            "title": "Earn Outs"
+          },
+          "comparables": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalListedFirmOut"
+            },
+            "type": "array",
+            "title": "Comparables"
+          },
+          "news": {
+            "items": {
+              "$ref": "#/components/schemas/CapitalNewsOut"
+            },
+            "type": "array",
+            "title": "News"
+          }
+        },
+        "type": "object",
+        "required": [
+          "home_bar",
+          "options",
+          "entities",
+          "investors",
+          "offers",
+          "earn_outs",
+          "comparables",
+          "news"
+        ],
+        "title": "CapitalScreenOut"
       },
       "CaseOut": {
         "properties": {

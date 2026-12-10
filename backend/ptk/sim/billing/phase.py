@@ -1002,7 +1002,6 @@ class _Run:
         )
         if premium > 0:
             self.client_book.pay_out(bk.ATE_PREMIUMS, e.client_id, premium)
-            self.add("ate_premium_cents", premium)
         self.client_book.pay_out(bk.REFUNDS, e.client_id, recovery - fee - premium)
         self.hold_funds(e.client_id, -(recovery - fee))
         self.settle_funding(e, fee, recovery)

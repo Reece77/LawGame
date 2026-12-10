@@ -207,3 +207,49 @@ def test_a_portfolio_funder_budgets_by_the_claim() -> None:
     assert capped_advance(10_000_000, 50_000_000, 54_000_000) == 4_000_000
     assert capped_advance(10_000_000, 54_000_000, 54_000_000) == 0
     assert capped_advance(10_000_000, 0, 54_000_000) == 10_000_000
+
+
+def test_an_ate_case_closes_through_the_client_book(data: GameData, balance: Balance) -> None:
+    """A won contingency case under ATE (after LASPO) pays the premium out of the client's
+    damages in the client book, the client gets the rest, and the client account balances.
+    (Regression: the close once added a month total that does not exist.)"""
+    from ptk.sim.billing import books as bk
+    from ptk.sim.billing.phase import billing_month
+    from ptk.sim.ledger import CLIENT_BANK, OWED_TO_CLIENTS
+    from ptk.sim.matters.intake import with_matter
+    from tests.billing_support import played
+    from tests.unit.test_billing import _close, _open_matter, _with_engagement
+
+    rules = tuple(
+        r.model_copy(update={"ate": True, "ate_recoverable_to": None})
+        if r.jurisdiction == "us"
+        else r
+        for r in data.finance.rules
+    )
+    ate = data.model_copy(update={"finance": data.finance.model_copy(update={"rules": rules})})
+    game = played(ate, balance, 24, 4, seed=3)
+    mid = _open_matter(game.state)
+    e = game.state.billing.engagement(mid)
+    m = game.state.market.matter(mid)
+    assert e is not None and m is not None
+    state = replace(
+        game.state, market=with_matter(game.state.market, replace(m, stakes_cents=10_000_000))
+    )
+    state = _with_engagement(
+        state, replace(e, model="contingency", share_bp=3000, wip_cents=1_000_000)
+    )
+    month = billing_month(_close(state, mid, "won"), RngFactory(3), ate, balance)
+    cfg = balance.finance.ate
+    expected = 10_000_000 * cfg.adverse_costs_bp // 10_000 * cfg.premium_bp // 10_000
+    paid = sum(
+        ln.amount
+        for x in month.book
+        if x.memo == bk.ATE_PREMIUMS
+        for ln in x.lines
+        if ln.account == CLIENT_BANK
+    )
+    assert -paid == expected > 0
+    book = [ln for x in month.book for ln in x.lines if ln.client_id == m.client_id]
+    bank = sum(ln.amount for ln in book if ln.account == CLIENT_BANK)
+    owed = sum(ln.amount for ln in book if ln.account == OWED_TO_CLIENTS)
+    assert bank == -owed == month.state.billing.funds_of(m.client_id, 1)

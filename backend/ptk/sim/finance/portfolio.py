@@ -86,10 +86,15 @@ def capped_advance(want_cents: int, advanced_cents: int, budget: int) -> int:
 
 
 def eligible_cases(
-    state: GameState, firm_id: int, jurisdiction: str, data: GameData
+    state: GameState,
+    firm_id: int,
+    jurisdiction: str,
+    data: GameData,
+    min_merits: float | None = None,
 ) -> tuple[Engagement, ...]:
     """Open contingency cases of the firm in the jurisdiction with no funder of their own and in
-    no portfolio, by matter id."""
+    no portfolio, by matter id; with `min_merits` (PT-M27), only cases whose hidden merits
+    reach it (the funder's diligence; the merits never leave the engine)."""
     from ptk.sim.finance.rules import matter_jurisdiction
 
     out = []
@@ -100,6 +105,8 @@ def eligible_cases(
             continue
         m = state.market.matter(e.matter_id)
         if m is None or matter_jurisdiction(state, m, data) != jurisdiction:
+            continue
+        if min_merits is not None and m.merits < min_merits:
             continue
         out.append(e)
     return tuple(sorted(out, key=lambda e: e.matter_id))
@@ -132,7 +139,7 @@ def draw_offer(
     rule = rule_of(data, jurisdiction)
     if not portfolio_allowed(rule, ym):
         return None
-    cases = eligible_cases(state, firm_id, jurisdiction, data)
+    cases = eligible_cases(state, firm_id, jurisdiction, data, cfg.portfolio.min_merits)
     if len(cases) < cfg.portfolio.min_cases:
         return None
     funders = active_funders(data, jurisdiction, ym)

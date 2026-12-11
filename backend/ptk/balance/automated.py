@@ -24,6 +24,10 @@ LIMIT_SHARE_BP: Final = 1_000  # a decision's limit: 10% of last year's fees (se
 LIMIT_FLOOR_CENTS: Final = 50_000_000  # and at least $500,000 (a lateral associate plan)
 RFPS: Final = 2  # steady pitches two RFPs a month
 CAMPUS_SHARE: Final = 10  # steady's class: a tenth of its lawyers a year
+# PT-M27 (CLAUDE.md 12.4's analogue of TST's rule 2): the development owner's business case at
+# steady's equity tier (STEADY_PER_EQUITY 2.5; the guardrail is whole lawyers, so 3) in place of
+# the default 4, which kept a smaller tier and read PEP +32.9% over steady (PT-M9's test)
+PER_EQUITY: Final = 3
 
 
 def _limit(g: Game) -> int:
@@ -56,6 +60,7 @@ def automate(g: Game) -> None:
     rails = {
         "bd": (("rfps_per_month", RFPS),),
         "hiring": (("class_size", min(30, _class_size(g))),),
+        "development": (("lawyers_per_equity", PER_EQUITY),),
     }
     for area in owners.area_keys(b):
         for slot in owners.area_slots(state, firm, area, b):

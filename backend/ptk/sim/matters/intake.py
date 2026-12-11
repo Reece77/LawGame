@@ -128,7 +128,8 @@ def new_matter(
     opposing = min(
         20.0, max(1.0, out.opposing_mean + out.opposing_sd * float(gen.standard_normal()))
     )
-    stakes_mult = float(gen.uniform(out.stakes_mult.lo, out.stakes_mult.hi))
+    lo, hi = kind.stakes_mult or (out.stakes_mult.lo, out.stakes_mult.hi)  # PT-M27: by kind
+    stakes_mult = float(gen.uniform(lo, hi))
     court = _forum(gen, kind)
     local_court, local_seat = forums  # PT-M11, PT-M19c: a local client's case is heard locally
     if court is not None and (local_court is not None or local_seat is not None):

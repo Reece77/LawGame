@@ -23,6 +23,8 @@ import numpy as np
 from simcore.kernel import dmath
 from simcore.kernel.fastcopy import replace
 
+from ptk.sim.competitors.bigfour import others_weight
+from ptk.sim.competitors.market import fee_factor
 from ptk.sim.data_models import Balance, GameData, MatterKindDef, PracticeDef
 from ptk.sim.geo.jurisdictions import JurisdictionDef
 from ptk.sim.geo.law import draw_law
@@ -303,8 +305,20 @@ def intake(
                 continue
             practice = data.practice(p)
             fees = shares.wallet(client.id, keys.index(p), market_demand) * player_share(
-                client, rel, p, reps[p], False, data, balance, appeals, price(p, client), reach
+                client,
+                rel,
+                p,
+                reps[p],
+                False,
+                data,
+                balance,
+                appeals,
+                price(p, client),
+                reach,
+                others_weight(state, client, p, data, balance),  # PT-M25: the Big Four
             )
+            if fees > 0:
+                fees *= fee_factor(state, firm_id, client, p, data, balance)  # PT-M25
             if fees <= 0:
                 continue
             instructed = True

@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 from ptk.db.automation_io import load_automation, write_automation
 from ptk.db.billing_io import load_billing, write_billing, write_client_book
 from ptk.db.capital_io import load_capital, write_capital
+from ptk.db.competitors_io import load_competitors, write_competitors
 from ptk.db.events_io import load_events, write_events
 from ptk.db.finance_io import load_finance, write_finance
 from ptk.db.founder_io import load_founder_life, write_founder_life, write_personal_book
@@ -129,6 +130,7 @@ def insert_new(session: Session, state: GameState, entries: tuple[LedgerEntry, .
     write_geo(session, state.geo)  # PT-M11
     write_mergers(session, state.mergers)  # PT-M13
     write_capital(session, state.capital)  # PT-M24
+    write_competitors(session, state.competitors)  # PT-M25
     write_finance(session, state.finance)  # PT-M26
     write_events(session, state.events)
     write_entries(session, entries)
@@ -212,6 +214,7 @@ def load_state(session: Session) -> GameState:
         geo=load_geo(session),  # PT-M11
         mergers=load_mergers(session),  # PT-M13
         capital=load_capital(session),  # PT-M24
+        competitors=load_competitors(session),  # PT-M25
         finance=load_finance(session),  # PT-M26
         events=load_events(session),
         searches=tuple(
@@ -598,6 +601,7 @@ def write_turn(
     write_geo(session, new_state.geo)  # PT-M11
     write_mergers(session, new_state.mergers)  # PT-M13
     write_capital(session, new_state.capital)  # PT-M24
+    write_competitors(session, new_state.competitors)  # PT-M25
     write_finance(session, new_state.finance)  # PT-M26
     write_founder_life(session, new_state.founder_life, new_state.family)  # PT-M17
     write_standing(session, new_state.standing, new_state.turn - 1)  # PT-M16

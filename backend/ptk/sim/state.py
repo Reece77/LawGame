@@ -23,6 +23,7 @@ from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.capital.models import EMPTY_CAPITAL, CapitalState
+from ptk.sim.competitors.models import EMPTY_COMPETITORS, CompetitorsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.finance.models import EMPTY_FINANCE, FinanceState
 from ptk.sim.firmorg.kinds import EMPTY_ORG
@@ -145,6 +146,8 @@ class GameState(RootState):
     risk: RiskState = EMPTY_RISK  # claims, insurance, discipline, trust accounts (PT-M15)
     mergers: MergersState = EMPTY_MERGERS  # deals, integrations, the verein, the exit (PT-M13)
     capital: CapitalState = EMPTY_CAPITAL  # entities, holdings, investors (PT-M24)
+    # PT-M25 (ADR PT-0027): audits, competitors' seats, outsourcing, own centres
+    competitors: CompetitorsState = EMPTY_COMPETITORS
     finance: FinanceState = EMPTY_FINANCE  # portfolios, facilities, an owned arm (PT-M26)
 
     @property
@@ -301,6 +304,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("risk", RiskState, EMPTY_RISK),
         SubStateSpec("mergers", MergersState, EMPTY_MERGERS),
         SubStateSpec("capital", CapitalState, EMPTY_CAPITAL),
+        SubStateSpec("competitors", CompetitorsState, EMPTY_COMPETITORS),
         SubStateSpec("finance", FinanceState, EMPTY_FINANCE),
     )
 ).freeze()

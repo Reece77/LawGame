@@ -1303,3 +1303,61 @@ export const useMoveLawyer = (slug: string) =>
   useOfficesWrite(slug, async (body: { person_id: number; office_id: number }) =>
     unwrap(await api.POST('/api/saves/{slug}/offices/move', { params: { path: { slug } }, body })),
   );
+
+// --- PT-M25: competitors that are not law firms; outsourcing and the own centre ------------
+
+export type CompetitorsView = Schemas['CompetitorsOut'];
+export type ArmRow = Schemas['ArmOut'];
+export type ProviderRow = Schemas['ProviderOut'];
+export type OutsourcedRow = Schemas['OutsourcedOut'];
+
+export const useCompetitors = (slug: string) =>
+  useQuery({
+    queryKey: ['competitors', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/competitors', { params: { path: { slug } } })),
+  });
+
+function useCompetitorsMutation<T>(slug: string, run: (body: T) => Promise<CompetitorsView>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: run,
+    onSuccess: (view) => {
+      client.setQueryData(['competitors', slug], view);
+      for (const key of ['competitors', 'matters', 'finance', 'game']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}
+
+export const useOutsourceMatter = (slug: string) =>
+  useCompetitorsMutation(slug, async (body: { matterId: number; provider: string }) =>
+    unwrap(
+      await api.POST('/api/saves/{slug}/matters/{matter_id}/outsource', {
+        params: { path: { slug, matter_id: body.matterId } },
+        body: { provider: body.provider },
+      }),
+    ),
+  );
+
+export const useRecallMatter = (slug: string) =>
+  useCompetitorsMutation(slug, async (matterId: number) =>
+    unwrap(
+      await api.POST('/api/saves/{slug}/matters/{matter_id}/recall', {
+        params: { path: { slug, matter_id: matterId } },
+      }),
+    ),
+  );
+
+export const useOpenCentre = (slug: string) =>
+  useCompetitorsMutation(slug, async (city: string) =>
+    unwrap(
+      await api.POST('/api/saves/{slug}/centre', { params: { path: { slug } }, body: { city } }),
+    ),
+  );
+
+export const useCloseCentre = (slug: string) =>
+  useCompetitorsMutation(slug, async () =>
+    unwrap(await api.POST('/api/saves/{slug}/centre/close', { params: { path: { slug } } })),
+  );

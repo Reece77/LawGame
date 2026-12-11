@@ -221,6 +221,8 @@ def _matter_data(m: Matter) -> str:
         d["law"] = m.law
     if m.advocate is not None:
         d["advocate"] = m.advocate
+    if m.provider is not None:  # PT-M25: written only when set
+        d["provider"] = m.provider
     return json.dumps(d)
 
 

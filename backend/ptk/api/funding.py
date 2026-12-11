@@ -103,7 +103,7 @@ class FacilityOut(BaseModel):
     over_months: int
 
 
-class ArmOut(BaseModel):
+class FundingArmOut(BaseModel):
     opened: str
     entity_id: int
     commitment_cents: int
@@ -119,7 +119,7 @@ class FundingOut(BaseModel):
     portfolios: list[PortfolioOut]
     facility: FacilityOut | None
     can_open_facility: bool
-    arm: ArmOut | None
+    arm: FundingArmOut | None
     arm_entity_id: int | None  # the entity that may hold an arm, if any
     arm_min_commit_cents: int
     exposure_cents: int  # portfolio advances outstanding + facility drawn + arm invested
@@ -259,7 +259,7 @@ def funding_out(state: GameState, data: GameData, balance: Balance) -> FundingOu
     if a is not None:
         invested = am.outstanding_cents(state, a)
         mine = [t for t in fs.tranches if t.arm_id == a.id]
-        arm = ArmOut(
+        arm = FundingArmOut(
             opened=_label(state, a.opened_turn),
             entity_id=a.entity_id,
             commitment_cents=a.commitment_cents,

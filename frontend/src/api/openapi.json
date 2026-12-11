@@ -6661,6 +6661,389 @@
         }
       }
     },
+    "/api/saves/{slug}/competitors": {
+      "get": {
+        "summary": "Get Competitors",
+        "operationId": "getCompetitors",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/matters/{matter_id}/outsource": {
+      "post": {
+        "summary": "Outsource",
+        "operationId": "outsourceMatter",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutsourceIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/matters/{matter_id}/recall": {
+      "post": {
+        "summary": "Recall",
+        "operationId": "recallMatter",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/centre": {
+      "post": {
+        "summary": "Open Centre",
+        "operationId": "openCentre",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenCentreIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/centre/close": {
+      "post": {
+        "summary": "Close Centre",
+        "operationId": "closeCentre",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompetitorsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/partnership": {
       "get": {
         "summary": "Get Partnership",
@@ -13808,44 +14191,58 @@
       },
       "ArmOut": {
         "properties": {
-          "opened": {
+          "key": {
             "type": "string",
-            "title": "Opened"
+            "title": "Key"
           },
-          "entity_id": {
-            "type": "integer",
-            "title": "Entity Id"
+          "name": {
+            "type": "string",
+            "title": "Name"
           },
-          "commitment_cents": {
-            "type": "integer",
-            "title": "Commitment Cents"
+          "network": {
+            "type": "string",
+            "title": "Network"
           },
-          "invested_cents": {
-            "type": "integer",
-            "title": "Invested Cents"
+          "regions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Regions"
           },
-          "open_tranches": {
-            "type": "integer",
-            "title": "Open Tranches"
+          "strong": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Strong"
           },
-          "resolved_tranches": {
+          "seats": {
             "type": "integer",
-            "title": "Resolved Tranches"
+            "title": "Seats"
           },
-          "declined": {
+          "clients_audited": {
             "type": "integer",
-            "title": "Declined"
+            "title": "Clients Audited"
+          },
+          "history": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "History"
           }
         },
         "type": "object",
         "required": [
-          "opened",
-          "entity_id",
-          "commitment_cents",
-          "invested_cents",
-          "open_tranches",
-          "resolved_tranches",
-          "declined"
+          "key",
+          "name",
+          "network",
+          "regions",
+          "strong",
+          "seats",
+          "clients_audited",
+          "history"
         ],
         "title": "ArmOut"
       },
@@ -15232,6 +15629,87 @@
         ],
         "title": "CauseIn"
       },
+      "CentreCityOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "pay_bp": {
+            "type": "integer",
+            "title": "Pay Bp"
+          },
+          "capex_cents": {
+            "type": "integer",
+            "title": "Capex Cents"
+          },
+          "capacity_tenths": {
+            "type": "integer",
+            "title": "Capacity Tenths"
+          },
+          "ramp_months": {
+            "type": "integer",
+            "title": "Ramp Months"
+          },
+          "open_months": {
+            "type": "integer",
+            "title": "Open Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "pay_bp",
+          "capex_cents",
+          "capacity_tenths",
+          "ramp_months",
+          "open_months"
+        ],
+        "title": "CentreCityOut"
+      },
+      "CentreOut": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "opened_label": {
+            "type": "string",
+            "title": "Opened Label"
+          },
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "capacity_tenths": {
+            "type": "integer",
+            "title": "Capacity Tenths"
+          },
+          "used_tenths": {
+            "type": "integer",
+            "title": "Used Tenths"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city",
+          "label",
+          "opened_label",
+          "open",
+          "capacity_tenths",
+          "used_tenths"
+        ],
+        "title": "CentreOut"
+      },
       "ChannelOptionOut": {
         "properties": {
           "key": {
@@ -15775,6 +16253,79 @@
           "person_id"
         ],
         "title": "CompRoundIn"
+      },
+      "CompetitorsOut": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "big_four": {
+            "items": {
+              "$ref": "#/components/schemas/ArmOut"
+            },
+            "type": "array",
+            "title": "Big Four"
+          },
+          "alsp_share_bp": {
+            "type": "integer",
+            "title": "Alsp Share Bp"
+          },
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderOut"
+            },
+            "type": "array",
+            "title": "Providers"
+          },
+          "centre_cities": {
+            "items": {
+              "$ref": "#/components/schemas/CentreCityOut"
+            },
+            "type": "array",
+            "title": "Centre Cities"
+          },
+          "centre": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CentreOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outsourced": {
+            "items": {
+              "$ref": "#/components/schemas/OutsourcedOut"
+            },
+            "type": "array",
+            "title": "Outsourced"
+          },
+          "centre_from_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centre From Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "big_four",
+          "alsp_share_bp",
+          "providers",
+          "centre_cities",
+          "centre",
+          "outsourced",
+          "centre_from_year"
+        ],
+        "title": "CompetitorsOut"
       },
       "ConflictChecksIn": {
         "properties": {
@@ -17593,6 +18144,49 @@
         ],
         "title": "FounderOut"
       },
+      "FundingArmOut": {
+        "properties": {
+          "opened": {
+            "type": "string",
+            "title": "Opened"
+          },
+          "entity_id": {
+            "type": "integer",
+            "title": "Entity Id"
+          },
+          "commitment_cents": {
+            "type": "integer",
+            "title": "Commitment Cents"
+          },
+          "invested_cents": {
+            "type": "integer",
+            "title": "Invested Cents"
+          },
+          "open_tranches": {
+            "type": "integer",
+            "title": "Open Tranches"
+          },
+          "resolved_tranches": {
+            "type": "integer",
+            "title": "Resolved Tranches"
+          },
+          "declined": {
+            "type": "integer",
+            "title": "Declined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "opened",
+          "entity_id",
+          "commitment_cents",
+          "invested_cents",
+          "open_tranches",
+          "resolved_tranches",
+          "declined"
+        ],
+        "title": "FundingArmOut"
+      },
       "FundingOut": {
         "properties": {
           "rules": {
@@ -17633,7 +18227,7 @@
           "arm": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ArmOut"
+                "$ref": "#/components/schemas/FundingArmOut"
               },
               {
                 "type": "null"
@@ -21871,6 +22465,19 @@
         ],
         "title": "OpenArmIn"
       },
+      "OpenCentreIn": {
+        "properties": {
+          "city": {
+            "type": "string",
+            "title": "City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "city"
+        ],
+        "title": "OpenCentreIn"
+      },
       "OpenOfficeIn": {
         "properties": {
           "city": {
@@ -22288,6 +22895,67 @@
           "campus_target"
         ],
         "title": "OrgUnitOut"
+      },
+      "OutsourceIn": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider"
+        ],
+        "title": "OutsourceIn"
+      },
+      "OutsourcedOut": {
+        "properties": {
+          "matter_id": {
+            "type": "integer",
+            "title": "Matter Id"
+          },
+          "matter": {
+            "type": "string",
+            "title": "Matter"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "provider_name": {
+            "type": "string",
+            "title": "Provider Name"
+          },
+          "started": {
+            "type": "boolean",
+            "title": "Started"
+          },
+          "tenths": {
+            "type": "integer",
+            "title": "Tenths"
+          },
+          "cost_cents": {
+            "type": "integer",
+            "title": "Cost Cents"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matter_id",
+          "matter",
+          "provider",
+          "provider_name",
+          "started",
+          "tenths",
+          "cost_cents",
+          "errors"
+        ],
+        "title": "OutsourcedOut"
       },
       "OwnerRecordOut": {
         "properties": {
@@ -25162,6 +25830,44 @@
           "track"
         ],
         "title": "ProposeIn"
+      },
+      "ProviderOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "cost_bp": {
+            "type": "integer",
+            "title": "Cost Bp"
+          },
+          "lead_months": {
+            "type": "integer",
+            "title": "Lead Months"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "kind",
+          "cost_bp",
+          "lead_months",
+          "available"
+        ],
+        "title": "ProviderOut"
       },
       "RaiseIn": {
         "properties": {

@@ -42,7 +42,7 @@ def test_no_hidden_value_in_any_funding_schema_or_response(save_dir: Path) -> No
         write_finance(session, fs)
     spec = client.get("/openapi.json").json()
     schemas = _schema_closure(spec, ROOTS)
-    assert {"FundingRuleOut", "PortfolioOut", "FacilityOut", "ArmOut"} <= schemas
+    assert {"FundingRuleOut", "PortfolioOut", "FacilityOut", "FundingArmOut"} <= schemas
     for name in schemas:
         props = set(spec["components"]["schemas"][name].get("properties", {}))
         assert not props & FORBIDDEN, (name, props & FORBIDDEN)

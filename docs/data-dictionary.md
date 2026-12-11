@@ -340,7 +340,7 @@ PT-M12 also adds `contested` to a merger's integration record (`mergers.data_jso
 
 New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity (equity); 5030 shareholder salaries, 6985 management fee and 6990 outside share (expense). New personal accounts (`ptk/sim/founder/models.py`): 9450 salary and 9460 dividends.
 
-## Schema v22 (`0022_finance`, PT-M26; chained after `0021_capital`)
+## Schema v23 (`0023_finance`, PT-M26; chained after `0022_competitors`)
 
 | Table | Column | Type | Meaning |
 | --- | --- | --- | --- |
@@ -412,3 +412,12 @@ Seed data:
 - `bar_rules.yaml`: a bar gains `admission.aptitude` (`from_bars`, `months`, `cost_cents`, `study_hours`, `pass_bp`), `registration_until` (registration-from bar -> the last month that admission supports the registration), `registration_cost_cents` (omitted: `geo.rfl_cost_cents`) and `local_advocate` (`fee_bp` of a case's expected fees, `required`); new top-level `court_access` (court -> rows of `bars`, `from_ym`, `to_ym`: a court open to a group of bars, dated).
 - `regions.yaml`: a region gains `drivers` (practice -> the value of its series the practice's demand follows in its cities).
 - `balance.yaml`: `geo.order_notice_months`, `geo.law_large_factor`, `geo.advocate_merits`; `macro.seeded.regional.series` (the regional series carried into a save's world and seeded after 2025; empty).
+
+## Schema v22 (`0022_competitors`, PT-M25; ADR PT-0027; chained after `0021_capital`)
+
+| Table | Column | Type | Meaning |
+|---|---|---|---|
+| `competitors` | `id` | int, pk | Always 1 (no row: PT-M25 is off, or nothing has happened yet) |
+| | `data_json` | text | `ptk.sim.competitors.models.CompetitorsState` as JSON: `audits` (`client_id`, `arm`: the Big Four arm whose network audits the client, "" for none; client data, drawn once); `seats` (`client_id`, `arm`, `since_turn`: an arm on the client's panel); `panel_status` (client ids whose latest panel review the player won); `outsourced` (`matter_id`, `provider` a providers key or "centre", `from_turn`, `starts_turn` after the provider's lead time, last month's `tenths` and `cost_cents`, `errors` so far); `centres` (`firm_id`, `city` a centre_cities key, `decided_turn`, `open_turn`, `capex_cents`, last month's `used_tenths`, `closed_turn`); `recoveries` (`firm_id`, `due_turn`, `cents`, `full`: disbursements and centre fees the client pays back next month) |
+
+The matter's JSON (`matter.data_json`) gains `provider` (written only when set): who does its exposed tasks when not the firm's lawyers (an ALSP's or centre's key from data/competitors.yaml `providers`, or "centre" for the firm's own centre).

@@ -24,6 +24,14 @@ from simcore.kernel.calendar import ym_to_turn
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
 from ptk.balance.capital import SCRIPTS as CAPITAL_SCRIPTS
 from ptk.balance.capital import CapitalRun, capital_rows, capital_run
+from ptk.balance.competitors import (
+    EUROPE_LONG,
+    EUROPE_LONG_TURNS,
+    PT_M25_RUNS,
+    CompetitorReading,
+    competitor_rows,
+)
+from ptk.balance.competitors import record as record_competitors
 from ptk.balance.europe import europe_rows
 from ptk.balance.funded import SCRIPTS as FUNDED_SCRIPTS
 from ptk.balance.funded import FundedRun, funded_rows, funded_run
@@ -51,6 +59,8 @@ VARIANT_RUNS: Final = (
     "specialist",
     "full-service",
     "europe",  # PT-M20: Brussels in 2008, Paris in 2012 (ptk/balance/europe.py)
+    "outsource",  # PT-M25: T23's field and the centre gate (ptk/balance/competitors.py)
+    "centre",
 )
 # PT-M10: steady played to December 2034 (360 turns): T11 at 2020 and 2025, the 2020 shock,
 # and the 30-year steady run printed for information (PT-M18 sets 30-year targets)
@@ -121,6 +131,8 @@ class RunResult:
     free_mergers: tuple[bool, ...] = ()
     # PT-M23 (T20, T21): the world's readings in December 2015 and 2025, where played
     world: tuple[WorldReading, ...] = ()
+    # PT-M25 (T23): the competitors' readings each December of competitors.READ_YEARS played
+    competitors: tuple[CompetitorReading, ...] = ()
 
     @property
     def dissolved(self) -> bool:
@@ -177,6 +189,7 @@ def play(
     game = start_game(data, balance, seed, SCENARIO, difficulty)
     script = PLAYABLE[strategy]
     world: list[WorldReading] = []
+    rivals_read: list[CompetitorReading] = []  # PT-M25
     for _ in range(turns):
         if game.state.ended:
             break
@@ -185,8 +198,9 @@ def play(
         script(game)
         game.turn()
         world = _world(game, world)
+        rivals_read = record_competitors(game, rivals_read)
     result = _result(game, strategy, seed, difficulty, turns, time.perf_counter() - started)
-    return replace(result, world=tuple(world))
+    return replace(result, world=tuple(world), competitors=tuple(rivals_read))
 
 
 def _world(game: Game, world: list[WorldReading]) -> list[WorldReading]:
@@ -344,6 +358,8 @@ def run_all(
         plan += [(v, seed, "standard", turns) for v in VARIANT_RUNS for seed in seeds]
     if long_runs:  # PT-M18 (T17): every strategy to 2034, steady's first (the longest)
         plan = [(s, seed, "standard", LONG_TURNS) for s in LONG_STRATEGIES for seed in seeds] + plan
+        # PT-M25 (T23): europe to December 2025, for the Big Four's 2020 and 2025 readings
+        plan += [(EUROPE_LONG, seed, "standard", EUROPE_LONG_TURNS) for seed in seeds]
     ai_seeds = list(seeds) if long_runs else []  # PT-M18 (T18): the AI era, a seed each
     # PT-M24: the capital strategies against their base, a seed each, to December 2034
     capital = [(s, seed) for s in CAPITAL_SCRIPTS for seed in seeds] if long_runs else []
@@ -542,6 +558,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_t18(readings),
         *_pt_m12(results),
         *europe_rows(results),  # PT-M20 (ptk/balance/europe.py)
+        *competitor_rows(results),  # PT-M25 (ptk/balance/competitors.py)
     ]
 
 
@@ -778,6 +795,8 @@ def _t8(results: Sequence[RunResult]) -> list[Row]:
     corporate, restructuring = [], []
     for r in results:
         if r.difficulty != "standard" or r.strategy in LONG_STRATEGIES:  # long runs repeat 2005-15
+            continue
+        if r.strategy in PT_M25_RUNS:  # PT-M25: T8's pool stays main's
             continue
         mix = r.year_practice_revenue(2008)
         total = sum(mix.values())

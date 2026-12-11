@@ -35,6 +35,8 @@ from typing import Final
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
 
+from ptk.sim.competitors.bigfour import contenders, record_award
+from ptk.sim.competitors.models import is_competitor
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.geo.jurisdictions import JurisdictionDef
@@ -338,9 +340,12 @@ def award_due(
             scores.append(
                 (player_score(state, rfp, data, balance) + bonus + noise, PLAYER_PANEL_KEY)
             )
+        # PT-M25 (ADR PT-0027 1): the Big Four's arms, on their own stream (none while off)
+        scores += contenders(state, rfp, rng, data, balance)
         scores.sort(key=lambda s: (-s[0], s[1]))
         winners = tuple(k for _, k in scores[: rfp.seats])
         state = _apply_award(state, rfp, winners, gen, data, balance)
+        state = record_award(state, rfp, winners, PLAYER_PANEL_KEY, data, balance)
         done = replace(rfp, status="awarded", winners=winners)
         rfps = tuple(done if r.id == rfp.id else r for r in state.rivals.rfps)
         state = replace(state, rivals=replace(state.rivals, rfps=rfps))
@@ -376,7 +381,7 @@ def _apply_award(
     rel = market.relationship(client.id, player)
     won = PLAYER_PANEL_KEY in winners
     if rfp.kind == "panel":
-        panel = tuple(sorted(k for k in winners if k != PLAYER_PANEL_KEY))
+        panel = tuple(sorted(k for k in winners if k != PLAYER_PANEL_KEY and not is_competitor(k)))
         clients = tuple(replace(c, panel=panel) if c.id == client.id else c for c in market.clients)
         market = replace(market, clients=clients)
         if won:

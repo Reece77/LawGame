@@ -133,6 +133,9 @@ class RunResult:
     world: tuple[WorldReading, ...] = ()
     # PT-M25 (T23): the competitors' readings each December of competitors.READ_YEARS played
     competitors: tuple[CompetitorReading, ...] = ()
+    # PT-M27 (work item 2; the long runs only): rivals' outside capital 2026-2034, by route:
+    # ((route, rival-Januaries its partners owned it with the route open, deals), ...)
+    rival_capital: tuple[tuple[str, int, int], ...] = ()
 
     @property
     def dissolved(self) -> bool:
@@ -250,7 +253,31 @@ def _result(
         rival_collapses=long_rivals[1],
         rivals_2025=long_rivals[2],
         free_mergers=free_mergers(state, game.data) if turns >= LONG_TURNS else (),
+        rival_capital=rival_capital(state, game.data) if turns >= LONG_TURNS else (),
     )
+
+
+def rival_capital(state: GameState, data: GameData) -> tuple[tuple[str, int, int], ...]:
+    """PT-M27 (work item 2, printed): each January 2026-2034, the rivals still their
+    partners' whose home bar opened a route to outside capital, and the deals taken."""
+    from ptk.sim.rivals.capital import route
+
+    first, last = T15_YEARS[0] + 1, T15_YEARS[1]
+    open_years: Counter[str] = Counter()
+    deals: Counter[str] = Counter()
+    for f in state.rivals.firms:
+        for year in range(first, last + 1):
+            t = ym_to_turn(year, 1, state.save_meta.start_ym)
+            if f.founded_turn > t or (f.ended_turn is not None and f.ended_turn <= t):
+                continue
+            if f.capital_turn is not None and f.capital_turn < t:
+                continue
+            kind = route(data, f, (year, 1))
+            if kind is None:
+                continue
+            open_years[kind] += 1
+            deals[kind] += f.capital_turn == t
+    return tuple((k, open_years[k], deals[k]) for k in sorted(open_years))
 
 
 def free_mergers(state: GameState, data: GameData) -> tuple[bool, ...]:
@@ -552,6 +579,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_thirty(results),
         *_t15(results),
         *_t16(results),
+        *_rival_capital(results),
         *_cross_region(results),
         *_global(results),
         *_t17(results),
@@ -1040,6 +1068,36 @@ def _t16(results: Sequence[RunResult]) -> list[Row]:
             f"{lo:.0f}-{hi:.0f}; >= {need}/{len(runs)}",
             lo <= med <= hi and anyone >= need,
             score=med,
+        )
+    ]
+
+
+def _rival_capital(results: Sequence[RunResult]) -> list[Row]:
+    """PT-M27 (work item 2, printed): rivals' outside-capital deals 2026-2034 over every long
+    run, a year per open rival-January, by route, against the dossier's rate
+    (`capital.rivals.investors_bp` and `mso_bp`; docs/research/outside-capital.md)."""
+    open_years: Counter[str] = Counter()
+    deals: Counter[str] = Counter()
+    runs = [r for r in results if r.turns >= LONG_TURNS and r.rival_capital]
+    for r in runs:
+        for kind, n, d in r.rival_capital:
+            open_years[kind] += n
+            deals[kind] += d
+    if not runs:
+        return []
+    parts = [
+        f"{k} {deals[k]}/{open_years[k]} = {deals[k] / open_years[k] * 100:.2f}% a year"
+        for k in sorted(open_years)
+        if open_years[k]
+    ]
+    per_run = sum(deals.values()) / len(runs)
+    return [
+        Row(
+            "PT-M27.rival_capital",
+            "rivals taking outside capital 2026-2034 (pooled over long runs, by route)",
+            "; ".join(parts) + f"; {per_run:.1f} deals a run",
+            "dossier: investors ~0.6% a year (UK top 50, Australia), MSO ~0.5% (US)",
+            None,
         )
     ]
 

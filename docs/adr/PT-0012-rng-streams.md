@@ -98,6 +98,7 @@
 | `portfolio` | 320 | `(firm_id, rule_index)` | A portfolio offer's funder, funded share, multiple and share of recoveries (`ptk.sim.finance.portfolio`; lane C's range 320-329, ADR PT-0028) | PT-M26 |
 | `paccar` | 321 | `()` at turn 0 | The seeded date of PACCAR's forward-only reversal, or never (ADR PT-0028 6) | PT-M26 |
 | `arm_tranche` | 322 | `(arm_id, tranche_no)` | An owned arm's quarterly tranche: conflict, months to resolve, loss and value (`ptk.sim.finance.arm`) | PT-M26 |
+| `rival_capital` | 330 | `rival_key` in January | A rival's outside-capital draw from 2026, by its home bar's ownership rule (`ptk.sim.rivals.capital`; PT-M27's range 330-339) | PT-M27 |
 
 ## Consequences
 

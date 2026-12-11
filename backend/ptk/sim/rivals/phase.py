@@ -21,6 +21,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.ledger import LedgerEntry
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.rivals import boutiques, history, poaching, rfp, roster
+from ptk.sim.rivals import capital as rival_capital
 from ptk.sim.rivals.decisions import apply_simple, choose, with_cooldown
 from ptk.sim.rivals.economy import (
     Month,
@@ -253,6 +254,7 @@ def market(state: GameState, rng: RngFactory, data: GameData, balance: Balance) 
     state, dated = history.dated_events(state, rng, month)
     state, fallen = history.collapse_hazard(state, rng, month)
     state, founded = boutiques.found(state, rng, month)
+    state, funded = rival_capital.january(state, rng, month)  # PT-M27: from 2026
     rivals = state.rivals
     december = month.ym[1] == DECEMBER
     firms = []
@@ -262,7 +264,7 @@ def market(state: GameState, rng: RngFactory, data: GameData, balance: Balance) 
         if f.stance:
             f = replace(f, stance=f.stance * STANCE_DECAY if f.stance > STANCE_FLOOR else 0.0)
         if december and f.active:
-            f = year_record(f, month.ym[0])
+            f = year_record(f, month.ym[0], balance.capital.rivals.investor_share_bp)
         firms.append(f)
     stance = tuple(firms)
     keep_from = month.turn - MOVES_KEPT
@@ -272,16 +274,18 @@ def market(state: GameState, rng: RngFactory, data: GameData, balance: Balance) 
         moves=tuple(m for m in rivals.moves if m.turn > keep_from),
     )
     rivals = rfp.prune(rivals, month.turn)
-    return Phase(replace(state, rivals=rivals), moves=(*dated, *fallen, *founded))
+    return Phase(replace(state, rivals=rivals), moves=(*dated, *fallen, *founded, *funded))
 
 
-def year_record(firm: RivalFirm, year: int) -> RivalFirm:
+def year_record(firm: RivalFirm, year: int, investor_share_bp: int = 0) -> RivalFirm:
+    """December's record; PT-M27: investors' share of profit comes off the partners' PEP."""
     eq = max(firm.equity_partners, 1.0)
+    profit = firm.profit_12m * rival_capital.partners_share(firm, investor_share_bp)
     rec = YearRecord(
         year=year,
         revenue_cents=firm.revenue_12m,
         lawyers=round(firm.lawyers),
         equity_partners=round(firm.equity_partners),
-        pep_cents=round(firm.profit_12m / eq),
+        pep_cents=round(profit / eq),
     )
     return replace(firm, history=(*firm.history, rec))

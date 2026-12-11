@@ -23,6 +23,9 @@ type MemberKind = Literal["partner", "associate"]
 type ApproachStatus = Literal["pending", "accepted", "declined", "lapsed", "countered"]
 type RfpKind = Literal["panel", "matter"]
 type RfpStatus = Literal["open", "awarded"]
+# PT-M27 (work item 2): who owns a rival after 2025: its partners, outside investors (a company
+# or ABS where its home bar allows outside owners), or an MSO that owns none of the practice
+type RivalOwnership = Literal["partners", "investors", "mso"]
 
 # Stable identities (TST ADR-0013 amendment, M12a): a rival's streams use its rival_key,
 # never its database id. Real firms by firms.yaml index; generated firms by their ordinal;
@@ -99,6 +102,8 @@ class RivalFirm:
     growth_bias: float = 0.0  # a boutique's own demand growth a year beside its personality's
     people_made: int = 0  # key people generated for it so far (stream rival_people's n)
     key_target: int = 0  # key partners it keeps as individuals
+    ownership: RivalOwnership = "partners"  # PT-M27: outside capital after 2025 (rivals/capital.py)
+    capital_turn: int | None = None  # the January it took outside capital
 
     @property
     def active(self) -> bool:

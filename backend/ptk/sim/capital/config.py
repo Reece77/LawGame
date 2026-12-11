@@ -107,12 +107,27 @@ class HistoryBalance(_Strict):
     delist_below_bp: int = Field(ge=0)  # a price under this share of the offer ends in delisting
 
 
+class RivalCapitalBalance(_Strict):
+    """`capital.rivals` (PT-M27 work item 2; PT-M24's follow-up): rivals taking outside capital
+    after 2025, by their home bar's ownership rule (`ptk.sim.rivals.capital`)."""
+
+    from_year: int  # the first January a rival may take outside capital (free play from 2026)
+    investors_bp: int = Field(ge=0, le=10_000)  # a year's chance where the home bar allows owners
+    mso_bp: int = Field(ge=0, le=10_000)  # a year's chance where it allows only an MSO
+    growth_bp: int = Field(ge=0)  # extra demand growth a year after investors' money, bp
+    mso_growth_bp: int = Field(ge=0)  # ... after an MSO's (systems and staff, not capital)
+    growth_years: int = Field(ge=0)  # years the extra growth lasts
+    investor_share_bp: int = Field(ge=0, le=10_000)  # investors' share of profit (PEP's cut)
+    mso_cost_bp: int = Field(ge=0)  # an MSO's fee: bp on cost per lawyer (cost-plus)
+
+
 class OutsideCapitalBalance(_Strict):
     conversion: ConversionBalance
     people: PeopleBalance
     private_equity: PrivateEquityBalance
     listing: ListingBalance
     history: HistoryBalance
+    rivals: RivalCapitalBalance  # PT-M27: rivals' outside capital after 2025
     # corporation tax by jurisdiction (jurisdictions.yaml key), dated; a converted entity's
     # offices pay it instead of the transparent partnership's 0 (ADR PT-0003 4)
     corporation_tax: dict[str, list[DatedRate]]

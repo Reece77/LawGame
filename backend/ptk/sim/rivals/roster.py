@@ -20,13 +20,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 from simcore.hiring.records import with_people
-from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.calendar import MONTHS_PER_YEAR, age_at, turn_to_ym
 
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.rivals.decisions import add_partner, remove_lawyer
 from ptk.sim.rivals.economy import Month
 from ptk.sim.rivals.history import record, with_firm
-from ptk.sim.rivals.models import RivalMove, RivalsState
+from ptk.sim.rivals.models import Member, RivalMove, RivalsState
 from ptk.sim.rivals.people import (
     add_members,
     books,
@@ -35,7 +35,6 @@ from ptk.sim.rivals.people import (
     move_member,
     new_member,
     person_of,
-    update_member,
 )
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -129,14 +128,17 @@ def january(state: GameState, rng: RngFactory, month: Month) -> tuple[GameState,
     notables = {n.key: n for n in month.data.rivals.people.notables}
     rivals = state.rivals
     changed = []
+    promoted: dict[int, Member] = {}  # PT-M27: applied in one pass after the loop
     for m in rivals.members:
-        person = person_of(state, m, month.data, month.balance)
+        # PT-M27 (item 5): a generated member who cannot be old enough to retire is not
+        # generated (identical results: only age and an outside member's level are read)
+        person = person_of(state, m, month.data, month.balance) if _may_retire(m, month) else None
         firm = rivals.firm(m.firm_id)
         nd = notables.get(m.notable) if m.notable else None
-        retire = person.age(month.turn) >= rb.retire_age or (
+        retire = (person is not None and person.age(month.turn) >= rb.retire_age) or (
             nd is not None and nd.left_practice is not None and nd.left_practice < year
         )
-        if retire and firm is not None:
+        if retire and firm is not None and person is not None:
             rivals = drop_member(rivals, m.person_id)
             rivals = with_firm(rivals, remove_lawyer(firm, m.practice, m.kind == "partner"))
             rivals, move = record(
@@ -152,14 +154,30 @@ def january(state: GameState, rng: RngFactory, month: Month) -> tuple[GameState,
         if m.kind == "associate":
             nxt = NEXT_LEVEL.get(m.level)
             if nxt is not None:
-                rivals = update_member(rivals, replace(m, level=nxt))
+                promoted[m.person_id] = replace(m, level=nxt)
             elif year - turn_to_ym(m.since_turn, month.start)[0] >= PARTNER_AFTER_YEARS:
-                rivals = update_member(rivals, replace(m, level="income_partner", kind="partner"))
-            if m.outside and (nxt or person.level) != person.level:
+                promoted[m.person_id] = replace(m, level="income_partner", kind="partner")
+            if person is not None and m.outside and (nxt or person.level) != person.level:
                 changed.append(replace(person, level=nxt or person.level))
+    if promoted:
+        members = tuple(promoted.get(m.person_id, m) for m in rivals.members)
+        rivals = replace(rivals, members=members)
     state = with_people(replace(state, rivals=rivals), changed)
     state = _replenish(state, rng, month)
     return state, moves
+
+
+def _may_retire(m: Member, month: Month) -> bool:
+    """Whether the member could have reached the retirement age (PT-M27, item 5). A member the
+    engine generated was born no earlier than its level's oldest age before `made_turn` (the
+    generator's draw, simcore.people.generator); an outside or notable member is read."""
+    if m.outside or m.notable is not None:
+        return True
+    level = month.balance.people.levels.get(m.gen_level)
+    if level is None:
+        return True
+    earliest = m.made_turn - MONTHS_PER_YEAR * int(level.age.hi) - (MONTHS_PER_YEAR - 1)
+    return age_at(month.turn, earliest) >= month.balance.rivals.retire_age
 
 
 def _replenish(state: GameState, rng: RngFactory, month: Month) -> GameState:

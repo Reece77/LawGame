@@ -1357,9 +1357,6 @@ class MatterKindDef(_Strict):
     months: tuple[int, int]
     critical_bp: int = Field(ge=0, le=10000)
     forums: dict[str, float] = Field(default_factory=dict)
-    # PT-M27: a case kind's own stakes multiple (amount in dispute over expected fees,
-    # uniform), in place of `outcomes.stakes_mult`; None uses that
-    stakes_mult: tuple[float, float] | None = None
 
     @model_validator(mode="after")
     def _check(self) -> MatterKindDef:
@@ -1367,10 +1364,6 @@ class MatterKindDef(_Strict):
             raise ValueError(f"matter kind {self.key}: months must be 1 <= min <= max")
         if (self.kind == "case") != bool(self.forums):
             raise ValueError(f"matter kind {self.key}: case kinds, and only they, name forums")
-        if self.stakes_mult is not None and not (
-            self.kind == "case" and 0 < self.stakes_mult[0] <= self.stakes_mult[1]
-        ):
-            raise ValueError(f"matter kind {self.key}: stakes_mult is a case's 0 < lo <= hi")
         if self.forums:
             _weights_positive(self.forums, f"matter kind {self.key} forums")
         return self

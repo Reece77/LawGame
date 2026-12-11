@@ -151,13 +151,7 @@ class _Month:
     def _join(self, p: Portfolio) -> Portfolio:
         new = tuple(
             e.matter_id
-            for e in pf.eligible_cases(
-                self.state,
-                p.firm_id,
-                p.jurisdiction,
-                self.data,
-                self.balance.finance.portfolio.min_merits,
-            )
+            for e in pf.eligible_cases(self.state, p.firm_id, p.jurisdiction, self.data)
             if e.opened_turn >= p.signed_turn
         )
         if not new:

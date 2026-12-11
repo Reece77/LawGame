@@ -27,10 +27,6 @@ class PortfolioBalance(_Strict):
     # stakes x billing.recovery_bp x its fee share); a funder budgets by the claim (ADR
     # PT-0028 2, amended 2026-12-10)
     budget_bp: int = Field(ge=0, le=10_000)
-    # PT-M27: the funder's diligence: a case whose hidden merits (logit points) fall below
-    # this is not funded (dossier A s2.4: as few as 1 in 20 claims considered are funded);
-    # None funds every case
-    min_merits: float | None = None
 
 
 class FacilityBalance(_Strict):

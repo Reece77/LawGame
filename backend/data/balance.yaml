@@ -1944,7 +1944,7 @@ competitors: # PT-M25 (ADR PT-0027; ptk/sim/competitors/, data/competitors.yaml;
     from_year: 2005 # first year a firm may build its own centre (Orrick Wheeling 2002, Allen & Overy Belfast 2011, dossier s3.6) [S]
   in_house:
     panel_relief: 0.5 # share of a client's keep-back a firm on its panel (won its latest review) does not lose (spec ideas; dossier s4.5) [A]
-    panel_share: 0.0 # share of the calibrated market's work held through panel status, the share of the sector's work the relief is measured against (normalised within each sector): 0, so a firm without panel status sees exactly its sectors' history (ADR PT-0027 2) and panel status only lessens its keep-back [D]
+    panel_share: 1.0 # share of the calibrated market's work held through panel status, the share the relief is measured against (normalised within each sector). PT-M27: 1.0 [D]: the calibrated market is history's large firms, which hold their clients' panel places (64-69% of large companies run panels, dossier s4.5; the history firms are the panel firms), so a firm on the panel sees its sectors' history and one without it loses the keep-back the panel firms are spared. Tuned with T4.steady and PT-M15's cowboy guard on seeds 1-40 (132 months): off $1.242M / 26 of 40; 0.0 $1.354M / 20; 0.5 $1.267M / 25; 1.0 $1.213M / 25 (relief 0.5); relief 0.25 $1.243M / 23; relief 0.7 share 0.65 $1.289M / 25
     base_year: 2005 # keep-back is the change from this year (ADR PT-0027 2: the calibrated market already holds history's) [D]
 
 finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research/litigation-finance.md (Parts A-C)

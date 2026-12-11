@@ -109,10 +109,9 @@ centre_cities:
   - { key: gurugram, label: Gurugram, region: india, pay_bp: 3500, capex_cents: 40000000, capacity_tenths: 10000, ramp_months: 30, open_months: 9 }
 
 # In-house teams' share of each sector's legal spend (dossier s4.6: about 40% in 2005, 45-53% by
-# 2024 across corporate spend; sectors' spread [A]). Empty in PT-M25 (Reece, 2026-12-09): with
-# these rows on, keep-back moved T4.steady ($1.242M -> $1.354M), PT-M15's cowboy guard (24 -> 20
-# of 40) and PT-M19's US-only fixture, so the rows below pass to PT-M27 to tune (brief, Decisions
-# made 13). The engine's keep-back is built and tested; uncomment them to turn it on.
+# 2024 across corporate spend; sectors' spread [A]). PT-M25 built keep-back and shipped these rows
+# off; PT-M27 turns them on with `balance.yaml competitors.in_house` tuned against T4.steady and
+# PT-M15's cowboy guard (docs/tasks/PT-M27-phase-2-balance.md, Decisions made).
 in_house:
   - { sector: banking, points: [[2005, 0.42], [2015, 0.48], [2025, 0.54], [2035, 0.57]] }
   - { sector: insurance, points: [[2005, 0.42], [2015, 0.47], [2025, 0.52], [2035, 0.55]] }

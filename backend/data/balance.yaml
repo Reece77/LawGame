@@ -1937,3 +1937,39 @@ competitors: # PT-M25 (ADR PT-0027; ptk/sim/competitors/, data/competitors.yaml;
     panel_relief: 0.5 # share of a client's keep-back a firm on its panel (won its latest review) does not lose (spec ideas; dossier s4.5) [A]
     panel_share: 0.0 # share of the calibrated market's work held through panel status, the share of the sector's work the relief is measured against (normalised within each sector): 0, so a firm without panel status sees exactly its sectors' history (ADR PT-0027 2) and panel status only lessens its keep-back [D]
     base_year: 2005 # keep-back is the change from this year (ADR PT-0027 2: the calibrated market already holds history's) [D]
+
+finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research/litigation-finance.md (Parts A-C)
+  portfolio:
+    min_cases: 3 # open contingency cases, none funded on its own, needed before a funder offers a portfolio [A]
+    window_months: 24 # months: new contingency cases in the jurisdiction join the deal (a facility, not a closed set) [A] A s2.2
+    funded_bp: [5000, 7500] # bp of the cases' WIP at standard value the funder advances, uniform (as PT-M12's single cases) [A]
+    return_bp: [15000, 25000] # the funder's multiple on its advances (1.5-2.5x), uniform: below single cases' 2-3x [S/D] A s2.2, s6 (1.5-3x)
+    share_bp: [1500, 3000] # England and Wales: "the greater of" the multiple and this bp of gross recoveries, uniform [S/D] A s6 (15-30%)
+    offer_months: 3 # months an offer stands once made [A]
+    budget_bp: 3000 # the most a funder advances on a case, bp of the fee it would pay if won: funders budget by the claim (damages about 10x the budget at a fee share of about a third) [A]; loose by the PM's decision of 2026-12-10, tightened by PT-M27 once contingency yields are fixed
+  facility:
+    receivables_bp: 7500 # advance rate on billed receivables no older than max_age_months [S] B s1.1 (70-85%; law-firm lines 75-80%)
+    max_age_months: 3 # months: bills older than 90 days are not eligible [S] B s1.1
+    wip_bp: 2000 # advance rate on unbilled WIP on the books [A] B proposed bands (10-30%; banks often exclude it)
+    spread_bp: 400 # the rate over prime, a year: a specialist lender's receivables and WIP line [S, excerpt] B s1.1 (an unbilled tranche at prime + 4)
+    floor_bp: 500 # the rate's floor, a year [A] B proposed bands (2008-15 floors)
+    limit_of_revenue_bp: 2000 # the limit: bp of the trailing twelve months' fees [A]
+    cure_months: 3 # months the drawn balance may stay above the base before the lender calls it [A]
+    default_spread_bp: 500 # extra rate a year once called (default) [S] B s1.4 (+5 points on default)
+    call_months: 6 # months: a called facility is repaid in equal parts over this many months [A]
+  ate:
+    adverse_costs_bp: 1500 # the other side's recoverable costs if the case is lost, bp of the stakes [A]
+    premium_bp: 3500 # the premium, bp of the cover: deferred and payable only on a win [S] C s2 (30-45%)
+  arm:
+    min_commit_cents: 100000000 # $1M: the smallest commitment to an owned arm [A]
+    max_commit_of_capital_bp: 5000 # the commitment is at most this share of the partners' capital (or share capital) [A]
+    tranche_bp: 1250 # each quarter the arm deploys this share of its commitment into others' cases [A]
+    months: [24, 54] # a tranche's life, uniform [S] A s2.4 (2-4.5 years)
+    loss_bp: 1500 # chance a tranche is lost [S/A] A s6 (loss rate 10-20% of deployed capital)
+    recovery_bp: [0, 3000] # a lost tranche recovers this share of its cost, uniform [A]
+    multiple_bp: [14000, 26000] # a won tranche's proceeds over its cost, uniform: a 50-100% ROIC overall [S/A] A s3, s6
+    conflict_bp: 500 # chance a tranche's case is against one of the firm's clients: declined (independence) [A]
+  paccar:
+    reversal_from: [2027, 1] # the government promised a forward-only reversal (17 December 2025); no bill by December 2026 [S] C s5
+    reversal_to: [2029, 12] # the seeded reversal falls in 2027-2029 (Reece, 2026-12-09)
+    never_bp: 1000 # a small seeded chance it never passes (Reece, 2026-12-09) [A]

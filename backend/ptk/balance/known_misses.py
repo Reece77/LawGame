@@ -122,6 +122,47 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "not the merger (flight_mult 0.8 -> 0.4: 23.3%). Earlier: 28.0% and 23.9% on PT-M12's "
         "branch (Reece, 2026-11-25)",
     ),
+    # PT-M26 (the product manager, 2026-12-10, "C both"): funders lose money on PT-M12's
+    # contingency yield (about 10-12% of WIP comes back as fees). PT-M26 caps each case's
+    # advance loosely (finance.portfolio.budget_bp 3000); PT-M27 raises the yield and tightens
+    # the cap. Each row is bounded at nightly run 48468700683 (fee6676, seeds 1-40), at the
+    # printed precision of its reading (CLAUDE.md 12.5).
+    KnownMiss(
+        target="T24.return",  # funders' realised return 50-100% on concluded deals
+        owner="PT-M27",
+        # score: the gap below 50%; read -28% (so at most 0.785 at the printed precision)
+        worse_than=0.785,
+        reason="PT-M26 (the product manager, 2026-12-10): -28% on 28 concluded deals over "
+        "seeds 1-40 (-77% on 8 seeds before the per-case cap); the cases' fees are PT-M12's "
+        "contingency yield, PT-M27's to raise (docs/tasks/PT-M26-litigation-finance.md)",
+    ),
+    KnownMiss(
+        target="T24.loss",  # funders' loss rate 10-20% of deployed
+        owner="PT-M27",
+        # score: the gap above 20%; read 47% (at most 0.275)
+        worse_than=0.275,
+        reason="PT-M26 (the product manager, 2026-12-10): 47% of advances on concluded deals "
+        "never repaid over seeds 1-40 (82% on 8 seeds before the per-case cap); lost cases and "
+        "releases at PT-M12's win rates",
+    ),
+    KnownMiss(
+        target="T24.duration",  # funding to resolution 2-4.5 years
+        owner="PT-M27",
+        # score: the gap below 2 years; read a median 1.6 years (at most 0.45)
+        worse_than=0.45,
+        reason="PT-M26 (the product manager, 2026-12-10): a median 1.6 years over 301 portfolio "
+        "cases on seeds 1-40; case length is PT-M3a's and PT-M12's, PT-M27's to tune",
+    ),
+    KnownMiss(
+        target="PT-M26.cash",  # funded's cash smoother than mass-torts'
+        owner="PT-M27",
+        # score: funded's volatility less mass-torts' (higher is worse); read 0.77 against 0.74
+        # (at most 0.04 at the printed precision)
+        worse_than=0.04,
+        reason="PT-M26 (the product manager, 2026-12-10): funded 0.77 against mass-torts 0.74 "
+        "over seeds 1-40; advances smooth WIP but the capped advance leaves most of it carried, "
+        "so cash moves with the wins as before",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]

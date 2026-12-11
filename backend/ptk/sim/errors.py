@@ -296,3 +296,13 @@ class RiskActionError(SimError):
     """A risk action a rule forbids (no offer to answer, a limit below the minimum; PT-M15)."""
 
     code = "risk_action"
+
+
+# --- PT-M26: litigation finance ----------------------------------------------------------------
+
+
+class FinanceActionError(SimError):
+    """A funding action a rule forbids (no offer, a draw above the base, no entity to hold an
+    arm; ADR PT-0028)."""
+
+    code = "finance_action"

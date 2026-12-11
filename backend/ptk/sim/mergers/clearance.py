@@ -9,7 +9,10 @@ Each asks the affected client for a waiver (an advance waiver always holds; othe
 one uniform per conflict in order). Without one, the merged firm keeps the better relationship:
 the book client is not taken on (kept_ours), or the player's client leaves and its open matters
 end `disqualified` (kept_theirs). A verein cannot drop its member's client: the player's matter
-ends. Afterwards no open matter of the firm is adverse to one of its clients without a waiver.
+ends. A merger's book client who is already the player's client stays the player's client and
+is not dropped from the book: the player's matter against it needs its waiver (by the player's
+relationship with it) or ends (PT-M26, the product manager, 2026-12-10). Afterwards no open
+matter of the firm is adverse to one of its clients without a waiver.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ from dataclasses import replace
 from ptk.sim.data_models import Balance
 from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters.intake import with_matter
-from ptk.sim.matters.models import MarketState
+from ptk.sim.matters.models import MarketState, Matter
 from ptk.sim.mergers import streams
 from ptk.sim.mergers.models import BookClient, Conflict, Deal
 from ptk.sim.state import GameState
@@ -55,6 +58,11 @@ def find_conflicts(state: GameState, deal: Deal) -> list[Found]:
         if b.kept and b.adverse_client_id is not None and b.adverse_client_id in ours:
             out.append((b.adverse_client_id, b.client_id, None))
     return out
+
+
+def _ended(m: Matter, turn: int) -> Matter:
+    """A matter clearance ends: closed `disqualified`, no settlement."""
+    return replace(m, status="closed", outcome="disqualified", closed_turn=turn, settlement=None)
 
 
 def _drop_client(
@@ -97,6 +105,23 @@ def clear(
             continue
         rel = market.relationship(our, firm_id)
         u = float(gen.random())
+        mine = market.relationship(their, firm_id) if matter_id is not None else None
+        if mine is not None and matter_id is not None:
+            # PT-M26 (the product manager, 2026-12-10; ADR PT-0016 amendment): the book client is
+            # already ours, so it stays ours and is not dropped from the book; our matter against
+            # it needs its waiver (by our relationship, an advance waiver holding) or ends
+            p = min(cfg.waiver_max, cfg.waiver_base + cfg.waiver_rel * mine.score / 100.0)
+            m = market.matter(matter_id)
+            if mine.advance_waiver or u < p:
+                outcome = "waived"
+                if m is not None:
+                    market = with_matter(market, replace(m, waiver=True))
+            else:
+                outcome = "kept_theirs"
+                if m is not None:
+                    market = with_matter(market, _ended(m, state.turn))
+            conflicts.append(Conflict(our, their, matter_id, outcome))  # type: ignore[arg-type]
+            continue
         if matter_id is not None:  # our matter is adverse to their client: they must waive
             affected_score = book[their].score if their in book else 0.0
             advance = False
@@ -121,16 +146,7 @@ def clear(
             elif matter_id is not None:  # a verein: our matter against a member's client ends
                 m = market.matter(matter_id)
                 if m is not None:
-                    market = with_matter(
-                        market,
-                        replace(
-                            m,
-                            status="closed",
-                            outcome="disqualified",
-                            closed_turn=state.turn,
-                            settlement=None,
-                        ),
-                    )
+                    market = with_matter(market, _ended(m, state.turn))
         conflicts.append(Conflict(our, their, matter_id, outcome))  # type: ignore[arg-type]
     deal = replace(
         deal,

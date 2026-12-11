@@ -68,6 +68,7 @@ class Engagement:
     funder_return_bp: int = 0
     advances_cents: int = 0
     funded_turn: int | None = None
+    portfolio_id: int | None = None  # PT-M26 (ADR PT-0028 2): the portfolio deal covering it
     closed: bool = False
     closed_turn: int | None = None  # the turn billing closed it (final bill)
 

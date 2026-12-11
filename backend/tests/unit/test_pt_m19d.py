@@ -13,6 +13,7 @@ from hypothesis import strategies as st
 
 from ptk.balance import state_cache as m30
 from ptk.loader import load_balance, load_game_data
+from ptk.sim.billing.models import Engagement
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.jurisdictions import BP, DataRules, JurisdictionDef, PresenceRule
 from ptk.sim.geo.law import draw_law, law_weights
@@ -57,6 +58,7 @@ def test_default_omitted_fields_exist_with_defaults() -> None:
         "ptk.sim.geo.models.Office": Office,
         "ptk.sim.matters.models.Matter": Matter,
         "ptk.sim.state.GameState": GameState,  # PT-M24 (capital), PT-M25 (ADR PT-0027 1)
+        "ptk.sim.billing.models.Engagement": Engagement,  # PT-M26: a case's portfolio deal
     }
     assert set(m30.DEFAULT_OMITTED) == set(classes)
     for name, fields in m30.DEFAULT_OMITTED.items():

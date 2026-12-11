@@ -123,6 +123,12 @@ OUTSIDE_EQUITY: Final = "3400_outside_equity"
 SHAREHOLDER_SALARIES: Final = "5030_shareholder_salaries"
 MANAGEMENT_FEE: Final = "6985_management_fee"
 OUTSIDE_SHARE: Final = "6990_outside_share"
+# PT-M26 (ADR PT-0028): litigation finance as a business
+ARM_INVESTMENTS: Final = "1520_arm_investments"
+MONETISATION: Final = "2810_monetisation_advances"
+FUNDING_INCOME: Final = "4500_funding_income"
+FUNDING_LOSSES: Final = "6760_funding_losses"
+MONETISATION_INTEREST: Final = "6810_monetisation_interest"
 
 ENGINE_ACCOUNTS: Final = (
     CASH,
@@ -170,6 +176,11 @@ ENGINE_ACCOUNTS: Final = (
     SHAREHOLDER_SALARIES,
     MANAGEMENT_FEE,
     OUTSIDE_SHARE,
+    ARM_INVESTMENTS,
+    MONETISATION,
+    FUNDING_INCOME,
+    FUNDING_LOSSES,
+    MONETISATION_INTEREST,
 )
 
 

@@ -95,6 +95,9 @@
 | `competitor_audit` | 311 | `(client_id,)` at turn 0 | A client's auditor (a Big Four network or none), drawn once | PT-M25 |
 | `competitor_seat` | 312 | `(client_id, 0 \| year)` at turn 0 | An arm's first seat on a new client's panel (0); January entries (the year) | PT-M25 |
 | `outsourcing` | 313 | `(matter_id,)` | A provider's month on a matter: its quality failure | PT-M25 |
+| `portfolio` | 320 | `(firm_id, rule_index)` | A portfolio offer's funder, funded share, multiple and share of recoveries (`ptk.sim.finance.portfolio`; lane C's range 320-329, ADR PT-0028) | PT-M26 |
+| `paccar` | 321 | `()` at turn 0 | The seeded date of PACCAR's forward-only reversal, or never (ADR PT-0028 6) | PT-M26 |
+| `arm_tranche` | 322 | `(arm_id, tranche_no)` | An owned arm's quarterly tranche: conflict, months to resolve, loss and value (`ptk.sim.finance.arm`) | PT-M26 |
 
 ## Consequences
 

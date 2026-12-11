@@ -19,6 +19,7 @@ from ptk.db.capital_io import write_capital
 from ptk.db.competitors_io import write_competitors
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.events_io import add_text_requests, write_events, write_pending
+from ptk.db.finance_io import write_finance
 from ptk.db.founder_io import write_founder_life
 from ptk.db.geo_io import write_geo
 from ptk.db.leadership_io import write_leadership, write_seat_decisions
@@ -214,6 +215,7 @@ def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> 
         write_mergers(session, outcome.state.mergers)  # PT-M13
         write_capital(session, outcome.state.capital)  # PT-M24
         write_competitors(session, outcome.state.competitors)  # PT-M25
+        write_finance(session, outcome.state.finance)  # PT-M26
         write_founder_life(session, outcome.state.founder_life, outcome.state.family)  # PT-M17
         write_standing(session, outcome.state.standing)  # PT-M16: the press, the submission
         write_tech(session, outcome.state.tech)  # PT-M14

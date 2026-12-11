@@ -25,6 +25,7 @@ from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.capital.models import EMPTY_CAPITAL, CapitalState
 from ptk.sim.competitors.models import EMPTY_COMPETITORS, CompetitorsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
+from ptk.sim.finance.models import EMPTY_FINANCE, FinanceState
 from ptk.sim.firmorg.kinds import EMPTY_ORG
 from ptk.sim.founder.models import EMPTY_FOUNDER_LIFE, FounderLifeState
 from ptk.sim.geo.models import EMPTY_GEO, GeoState
@@ -147,6 +148,7 @@ class GameState(RootState):
     capital: CapitalState = EMPTY_CAPITAL  # entities, holdings, investors (PT-M24)
     # PT-M25 (ADR PT-0027): audits, competitors' seats, outsourcing, own centres
     competitors: CompetitorsState = EMPTY_COMPETITORS
+    finance: FinanceState = EMPTY_FINANCE  # portfolios, facilities, an owned arm (PT-M26)
 
     @property
     def ended(self) -> bool:
@@ -303,6 +305,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("mergers", MergersState, EMPTY_MERGERS),
         SubStateSpec("capital", CapitalState, EMPTY_CAPITAL),
         SubStateSpec("competitors", CompetitorsState, EMPTY_COMPETITORS),
+        SubStateSpec("finance", FinanceState, EMPTY_FINANCE),
     )
 ).freeze()
 GameState.__substates__ = SUB_STATES

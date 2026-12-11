@@ -64,6 +64,7 @@ from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
 from ptk.sim.capital.config import CapitalData, OutsideCapitalBalance
 from ptk.sim.competitors.config import CompetitorsBalance, CompetitorsData
+from ptk.sim.finance.config import FinanceBalance, FinanceData
 from ptk.sim.firmevents.data import CATALOG, EventsBalance, LawTemplate
 from ptk.sim.firmorg.seat_data import (
     AuthorityBalance,
@@ -1245,6 +1246,7 @@ class Balance(_Strict):
     timing: TimingBalance  # PT-M23a: T12's ratio caps (tests only)
     capital: OutsideCapitalBalance  # PT-M24 (ptk.sim.capital.config): outside capital
     competitors: CompetitorsBalance | None = None  # PT-M25 (ptk.sim.competitors; None: off)
+    finance: FinanceBalance  # PT-M26 (ptk.sim.finance.config): litigation finance
 
 
 # --- People seed data (PT-M1a) ------------------------------------------------------------
@@ -1723,6 +1725,7 @@ class GameData(_Strict):
     regions: RegionsData = RegionsData()  # PT-M19c: regions.yaml
     capital: CapitalData = CapitalData()  # PT-M24: capital.yaml
     competitors: CompetitorsData = CompetitorsData()  # PT-M25: competitors.yaml (empty: off)
+    finance: FinanceData = FinanceData()  # PT-M26: finance.yaml
 
     @model_validator(mode="after")
     def _regions(self) -> GameData:

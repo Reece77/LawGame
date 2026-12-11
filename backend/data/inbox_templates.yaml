@@ -522,3 +522,19 @@ templates:
   outsourcing_error:
     title: "Quality slip on {matter}"
     body: "The provider handling {matter}'s document work delivered below standard this month. The client noticed; recall the work from the Matter screen if it happens again."
+  # PT-M26 (ADR PT-0028): litigation finance
+  portfolio_offer:
+    title: "{funder} offers to fund a portfolio"
+    body: "{funder} offers terms on {cases} of the firm's open contingency cases, cross-collateralised. The offer is on the Finance screen."
+  portfolio_signed:
+    title: "Portfolio funding signed with {funder}"
+    body: "{funder} now funds {cases} of the firm's contingency cases and the new ones that open during the deal's window. It is paid first from their fees, whichever case recovers."
+  portfolio_ended:
+    title: "The portfolio with {funder} has ended"
+    body: "Every case in the portfolio has closed. {funder} was paid {paid_cents} in all; it bears {released_cents} of advances it did not recover."
+  paccar_renegotiated:
+    title: "PACCAR: the portfolio with {funder} is renegotiated"
+    body: "The UK Supreme Court has held that funding paid as a share of damages is a damages-based agreement, unenforceable unless it complies with the DBA rules. The portfolio's share terms fall away and {funder} is paid its multiple alone."
+  facility_called:
+    title: "The lender has called the advances"
+    body: "The advances against WIP and receivables ({drawn_cents}) have stayed above the borrowing base too long. The lender has called them, at a higher rate, to be repaid over {months} months."

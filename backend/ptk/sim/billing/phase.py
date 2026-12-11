@@ -58,6 +58,7 @@ from ptk.sim.billing.models import (
     MonthTotals,
 )
 from ptk.sim.data_models import Balance, BillingBalance, GameData
+from ptk.sim.finance import hooks as finance
 from ptk.sim.interfaces import (
     ClientBillingView,
     MatterBillingView,
@@ -177,6 +178,7 @@ class _Run:
         self.clients: dict[int, ClientBillingView] = {}
         self.views: dict[int, MatterBillingView] = {}
         self.audits: list[Audit] = []  # PT-M15: the month's e-billing audits
+        self.portfolios = finance.PortfolioBook(state, rng, balance, data)  # PT-M26
 
     # --- helpers ----------------------------------------------------------------------------
 
@@ -268,6 +270,11 @@ class _Run:
         model = _pick_model(own or cfg.models.get(v.kind, {"hourly": 1.0}), u[0])
         if model == "contingency" and v.stakes_cents <= 0:
             model = "hourly"
+        # PT-M26 (ADR PT-0028 4): England and Wales's rules (DBAs from April 2013, capped;
+        # a conditional fee, uncapped, before); every other case unchanged
+        model, contingency_cap = finance.case_terms(
+            self.state, self.data, v.matter_id, v.practice, model, self.ym
+        )
         # PT-M14: the firm's fixed-fee product replaces hourly-type terms (hourly, blended,
         # capped, fixed); success, contingency and retainer terms stay the client's choice
         # (Reece, 2026-11-23) a product above the market's cost is taken by a falling share of
@@ -328,7 +335,10 @@ class _Run:
             )
         elif model == "contingency":
             lo, hi = cfg.contingency_bp
-            e = replace(e, share_bp=round(fx.uniform(lo, hi, u[3])), discount_bp=0)
+            share = round(fx.uniform(lo, hi, u[3]))
+            if contingency_cap is not None:
+                share = min(share, contingency_cap)
+            e = replace(e, share_bp=share, discount_bp=0)
         if client.size_class == "mid" and u[4] < cfg.deposit_bp / BP_DENOMINATOR:
             deposit = times(v.expected_fees_cents, cfg.deposit_months / months)
             if deposit > 0:
@@ -797,9 +807,10 @@ class _Run:
             e = self.eng[mid]
             if e.model == "contingency":
                 # a funder advances its share of the case's month of WIP (2800)
-                advance = funding.advance_cents(cents, e.funded_bp)
+                advance = self.portfolios.capped(e, funding.advance_cents(cents, e.funded_bp))
                 office = self.office(e.client_id)
                 self.books.move(bk.FUNDING, CASH, FUNDER_ADVANCES, advance, e.practice, office)
+                self.portfolios.advance(e, advance)  # PT-M26: a portfolio case's advance
                 e = replace(e, advances_cents=e.advances_cents + advance)
             self.eng[mid] = replace(
                 e,
@@ -960,7 +971,7 @@ class _Run:
         fee = pct_of(recovery, e.share_bp)
         if fee <= 0:
             self.realised(e.wip_cents, 0)
-            self.settle_funding(e, 0)
+            self.settle_funding(e, 0, 0)
             return replace(e, wip_cents=0, wip_tenths=0, advances_cents=0)
         self.client_book.receive(bk.RECOVERIES, e.client_id, recovery)
         self.hold_funds(e.client_id, recovery)
@@ -979,17 +990,37 @@ class _Run:
         )
         self.realised(e.wip_cents, fee)
         self.transfer(bill, bill.outstanding_cents)
-        self.client_book.pay_out(bk.REFUNDS, e.client_id, recovery - fee)
+        # PT-M26 (ADR PT-0028 4): England and Wales's ATE premium, out of the client's damages
+        premium = finance.ate_premium_cents(
+            self.state,
+            self.data,
+            self.balance,
+            e.matter_id,
+            v.stakes_cents,
+            recovery - fee,
+            self.ym,
+        )
+        if premium > 0:
+            self.client_book.pay_out(bk.ATE_PREMIUMS, e.client_id, premium)
+        self.client_book.pay_out(bk.REFUNDS, e.client_id, recovery - fee - premium)
         self.hold_funds(e.client_id, -(recovery - fee))
-        self.settle_funding(e, fee)
+        self.settle_funding(e, fee, recovery)
         return replace(
             e, wip_cents=0, wip_tenths=0, billed_cents=e.billed_cents + fee, advances_cents=0
         )
 
-    def settle_funding(self, e: Engagement, fee: int) -> None:
-        """PT-M12: the funder's waterfall at a funded case's close (ADR PT-0018)."""
-        close = funding.close_funding(e.advances_cents, fee, e.funder_return_bp)
+    def settle_funding(self, e: Engagement, fee: int, recovery: int) -> None:
+        """PT-M12: the funder's waterfall at a funded case's close (ADR PT-0018); PT-M26 (ADR
+        PT-0028 2): a portfolio case pays the portfolio's funder what it is still owed across
+        all its cases, and releases nothing until the portfolio ends."""
         office = self.office(e.client_id)
+        if e.portfolio_id is not None:
+            pc = self.portfolios.close(e, fee, recovery)
+            self.books.move(bk.FUNDING, FUNDER_ADVANCES, CASH, pc.repaid_cents, e.practice, office)
+            self.books.move(bk.FUNDING, FUNDING_COSTS, CASH, pc.cost_cents, e.practice, office)
+            self.add("funder_paid_cents", pc.paid_cents)
+            return
+        close = funding.close_funding(e.advances_cents, fee, e.funder_return_bp)
         self.books.move(bk.FUNDING, FUNDER_ADVANCES, CASH, close.repaid_cents, e.practice, office)
         self.books.move(bk.FUNDING, FUNDING_COSTS, CASH, close.cost_cents, e.practice, office)
         self.books.move(
@@ -1100,7 +1131,8 @@ class _Run:
             deferred_cents=self.deferred,
             padding_found=tuple(sorted(self.found)),
         )
-        state = replace(self.state, billing=billing)
+        # PT-M26: the month's portfolios
+        state = replace(self.portfolios.finance_state(self.state), billing=billing)
         if self.audits:  # PT-M15: the month's audits, for the Risk screen
             state = replace(state, risk=keep_audits(state.risk, self.audits, self.turn))
         for cid in sorted(self.points):

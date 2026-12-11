@@ -1187,6 +1187,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/finance/funding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Funding */
+        get: operations["getFunding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/portfolio/seek": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Seek */
+        post: operations["seekPortfolio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/offers/{offer_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answerPortfolio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/facility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Facility */
+        post: operations["openFacility"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/facility/draw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draw */
+        post: operations["drawAdvance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/facility/repay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Repay */
+        post: operations["repayAdvance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/arm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open Arm */
+        post: operations["openArm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/finance/funding/arm/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Arm */
+        post: operations["closeArm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/market": {
         parameters: {
             query?: never;
@@ -2827,11 +2963,6 @@ export interface components {
             /** Age */
             age: number;
         };
-        /** AmountIn */
-        AmountIn: {
-            /** Amount Cents */
-            amount_cents: number;
-        };
         /** AnnuityIn */
         AnnuityIn: {
             /** Share Bp */
@@ -2849,6 +2980,11 @@ export interface components {
             monthly_cents: number;
             /** Remaining Cents */
             remaining_cents: number;
+        };
+        /** AnswerPortfolioIn */
+        AnswerPortfolioIn: {
+            /** Accept */
+            accept: boolean;
         };
         /** AppointIn */
         AppointIn: {
@@ -3765,6 +3901,8 @@ export interface components {
             /** Enabled */
             enabled: boolean;
         };
+        /** @enum {string} */
+        ContingencyTerms: "open" | "cfa" | "dba";
         /** ContractOut */
         ContractOut: {
             /** Office Id */
@@ -4146,6 +4284,35 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** FacilityOut */
+        FacilityOut: {
+            /** Opened */
+            opened: string;
+            /** Status */
+            status: string;
+            /** Limit Cents */
+            limit_cents: number;
+            /** Base Cents */
+            base_cents: number;
+            /** Available Cents */
+            available_cents: number;
+            /** Drawn Cents */
+            drawn_cents: number;
+            /** Receivables Bp */
+            receivables_bp: number;
+            /** Wip Bp */
+            wip_bp: number;
+            /** Rate Bp */
+            rate_bp: number;
+            /** Interest Cents */
+            interest_cents: number;
+            /** Pledged Receivables Cents */
+            pledged_receivables_cents: number;
+            /** Pledged Wip Cents */
+            pledged_wip_cents: number;
+            /** Over Months */
+            over_months: number;
+        };
         /** FamiliarityOut */
         FamiliarityOut: {
             /** Practice */
@@ -4357,6 +4524,60 @@ export interface components {
             played: components["schemas"]["PlayedOut"][];
             /** Opinions */
             opinions: components["schemas"]["OpinionOut"][];
+        };
+        /** FundingArmOut */
+        FundingArmOut: {
+            /** Opened */
+            opened: string;
+            /** Entity Id */
+            entity_id: number;
+            /** Commitment Cents */
+            commitment_cents: number;
+            /** Invested Cents */
+            invested_cents: number;
+            /** Open Tranches */
+            open_tranches: number;
+            /** Resolved Tranches */
+            resolved_tranches: number;
+            /** Declined */
+            declined: number;
+        };
+        /** FundingOut */
+        FundingOut: {
+            /** Rules */
+            rules: components["schemas"]["FundingRuleOut"][];
+            /** Offers */
+            offers: components["schemas"]["PortfolioOfferOut"][];
+            /** Portfolios */
+            portfolios: components["schemas"]["PortfolioOut"][];
+            facility: components["schemas"]["FacilityOut"] | null;
+            /** Can Open Facility */
+            can_open_facility: boolean;
+            arm: components["schemas"]["FundingArmOut"] | null;
+            /** Arm Entity Id */
+            arm_entity_id: number | null;
+            /** Arm Min Commit Cents */
+            arm_min_commit_cents: number;
+            /** Exposure Cents */
+            exposure_cents: number;
+        };
+        /** FundingRuleOut */
+        FundingRuleOut: {
+            /** Jurisdiction */
+            jurisdiction: string;
+            /** Name */
+            name: string;
+            /** Single */
+            single: boolean;
+            /** Portfolio */
+            portfolio: boolean;
+            contingency: components["schemas"]["ContingencyTerms"];
+            /** Contingency Cap Bp */
+            contingency_cap_bp: number | null;
+            /** Ate */
+            ate: boolean;
+            /** Share Binds */
+            share_binds: boolean;
         };
         /**
          * FxOut
@@ -5806,6 +6027,11 @@ export interface components {
             /** On */
             on: boolean;
         };
+        /** OpenArmIn */
+        OpenArmIn: {
+            /** Commitment Cents */
+            commitment_cents: number;
+        };
         /** OpenCentreIn */
         OpenCentreIn: {
             /** City */
@@ -6566,6 +6792,64 @@ export interface components {
             rate_bp: number;
             /** Exposure Cents */
             exposure_cents: number;
+        };
+        /** PortfolioOfferOut */
+        PortfolioOfferOut: {
+            /** Id */
+            id: number;
+            /** Jurisdiction */
+            jurisdiction: string;
+            /** Funder */
+            funder: string;
+            /** Funded Bp */
+            funded_bp: number;
+            /** Return Bp */
+            return_bp: number;
+            /** Share Bp */
+            share_bp: number;
+            /** Cases */
+            cases: number;
+            /** Expires */
+            expires: string;
+        };
+        /** PortfolioOut */
+        PortfolioOut: {
+            /** Id */
+            id: number;
+            /** Jurisdiction */
+            jurisdiction: string;
+            /** Funder */
+            funder: string;
+            /** Funded Bp */
+            funded_bp: number;
+            /** Return Bp */
+            return_bp: number;
+            /** Share Bp */
+            share_bp: number;
+            /** Signed */
+            signed: string;
+            /** Window End */
+            window_end: string;
+            /** Window Open */
+            window_open: boolean;
+            /** Cases */
+            cases: number;
+            /** Advanced Cents */
+            advanced_cents: number;
+            /** Repaid Cents */
+            repaid_cents: number;
+            /** Paid Cents */
+            paid_cents: number;
+            /** Outstanding Cents */
+            outstanding_cents: number;
+            /** Fees Cents */
+            fees_cents: number;
+            /** Recoveries Cents */
+            recoveries_cents: number;
+            /** Renegotiated */
+            renegotiated: boolean;
+            /** Status */
+            status: string;
         };
         /** PracticeBandsOut */
         PracticeBandsOut: {
@@ -7462,6 +7746,11 @@ export interface components {
             /** Decisions */
             decisions: components["schemas"]["SeatDecisionOut"][];
         };
+        /** SeekPortfolioIn */
+        SeekPortfolioIn: {
+            /** Jurisdiction */
+            jurisdiction: string;
+        };
         /** SettingsIn */
         SettingsIn: {
             /** Area */
@@ -8010,6 +8299,11 @@ export interface components {
             /** Gains Cents */
             gains_cents: number;
         };
+        /** AmountIn */
+        ptk__api__funding__AmountIn: {
+            /** Amount Cents */
+            amount_cents: number;
+        };
         /** AnswerIn */
         ptk__api__leadership__AnswerIn: {
             /**
@@ -8034,6 +8328,11 @@ export interface components {
             year_costs_cents: number;
             /** Year Profit Cents */
             year_profit_cents: number;
+        };
+        /** AmountIn */
+        ptk__api__partnership__AmountIn: {
+            /** Amount Cents */
+            amount_cents: number;
         };
         /** TermsIn */
         ptk__api__partnership__TermsIn: {
@@ -12330,6 +12629,491 @@ export interface operations {
             };
         };
     };
+    getFunding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    seekPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeekPortfolioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answerPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerPortfolioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    openFacility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    drawAdvance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ptk__api__funding__AmountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    repayAdvance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ptk__api__funding__AmountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    openArm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenArmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    closeArm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FundingOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getMarket: {
         parameters: {
             query?: never;
@@ -13121,7 +13905,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AmountIn"];
+                "application/json": components["schemas"]["ptk__api__partnership__AmountIn"];
             };
         };
         responses: {
@@ -13923,7 +14707,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AmountIn"];
+                "application/json": components["schemas"]["ptk__api__partnership__AmountIn"];
             };
         };
         responses: {

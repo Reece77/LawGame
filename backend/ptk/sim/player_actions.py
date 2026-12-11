@@ -46,6 +46,11 @@ from ptk.sim.competitors.actions import (
 )
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import GameOverError
+from ptk.sim.finance.actions import (
+    FINANCE_ACTION_TYPES,
+    FinanceAction,
+    apply_finance_action,
+)
 from ptk.sim.firmevents.actions import EVENT_ACTION_TYPES, ChooseEvent, apply_event_action
 from ptk.sim.firmorg.pitches import AnswerPitch, answer_pitch
 from ptk.sim.firmorg.practices import ENTER_ACTION_TYPES, EnterPractice, enter_practice
@@ -103,6 +108,7 @@ type Action = (
     | MergerAction
     | ProposeConversion
     | DealAction
+    | FinanceAction
 )
 
 HIRING_ACTION_TYPES: Final[dict[str, type[Any]]] = {
@@ -175,6 +181,10 @@ for _kinds, _handler in (
     (RISK_ACTION_TYPES, _risk),
     (CAPITAL_ACTION_TYPES, lambda c, a: propose(c.state, a, c.balance, c.data)),  # PT-M24
     (DEAL_ACTION_TYPES, lambda c, a: apply_deal_action(c.state, a, c.rng, c.balance, c.data)),
+    (  # PT-M26
+        FINANCE_ACTION_TYPES,
+        lambda c, a: apply_finance_action(c.state, a, c.rng, c.balance, c.data, c.ledger_balances),
+    ),
     (MERGER_ACTION_TYPES, lambda c, a: apply_merger_action(c.state, a, c.rng, c.balance, c.data)),
     (EVENT_ACTION_TYPES, lambda c, a: apply_event_action(c.state, a, c.balance, c.data)),
     ({"answer_pitch": AnswerPitch}, _pitch),

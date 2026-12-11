@@ -35,6 +35,7 @@ from ptk.sim.competitors import phase as competitors
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.errors import GameOverError
+from ptk.sim.finance.phase import finance_month
 from ptk.sim.firmevents import colleagues, director
 from ptk.sim.firmevents.content import CONTENT
 from ptk.sim.firmevents.effects import resolver
@@ -221,7 +222,10 @@ def work_and_billing(ctx: TurnContext) -> TurnContext:
     month = billing_month(state, ctx.rng, ctx.data, ctx.balance)
     ctx = replace(ctx, state=month.state, client_book=ctx.client_book + month.book)
     ctx = ctx.post(*outsourced).log(*outsourced_log)
-    return ctx.post(*month.entries).log(*logs, *month.log)
+    ctx = ctx.post(*month.entries).log(*logs, *month.log)
+    # PT-M26 (ADR PT-0028): portfolios, facilities and an owned arm, after the month's bills
+    finance = finance_month(ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data)
+    return replace(ctx, state=finance.state).post(*finance.entries).log(*finance.log)
 
 
 def payroll_and_operating_costs(ctx: TurnContext) -> TurnContext:

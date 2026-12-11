@@ -391,3 +391,55 @@ def test_a_london_member_opens_london(data: GameData, balance: Balance) -> None:
     assert any(c.city == "london" for c in after.market.clients)
     reach = local_terms(after, 1, data, balance)("london")[1]
     assert reach <= 0 < balance.geo.reach_penalty
+
+
+def test_a_book_client_already_ours_stays_ours_and_our_matter_is_waived_or_ends(
+    data: GameData, balance: Balance
+) -> None:
+    """PT-M26 (the product manager, 2026-12-10; ADR PT-0016 amendment): at closing, a book
+    client who is already the player's client stays the player's and is not dropped from the
+    book; the player's open matter adverse to it is waived or ends. Pinned from Hypothesis's
+    falsifying example of `tests/property/test_mergers.py`
+    (seed=3, pick=0, collide=1, u=2014), which failed on `main` at 7694fdb."""
+    from ptk.sim.matters.conflicts import conflict_index
+    from ptk.sim.mergers.models import with_deal
+    from ptk.sim.mergers.talks import put_mergers
+    from tests.property.test_mergers import (
+        test_after_clearance_no_matter_is_adverse_to_a_client as clearance_property,
+    )
+
+    seed, pick, collide, u = 3, 0, 1, 2014
+    clearance_property.hypothesis.inner_test(data, balance, seed, pick, collide, u)  # type: ignore[attr-defined]
+
+    state, _ = played(data, balance, seed, months=4)
+    state, deal = forced(
+        state, targets(state, data, balance)[pick], Terms(our_share_bp=5000), data, balance
+    )
+    ours = sorted(r.client_id for r in state.market.relationships if r.firm_id == 1)
+    book = list(deal.book)
+    book[0] = replace(book[0], adverse_client_id=ours[u % len(ours)])
+    matter = state.market.open_matters(1)[0]
+    target = book[u % len(book)].client_id
+    assert target in ours and target != matter.client_id  # the book client is already ours
+    market = replace(
+        state.market,
+        matters=tuple(
+            replace(x, adverse_client_id=target) if x.id == matter.id else x
+            for x in state.market.matters
+        ),
+    )
+    deal = replace(deal, book=tuple(book))
+    state = put_mergers(replace(state, market=market), with_deal(state.mergers, deal))
+    after, _, _ = closing.close_merger(state, deal, RngFactory(seed + u), data, balance)
+    done = next(d for d in after.mergers.deals if d.id == deal.id)
+    found = [c for c in done.conflicts if c.matter_id == matter.id]
+    assert len(found) == 1 and found[0].outcome in ("waived", "kept_theirs")
+    assert all(b.kept for b in done.book if b.client_id == target)  # not dropped from the book
+    assert after.market.relationship(target, 1) is not None  # still ours
+    m = after.market.matter(matter.id)
+    assert m is not None
+    assert m.waiver or (m.status == "closed" and m.outcome == "disqualified")
+    index = conflict_index(after.market, 1, after.turn, balance)
+    assert not any(
+        x.adverse_client_id in index.current and not x.waiver for x in after.market.open_matters(1)
+    )

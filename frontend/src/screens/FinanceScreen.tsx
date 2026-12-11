@@ -1,3 +1,4 @@
+import { FundingPanel } from '../components/FundingPanel';
 import { RunBy } from '../components/RunBy';
 import {
   Button,
@@ -413,6 +414,7 @@ export function FinanceScreen() {
           <RevolverCard p={partnership.data} />
         </SimpleGrid>
       )}
+      <FundingPanel slug={slug} />
     </Stack>
   );
 }

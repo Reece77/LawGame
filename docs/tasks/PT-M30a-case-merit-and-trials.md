@@ -30,7 +30,7 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Sub-task 1 (2026-12-12): the frame check found no missing hooks** (`docs/research/case-merit.md` Part F, with file and line for each). Building waits for `pt-m27-done` as the brief says. The dossier's T26 bands (summary table) are a proposal for the product manager, not yet used for tuning. The funded row proposes 75-94% by count rather than 89-94% alone, because firm-level records (Omni Bridgeway above 75%, Burford's single cases about 81% by dollars) sit below the Australian figure (C s3).
 
 ## Follow-ups
 

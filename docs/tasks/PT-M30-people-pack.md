@@ -29,7 +29,7 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Sub-task 1 (2026-12-12): the dossier is `docs/research/people-pack.md`; the frame check (its Part C) finds two missing hooks.** (a) **Secondees' hours:** fee earners' capacity is set in matters' staffing (`backend/ptk/sim/matters/staffing.py:140-180`), whose only "no billable work" switch is PT-M15's suspension (`:148`, applied at `:163-164`); the proposed hook adds the careers sub-state's seconded ids to that set (empty with no secondment). (b) **The founder's legacy from the bench:** `Legacy` has fixed parts (`backend/ptk/sim/founder/legacy.py:28-39`, summed at `:95`); the proposed hook is a `bench` part read from the careers sub-state (0 unless the founder was appointed), shown in the Founder screen's legacy view (`backend/ptk/api/founder.py:373`). Both lie outside the brief's hook areas (departures, client relations, intake). One design question goes with them: the founder may accept an appointment only with a successor named, so the game never ends by appointment (proposed default). T25's candidate bands are in the dossier's summary, for the product manager's approval before any tuning. Building stopped and the gaps were reported before any building, as the brief requires.
 
 ## Follow-ups
 

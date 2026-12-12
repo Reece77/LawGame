@@ -93,18 +93,6 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "admitting one partner every December changes nothing (decision 9)",
     ),
     KnownMiss(
-        target="T20.2015",  # global firms' median PEP over US firms', $1-3bn, Dec 2015: 0.45-0.80
-        owner="PT-M27",
-        # score: the ratio (higher is worse); PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed
-        # reading, 0.91
-        worse_than=0.91,
-        reason="PT-M23 (the product manager, 2026-12-05): 0.91 on seeds 1-40. UK firms read near "
-        "the Global 100 (median PEP $1.65M against about $1.85M), US firms in the band about "
-        "25% low (median $1.75M against about $2.5M; S&C $2.86M against $3.87M, Morgan Lewis "
-        "$1.16M against $1.53M), and generated US firms such as Brown LLP ($0.59M) sit in the "
-        "band (docs/tasks/PT-M23-world-balance.md)",
-    ),
-    KnownMiss(
         target="T13",  # partners lost within 24 months of a merger: 10-20% (PT-M13)
         owner="PT-M27",
         # score: the median share lost; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed
@@ -126,31 +114,53 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     # contingency yield (about 10-12% of WIP comes back as fees). PT-M26 caps each case's
     # advance loosely (finance.portfolio.budget_bp 3000); PT-M27 raises the yield and tightens
     # the cap. Each row is bounded at nightly run 48468700683 (fee6676, seeds 1-40), at the
-    # printed precision of its reading (CLAUDE.md 12.5).
+    # printed precision of its reading (CLAUDE.md 12.5). PT-M27 (Reece, 2026-12-12): re-owned by
+    # PT-M32 with the same bounds, read again on 831ec12 (nightly 48919153390).
     KnownMiss(
         target="T24.return",  # funders' realised return 50-100% on concluded deals
-        owner="PT-M27",
+        owner="PT-M32",
         # score: the gap below 50%; read -28% (so at most 0.785 at the printed precision)
         worse_than=0.785,
-        reason="PT-M26 (the product manager, 2026-12-10): -28% on 28 concluded deals over "
+        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M32; bounds unchanged, the "
+        "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
+        "player's funded cases lose about 60% of the time while real funded claims succeed "
+        "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
+        "firm's case strength), not a tuning. Seeds 1-40: settling every offer -15% / 46% / "
+        "1.2 y, 10-30x mass-tort stakes -5% / 42% / 1.2 y, a merits screen -67% / 72% / 1.5 y"
+        " (return / loss / duration). "
+        "PT-M26 (the product manager, 2026-12-10): -28% on 28 concluded deals over "
         "seeds 1-40 (-77% on 8 seeds before the per-case cap); the cases' fees are PT-M12's "
         "contingency yield, PT-M27's to raise (docs/tasks/PT-M26-litigation-finance.md)",
     ),
     KnownMiss(
         target="T24.loss",  # funders' loss rate 10-20% of deployed
-        owner="PT-M27",
+        owner="PT-M32",
         # score: the gap above 20%; read 47% (at most 0.275)
         worse_than=0.275,
-        reason="PT-M26 (the product manager, 2026-12-10): 47% of advances on concluded deals "
+        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M32; bounds unchanged, the "
+        "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
+        "player's funded cases lose about 60% of the time while real funded claims succeed "
+        "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
+        "firm's case strength), not a tuning. Seeds 1-40: settling every offer -15% / 46% / "
+        "1.2 y, 10-30x mass-tort stakes -5% / 42% / 1.2 y, a merits screen -67% / 72% / 1.5 y"
+        " (return / loss / duration). "
+        "PT-M26 (the product manager, 2026-12-10): 47% of advances on concluded deals "
         "never repaid over seeds 1-40 (82% on 8 seeds before the per-case cap); lost cases and "
         "releases at PT-M12's win rates",
     ),
     KnownMiss(
         target="T24.duration",  # funding to resolution 2-4.5 years
-        owner="PT-M27",
+        owner="PT-M32",
         # score: the gap below 2 years; read a median 1.6 years (at most 0.45)
         worse_than=0.45,
-        reason="PT-M26 (the product manager, 2026-12-10): a median 1.6 years over 301 portfolio "
+        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M32; bounds unchanged, the "
+        "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
+        "player's funded cases lose about 60% of the time while real funded claims succeed "
+        "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
+        "firm's case strength), not a tuning. Seeds 1-40: settling every offer -15% / 46% / "
+        "1.2 y, 10-30x mass-tort stakes -5% / 42% / 1.2 y, a merits screen -67% / 72% / 1.5 y"
+        " (return / loss / duration). "
+        "PT-M26 (the product manager, 2026-12-10): a median 1.6 years over 301 portfolio "
         "cases on seeds 1-40; case length is PT-M3a's and PT-M12's, PT-M27's to tune",
     ),
     KnownMiss(

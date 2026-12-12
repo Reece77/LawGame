@@ -44,6 +44,9 @@ By the end of v2, Partner Track plays thirty years of a US firm with offices in 
 | PT-M28 | Conversations | 3, lane A | `talks/`, `meetings` (TST v6 direction A) | Pitches, lateral interviews, pay talks, merger talks, client crises; template mode without the LLM |
 | PT-M29 | Scenarios and challenges | 3, lane B | `modes/` | 2010 New York, 2010 London; challenges; scenario rankings |
 | PT-M30 | The people pack | 3, lane C | — | Alumni engine, revolving door (the founder may end as a judge), trial weeks, secondments |
+| PT-M27a | CI reliability and sim-core 1.0 | 3, lane E | — | The nightly's hang, Hypothesis on CI, time limits with headroom |
+| PT-M30a | Case merit, settlement and trial weeks | 3, lane D | — | Hidden merit, settlement, funders screening merit, trial weeks (moved from PT-M30) |
+| PT-M30b | Phase 3 balance | 3b, alone | — | Carried rows from PT-M27, phase 3's targets (T25, T26), T24 with merit |
 | PT-M31 | Dynasty mode, 2035-2064 | 4, alone | `dynasty/` | The successor managing partner; a seeded world after 2034; long-save performance and history compaction |
 | PT-M32 | v3 balance and performance; closes v3 | 4b, alone | — | 60-year runs; every carried miss; the turn time at December 2064 |
 

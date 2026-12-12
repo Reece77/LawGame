@@ -120,3 +120,15 @@ Lanes: PT-M24 A (the only phase 2 writer of sim-core), PT-M25 B, PT-M26 C. Each 
 | Brief | Milestone | Depends on |
 | --- | --- | --- |
 | [PT-M27-phase-2-balance.md](PT-M27-phase-2-balance.md) | Phase 2 balance: keep-back on, rivals' capital, phase 2's targets, carried misses | PT-M25, PT-M26 (runs alone) |
+
+## v3, phase 3: the big run (2026-12-12)
+
+| Brief | Milestone | Lane | Depends on |
+| --- | --- | --- | --- |
+| [PT-M27a-ci-reliability.md](PT-M27a-ci-reliability.md) | CI reliability and sim-core 1.0 | E | none (start now) |
+| [PT-M28-conversations.md](PT-M28-conversations.md) | Conversations (TST talks into sim-core 1.1; phase 3's only sim-core writer) | A | PT-M27 for building |
+| [PT-M29-scenarios-and-tutorial.md](PT-M29-scenarios-and-tutorial.md) | 2010 starts, challenges, the tutorial | B | PT-M27 for building |
+| [PT-M30-people-pack.md](PT-M30-people-pack.md) | Alumni, the revolving door, the bench, secondments | C | PT-M27 for building |
+| [PT-M30a-case-merit-and-trials.md](PT-M30a-case-merit-and-trials.md) | Case merit, settlement, funders' screening, trial weeks | D | PT-M27 for building |
+
+Each lane's research and frame check may start at once. RNG ids: 340-349 (A), 350-359 (B), 360-369 (C), 370-379 (D). ADRs: PT-0029 (A), PT-0030 (B), PT-0031 (C), PT-0032 (D). PT-M30b (phase 3 balance) follows all five and runs alone; it owns PT-M27's carried rows.

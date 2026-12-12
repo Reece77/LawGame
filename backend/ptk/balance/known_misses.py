@@ -43,9 +43,13 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     # 40-seed reading. T14 (1.4951) keeps its row (decision 15). PT-M23 (the product manager,
     # 2026-12-05): every PT-M23 row re-owned by PT-M27 (phase 2 balance), and T20.2015 added;
     # T14 passes on seeds 1-40 (1.75) and its row goes.
+    # PT-M27 (Reece, 2026-12-12): every row below re-owned by PT-M30b, phase 3's balance
+    # milestone, at its bound; each read at its bound on 831ec12 (nightly 48919153390; T3.lawyers
+    # 71.0, T4.steady $1.24M, T6.partners 0.0%, T13 20.4%, PT-M26.cash 0.77 against 0.74) and
+    # PT-M14.fixed_fees 22 of 40 (tools/tech_readings.py --criterion3).
     KnownMiss(
         target="T3.lawyers",  # steady 100-250 lawyers in December 2015
-        owner="PT-M27",
+        owner="PT-M30b",
         # score: minus the median lawyers; PT-M23 (the product manager, 2026-12-05): bounded at
         # PT-M23's 40-seed reading, 71.0
         worse_than=-71.0,
@@ -60,7 +64,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T4.steady",  # steady PEP $0.5-1.2M in 2015
-        owner="PT-M27",
+        owner="PT-M30b",
         # score: median PEP in $M; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed reading,
         # $1.24M (1.24198 on the merge head's nightly, 47520914660)
         worse_than=1.242,
@@ -74,7 +78,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="PT-M14.fixed_fees",  # ai-fixed earns more PEP 2026-2030 than ai-hourly, 70%
-        owner="PT-M27",
+        owner="PT-M30b",
         # score: minus the share of seeds where ai-fixed wins; bounded at the 40-seed reading
         worse_than=-0.55,
         reason="PT-M23 (the product manager, 2026-12-05: bound at this branch's reading): 22 "
@@ -84,7 +88,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T6.partners",  # steady's Sept 2006 class: 8-15% equity partners by Dec 2015
-        owner="PT-M27",
+        owner="PT-M30b",
         # score: minus the share; PT-M18 (CLAUDE.md 12.5): bounded at the 40-seed reading, 0%
         worse_than=-0.0,
         reason="PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
@@ -94,7 +98,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T13",  # partners lost within 24 months of a merger: 10-20% (PT-M13)
-        owner="PT-M27",
+        owner="PT-M30b",
         # score: the median share lost; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed
         # reading, 20.4%
         worse_than=0.204,
@@ -115,13 +119,13 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     # advance loosely (finance.portfolio.budget_bp 3000); PT-M27 raises the yield and tightens
     # the cap. Each row is bounded at nightly run 48468700683 (fee6676, seeds 1-40), at the
     # printed precision of its reading (CLAUDE.md 12.5). PT-M27 (Reece, 2026-12-12): re-owned by
-    # PT-M32 with the same bounds, read again on 831ec12 (nightly 48919153390).
+    # PT-M30b with the same bounds, read again on 831ec12 (nightly 48919153390).
     KnownMiss(
         target="T24.return",  # funders' realised return 50-100% on concluded deals
-        owner="PT-M32",
+        owner="PT-M30b",
         # score: the gap below 50%; read -28% (so at most 0.785 at the printed precision)
         worse_than=0.785,
-        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M32; bounds unchanged, the "
+        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M30b; bounds unchanged, the "
         "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
         "player's funded cases lose about 60% of the time while real funded claims succeed "
         "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
@@ -134,10 +138,10 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T24.loss",  # funders' loss rate 10-20% of deployed
-        owner="PT-M32",
+        owner="PT-M30b",
         # score: the gap above 20%; read 47% (at most 0.275)
         worse_than=0.275,
-        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M32; bounds unchanged, the "
+        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M30b; bounds unchanged, the "
         "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
         "player's funded cases lose about 60% of the time while real funded claims succeed "
         "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
@@ -150,10 +154,10 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="T24.duration",  # funding to resolution 2-4.5 years
-        owner="PT-M32",
+        owner="PT-M30b",
         # score: the gap below 2 years; read a median 1.6 years (at most 0.45)
         worse_than=0.45,
-        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M32; bounds unchanged, the "
+        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M30b; bounds unchanged, the "
         "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
         "player's funded cases lose about 60% of the time while real funded claims succeed "
         "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
@@ -165,7 +169,7 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     ),
     KnownMiss(
         target="PT-M26.cash",  # funded's cash smoother than mass-torts'
-        owner="PT-M27",
+        owner="PT-M30b",
         # score: funded's volatility less mass-torts' (higher is worse); read 0.77 against 0.74
         # (at most 0.04 at the printed precision)
         worse_than=0.04,

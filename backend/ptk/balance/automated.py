@@ -25,9 +25,10 @@ LIMIT_FLOOR_CENTS: Final = 50_000_000  # and at least $500,000 (a lateral associ
 RFPS: Final = 2  # steady pitches two RFPs a month
 CAMPUS_SHARE: Final = 10  # steady's class: a tenth of its lawyers a year
 # PT-M27 (CLAUDE.md 12.4's analogue of TST's rule 2): the development owner's business case at
-# steady's equity tier (STEADY_PER_EQUITY 2.5; the guardrail is whole lawyers, so 3) in place of
-# the default 4, which kept a smaller tier and read PEP +32.9% over steady (PT-M9's test)
-PER_EQUITY: Final = 3
+# steady's equity tier (STEADY_PER_EQUITY 2.5) in place of the default 4. The guardrail is whole
+# lawyers; of its neighbours 2 reads closer to steady's 2015 PEP on seeds 1-40 (Reece,
+# 2026-12-12): 2 PEP +3.4%, revenue -8.9%; 3 PEP +23.0%, revenue -13.8% (PT-M9's test)
+PER_EQUITY: Final = 2
 
 
 def _limit(g: Game) -> int:

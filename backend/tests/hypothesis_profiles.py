@@ -25,7 +25,11 @@ _SHARED: dict[str, Any] = {
     "suppress_health_check": [HealthCheck.too_slow],
 }
 
-settings.register_profile("ci", derandomize=True, database=None, **_SHARED)
-settings.register_profile("explore", derandomize=False, database=None, **_SHARED)
-settings.register_profile("dev", print_blob=True)
+# Each profile names Hypothesis's own `default` as its parent. Without it a profile inherits
+# whichever profile is loaded when it is registered, and on a CI runner (the `CI` variable)
+# Hypothesis loads its built-in derandomised `ci` at import, so `dev` had no database there.
+_DEFAULT = settings.get_profile("default")
+settings.register_profile("ci", parent=_DEFAULT, derandomize=True, database=None, **_SHARED)
+settings.register_profile("explore", parent=_DEFAULT, derandomize=False, database=None, **_SHARED)
+settings.register_profile("dev", parent=_DEFAULT, print_blob=True)
 settings.load_profile("ci")

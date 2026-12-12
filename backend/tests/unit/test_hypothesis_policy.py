@@ -73,3 +73,11 @@ def test_under_ci_a_branch_example_does_not_fail_main(tmp_path: Path) -> None:
     assert main.returncode == 0, main.stdout
     again = _run(tmp_path, MAIN, "ci")  # and the same examples on every run
     assert again.returncode == 0, again.stdout
+
+
+def test_dev_and_explore_draw_fresh_examples_even_on_a_ci_runner() -> None:
+    # Hypothesis loads its built-in `ci` profile at import on a runner with `CI` set; ours
+    # inherit from Hypothesis's `default` (PT-M27a's first CI run found `dev` without a database)
+    assert settings.get_profile("dev").derandomize is False
+    assert settings.get_profile("dev").database is not None
+    assert settings.get_profile("explore").derandomize is False

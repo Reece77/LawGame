@@ -4,10 +4,11 @@
 
 # PT-M27a sub-task 1 (docs/testing.md): every test run has a per-test limit, so a hang fails one
 # test by name instead of a whole CI job (tests/timeouts.py). Check's tests take under a minute
-# each on CI; 15 minutes is a hang. The nightly's limit is three times a test's recorded
-# duration (at least 15 minutes, at most 90: 75% of the job's 120).
+# each on CI; 15 minutes is a hang. The nightly's limit is five times a test's recorded
+# duration (at least 30 minutes, at most 90: 75% of the job's 120); a test's time varies up to
+# fourfold between runs (golden seed 2: 218-1,549 s).
 TEST_TIMEOUT = --test-timeout 900
-NIGHTLY_TIMEOUT = --test-timeout 900 --test-timeout-factor 3 --test-timeout-cap 5400
+NIGHTLY_TIMEOUT = --test-timeout 1800 --test-timeout-factor 5 --test-timeout-cap 5400
 
 check: check-vendored check-backend check-timing check-api check-frontend
 
@@ -53,9 +54,9 @@ nightly:
 # PT-M18 sub-task 2: CI's nightly in parallel jobs. The balance run by seed range (each shard
 # saves its runs; the summary reads them all and prints every target, exiting 1 on a gate) and
 # the nightly tests dealt by recorded duration (tests/nightly_shards.py).
-# PT-M27a sub-task 3: ten balance shards and eight test shards (from eight and six), so each job
+# PT-M27a sub-task 3: twelve balance shards and eight test shards (from eight and six), so each job
 # finishes within 75% of its 120-minute limit (docs/testing.md).
-BALANCE_SHARDS = 10
+BALANCE_SHARDS = 12
 BALANCE_SHARD = 0
 balance-shard:
 	uv run --project backend python tools/balance_runner.py --runs --long --shard $(BALANCE_SHARD)/$(BALANCE_SHARDS) --save balance-results/shard-$(BALANCE_SHARD).pkl

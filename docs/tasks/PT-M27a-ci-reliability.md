@@ -37,7 +37,10 @@
     - the nightly's shards print each test as it finishes.
 
     The per-test timeout is a harness plugin, not `pytest-timeout`, so no dependency is added.
-2. **Limits (engineering).** `check`, `check-timing`, `balance-summary` and `properties` allow 900 s a test. The nightly allows three times the recorded duration, at least 900 s and at most 5,400 s (75% of the job's limit); a test that needs more must be split. The grace before the backstop ends a process is 120 s.
+2. **Limits (engineering).** `check`, `check-timing`, `balance-summary` and `properties` allow 900 s a test. The nightly allows five times the recorded duration, at least 1,800 s and at most 5,400 s (75% of the job's limit); a test that needs more must be split. The grace before the backstop ends a process is 120 s.
+
+    The first build allowed three times, at least 900 s. Its first nightly (run 49018135570) then failed `test_golden_seed[2]` at 1,079 s. That test was not hung: the stacks showed the turn loop. Its recorded readings run 218-1,549 s, and per-test times vary up to fourfold between runs, so the factor became 5 and the floor 1,800 s.
+
 3. **pytest-xdist 3.8.0 to 3.9.0 (a version bump within ADR-0001's list, not a new dependency).** Under pytest 9.2, xdist 3.8's `--dist loadgroup` rewrote `item._nodeid`, which pytest no longer reads, so `xdist_group` grouped nothing. PT-M15's two nightly tests (`xdist_group("pt_m15_risk")`, sharing a cached `_runs()`) each played all 80 risk runs: about 2,000-2,560 s each in every recorded nightly, a 40-minute four-process pool twice, on shard 0 every time. 3.9.0 (2026-12-11) sends groups apart from node ids; `tests/unit/test_xdist_groups.py` checks it.
 4. **Hypothesis (sub-task 2).** Hypothesis 6.170 already loads a built-in derandomised `ci` profile on GitHub's runners, and CI caches no `.hypothesis/`, so CI never replayed an example across runs. The replays the brief describes were local, in two ways:
     - a session's `make check` ran the default profile, drew an inherited failure at random (PT-M24 decision 11, PT-M25 decision 15, PT-M19e) and replayed it from its own database on every later run;
@@ -54,9 +57,17 @@
     **Seed 552** (PT-M19d decision 13) still fails on `main` (cecdbc5): the grown firm has no engagement in 96 months, nor by month 240. It is an inherited failure that no `ci` draw reaches. It is recorded in `docs/testing.md` for the next fix milestone, and is not pinned or marked here (CLAUDE.md section 12 rule 3 by analogy). The client-book examples (seeds 265 and 38) are PT-M27 sub-task 0's.
 6. **Headroom (sub-task 3); no limit raised.** The readings before this milestone are in `docs/testing.md`. The changes:
     - **e2e** (17.1 of 20 min): three shards by spec file (Playwright's `--shard`), behind a summary job still named `e2e`, plus `workflow_dispatch` so a branch can read its timings;
-    - **the nightly:** test shards go from six to eight (110.8 of 120 min), and balance shards from eight to ten (90.2 of 120 min). Pools now start from the fork server, and PT-M15's runs are no longer played twice;
+    - **the nightly:** test shards go from six to eight (110.8 of 120 min), and balance shards from eight to twelve (90.2 of 120 min; with ten, shard 0 still read 86.8 minutes on the first run, 72%, and seeds 1-5 had read 54-90 minutes across runs on eight). Pools now start from the fork server, and PT-M15's runs are no longer played twice;
     - **`check` and `determinism`** were already within 75% (50% and 61%) and are unchanged, apart from `PYTHONUNBUFFERED`;
     - **one nightly per branch at a time:** a concurrency group lets a newer nightly on a branch cancel the older one, as sessions did by hand.
 
     More jobs means more queueing when lanes dispatch nightlies together: the account runs about 20 jobs at once. Queueing does not count against a job's limit.
 7. **sim-core v1.0.0 (sub-task 4).** The pin, the lock and `check_vendored.py`'s tag move to `v1.0.0` (`895cf68`). Golden snapshots and the state cache (nine 360-month runs) are unchanged, and the core pin, adoption and cases tests pass (130 passed locally, plus the skipped re-record helper). See VENDORED.md.
+8. **The durations file refreshed** (as PT-M26 decision 13 did). `tests/nightly_durations.json` is replaced by run 49018135570's records for all 294 nightly tests: 1,015 minutes in all, against 1,152 before. PT-M15's second grouped test now reads its cached runs. `test_golden_seed[2]` is kept at its highest reading, 1,549 s, because that run cut it at its timeout.
+9. **The first nightly on this branch** (run 49018135570, on 375c2e7, 8 test shards and 10 balance shards):
+    - test shards 30-70 minutes, at most 58% of the limit;
+    - balance shards 19-87 minutes, at most 72%;
+    - `properties` (fresh examples, seed = the run id) passed in 8 minutes;
+    - its one failure was the golden timeout in decision 2.
+
+    `check` on 6b19460 failed `test_under_dev_a_branch_example_turns_main_red`. On a runner, the `CI` variable makes Hypothesis load its built-in `ci` profile at import, and the `dev` profile inherited it, so `dev` had no database. Each profile now names Hypothesis's `default` as its parent, and a test checks this.

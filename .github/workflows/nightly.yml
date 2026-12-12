@@ -12,9 +12,9 @@
 # section 9 rule 7). The job named `nightly` passes only when every shard and the summary did.
 #
 # PT-M27a (docs/testing.md):
-# - ten balance shards and eight test shards (from eight and six), so each job finishes within
+# - twelve balance shards and eight test shards (from eight and six), so each job finishes within
 #   75% of its 120-minute limit;
-# - every test has a limit (tests/timeouts.py; three times its recorded duration, 15 to 90
+# - every test has a limit (tests/timeouts.py; five times its recorded duration, 30 to 90
 #   minutes), so a hang fails one test by name, and the shards print each test as it finishes;
 # - `properties` runs the property tests on fresh examples (Hypothesis's `explore` profile),
 #   on the scheduled run on `main` only, or when dispatched with `explore`: a lane's own
@@ -70,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -83,7 +83,7 @@ jobs:
       - name: Install backend dependencies
         run: uv sync --project backend --locked
       - name: make balance-shard
-        run: make balance-shard BALANCE_SHARDS=10 BALANCE_SHARD=${{ matrix.shard }}
+        run: make balance-shard BALANCE_SHARDS=12 BALANCE_SHARD=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         with:
           name: balance-shard-${{ matrix.shard }}

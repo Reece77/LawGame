@@ -30,6 +30,7 @@
 
 1. **Sub-task 1 (2026-12-12): design note and frame check** in `docs/research/scenarios.md`; ADR PT-0030 proposed (play 2005-2009 unseen with the player's firm dormant; the world's calendar stays January 2005; a 2010 start plays 300 months to December 2034). Measured on `main` at `cecdbc5`, seeds 1-3: the turn runs 60 months with the player's firm emptied (about 5 s), and every real rival's revenue in January 2010 equals a 2005 game's.
 2. **The frame check found missing hooks** (the note's Part E2: 14 items in game creation, books, the partnership's founding, reputation's seed, the book card, the home region and currency, and the action dispatchers). Building has stopped until they are settled (the brief's sub-task 1). The note's Part F asks three questions.
+3. **Reece's answers (2026-12-12, "Yes" to the note's proposed defaults):** (a) ADR PT-0030 accepted as proposed (the world played unseen; the calendar stays January 2005; a 2010 start plays 300 months). (b) This lane builds hooks E2.1 (1-7) and E2.3 (14), each inert at its default so a 2005 game is unchanged (golden snapshots and the state cache unchanged). (c) Option (b) for London: PT-M29 ships the New York 2010 start; the London 2010 start waits for hooks E2.2 (8-13) and a decision on sterling books, as a follow-up. The acceptance criteria are read for the New York start only.
 
 ## Follow-ups
 

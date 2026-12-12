@@ -1,6 +1,6 @@
 # ADR PT-0030: Starts after 2005: the world played unseen
 
-- Status: **Proposed** (PT-M29 sub-task 1, 2026-12-12). Building waits for the frame check's missing hooks (`docs/research/scenarios.md` Part E).
+- Status: **Accepted** (Reece, 2026-12-12; proposed by PT-M29 sub-task 1). The frame check's hooks E2.1 and E2.3 are built by PT-M29; E2.2 (a London home) is a follow-up (`docs/research/scenarios.md` Part E).
 - Context: the PT-M29 brief (two 2010 starts), ADR PT-0002 (time model), PT-0014 (macro history), PT-0015 (the seeded world), TST ADR-0024 and TST M15b's `modes/world.py` (later starts there)
 
 ## Decision

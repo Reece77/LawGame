@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import replace
 from functools import cache
 
-import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -277,22 +276,13 @@ def _with_in_house(data: GameData, sector: str) -> GameData:
     return data.model_copy(update={"competitors": cd})
 
 
-def test_shipped_data_keeps_work_back_from_2005() -> None:
-    """PT-M27 turns PT-M25's rows on: eleven sectors, none kept back in 2005, and a firm without
-    the client's panel status loses work by 2025 while one with it sees history exactly
-    (`competitors.in_house.panel_share` 1.0)."""
+def test_shipped_data_has_no_keep_back() -> None:
     data, balance = _loaded()
     g = _game_at(0)
     client = g.state.market.clients[0]
-    assert len(data.competitors.in_house) == 11
-    assert balance.competitors is not None
-    assert balance.competitors.in_house.panel_share == 1.0
-    assert market.fee_factor(g.state, 1, client, "tax", data, balance) == 1.0
+    assert data.competitors.in_house == ()
     later = replace(g.state, turn=240)
-    off = market.fee_factor(later, 1, client, "tax", data, balance)
-    on_panel = replace(later, competitors=CompetitorsState(panel_status=(client.id,)))
-    assert off < 1.0
-    assert market.fee_factor(on_panel, 1, client, "tax", data, balance) == pytest.approx(1.0)
+    assert market.fee_factor(later, 1, client, "tax", data, balance) == 1.0
 
 
 def test_keep_back_is_zero_in_2005_keeps_history_and_panel_status_loses_less() -> None:
@@ -305,15 +295,9 @@ def test_keep_back_is_zero_in_2005_keeps_history_and_panel_status_loses_less() -
     assert market.keep_back(cd, "technology", 2025, 2005) > market.keep_back(
         cd, "real_estate", 2025, 2005
     )
-    # PT-M25's reading (panel_share 0.0; M2): without panel status the sector's history,
-    # exactly, and panel status loses less (PT-M27 ships 1.0: test above)
-    assert balance.competitors is not None
-    ih = balance.competitors.in_house.model_copy(update={"panel_share": 0.0})
-    balance = balance.model_copy(
-        update={"competitors": balance.competitors.model_copy(update={"in_house": ih})}
-    )
     state = replace(g.state, turn=240)
     off = market.fee_factor(state, 1, client, "tax", data, balance)
+    # without panel status the sector's history, exactly (panel_share 0.0; M2)
     assert off == 1.0
     on_panel = replace(state, competitors=CompetitorsState(panel_status=(client.id,)))
     assert market.fee_factor(on_panel, 1, client, "tax", data, balance) > off

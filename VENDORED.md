@@ -57,6 +57,10 @@ From PT-M23a Partner Track pins **`v0.6.0`** (`4399669`), from `v0.4.0`; 0.4.1 a
 
 From PT-M24 Partner Track pins **`v0.7.0`** (`d40ebd4`), from `v0.6.0`. 0.7.0 adds `simcore.markets` (SC-0021), TST's share market lifted for both games. PT's outside capital (`ptk/sim/capital/`) uses its register, quote, offering and formulas, with PT's balance in `capital.listing`. Nothing else moves: 0.7.0 changes no existing module, so golden snapshots and the state cache are unchanged. `ui/` and its `MANIFEST.json` are unchanged (`tools/check_vendored.py` names the tag). `simcore.markets` was lifted from TST, not PT, so PT's no-copy guard (`LIFTED`) is unchanged. No file is copied.
 
+## sim-core 1.0 (PT-M27a)
+
+From PT-M27a Partner Track pins **`v1.0.0`** (`895cf68`), from `v0.7.0`: SC-0022's interface freeze. sim-core's CHANGELOG and `docs/adoption.md` (1.0) say no consumer's results move and Partner Track changes nothing: every 1.0 change is additive, a typing widening, documentation, or a guard that flags fewer lines, and nothing is lifted. Checked here: golden snapshots and the state cache (nine 360-month runs) unchanged, `test_core_pin.py`, `test_core_adoption.py` and `test_core_cases.py` pass. `ui/` and its `MANIFEST.json` are unchanged (SHA-256 as before; `tools/check_vendored.py` names the tag). No file is copied.
+
 ## Tech Startup Tycoon
 
 | Local | Upstream | Mark | SHA-256 after rename |

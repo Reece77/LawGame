@@ -77,3 +77,33 @@ Profiles are registered in `tests/hypothesis_profiles.py`. Choose one with `--hy
 | contingency funding, seed 552 | PT-M19d decision 13 | still fails `check_contingency`. The grown firm (61 lawyers) has no engagement in 96 months, and none by month 240, so no case is ever funded (PT-M23's play-on does not reach it). |
 | the client book: seed 265, 13 lawyers, 14 months; seed 38, 14 lawyers, 13 months (`C1900_shortfall`) | PT-M24 decision 11, PT-M25 decision 15, PT-M19e | PT-M27 sub-task 0 is settling it, with seed 265 pinned. |
 
+
+## Flake log (sub-task 5)
+
+Every CI failure since PT-M23 that was not a lane's own work. The research covered all 203 runs from 2026-12-05 to 2026-12-12; the last row is PT-M23's branch before it merged (7f16755).
+
+Excluded:
+- runs a newer push cancelled through `check`'s concurrency group (8 since the merge);
+- nightlies cancelled by hand (5);
+- failures a lane caused and fixed on its own branch, such as golden snapshots before regeneration or a lane's own guards (PT-M24 to PT-M27).
+
+| Date | Workflow / job | Runs (commit; branch) | What failed | Cause | Fix |
+| --- | --- | --- | --- | --- | --- |
+| 12-05 to 12-09 | `check` / `static` (`check-timing`) | 47540300873 (7f16755, `main`: attempts 1 and 2), 47577712805 (ffa111f, docs), 48226740112 (c1d384e, PT-M25) | T12's absolute 250 ms gate: four regions 256-271 ms, Hong Kong 250.6-253 ms | slow shared runners: every case slows together. Run alone, the same case reads 194 ms. | re-runs, then PT-M23a's relative gate (PT-M23 decision 20; PT-M23a) |
+| 12-09 to 12-11 | `nightly` / `nightly (shard 0)` at its 120-minute limit (also shard 1 on fee6676) | 48368310908 (355cb84, `main`, scheduled), 48424700381 (144b8d0, PT-M25), 48468700683 (fee6676, PT-M26), 48710549904 (d650df0, PT-M26) | the shard was cancelled with no test named: the log is buffered, and nothing printed after "bringing up nodes..." | Three causes, each with its fix:<br>(1) an unbalanced deal. `nightly_durations.json` held 113 of 293 tests, so shard 0 got about 227 minutes of work against 172-195 (PT-M26 decision 13).<br>(2) PT-M15's group replayed its runs. pytest-xdist 3.8 under pytest 9 ignored `xdist_group`, so both of PT-M15's tests played the 80 risk runs: about 40 minutes of four-process pool work twice, on shard 0 every time.<br>(3) probably, a pool that never returned. All four timed-out shard 0s held one pool of four children at cancel. Their PIDs were about 600 after the xdist workers', so that pool started early and was alive about two hours. That is longer than any test's recorded duration (at most 71 minutes). The pool was forked from a multi-threaded xdist worker, and Python's warning about exactly that is in every nightly shard's log. **Not reproduced:** 600 pools forked from xdist workers locally all returned, so the cause is likely but unconfirmed. | (1) the durations were refreshed at 9abb109 (PT-M26 decision 13), and again in PT-M27a from CI's records.<br>(2) pytest-xdist 3.9.0, guarded by `test_xdist_groups.py`.<br>(3) pools start from a fork server, and a per-test timeout names any future hang (`tests/timeouts.py`). Shards are now 8 rather than 6 (PT-M27a). |
+| 12-11 | `check` / `tests (shard 0)` | 48703691153, 48703724164 (3dbdbc0, PT-M26) | `test_mergers.py::test_after_clearance_no_matter_is_adverse_to_a_client`: seed=3, pick=0, collide=1, u=2014 | an inherited bug in PT-M13's merger clearance. It failed on clean `main` 7694fdb too, where the derandomised draw did not reach the example: the merge changed the test's data. | fixed in clearance.py and pinned in `test_mergers.py` (PT-M26 decision 12; ADR PT-0016 3) |
+| (local) | a session's `make check` | PT-M24 (2026-12-09), PT-M25 (2026-12-09), PT-M19e | `test_billing.py::test_every_entry_balances_and_the_client_book_is_whole` (`C1900_shortfall`: seeds 265 and 38). The saved example then replayed on every later local run. | an inherited bug, found by a local random draw and kept in the session's `.hypothesis/` database. CI never drew it. | `make check` now uses the `ci` profile, so local runs match CI and save nothing (PT-M27a). The bug itself is PT-M27 sub-task 0. |
+| 12-05, before the merge | `check` / `static`; `e2e` | static: 47466470381, 47477601920, 47480836062, 47520917726. e2e: 47518317169 (9879e13). Also `main` after PT-M21: 47182373467. | static: T12 as above. e2e: `m1b.spec.ts` "hire a first-year class" (`toHaveText`) | a January turn regenerates about 4,950 rival people, which outlasted the assertion's 5 s default on a CI runner | static: as above. e2e: `continueMonth` waits for the advance response (PT-M23 decision 19). |
+
+Before PT-M27a, the slowest job readings were taken against each job's limit. Two sources were used: the last five successful runs, and every run since PT-M23. Readings with no source named are from the last five.
+
+| Job | Slowest reading (limit) | Share of limit |
+| --- | --- | --- |
+| `check` test shards | 14.9 min, every run since PT-M23 (30) | 50% |
+| `check` static | 12.4 min (30) | 41% |
+| `e2e` | **17.1 min** (20) | 86% |
+| `determinism` passes | 9.2 min (15) | 61% |
+| nightly test shards | **110.8 min** (120) | 92% |
+| nightly balance shards | **90.2 min** (120) | 75% |
+
+The readings after PT-M27a are in the brief's "Decisions made".

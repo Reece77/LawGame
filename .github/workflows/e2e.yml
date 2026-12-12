@@ -1,4 +1,9 @@
 # The Playwright smoke tests (`make e2e`) on every pull request and on main.
+#
+# PT-M27a sub-task 3 (docs/testing.md): the specs ran one after another in one job, 12-17 minutes
+# of the 20-minute limit. They now run in three parallel jobs (`make e2e-shard`, Playwright's own
+# `--shard`, by spec file), each with its own API and Vite servers; the job named `e2e` passes
+# only when every shard succeeded (a skipped or cancelled one fails it).
 name: e2e
 
 on:
@@ -9,10 +14,18 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
-  e2e:
+  shard:
+    name: e2e (shard ${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,4 +46,15 @@ jobs:
       - run: uv sync --project backend --locked
       - working-directory: frontend
         run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
-      - run: make e2e
+      - run: make e2e-shard E2E_SHARDS=3 E2E_SHARD=${{ matrix.shard }}
+
+  e2e:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard succeeded
+        run: |
+          echo "shards: ${{ needs.shard.result }}"
+          test "${{ needs.shard.result }}" = "success"

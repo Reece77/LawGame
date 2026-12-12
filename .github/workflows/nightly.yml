@@ -10,15 +10,37 @@
 #   `durations` merges them (to refresh tests/nightly_durations.json).
 # Every night, and on demand from the Actions tab (`workflow_dispatch` on a branch, CLAUDE.md
 # section 9 rule 7). The job named `nightly` passes only when every shard and the summary did.
+#
+# PT-M27a (docs/testing.md):
+# - ten balance shards and eight test shards (from eight and six), so each job finishes within
+#   75% of its 120-minute limit;
+# - every test has a limit (tests/timeouts.py; three times its recorded duration, 15 to 90
+#   minutes), so a hang fails one test by name, and the shards print each test as it finishes;
+# - `properties` runs the property tests on fresh examples (Hypothesis's `explore` profile),
+#   on the scheduled run on `main` only, or when dispatched with `explore`: a lane's own
+#   nightly never draws new examples, so an example found elsewhere cannot fail it;
+# - a newer run on the same branch cancels an older one still running.
 name: nightly
 
 on:
   schedule:
     - cron: "17 4 * * *" # 04:17 UTC
   workflow_dispatch:
+    inputs:
+      explore:
+        description: "Also run the property tests on fresh examples (the `properties` job)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
 
 jobs:
   # Skip the scheduled run when `main` has not changed in the last 25 hours (TST's rule):
@@ -48,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -61,7 +83,7 @@ jobs:
       - name: Install backend dependencies
         run: uv sync --project backend --locked
       - name: make balance-shard
-        run: make balance-shard BALANCE_SHARDS=8 BALANCE_SHARD=${{ matrix.shard }}
+        run: make balance-shard BALANCE_SHARDS=10 BALANCE_SHARD=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         with:
           name: balance-shard-${{ matrix.shard }}
@@ -99,7 +121,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -116,20 +138,39 @@ jobs:
         run: |
           total=$(uv run pytest -m "nightly and not balance_run" --co -q 2>/dev/null | awk -F': ' '{s+=$2} END {print s}')
           dealt=0
-          for k in 0 1 2 3 4 5; do
-            n=$(uv run pytest -m "nightly and not balance_run" --co -q --nightly-shard $k/6 2>/dev/null | awk -F': ' '{s+=$2} END {print s+0}')
+          for k in 0 1 2 3 4 5 6 7; do
+            n=$(uv run pytest -m "nightly and not balance_run" --co -q --nightly-shard $k/8 2>/dev/null | awk -F': ' '{s+=$2} END {print s+0}')
             dealt=$((dealt + n))
           done
-          echo "nightly tests: $total; dealt over 6 shards: $dealt"
+          echo "nightly tests: $total; dealt over 8 shards: $dealt"
           test "$total" = "$dealt"
       - name: make nightly-shard
-        run: make nightly-shard NIGHTLY_SHARDS=6 NIGHTLY_SHARD=${{ matrix.shard }}
+        run: make nightly-shard NIGHTLY_SHARDS=8 NIGHTLY_SHARD=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: nightly-durations-${{ matrix.shard }}
           path: backend/nightly-durations/
           retention-days: 30
+
+  properties:
+    needs: changed
+    if: needs.changed.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.explore)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install backend dependencies
+        run: uv sync --project backend --locked
+      - name: make nightly-properties (fresh examples; the seed is this run's id)
+        run: make nightly-properties HYPOTHESIS_SEED=${{ github.run_id }}
 
   durations:
     needs: nightly-tests
@@ -160,12 +201,13 @@ jobs:
           retention-days: 90
 
   nightly:
-    needs: [changed, balance, balance-summary, nightly-tests]
+    needs: [changed, balance, balance-summary, nightly-tests, properties]
     if: always() && needs.changed.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every balance shard, the summary and every test shard succeeded
+      - name: Every balance shard, the summary, every test shard and the properties succeeded
         run: |
-          echo "balance: ${{ needs.balance.result }}, summary: ${{ needs.balance-summary.result }}, tests: ${{ needs.nightly-tests.result }}"
+          echo "balance: ${{ needs.balance.result }}, summary: ${{ needs.balance-summary.result }}, tests: ${{ needs.nightly-tests.result }}, properties: ${{ needs.properties.result }}"
           test "${{ needs.balance.result }}" = "success" && test "${{ needs.balance-summary.result }}" = "success" && test "${{ needs.nightly-tests.result }}" = "success"
+          test "${{ needs.properties.result }}" = "success" || test "${{ needs.properties.result }}" = "skipped"

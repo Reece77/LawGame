@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import multiprocessing
 import os
 from pathlib import Path
 
@@ -16,10 +17,27 @@ os.environ["PTK_LLM_ADAPTER"] = "mock"
 os.environ.pop("ANTHROPIC_API_KEY", None)
 os.environ.setdefault("PTK_SQLITE_SYNC", "OFF")
 
+# PT-M27a sub-task 1 (docs/testing.md): process pools start their workers from a fork server,
+# never by forking the test process. An xdist worker is multi-threaded (execnet's receiver
+# thread, numpy's BLAS threads), and Python warns that forking it "may lead to deadlocks in the
+# child"; every nightly shard that ran to its limit held a pool of four children. The fork
+# server is a single-threaded process that preloads the engine once, so a pool's children start
+# quickly without inheriting the test process's threads or locks.
+multiprocessing.set_start_method("forkserver", force=True)
+multiprocessing.set_forkserver_preload(["ptk.sim.turn", "ptk.loader", "ptk.balance.report"])
+
+
 # PT-M18 sub-task 2: `--nightly-shard K/N` and `--nightly-durations-out` (the nightly's jobs).
 # PT-M19a (ADR PT-0019): `--update-golden` is sim-core's (`simcore_testing.plugin`); PT keeps
 # its own golden script and snapshot files (tests/golden).
-pytest_plugins = ("tests.nightly_shards", "simcore_testing.plugin")
+# PT-M27a: `--test-timeout` and its options (tests/timeouts.py); Hypothesis's profiles, `ci` by
+# default (tests/hypothesis_profiles.py).
+pytest_plugins = (
+    "tests.nightly_shards",
+    "tests.timeouts",
+    "tests.hypothesis_profiles",
+    "simcore_testing.plugin",
+)
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:

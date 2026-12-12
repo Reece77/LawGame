@@ -1,6 +1,13 @@
 # Root tasks. Recipes avoid shell-specific syntax so they run under sh and cmd.exe.
 
-.PHONY: check check-fast check-backend check-lint check-shard check-timing check-api check-frontend check-vendored dev gen-api golden e2e balance nightly balance-shard balance-summary nightly-shard
+.PHONY: check check-fast check-backend check-lint check-shard check-timing check-api check-frontend check-vendored dev gen-api golden e2e e2e-shard balance nightly balance-shard balance-summary nightly-shard nightly-properties
+
+# PT-M27a sub-task 1 (docs/testing.md): every test run has a per-test limit, so a hang fails one
+# test by name instead of a whole CI job (tests/timeouts.py). Check's tests take under a minute
+# each on CI; 15 minutes is a hang. The nightly's limit is three times a test's recorded
+# duration (at least 15 minutes, at most 90: 75% of the job's 120).
+TEST_TIMEOUT = --test-timeout 900
+NIGHTLY_TIMEOUT = --test-timeout 900 --test-timeout-factor 3 --test-timeout-cap 5400
 
 check: check-vendored check-backend check-timing check-api check-frontend
 
@@ -8,7 +15,7 @@ check-vendored:
 	python3 tools/check_vendored.py
 
 check-backend:
-	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -q -n auto -m "not timing and not nightly"
+	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest -q -n auto -m "not timing and not nightly" $(TEST_TIMEOUT)
 
 # PT-M11: CI's `check` runs the lint half and the tests (in SHARDS shards) as parallel jobs.
 check-lint:
@@ -21,11 +28,11 @@ check-shard:
 
 # Turn-time budgets run alone, after the parallel suite (TST's check-timing; PT-M5 T12).
 check-timing:
-	cd backend && uv run pytest -q -n 0 -m timing -s
+	cd backend && uv run pytest -q -n 0 -m timing -s $(TEST_TIMEOUT)
 
 # For local iteration only: the same without the golden seeds.
 check-fast:
-	cd backend && uv run ruff check . && uv run mypy && uv run pytest -q -n auto -m "not timing and not nightly" --ignore=tests/golden
+	cd backend && uv run ruff check . && uv run mypy && uv run pytest -q -n auto -m "not timing and not nightly" --ignore=tests/golden $(TEST_TIMEOUT)
 
 # The generated client must match the API (ADR-0009).
 check-api:
@@ -41,24 +48,33 @@ balance:
 
 # The long balance tests (CI: nightly.yml; dispatch it on a branch for long runs).
 nightly:
-	cd backend && uv run pytest -q -n auto --dist loadgroup -m nightly -s
+	cd backend && uv run pytest -q -n auto --dist loadgroup -m nightly -s $(NIGHTLY_TIMEOUT)
 
 # PT-M18 sub-task 2: CI's nightly in parallel jobs. The balance run by seed range (each shard
 # saves its runs; the summary reads them all and prints every target, exiting 1 on a gate) and
 # the nightly tests dealt by recorded duration (tests/nightly_shards.py).
-BALANCE_SHARDS = 8
+# PT-M27a sub-task 3: ten balance shards and eight test shards (from eight and six), so each job
+# finishes within 75% of its 120-minute limit (docs/testing.md).
+BALANCE_SHARDS = 10
 BALANCE_SHARD = 0
 balance-shard:
 	uv run --project backend python tools/balance_runner.py --runs --long --shard $(BALANCE_SHARD)/$(BALANCE_SHARDS) --save balance-results/shard-$(BALANCE_SHARD).pkl
 
 balance-summary:
 	uv run --project backend python tools/balance_runner.py --runs --long --summary balance-results
-	cd backend && PTK_BALANCE_RESULTS=balance-results uv run pytest -q -n 0 -s -m balance_run
+	cd backend && PTK_BALANCE_RESULTS=balance-results uv run pytest -q -n 0 -s -m balance_run $(TEST_TIMEOUT)
 
-NIGHTLY_SHARDS = 6
+NIGHTLY_SHARDS = 8
 NIGHTLY_SHARD = 0
+# `-o addopts= -v`: one line per test as it finishes (with PYTHONUNBUFFERED, live in CI's log).
 nightly-shard:
-	cd backend && uv run pytest -q -n auto --dist loadgroup -m "nightly and not balance_run" -rA --nightly-shard $(NIGHTLY_SHARD)/$(NIGHTLY_SHARDS) --nightly-durations-out nightly-durations/shard-$(NIGHTLY_SHARD).json
+	cd backend && uv run pytest -o addopts= -v -n auto --dist loadgroup -m "nightly and not balance_run" -rA --nightly-shard $(NIGHTLY_SHARD)/$(NIGHTLY_SHARDS) --nightly-durations-out nightly-durations/shard-$(NIGHTLY_SHARD).json $(NIGHTLY_TIMEOUT)
+
+# PT-M27a sub-task 2 (docs/testing.md): the property tests on fresh examples, `main`'s nightly
+# only. HYPOTHESIS_SEED makes a run repeatable (CI passes its run id).
+HYPOTHESIS_SEED = 0
+nightly-properties:
+	cd backend && uv run pytest -q -n auto tests/property --hypothesis-profile explore --hypothesis-seed $(HYPOTHESIS_SEED) $(TEST_TIMEOUT)
 
 golden:
 	cd backend && uv run pytest tests/golden -q --update-golden
@@ -68,6 +84,12 @@ gen-api:
 
 e2e:
 	cd frontend && pnpm exec playwright test
+
+# PT-M27a sub-task 3: CI's e2e in parallel jobs (Playwright's own --shard).
+E2E_SHARDS = 2
+E2E_SHARD = 1
+e2e-shard:
+	cd frontend && pnpm exec playwright test --shard $(E2E_SHARD)/$(E2E_SHARDS)
 
 dev:
 	cd backend && uv run python ../tools/dev.py

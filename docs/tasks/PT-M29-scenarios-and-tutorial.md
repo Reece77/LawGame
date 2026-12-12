@@ -28,7 +28,8 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Sub-task 1 (2026-12-12): design note and frame check** in `docs/research/scenarios.md`; ADR PT-0030 proposed (play 2005-2009 unseen with the player's firm dormant; the world's calendar stays January 2005; a 2010 start plays 300 months to December 2034). Measured on `main` at `cecdbc5`, seeds 1-3: the turn runs 60 months with the player's firm emptied (about 5 s), and every real rival's revenue in January 2010 equals a 2005 game's.
+2. **The frame check found missing hooks** (the note's Part E2: 14 items in game creation, books, the partnership's founding, reputation's seed, the book card, the home region and currency, and the action dispatchers). Building has stopped until they are settled (the brief's sub-task 1). The note's Part F asks three questions.
 
 ## Follow-ups
 

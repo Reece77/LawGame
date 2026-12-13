@@ -1,8 +1,10 @@
-import { AppShell, Button, Group, Modal, NavLink, ScrollArea, Text } from '@mantine/core';
+import { AppShell, Badge, Button, Group, Modal, NavLink, ScrollArea, Text } from '@mantine/core';
 import { Link, Outlet, useParams } from 'react-router';
 import { EventCard } from '../components/EventCard';
 import { HolidayButton } from '../components/HolidayButton';
+import { TutorialCoach } from '../components/TutorialCoach';
 import { useAdvance, useEvent, useGame, useInbox } from '../lib/api';
+import { useMode } from '../lib/modesApi';
 
 export function GameLayout() {
   const { slug = '' } = useParams();
@@ -14,12 +16,34 @@ export function GameLayout() {
   // PT-M6: a critical event blocks Continue until it is answered (spec 15).
   const blockingId = game.data?.blocking_event_id ?? null;
   const blocking = useEvent(slug, blockingId);
+  const mode = useMode(slug); // PT-M29: a challenge's name and verdict in the header
+  const challenge = mode.data?.challenge;
 
   return (
     <AppShell header={{ height: 52 }} navbar={{ width: 200, breakpoint: 'sm' }} padding="md">
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between">
-          <Text fw={600}>{game.data?.firm_name ?? 'Partner Track'}</Text>
+          <Group gap="xs">
+            <Text fw={600}>{game.data?.firm_name ?? 'Partner Track'}</Text>
+            {challenge && (
+              <Badge
+                variant="light"
+                color={
+                  mode.data?.result === 'success'
+                    ? 'green'
+                    : mode.data?.result === 'failure'
+                      ? 'red'
+                      : 'accent'
+                }
+                title={`${challenge.goals.join('; ')}. By ${challenge.deadline_label}.`}
+                data-testid="challenge-badge"
+              >
+                {challenge.name}
+                {mode.data?.result === 'success' && ` · met (${mode.data.score} points)`}
+                {mode.data?.result === 'failure' && ' · failed'}
+              </Badge>
+            )}
+          </Group>
           <Group>
             <Text data-testid="date">{game.data?.date_label ?? ''}</Text>
             <HolidayButton slug={slug} disabled={ended || !game.data || blockingId !== null} />
@@ -84,6 +108,7 @@ export function GameLayout() {
       >
         {blocking.data && <EventCard slug={slug} event={blocking.data} />}
       </Modal>
+      <TutorialCoach slug={slug} />
     </AppShell>
   );
 }

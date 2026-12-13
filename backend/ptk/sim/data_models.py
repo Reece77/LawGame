@@ -84,6 +84,7 @@ from ptk.sim.ledger import REPORTING
 from ptk.sim.macro_data import SERIES as MACRO_SERIES
 from ptk.sim.macro_data import MacroBalance, MacroData
 from ptk.sim.mergers.config import MergersBalance
+from ptk.sim.modes.config import ChallengeDef, ChallengesBalance, TutorialData
 from ptk.sim.press.config import PressBalance
 from ptk.sim.rankings.config import RankingsBalance
 from ptk.sim.reputation.config import ReputationBalance
@@ -188,6 +189,10 @@ class Scenario(_Strict):
     description: str
     available: bool = True
     start_ym: tuple[int, int] = (2005, 1)  # ADR PT-0002: turn 0
+    # PT-M29 (ADR PT-0030): a later start's founding month (the world is played unseen from
+    # start_ym to it); None: the firm is founded at turn 0. A later start's money is in its
+    # founding year's dollars.
+    founding_ym: tuple[int, int] | None = None
     home_city: str
     partners_capital_cents: int = Field(ge=0)  # founders' capital paid in at turn 0
     revolver_limit_cents: int = Field(ge=0)  # used from PT-M4
@@ -201,6 +206,13 @@ class Scenario(_Strict):
     def _month(cls, value: tuple[int, int]) -> tuple[int, int]:
         if not 1 <= value[1] <= 12:  # tunable-exempt: months in a year
             raise ValueError("start month must be 1..12")
+        return value
+
+    @field_validator("founding_ym")
+    @classmethod
+    def _founding(cls, value: tuple[int, int] | None) -> tuple[int, int] | None:
+        if value is not None and not 1 <= value[1] <= 12:  # tunable-exempt: months in a year
+            raise ValueError("founding month must be 1..12")
         return value
 
 
@@ -1253,6 +1265,7 @@ class Balance(_Strict):
     talks: TalksBalance  # PT-M28 (ptk.sim.talks.config; ADR PT-0029): conversations
     careers: CareersBalance | None = None  # PT-M30 (ptk.sim.careers; None: off)
     cases: CasesBalance | None = None  # PT-M30a (ptk.sim.cases.config; None or disabled: off)
+    challenges: ChallengesBalance  # PT-M29 (ptk.sim.modes.config): challenges' scores
 
 
 # --- People seed data (PT-M1a) ------------------------------------------------------------
@@ -1734,6 +1747,8 @@ class GameData(_Strict):
     finance: FinanceData = FinanceData()  # PT-M26: finance.yaml
     careers: CareersData = CareersData()  # PT-M30: careers.yaml
     cases: CasesData = CasesData()  # PT-M30a: cases.yaml
+    challenges: tuple[ChallengeDef, ...] = ()  # PT-M29: scenarios.yaml `challenges`
+    tutorial: TutorialData = TutorialData()  # PT-M29: tutorial.yaml
 
     @model_validator(mode="after")
     def _regions(self) -> GameData:
@@ -2057,6 +2072,9 @@ class GameData(_Strict):
 
     def difficulty(self, difficulty_id: str) -> Difficulty | None:
         return next((d for d in self.difficulties if d.id == difficulty_id), None)
+
+    def challenge(self, challenge_id: str) -> ChallengeDef | None:
+        return next((c for c in self.challenges if c.id == challenge_id), None)
 
     def account_types(self) -> dict[str, AccountType]:
         return {a.code: a.type for a in self.accounts}

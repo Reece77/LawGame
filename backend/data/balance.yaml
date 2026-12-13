@@ -2166,3 +2166,9 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     min_p_bp: 6000 # a funder takes a case only at this estimated chance of a win or better [S] C s2 (funders look for 60%+ merits)
     full_p_bp: 8500 # its best price and budget from this chance [A]
     budget_floor_bp: 5000 # its budget at min_p, bp of the full budget [A]
+challenges: # PT-M29 (ptk.sim.modes): challenges' scores (docs/research/scenarios.md Part C)
+  score:
+    base: 1000 # points for a met goal [A]
+    early: 500 # up to this many more for months to spare: linear in the share of the challenge's months left [A]
+    mult: { easy: 0.75, standard: 1.0, hard: 1.5, ironman: 2.0 } # x the score by difficulty id [A]
+  rankings_kept: 10 # rows kept a challenge in a save directory's rankings.json, the best by score

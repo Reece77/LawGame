@@ -349,6 +349,19 @@ New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity 
 
 With `balance.yaml cases.enabled` true, a contested matter's `merits` (schema v3's `matter.data_json`) is redrawn when its file opens (ADR PT-0032 3) and its `assessment` is the firm's revealed range, which evidence narrows. A matter that settles keeps its agreed `settlement` terms after closing. New data file `data/cases.yaml`: each contested kind's side, `claimant_mean`, `sd` and `trial_days`, with sources. `decision_log` gains actions `counter_offer`, `instruct_expert`, `trial_step` and `delegate_trial`. `inbox_item` gains templates `trial_listed` (link kind `trial`), `counter_rejected` and `expert_instructed` (link kind `matter`); `settlement_offer` is also made by the cases step. Expert fees post to 1300 (disbursements), cash and 6600 (absorbed on a contingency case); no new account.
 
+## Schema v27 (`0027_modes`, PT-M29; chained after `0026_cases`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `modes` | `id` | int, pk | Always 1 (no row: a 2005 campaign without a challenge) |
+| | `data_json` | text | `ptk.sim.modes.models.ModesState` as JSON (ADR PT-0030): `mode` null, or `kind` (campaign or challenge), `start_turn` (the save's first played month, counted from January 2005: 60 for January 2010), `challenge` (a `scenarios.yaml` challenge id or null), `result` (success, failure or null), `result_turn`, `score` |
+| `tutorial` | `id` | int, pk | Always 1 (no row: the tutorial is off) |
+| | `data_json` | text | The tutorial's progress (`ptk.db.tutorial_io`), outside the game's state: `on`, `skipped`, `done` (step keys ticked, in order) |
+
+A later start's save is written in its founding month: `save.current_turn` is that month, the ledger opens with one `Balances brought forward` entry a rival and currency at that turn (the dormant years' entries and per-month rows are not written), then the founders' capital. `scenarios.yaml` gains `founding_ym` on a start (null: founded at turn 0) and a `challenges` list (goals, `keep` goals, deadline, limits); new data file `data/tutorial.yaml` (the tutorial's steps). `decision_log` is unchanged: a challenge's refusal writes nothing.
+
+Outside any save, `rankings.json` in the save directory (`ptk.db.challenge_rankings`, written atomically when a challenge is judged): `version` (1) and `rows`, each `save` (slug), `firm_name`, `challenge`, `start` (scenario id), `difficulty`, `result` (success or failure), `year` and `month` (when it was judged), `score` (0 for a failure); each challenge keeps its `challenges.rankings_kept` best rows (successes by score, then failures, latest first). Deleting a save keeps its row.
+
 ## Schema v24 (`0024_talks`, PT-M28; ADR PT-0029; chained after `0023_finance`)
 
 | Table | Column | Type | Meaning |
@@ -357,7 +370,6 @@ With `balance.yaml cases.enabled` true, a contested matter's `merits` (schema v3
 | | `data_json` | text | `ptk.sim.talks.models.TalksState` as JSON. `held` holds one record per conversation, each with:<br>- `id`, `firm_id`;<br>- `kind`: pitch, lateral, pay_talk, merger, client_crisis or rainmaker;<br>- `subject_id`: the RFP, candidate person, partner, deal, event or approach;<br>- `turn`;<br>- `values`: what it moved, by name, each within its `talks:` bound. These are `score` and `fee_cut` (a share), `accept` (logit points), `ask` (a share), `guarantee` (years), `confidence`, `relationship` and `goodwill`;<br>- `moves`: the checked moves of every answer;<br>- `delegated`.<br><br>Records older than `talks.keep_months` are dropped when the next one is held. `next_id` is also stored. |
 
 `inbox_item` gains template `talk_held`. Decision-log payloads gain kind `hold_talk` (`talk`, `subject_id`, `rounds`: each prompt's claimed move names, `delegated`).
-
 ## Schema v23 (`0023_finance`, PT-M26; chained after `0022_competitors`)
 
 | Table | Column | Type | Meaning |

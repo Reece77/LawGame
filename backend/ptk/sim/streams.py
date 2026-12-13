@@ -119,6 +119,8 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "talk_open": 340,  # (kind_index, subject_id): a talk's prompts and receptiveness
         "talk_delegate": 341,  # (kind_index, subject_id): a delegate's factor in a talk
         "talk_meeting": 342,  # (deal_id, round): merger talks' parties, priorities, receptiveness
+        # PT-M29 (lane B, ids 350-359): modes (ptk.sim.modes; ADR PT-0030)
+        "scenario_people": 350,  # (0,) at a later founding: the seed of its people's generator
         # PT-M30 (lane C, ids 360-369): careers after the firm (ptk.sim.careers; ADR PT-0031)
         "career_move": 360,  # (person_id,): a leaver's destination and where in it
         "alumni": 361,  # (person_id,): an alum's month: a referral and its client and practice

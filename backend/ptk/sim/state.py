@@ -33,6 +33,7 @@ from ptk.sim.founder.models import EMPTY_FOUNDER_LIFE, FounderLifeState
 from ptk.sim.geo.models import EMPTY_GEO, GeoState
 from ptk.sim.matters.models import EMPTY_MARKET, MarketState
 from ptk.sim.mergers.models import EMPTY_MERGERS, MergersState
+from ptk.sim.modes.models import EMPTY_MODES, ModesState
 from ptk.sim.partnership.models import EMPTY_PARTNERSHIP, PartnershipState
 from ptk.sim.reputation.models import EMPTY_STANDING, StandingState
 from ptk.sim.risk.models import EMPTY_RISK, RiskState
@@ -155,6 +156,7 @@ class GameState(RootState):
     talks: TalksState = EMPTY_TALKS  # held conversations (PT-M28; ADR PT-0029)
     careers: CareersState = EMPTY_CAREERS  # alumni, posts, the bench, secondments (PT-M30)
     cases: CasesState = EMPTY_CASES  # case files: merit, offers, trial weeks (PT-M30a)
+    modes: ModesState = EMPTY_MODES  # PT-M29 (ADR PT-0030): a later start, a challenge
 
     @property
     def ended(self) -> bool:
@@ -315,6 +317,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("talks", TalksState, EMPTY_TALKS),
         SubStateSpec("careers", CareersState, EMPTY_CAREERS),
         SubStateSpec("cases", CasesState, EMPTY_CASES),
+        SubStateSpec("modes", ModesState, EMPTY_MODES),
     )
 ).freeze()
 GameState.__substates__ = SUB_STATES

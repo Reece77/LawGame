@@ -3206,6 +3206,98 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/challenges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Challenges */
+        get: operations["getChallenges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/challenge-rankings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Challenge Rankings */
+        get: operations["getChallengeRankings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mode */
+        get: operations["getMode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/tutorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tutorial */
+        get: operations["getTutorial"];
+        put?: never;
+        /**
+         * Set Tutorial
+         * @description Turn the tutorial on (from its first open step) or off.
+         */
+        post: operations["setTutorial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/tutorial/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Skip Tutorial
+         * @description Skip the rest of the tutorial (it can be turned on again).
+         */
+        post: operations["skipTutorial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4103,6 +4195,36 @@ export interface components {
             capacity_tenths: number;
             /** Used Tenths */
             used_tenths: number;
+        };
+        /** ChallengeOut */
+        ChallengeOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Starts */
+            starts: string[];
+            /** Goals */
+            goals: string[];
+            /** Keep */
+            keep: string[];
+            /** Limits */
+            limits: string[];
+            /** Deadline Label */
+            deadline_label: string;
+            /** Ironman Only */
+            ironman_only: boolean;
+        };
+        /** ChallengeRankingOut */
+        ChallengeRankingOut: {
+            /** Challenge */
+            challenge: string;
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: components["schemas"]["RankingRowOut"][];
         };
         /** ChannelOptionOut */
         ChannelOptionOut: {
@@ -6268,6 +6390,20 @@ export interface components {
         };
         /** @enum {string} */
         Metric: "utilisation" | "realisation" | "matter_margin" | "outlook";
+        /** ModeOut */
+        ModeOut: {
+            /** Kind */
+            kind: string;
+            /** Start Label */
+            start_label: string;
+            challenge: components["schemas"]["ChallengeOut"] | null;
+            /** Result */
+            result: string | null;
+            /** Result Label */
+            result_label: string | null;
+            /** Score */
+            score: number;
+        };
         /** MomentOut */
         MomentOut: {
             /** Id */
@@ -6352,6 +6488,13 @@ export interface components {
             family?: "none" | "partner" | "children";
             /** Child Ages */
             child_ages?: number[];
+            /** Challenge */
+            challenge?: string | null;
+            /**
+             * Tutorial
+             * @default false
+             */
+            tutorial?: boolean;
         };
         /** NewsOut */
         NewsOut: {
@@ -7685,6 +7828,23 @@ export interface components {
             /** Hi */
             hi: number;
         };
+        /** RankingRowOut */
+        RankingRowOut: {
+            /** Save */
+            save: string;
+            /** Firm Name */
+            firm_name: string;
+            /** Start */
+            start: string;
+            /** Difficulty */
+            difficulty: string;
+            /** Result */
+            result: string;
+            /** Month Label */
+            month_label: string;
+            /** Score */
+            score: number;
+        };
         /** RankingsOut */
         RankingsOut: {
             /** Tables Year */
@@ -8121,6 +8281,8 @@ export interface components {
             name: string;
             /** Description */
             description: string;
+            /** Founding Label */
+            founding_label: string;
         };
         /** SearchOut */
         SearchOut: {
@@ -8885,6 +9047,45 @@ export interface components {
             went: ("well" | "evenly" | "badly") | null;
             /** Rulings */
             rulings: components["schemas"]["RulingOut"][];
+        };
+        /** TutorialIn */
+        TutorialIn: {
+            /** On */
+            on: boolean;
+        };
+        /** TutorialOut */
+        TutorialOut: {
+            /** On */
+            on: boolean;
+            /** Skipped */
+            skipped: boolean;
+            /** Month */
+            month: number;
+            /** Current */
+            current: string | null;
+            /** Finished */
+            finished: boolean;
+            /** Steps */
+            steps: components["schemas"]["TutorialStepOut"][];
+        };
+        /** TutorialStepOut */
+        TutorialStepOut: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            /** Screen */
+            screen: string;
+            /** Control */
+            control: string;
+            /** Months Label */
+            months_label: string;
+            /** Done */
+            done: boolean;
+            /** Offered */
+            offered: boolean;
         };
         /** @enum {string} */
         Unit: "cents" | "hours" | "percent" | "ratio" | "text" | "range";
@@ -20565,6 +20766,282 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TalkClassifyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getChallenges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChallengeOut"][];
+                };
+            };
+        };
+    };
+    getChallengeRankings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChallengeRankingOut"][];
+                };
+            };
+        };
+    };
+    getMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModeOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    skipTutorial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorialOut"];
                 };
             };
             /** @description Bad Request */

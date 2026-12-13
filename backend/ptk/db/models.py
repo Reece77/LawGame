@@ -716,6 +716,23 @@ class CasesRow(Base):
     data_json: Mapped[str] = mapped_column(Text)
 
 
+class ModesRow(Base):
+    """PT-M29 (schema v27): the game's mode as JSON (`ptk.db.modes_io`)."""
+
+    __tablename__ = "modes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
+class TutorialRow(Base):
+    """PT-M29 (schema v27): the tutorial's progress as JSON, outside the game's state
+    (`ptk.db.tutorial_io`)."""
+
+    __tablename__ = "tutorial"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
 class RiskRow(Base):
     """PT-M15 (schema v19): claims, policies, cases and the rest as JSON (`ptk.db.risk_io`)."""
 

@@ -20,11 +20,12 @@ from typing import Final
 
 import numpy as np
 from simcore.kernel import dmath
-from simcore.kernel.calendar import MONTHS_PER_YEAR
+from simcore.kernel.calendar import MONTHS_PER_YEAR, turn_to_ym
 from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
 from simcore.people.models import Person, Personality
 
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.macro import demand_factor, wallet_factors
 from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
 from ptk.sim.matters.models import (
     Client,
@@ -176,11 +177,29 @@ def founders_books(
     rng: RngFactory,
     data: GameData,
     balance: Balance,
+    *,
+    turn: int = SETUP_TURN,
 ) -> tuple[Relationship, ...]:
-    """Relationships for the clients the founding partners' books came from (spec 7.1)."""
+    """Relationships for the clients the founding partners' books came from (spec 7.1).
+
+    PT-M29 (ADR PT-0030 3): `turn` is the founding month. After turn 0 the books read that
+    month's demand (the base times the macro history's factor, without noise or season),
+    wallets and rivals' live appeal on the panels, and a client that history has failed by
+    then (an estate, or gone) brings no book."""
     cfg = balance.books
     demand = base_monthly_demand(data)
     shares = wallets(clients, data, balance)
+    appeals = None
+    if turn != SETUP_TURN:
+        appeals = dict(state.rivals.appeals) or None  # the panels' live firms, as intake reads
+        start = state.save_meta.start_ym
+        demand = founding_demand(data, balance, turn, start)
+        shares = wallets(clients, data, balance, turn, start)
+        clients = tuple(
+            c
+            for c in clients
+            if not (c.real and wallet_factors(c, turn, data, balance, start) is not None)
+        )
     keys = data.practice_keys
     staff = set(state.staff_ids(firm_id))
     founders = [p for p in state.people if p.founding_member and p.id in staff]
@@ -192,7 +211,7 @@ def founders_books(
         if person.book_cents <= 0:
             continue
         practices = _book_practices(person, data)
-        gen = rng.stream(SETUP_TURN, "book", founder_index)
+        gen = rng.stream(turn, "book", founder_index)
         cap = cfg.max_client_share * person.book_cents
         reps = {p: firm_reputation(state, firm_id, p, balance) for p in practices}
         expected: dict[int, float] = {}
@@ -205,12 +224,12 @@ def founders_books(
                 score=mid_score,
                 partner_id=person.id,
                 practices=practices,
-                since_turn=SETUP_TURN,
+                since_turn=turn,
             )
             fees = 0.0
             for p in practices:
                 i = keys.index(p)
-                s = player_share(client, probe, p, reps[p], False, data, balance)
+                s = player_share(client, probe, p, reps[p], False, data, balance, appeals)
                 fees += shares.wallet(client.id, i, demand) * MONTHS_PER_YEAR * s
             if 0 < fees <= cap:
                 expected[client.id] = fees
@@ -227,20 +246,42 @@ def founders_books(
                 score=score,
                 partner_id=person.id,
                 practices=practices,
-                since_turn=SETUP_TURN,
-                last_instructed_turn=SETUP_TURN,
+                since_turn=turn,
+                last_instructed_turn=turn,
             )
             total += expected.pop(pick)
     return tuple(sorted(chosen.values(), key=lambda r: (r.client_id, r.firm_id)))
 
 
+def founding_demand(
+    data: GameData, balance: Balance, turn: int, start: tuple[int, int]
+) -> tuple[int, ...]:
+    """PT-M29: the demand base in the founding month: D0 / 12 times the macro history's
+    demand factor that month (no noise, no season)."""
+    ym = turn_to_ym(turn, start)
+    return tuple(
+        round(p.demand_cents / MONTHS_PER_YEAR * demand_factor(p, ym, data, balance))
+        for p in data.practices
+    )
+
+
 def new_market(
-    state: GameState, firm_id: int, rng: RngFactory, data: GameData, balance: Balance
+    state: GameState,
+    firm_id: int,
+    rng: RngFactory,
+    data: GameData,
+    balance: Balance,
+    *,
+    books: bool = True,
 ) -> MarketState:
+    """`books` False (PT-M29): the universe without the founders' clients, for a world whose
+    firm is founded later (ADR PT-0030)."""
     clients = generate_clients(rng, data, balance)
     return MarketState(
         clients=clients,
-        relationships=founders_books(state, clients, firm_id, rng, data, balance),
+        relationships=(
+            founders_books(state, clients, firm_id, rng, data, balance) if books else ()
+        ),
         judges=generate_judges(rng, data),
         demand_cents=base_monthly_demand(data),
     )

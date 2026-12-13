@@ -8,16 +8,17 @@ import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
-from simcore.kernel.calendar import format_turn
+from simcore.kernel.calendar import format_turn, turn_to_ym
 from simcore_llm.base import LLMAdapter
 from sqlalchemy import func, select
 
-from ptk.db import core
+from ptk.db import challenge_rankings, core, tutorial_io
 from ptk.db.automation_io import write_area_decisions, write_automation
 from ptk.db.billing_io import write_billing
 from ptk.db.capital_io import write_capital
 from ptk.db.careers_io import write_careers
 from ptk.db.cases_io import write_cases
+from ptk.db.challenge_rankings import ChallengeRow
 from ptk.db.competitors_io import write_competitors
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.events_io import add_text_requests, write_events, write_pending
@@ -52,9 +53,9 @@ from ptk.sim.errors import InvalidSaveNameError, SaveExistsError, SaveNotFoundEr
 from ptk.sim.family.setup import FamilySpec
 from ptk.sim.founding import FounderSpec
 from ptk.sim.ledger import BalanceKey
+from ptk.sim.modes.world import ModeSpec, start_game
 from ptk.sim.player_actions import Action, action_payload, apply_action
 from ptk.sim.recruitment.actions import Outcome
-from ptk.sim.setup import new_game
 from ptk.sim.state import GameState
 from ptk.sim.streams import MAX_SEED, RngFactory
 from ptk.sim.turn import TurnResult, advance_turn
@@ -93,16 +94,21 @@ def create_save(
     founder: FounderSpec | None = None,
     real_people: bool | None = None,
     family: FamilySpec | None = None,
+    challenge: str | None = None,
+    tutorial: bool = False,
 ) -> GameState:
+    """A new save. PT-M29: a later start plays the world to its founding month first
+    (ADR PT-0030), `challenge` plays the game under a challenge (`ptk.sim.modes`), and
+    `tutorial` turns the tutorial on (a row outside the game's state)."""
     path = save_path(save_dir, slug)
     if path.exists():
         raise SaveExistsError(f"a save named {slug!r} already exists")
     master_seed = secrets.randbelow(MAX_SEED + 1) if seed is None else seed
-    game = new_game(
+    game = start_game(
         name=slug,
         firm_name=firm_name,
         master_seed=master_seed,
-        scenario_id=scenario_id,
+        spec=ModeSpec(scenario_id=scenario_id, challenge=challenge),
         difficulty=difficulty,
         data=data,
         balance=balance,
@@ -115,6 +121,8 @@ def create_save(
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session, session.begin():
         insert_new(session, game.state, game.ledger_entries)
+        if tutorial:  # PT-M29: the save-level row only; the game is the same either way
+            tutorial_io.write_tutorial(session, tutorial_io.Tutorial(on=True))
     return game.state
 
 
@@ -175,11 +183,37 @@ def run_turn(
         write_area_decisions(session, state.turn, result.area_decisions)  # PT-M9
         add_text_requests(session, result.text_requests)
     write_pending(path, balance, data, adapter=adapter)
+    _record_challenge(path, state, result.new_state, balance)  # PT-M29
+    tutorial_io.tick(path, result.new_state, data)  # PT-M29: outside the turn's transaction
     if result.new_state.turn % balance.backups.every_turns == 0:
         core.periodic_backup_in_background(
             path, result.new_state.turn, balance.backups.keep_periodic
         )
     return result
+
+
+def _record_challenge(path: Path, before: GameState, after: GameState, balance: Balance) -> None:
+    """PT-M29 sub-task 4: a challenge judged this month adds its row to the save directory's
+    rankings (`rankings.json`, outside the save and its transaction: it never changes a
+    result)."""
+    mode, was = after.modes.mode, before.modes.mode
+    if mode is None or mode.challenge is None or mode.result is None or mode.result_turn is None:
+        return
+    if was is not None and was.result is not None:
+        return
+    year, month = turn_to_ym(mode.result_turn, after.save_meta.start_ym)
+    row = ChallengeRow(
+        save=core.slug_of(path),
+        firm_name=after.player.name,
+        challenge=mode.challenge,
+        start=after.save_meta.scenario_id,
+        difficulty=after.save_meta.difficulty,
+        result=mode.result,
+        year=year,
+        month=month,
+        score=mode.score,
+    )
+    challenge_rankings.record(path.parent, row, balance.challenges.rankings_kept)
 
 
 def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> Outcome:
@@ -234,6 +268,7 @@ def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> 
                 payload_json=json.dumps(action_payload(action), sort_keys=True),
             )
         )
+    tutorial_io.tick(path, outcome.state, data)  # PT-M29: outside the action's transaction
     return outcome
 
 

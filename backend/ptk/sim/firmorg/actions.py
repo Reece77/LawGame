@@ -36,6 +36,7 @@ from simcore.org.models import (
 )
 
 from ptk.sim import interfaces
+from ptk.sim.action_checks import action_kind, check_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError, OrgActionError, OrgRuleError
 from ptk.sim.firmorg.kinds import (
@@ -572,6 +573,7 @@ def apply_org_action(
     state: GameState, action: OrgAction, balance: Balance, data: GameData
 ) -> OrgOutcome:
     """Apply one org action at once (ADR-0014). Pure: no randomness, no clock."""
+    check_action(state, action_kind(action), data, action)  # PT-M29: a game's rules (challenges)
     match action:
         case CreateUnit():
             return create_unit(state, action, balance, data)

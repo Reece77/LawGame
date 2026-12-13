@@ -24,16 +24,25 @@ from ptk.sim.state import GameState
 MONTHS = 12  # tunable-exempt: calendar
 
 
-def seed(state: GameState, data: GameData, balance: Balance) -> GameState:
+def seed(state: GameState, data: GameData, balance: Balance, only: int | None = None) -> GameState:
     """Every firm's starting reputation: rivals at their long-run mean (their 2005 standing),
-    the player at its start values (spec 12.1)."""
+    the player at its start values (spec 12.1).
+
+    `only` (PT-M29, ADR PT-0030 3): seed that firm alone, at its start values, and keep every
+    other firm's played standing (a firm founded after turn 0)."""
     funds = fx.fundamentals(state, data)
     means = fx.means(state, data, balance, funds)
     player = state.player.id
     entries = []
+    kept = state.standing.reputation.entries if only is not None else ()
     for (firm_id, practice), mean in sorted(means.items()):
+        if only is not None and firm_id != only:
+            continue
         value = fx.start_value(state, firm_id, practice, balance) if firm_id == player else mean
         entries.append(Rep(firm_id, practice, HOME_REGION, fx.clamp_rep(value), mean))
+    if only is not None:
+        rest = [e for e in kept if e.firm_id != only]
+        entries = sorted([*rest, *entries], key=lambda e: (e.firm_id, e.practice, e.region))
     rep = replace(state.standing.reputation, entries=tuple(entries))
     state = fx.with_reputation(state, rep)
     return _prestige(state, data, balance, funds)

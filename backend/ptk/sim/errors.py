@@ -306,3 +306,18 @@ class FinanceActionError(SimError):
     arm; ADR PT-0028)."""
 
     code = "finance_action"
+
+
+# --- PT-M29: modes, challenges ------------------------------------------------------------------
+
+
+class InvalidModeError(SimError):
+    """A start or challenge the game does not offer, or a challenge on a start it excludes."""
+
+    code = "invalid_mode"
+
+
+class ChallengeRefusedError(SimError):
+    """An action the game's challenge refuses (its limits name the rule)."""
+
+    code = "challenge_refused"

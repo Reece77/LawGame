@@ -27,6 +27,7 @@ import numpy as np
 from simcore.actions import ActionRegistry
 from simcore.actions import action_payload as action_payload
 
+from ptk.sim.action_checks import action_kind, check_action
 from ptk.sim.automation.actions import (
     AUTOMATION_ACTION_TYPES,
     AutomationAction,
@@ -247,6 +248,7 @@ def apply_action(
     if state.ended:
         raise GameOverError("the game is over")
     data = world_data(data, balance, state.save_meta.master_seed)  # PT-M10: the save's world
+    check_action(state, action_kind(action), data, action)  # PT-M29: a game's rules (challenges)
     draws = lambda: rng.stream(state.turn, "actions", seq)  # noqa: E731
     ctx = _Ctx(state, seq, rng, balance, data, ledger_balances, draws)
     out = REGISTRY.handler(action)(ctx, action)

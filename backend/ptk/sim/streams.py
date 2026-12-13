@@ -113,6 +113,8 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "portfolio": 320,  # (firm_id, rule_index): a funder's portfolio terms this month
         "paccar": 321,  # () at turn 0: PACCAR's seeded reversal (never, and its month)
         "arm_tranche": 322,  # (arm_id, n): a tranche's life, outcome, multiple and conflict
+        # PT-M27 (ids 330-339): phase 2 balance
+        "rival_capital": 330,  # (rival_key...) in January: a rival's outside-capital draw
     }
 )
 

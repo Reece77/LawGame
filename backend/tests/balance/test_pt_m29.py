@@ -13,13 +13,18 @@ The gate arithmetic is tested in `check` on made-up rows; the runs are nightly.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from ptk.balance import later_starts
 from ptk.balance.later_starts import Survival, WorldCompare
 from ptk.balance.report import RivalCheck
 from ptk.balance.seeds import SEEDS
-from ptk.sim.data_models import Balance
+from ptk.db import saves
+from ptk.sim.data_models import Balance, GameData
+from tests.golden.test_golden import SNAPSHOTS, _fingerprint
 
 WORLD_SEEDS = (1, 2, 3)  # tunable-exempt: the world printout's seeds (each plays to 2025)
 
@@ -59,3 +64,25 @@ def test_the_world_printout_reads_its_rows(capsys: pytest.CaptureFixture[str]) -
     later_starts.print_world(rows)
     out = capsys.readouterr().out
     assert "30 real rivals" in out and "misses 1" in out and "top-10 kept 9" in out
+
+
+@pytest.mark.nightly
+def test_golden_seed_1_with_the_tutorial_on(
+    save_dir: Path, data: GameData, balance: Balance
+) -> None:
+    """Sub-task 5 (the tutorial changes no result): golden seed 1 played to December 2034 with
+    the tutorial on matches its snapshot, recorded with it off. Nightly, not in tests/golden:
+    the determinism workflow runs that folder twice within a 15-minute limit."""
+    saves.create_save(
+        save_dir,
+        "g1-tutorial",
+        firm_name="Founders LLP",
+        scenario_id="biglaw_spinout",
+        difficulty="standard",
+        data=data,
+        balance=balance,
+        seed=1,
+        tutorial=True,
+    )
+    got = _fingerprint(saves.open_save(save_dir, "g1-tutorial"), balance, data)
+    assert json.loads((SNAPSHOTS / "seed_1.json").read_text()) == got

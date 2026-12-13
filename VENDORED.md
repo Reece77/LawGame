@@ -59,7 +59,13 @@ From PT-M24 Partner Track pins **`v0.7.0`** (`d40ebd4`), from `v0.6.0`. 0.7.0 ad
 
 ## sim-core 1.0 (PT-M27a)
 
-From PT-M27a Partner Track pins **`v1.0.0`** (`895cf68`), from `v0.7.0`: SC-0022's interface freeze. sim-core's CHANGELOG and `docs/adoption.md` (1.0) say no consumer's results move and Partner Track changes nothing: every 1.0 change is additive, a typing widening, documentation, or a guard that flags fewer lines, and nothing is lifted. Checked here: golden snapshots and the state cache (nine 360-month runs) unchanged, `test_core_pin.py`, `test_core_adoption.py` and `test_core_cases.py` pass. `ui/` and its `MANIFEST.json` are unchanged (SHA-256 as before; `tools/check_vendored.py` names the tag). No file is copied.
+Superseded by PT-M28's `v1.1.0` below, which `main` pinned while PT-M27a was open. The merge keeps `main`'s pin. The record of PT-M27a's `v1.0.0` check follows.
+
+PT-M27a pinned **`v1.0.0`** (`895cf68`), from `v0.7.0`: SC-0022's interface freeze. sim-core's CHANGELOG and `docs/adoption.md` (1.0) say no consumer's results move and Partner Track changes nothing: every 1.0 change is additive, a typing widening, documentation, or a guard that flags fewer lines, and nothing is lifted. Checked here: golden snapshots and the state cache (nine 360-month runs) unchanged, `test_core_pin.py`, `test_core_adoption.py` and `test_core_cases.py` pass. `ui/` and its `MANIFEST.json` are unchanged (SHA-256 as before; `tools/check_vendored.py` names the tag). No file is copied.
+
+## sim-core 1.1 (PT-M28)
+
+From PT-M28 Partner Track pins **`v1.1.0`** (`3b290c2`), from `v0.7.0`; 1.0.0 is passed over. 1.0.0 freezes the interfaces (SC-0022) and moves no consumer's results. 1.1.0 adds `simcore.talks` (SC-0023), TST's conversation engine, lifted by this lane and experimental under the freeze. PT's conversations (`ptk/sim/talks/`) use its config, engine, opening, bounds and meetings, with PT's balance in `talks:`. TST's reply checks are ported into `ptk/conversations.py` (with a header naming their source); no file is copied. Nothing else moves: golden snapshots and the state cache are unchanged. `ui/` and its `MANIFEST.json` are unchanged (`tools/check_vendored.py` names the tag). The no-copy guard reads 1.0's and 1.1's `LIFTED` entries; two pre-existing PT names that 1.1's lifted modules shadow (`press.claims.check`, `whatnext.Item`) are recorded as homonyms.
 
 ## Tech Startup Tycoon
 

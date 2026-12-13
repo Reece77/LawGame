@@ -2905,6 +2905,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/talks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Talks */
+        get: operations["getTalks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/talks/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["previewTalk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/talks/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold */
+        post: operations["holdTalk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/talks/classify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Classify */
+        post: operations["classifyTalkAnswer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4716,6 +4784,23 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeldTalkOut */
+        HeldTalkOut: {
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Subject Id */
+            subject_id: number;
+            /** Month */
+            month: string;
+            /** Moves */
+            moves: string[];
+            /** Delegated */
+            delegated: boolean;
         };
         /** @enum {string} */
         HiringChannel: "campus" | "recruiter" | "job_post" | "referral";
@@ -7989,6 +8074,109 @@ export interface components {
              * @default 0
              */
             slot?: number;
+        };
+        /** TalkAnswerOut */
+        TalkAnswerOut: {
+            /** N */
+            n: number;
+            /** Moves */
+            moves: string[];
+            /** Reaction */
+            reaction: string;
+        };
+        /** TalkClassifyIn */
+        TalkClassifyIn: {
+            /** Kind */
+            kind: string;
+            /** Subject Id */
+            subject_id: number;
+            /** Rounds */
+            rounds?: string[][];
+            /** Text */
+            text: string;
+        };
+        /** TalkClassifyOut */
+        TalkClassifyOut: {
+            /** Moves */
+            moves: string[];
+            /** Adapter */
+            adapter: string;
+        };
+        /** TalkIn */
+        TalkIn: {
+            /** Kind */
+            kind: string;
+            /** Subject Id */
+            subject_id: number;
+            /** Rounds */
+            rounds?: string[][];
+        };
+        /** TalkMoveOut */
+        TalkMoveOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
+        /** TalkPreviewOut */
+        TalkPreviewOut: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Subject Id */
+            subject_id: number;
+            /** Title */
+            title: string;
+            /** Counterpart */
+            counterpart: string;
+            /** Facts */
+            facts: string[];
+            /** Prompts */
+            prompts: components["schemas"]["TalkPromptOut"][];
+            /** Moves */
+            moves: components["schemas"]["TalkMoveOut"][];
+            /** Max Moves */
+            max_moves: number;
+            /** Answers */
+            answers: components["schemas"]["TalkAnswerOut"][];
+            /** Reaction */
+            reaction: string;
+            /** Complete */
+            complete: boolean;
+        };
+        /** TalkPromptOut */
+        TalkPromptOut: {
+            /** N */
+            n: number;
+            /** Topic */
+            topic: string;
+            /** Title */
+            title: string;
+            /** Text */
+            text: string;
+            /** Asked By */
+            asked_by: string;
+        };
+        /** TalkSubjectOut */
+        TalkSubjectOut: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Subject Id */
+            subject_id: number;
+            /** Title */
+            title: string;
+            /** Counterpart */
+            counterpart: string;
+        };
+        /** TalksOut */
+        TalksOut: {
+            /** Available */
+            available: components["schemas"]["TalkSubjectOut"][];
+            /** Held */
+            held: components["schemas"]["HeldTalkOut"][];
         };
         /** TaskOut */
         TaskOut: {
@@ -18812,6 +19000,250 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MergersOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTalks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalksOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewTalk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TalkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalkPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    holdTalk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TalkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalksOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    classifyTalkAnswer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TalkClassifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TalkClassifyOut"];
                 };
             };
             /** @description Bad Request */

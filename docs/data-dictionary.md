@@ -340,6 +340,15 @@ PT-M12 also adds `contested` to a merger's integration record (`mergers.data_jso
 
 New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity (equity); 5030 shareholder salaries, 6985 management fee and 6990 outside share (expense). New personal accounts (`ptk/sim/founder/models.py`): 9450 salary and 9460 dividends.
 
+## Schema v24 (`0024_talks`, PT-M28; ADR PT-0029; chained after `0023_finance`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `talks` | `id` | int, pk | Always 1 (no row: no conversation was held) |
+| | `data_json` | text | `ptk.sim.talks.models.TalksState` as JSON. `held` holds one record per conversation, each with:<br>- `id`, `firm_id`;<br>- `kind`: pitch, lateral, pay_talk, merger, client_crisis or rainmaker;<br>- `subject_id`: the RFP, candidate person, partner, deal, event or approach;<br>- `turn`;<br>- `values`: what it moved, by name, each within its `talks:` bound. These are `score` and `fee_cut` (a share), `accept` (logit points), `ask` (a share), `guarantee` (years), `confidence`, `relationship` and `goodwill`;<br>- `moves`: the checked moves of every answer;<br>- `delegated`.<br><br>Records older than `talks.keep_months` are dropped when the next one is held. `next_id` is also stored. |
+
+`inbox_item` gains template `talk_held`. Decision-log payloads gain kind `hold_talk` (`talk`, `subject_id`, `rounds`: each prompt's claimed move names, `delegated`).
+
 ## Schema v23 (`0023_finance`, PT-M26; chained after `0022_competitors`)
 
 | Table | Column | Type | Meaning |

@@ -18,6 +18,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from ptk.loader import with_case_merit
 from ptk.sim.cases.config import CASE_STAGES, TRIAL_STEPS, CasesBalance
 from ptk.sim.cases.funders import accepts, screen, strength
 from ptk.sim.cases.merit import (
@@ -38,9 +39,15 @@ from ptk.sim.streams import RngFactory
 
 
 @pytest.fixture(scope="module")
+def balance(balance: Balance) -> Balance:
+    """Merit on (PT-M30a ships it off: the product manager, 2026-12-13)."""
+    return with_case_merit(balance, True)
+
+
+@pytest.fixture(scope="module")
 def cfg(balance: Balance) -> CasesBalance:
     c = cases_cfg(balance)
-    assert c is not None, "PT-M30a ships with cases.enabled true"
+    assert c is not None, "merit is on for these tests"
     return c
 
 

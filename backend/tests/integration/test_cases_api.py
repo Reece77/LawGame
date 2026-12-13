@@ -5,11 +5,14 @@ not as a key in a body, not as a value."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
+from ptk import loader
 from ptk.api.app import create_app
 from ptk.config import get_settings
 from ptk.db import saves
@@ -29,6 +32,19 @@ CASE_HIDDEN = FORBIDDEN | {
     "ceiling_bp",
     "floor_bp",
 }
+
+
+@pytest.fixture(autouse=True)
+def merit_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """PT-M30a ships merit off (the product manager, 2026-12-13): these tests turn it on, as
+    the e2e does (PTK_CASE_MERIT), and leave the cached settings and balance as they found them."""
+    monkeypatch.setenv("PTK_CASE_MERIT", "1")
+    get_settings.cache_clear()
+    loader.balance.cache_clear()
+    yield
+    monkeypatch.delenv("PTK_CASE_MERIT")
+    get_settings.cache_clear()
+    loader.balance.cache_clear()
 
 
 def test_case_schemas_carry_no_hidden_value(save_dir: Path) -> None:

@@ -1,11 +1,12 @@
 """PT-M30a's readings (ADR PT-0032; docs/research/case-merit.md).
 
-The nightly's long runs (every script, seeds 1-40, to December 2034) carry each run's case
-files (`RunResult.cases`, `ptk.balance.cases.read_cases`), and the balance summary prints T26
-(bands approved by the product manager, 2026-12-13; printed until PT-M30b judges them) and gates
-**PT-M30a.judges**: across the 30-year runs, real judges' rulings show no side bias (granted
-minus expected, by the movant's side, within `MAX_Z` standard errors; ADR PT-0013). Here the
-arithmetic is checked on made-up rulings, so the gate itself is tested in `check`.
+With merit on (PT-M30a ships it off; PT-M30b turns it on), the nightly's long runs (every
+script, seeds 1-40, to December 2034) carry each run's case files (`RunResult.cases`,
+`ptk.balance.cases.read_cases`), and the balance summary prints T26 (bands approved by the
+product manager, 2026-12-13; printed until PT-M30b judges them) and gates **PT-M30a.judges**:
+across the 30-year runs, real judges' rulings show no side bias (granted minus expected, by the
+movant's side, within `MAX_Z` standard errors; ADR PT-0013). Here the arithmetic is checked on
+made-up rulings, so the gate itself is tested in `check`.
 """
 
 from __future__ import annotations

@@ -33,6 +33,10 @@ class Settings(BaseSettings):
 
     # M35a: append each unhandled exception or 5xx response here as a JSON line (e2e sets it).
     error_log: Path | None = None
+    # PT-M30a (the product manager, 2026-12-13: merit ships off): PTK_CASE_MERIT=1 turns case
+    # merit on over `balance.yaml cases.enabled` (0 turns it off); unset, the file decides. The
+    # e2e and merit's own tests set it; PT-M30b turns merit on in the file.
+    case_merit: bool | None = None
 
     def resolved_save_dir(self) -> Path:
         """Relative PTK_SAVE_DIR values are resolved against the repository root."""

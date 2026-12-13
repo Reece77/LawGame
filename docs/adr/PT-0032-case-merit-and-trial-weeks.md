@@ -1,6 +1,6 @@
 # ADR PT-0032: Case merit, evidence, settlement and trial weeks
 
-- Status: **Accepted** (PT-M30a, 2026-12-13); T26's bands approved by the product manager (2026-12-13)
+- Status: **Accepted** (PT-M30a, 2026-12-13); T26's bands approved by the product manager (2026-12-13). **Merit ships off** (`cases.enabled: false`; the product manager, 2026-12-13): with it on, seven earlier guards were worse than `main` (the brief's decision 8). `PTK_CASE_MERIT=1` turns it on; PT-M30b turns it on in the file
 - Date: 2026-12-13
 - Builds on: ADR PT-0009 (conflicts), PT-0013 (real judges rule procedurally only and never favour a side), PT-0018 (contingency and single-case funding), PT-0028 (portfolio funding), SC-0008 (hidden values)
 - Research: `docs/research/case-merit.md` (Parts A-E; the frame check is Part F)

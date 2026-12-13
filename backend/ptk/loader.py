@@ -104,4 +104,12 @@ def game_data() -> GameData:
 
 @lru_cache(maxsize=1)
 def balance() -> Balance:
-    return load_balance(get_settings().data_dir)
+    return with_case_merit(load_balance(get_settings().data_dir), get_settings().case_merit)
+
+
+def with_case_merit(balance: Balance, on: bool | None) -> Balance:
+    """PT-M30a: `balance` with case merit switched on or off (`PTK_CASE_MERIT`); None keeps the
+    file's `cases.enabled`. A balance with no `cases` section stays without one."""
+    if on is None or balance.cases is None:
+        return balance
+    return balance.model_copy(update={"cases": balance.cases.model_copy(update={"enabled": on})})

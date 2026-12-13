@@ -2066,7 +2066,7 @@ talks: # PT-M28 (ADR PT-0029; docs/research/conversations.md): conversations on 
   crisis_choices: { apologise: A, take_responsibility: A, senior_time: A, explain: A, fee_holiday: B, deflect: C, let_go: C } # a crisis move -> the walkout event's choice
   keep_months: 36 # months a held conversation's record is kept (an award, offer or answer reads it)
 cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; T26 approved by the product manager (2026-12-13) and tuned with the keys marked "T26 tuning"
-  enabled: true # PT-M30a ships on; false (or no section): merit, offers by stage, the screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py)
+  enabled: false # PT-M30a ships off (the product manager, 2026-12-13: merit on moved seven earlier guards; PT-M30b turns it on and retunes them together). Off: merit, offers by stage, the funders' screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py). PTK_CASE_MERIT=1 turns it on (the e2e and merit's own tests)
   energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
   evidence:
     first_half: 1.2 # logit points: a range's half-width when discovery first opens one (as assessment.half_width at skill 10) [A]

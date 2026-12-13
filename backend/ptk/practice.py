@@ -46,7 +46,7 @@ from ptk.events.service import Writer, write_pending_events
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.errors import SaveExistsError
+from ptk.sim.errors import InvalidActionError, SaveExistsError
 from ptk.sim.geo.regions import home_bar
 from ptk.sim.interfaces import LateralArrival, partner_flight
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, LedgerEntry, apply_entries, reported
@@ -944,7 +944,8 @@ def cases_demo(
 
     cfg = cases_cfg(balance)
     if cfg is None:
-        raise ValueError("the pt-cases save needs case merit on (balance.yaml cases.enabled)")
+        # PT-M30a ships merit off: the save is for the e2e and for PT-M30b (PTK_CASE_MERIT=1)
+        raise InvalidActionError("the pt-cases save needs case merit on (PTK_CASE_MERIT=1)")
     rng = RngFactory(spec.seed)
     first_id = state.market.next_matter_id
     state = _open_matters(state, rng, CASES_PRACTICE, CASES_KIND, CASES_OPENED, data, balance)

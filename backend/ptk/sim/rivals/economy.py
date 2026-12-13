@@ -32,6 +32,7 @@ from ptk.sim.rivals.data import FirmDef, HistoryEventDef, PersonalityDef
 from ptk.sim.rivals.models import RivalFirm
 from ptk.sim.rivals.path import Path, build_path, market_factor, path_value, time_of
 
+BP_SCALE = 10_000  # tunable-exempt: basis points
 MONTHS = 12  # tunable-exempt: months in a year
 JANUARY = 1  # tunable-exempt
 
@@ -165,6 +166,8 @@ def update_demand(firm: RivalFirm, z: float, month: Month, price_level: float = 
     bias = max(
         rb.growth_bias_floor, pdef.growth_bias + firm.growth_bias - rb.rate_elasticity * over
     )
+    if firm.capital_turn is not None:  # PT-M27: outside capital's extra growth (rivals/capital)
+        bias += capital_growth(firm, month)
     factor = growth * dmath.pow(1.0 + bias, 1.0 / MONTHS) * dmath.exp(shock - firm.shock)
     demand = max(0.0, firm.demand_cents * factor + firm.offset_cents)
     return replace(firm, shock=shock, offset_cents=0.0, demand_cents=demand)
@@ -289,3 +292,15 @@ def book_month(firm: RivalFirm, month: Month) -> Books:
             turn=month.turn, firm_id=firm.id, memo=f"{firm.short}: month", lines=tuple(lines)
         )
     return Books(firm=firm, entry=entry)
+
+
+def capital_growth(firm: RivalFirm, month: Month) -> float:
+    """PT-M27: the extra demand growth a year from the rival's outside capital this month
+    (`capital.rivals`; ptk.sim.rivals.capital takes the deal)."""
+    if firm.capital_turn is None:
+        return 0.0
+    cfg = month.balance.capital.rivals
+    if month.turn - firm.capital_turn >= cfg.growth_years * MONTHS:
+        return 0.0
+    bp = cfg.growth_bp if firm.ownership == "investors" else cfg.mso_growth_bp
+    return bp / BP_SCALE

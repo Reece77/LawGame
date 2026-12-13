@@ -1,0 +1,87 @@
+"""PT-M30 (T25): the balance report's careers rows (ptk.balance.careers.t25_rows) and which runs
+read them (ptk.balance.report)."""
+
+from __future__ import annotations
+
+import pytest
+
+from ptk.balance import careers as pc
+from ptk.balance import report as rp
+from ptk.balance.careers import Reading
+
+
+def _reading(seed: int, new: int, alumni: int, dest: dict[tuple[str, str], int]) -> Reading:
+    return Reading(
+        strategy="steady-30y",
+        seed=seed,
+        turns=360,
+        new_work=new,
+        alumni_work=alumni,
+        destinations=tuple(
+            (g, d, dest.get((g, d), 0)) for g in ("associate", "partner") for d in pc.DESTINATIONS
+        ),
+        to_clients=dest.get(("associate", "in_house"), 0) // 2,
+        posts=2,
+        returned=1,
+        appointed=1,
+    )
+
+
+def test_t25_rows_pool_seeds_and_merge_the_dossier_columns() -> None:
+    long_rows = [
+        _reading(
+            1,
+            100,
+            10,
+            {
+                ("associate", "firm"): 30,
+                ("associate", "rival"): 18,
+                ("associate", "in_house"): 24,
+                ("associate", "government"): 8,
+                ("associate", "public"): 5,
+                ("associate", "out"): 15,
+                ("partner", "rival"): 60,
+                ("partner", "bench"): 2,
+                ("partner", "government"): 2,
+                ("partner", "retired"): 22,
+                ("partner", "in_house"): 7,
+                ("partner", "out"): 7,
+            },
+        ),
+        _reading(2, 100, 14, {("associate", "firm"): 1}),
+    ]
+    steady = [Reading("steady", 1, 132, 50, 5, from_turn=96)]
+    programme = [Reading(pc.PROGRAMME_RUN, 1, 132, 50, 7, from_turn=96)]
+    rows = {r[0]: r for r in pc.t25_rows(long_rows, steady, programme)}
+    assert rows["T25.share"][2] == pytest.approx(0.12) and rows["T25.share"][4] is True
+    assert rows["T25.programme"][2] == pytest.approx(0.04) and rows["T25.programme"][4] is True
+    assert rows["T25.associate.firm"][2] == pytest.approx(49 / 101)  # a rival is another firm
+    assert rows["T25.partner.government"][2] == pytest.approx(0.04)  # the bench with government
+    assert rows["T25.partner.firm"][2] == pytest.approx(0.6)
+    assert "T25.associate.rival" not in rows and "T25.partner.bench" not in rows
+    assert rows["T25.real"][2] == 0 and rows["T25.real"][4] is True
+    assert pc.t25_rows([], steady, programme) == []
+
+
+def test_the_report_reads_careers_from_steady_and_the_pseudo_run() -> None:
+    # the long steady runs from 2009; steady's 132-month runs from 2013; nothing else
+    assert pc.LONG_RUN in rp.LONG_STRATEGIES and pc.LONG_RUN.startswith("steady")
+    assert pc.PROGRAMME_FROM_TURN == 96 and rp.TURNS == 132
+    results = [
+        rp.RunResult(
+            strategy=pc.PROGRAMME_RUN,
+            seed=1,
+            difficulty="standard",
+            turns=132,
+            seconds=0.0,
+            game_state="reading",
+            ended_turn=None,
+            months=(),
+            class_size=0,
+            class_equity=0,
+            rivals=None,
+            careers=Reading(pc.PROGRAMME_RUN, 1, 132, 10, 2, from_turn=96),
+        )
+    ]
+    # with no long run there is no T25 row, and the pseudo-run reaches no other row
+    assert rp._careers_rows(results) == []

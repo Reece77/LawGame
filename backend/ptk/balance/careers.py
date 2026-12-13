@@ -103,6 +103,7 @@ class Reading:
     appointed: int = 0  # the firm's lawyers appointed judges (the founder included)
     secondments: int = 0
     real_moved: tuple[int, ...] = field(default=())  # never anything: ADR PT-0013
+    from_turn: int = FROM_TURN  # new work and referrals counted from this turn
 
     @property
     def share(self) -> float:
@@ -138,35 +139,33 @@ def real_events(state: GameState) -> tuple[int, ...]:
     return tuple(sorted(moved & real))
 
 
-def readings(strategy: str, seed: int, turns: int = TURNS) -> Reading:
-    from ptk.balance import state_cache as m30
-    from ptk.balance.report import SCENARIO
-    from ptk.balance.seats import fill_seats
-    from ptk.balance.strategies import PLAYABLE
+class NewWork:
+    """Counts the (client, practice) pairs the firm gains each month played, from `from_turn`
+    (a pair counts in the month it first appears, again if lost and regained)."""
 
-    data, balance = m30.loaded()
-    g = start_game(data, balance, seed, SCENARIO)
-    script = PLAYABLE[strategy]
-    new_work = 0
-    before = _pairs(g)
-    while g.state.turn < turns and not g.state.ended:
-        if strategy != "do_nothing":
-            fill_seats(g)
-        script(g)
-        g.turn()
+    def __init__(self, g: Game, from_turn: int = FROM_TURN) -> None:
+        self.from_turn = from_turn
+        self.before = _pairs(g)
+        self.n = 0
+
+    def step(self, g: Game) -> None:
+        """After `g.turn()`: the month just played is `g.state.turn - 1`."""
         now = _pairs(g)
-        if g.state.turn > FROM_TURN:
-            new_work += len(now - before)
-        before = now
+        if g.state.turn > self.from_turn:
+            self.n += len(now - self.before)
+        self.before = now
+
+
+def reading_of(g: Game, strategy: str, seed: int, work: NewWork) -> Reading:
+    """T25's reading of a game played to its end, with its new work counted."""
     cs = g.state.careers
-    alumni_work = sum(1 for r in cs.referrals if r.turn >= FROM_TURN)
     counts = Counter((a.group, a.destination) for a in cs.alumni)
     return Reading(
         strategy=strategy,
         seed=seed,
         turns=g.state.turn,
-        new_work=new_work,
-        alumni_work=alumni_work,
+        new_work=work.n,
+        alumni_work=sum(1 for r in cs.referrals if r.turn >= work.from_turn),
         destinations=tuple(
             (grp, d, counts[(grp, d)]) for grp in ("associate", "partner") for d in DESTINATIONS
         ),
@@ -176,7 +175,27 @@ def readings(strategy: str, seed: int, turns: int = TURNS) -> Reading:
         appointed=len(cs.appointments),
         secondments=len(cs.secondments),
         real_moved=real_events(g.state),
+        from_turn=work.from_turn,
     )
+
+
+def readings(strategy: str, seed: int, turns: int = TURNS, from_turn: int = FROM_TURN) -> Reading:
+    from ptk.balance import state_cache as m30
+    from ptk.balance.report import SCENARIO
+    from ptk.balance.seats import fill_seats
+    from ptk.balance.strategies import PLAYABLE
+
+    data, balance = m30.loaded()
+    g = start_game(data, balance, seed, SCENARIO)
+    script = PLAYABLE[strategy]
+    work = NewWork(g, from_turn)
+    while g.state.turn < turns and not g.state.ended:
+        if strategy != "do_nothing":
+            fill_seats(g)
+        script(g)
+        g.turn()
+        work.step(g)
+    return reading_of(g, strategy, seed, work)
 
 
 def run_all(
@@ -225,6 +244,113 @@ def summary(rows: Sequence[Reading]) -> str:
         f"posts {posts}, returned {back}, appointed {seats}, secondments {out}, real {real}"
     )
     return "\n".join(lines)
+
+
+# --- T25 (the balance report's rows; docs/balance-targets.md) -------------------------------
+
+PROGRAMME_FROM_TURN: Final = 96  # T25.programme reads January 2013 to December 2015: 3-5 years
+# after the `alumni` strategy's programme starts in January 2010 (the dossier: "3-5 years")
+LONG_RUN: Final = "steady-30y"  # T25's shares and destinations: steady to December 2034
+PROGRAMME_RUN: Final = "careers:alumni"  # the programme's pseudo-run (ptk.balance.report)
+# T25's bands: the dossier's candidates (docs/research/people-pack.md, Summary; US rows), as
+# proposed to the product manager; tunable-exempt: targets
+SHARE_BAND: Final = (0.08, 0.17)  # alumni's share of new work from year 5
+PROGRAMME_BAND: Final = (0.02, 0.05)  # a programme's extra share, 3-5 years in (points)
+TO_CLIENT_BAND: Final = (0.08, 0.12)  # of associates' departures, to one of the firm's clients
+ASSOCIATE_BANDS: Final = {
+    "firm": (0.40, 0.55),  # another firm, a rival on the books included
+    "in_house": (0.18, 0.30),
+    "government": (0.04, 0.10),
+    "public": (0.02, 0.06),
+    "out": (0.08, 0.15),
+}
+PARTNER_BANDS: Final = {
+    "firm": (0.55, 0.75),  # another firm, a rival on the books included
+    "in_house": (0.04, 0.10),
+    "government": (0.02, 0.06),  # government or the bench
+    "retired": (0.15, 0.30),
+    "out": (0.03, 0.08),
+}
+MERGED: Final = {"rival": "firm", "bench": "government"}  # the dossier's columns
+
+
+def _grouped(group: str, rows: Sequence[Reading]) -> dict[str, float]:
+    """Destinations' shares in the dossier's columns (a rival is another firm; for partners,
+    the bench is with government; associates have no bench column)."""
+    raw = shares(group, rows)
+    out: dict[str, float] = {}
+    for d, v in raw.items():
+        key = MERGED.get(d, d) if group == "partner" or d == "rival" else d
+        out[key] = out.get(key, 0.0) + v
+    return out
+
+
+def t25_rows(
+    long_rows: Sequence[Reading], steady: Sequence[Reading], programme: Sequence[Reading]
+) -> list[tuple[str, str, float | None, str, bool | None]]:
+    """(target, measure, value, band, ok) for T25: alumni's share of new work and departures'
+    destinations on steady's 30-year runs; a programme's extra share (the `alumni` pseudo-runs
+    against steady's own 132-month runs, seed by seed); real people moved (never any)."""
+    if not long_rows:
+        return []
+    out: list[tuple[str, str, float | None, str, bool | None]] = []
+
+    def band(name: str, measure: str, v: float | None, b: tuple[float, float] | None) -> None:
+        ok = None if b is None or v is None else b[0] <= v <= b[1]
+        text = "-" if b is None else f"{b[0]:.0%}-{b[1]:.0%}"
+        out.append((name, measure, v, text, ok))
+
+    work = sum(r.new_work for r in long_rows)
+    band(
+        "T25.share",
+        f"alumni's share of new work from 2009, steady to 2034 (n={len(long_rows)})",
+        sum(r.alumni_work for r in long_rows) / work if work else None,
+        SHARE_BAND,
+    )
+    by_seed = {r.seed: r for r in steady}
+    gains = [p.share - by_seed[p.seed].share for p in programme if p.seed in by_seed]
+    gains.sort()
+    band(
+        "T25.programme",
+        f"a programme's extra share, 2013-2015, median seed (n={len(gains)})",
+        gains[len(gains) // 2] if gains else None,
+        PROGRAMME_BAND,
+    )
+    assoc = sum(n for r in long_rows for g, _, n in r.destinations if g == "associate")
+    band(
+        "T25.to_client",
+        "associates' departures to one of the firm's clients",
+        sum(r.to_clients for r in long_rows) / assoc if assoc else None,
+        TO_CLIENT_BAND,
+    )
+    for group, bands in (("associate", ASSOCIATE_BANDS), ("partner", PARTNER_BANDS)):
+        got = _grouped(group, long_rows)
+        for d in sorted(set(got) | set(bands)):
+            if d not in bands and not got.get(d):
+                continue
+            band(f"T25.{group}.{d}", f"{group}s' departures: {d}", got.get(d, 0.0), bands.get(d))
+    posts = sum(r.posts for r in long_rows)
+    out.append(
+        (
+            "T25.revolving",
+            "government posts a run; of them returned",
+            posts / len(long_rows),
+            f"returned {sum(r.returned for r in long_rows)} of {posts}",
+            None,
+        )
+    )
+    out.append(
+        (
+            "T25.bench",
+            "the firm's lawyers appointed judges a decade",
+            sum(r.appointed for r in long_rows) / len(long_rows) / 3,
+            "-",
+            None,
+        )
+    )
+    real = sum(len(r.real_moved) for r in long_rows)
+    out.append(("T25.real", "real people given a career event (ADR PT-0013)", real, "0", real == 0))
+    return out
 
 
 __all__ = ["Reading", "off", "off_hashes", "off_recorded", "readings", "replace", "run_all"]

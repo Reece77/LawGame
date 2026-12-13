@@ -26,12 +26,14 @@ from ptk import loader
 from ptk.config import get_settings
 from ptk.db import challenge_rankings, saves, tutorial_io
 from ptk.db.core import make_sessionmaker, shared_engine
+from ptk.db.models import SaveMetaRow
+from ptk.db.modes_io import load_modes
+from ptk.db.state_io import META_ID
 from ptk.sim.data_models import GameData
-from ptk.sim.modes.challenges import challenge_of
+from ptk.sim.errors import NotFoundError
 from ptk.sim.modes.config import ChallengeDef, GoalSpec
-from ptk.sim.modes.models import start_turn
+from ptk.sim.modes.models import ModesState, start_turn
 from ptk.sim.modes.tutorial import current
-from ptk.sim.state import GameState
 
 MONTHS = (
     "January",
@@ -173,10 +175,20 @@ def rankings_out(save_dir: Path, data: GameData) -> list[ChallengeRankingOut]:
     return out
 
 
-def mode_out(state: GameState, data: GameData) -> ModeOut:
-    mode = state.modes.mode
-    start = state.save_meta.start_ym
-    found = challenge_of(state, data)
+def _small(path: Path) -> tuple[ModesState, tuple[int, int], int]:
+    """The save's mode, start month and month now, from its small rows only (every screen's
+    header asks for the mode: never the whole state)."""
+    sessions = make_sessionmaker(shared_engine(path))
+    with sessions() as session:
+        meta = session.get(SaveMetaRow, META_ID)
+        if meta is None:
+            raise NotFoundError("the save has no record")
+        return load_modes(session), (meta.start_year, meta.start_month), meta.current_turn
+
+
+def mode_out(modes: ModesState, start: tuple[int, int], data: GameData) -> ModeOut:
+    mode = modes.mode
+    found = data.challenge(mode.challenge) if mode is not None and mode.challenge else None
     judged = mode.result_turn if mode is not None else None
     return ModeOut(
         kind=mode.kind if mode is not None else "campaign",
@@ -189,11 +201,10 @@ def mode_out(state: GameState, data: GameData) -> ModeOut:
 
 
 def tutorial_out(path: Path, data: GameData) -> TutorialOut:
-    state, _ = saves.read_state(path)
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session:
         tutorial = tutorial_io.load_tutorial(session)
-        views = tutorial_io.views(session, state, data)
+        views = tutorial_io.saved_views(session, data)
     now = current(views) if tutorial.active else None
     return TutorialOut(
         on=tutorial.on,
@@ -222,10 +233,14 @@ def tutorial_out(path: Path, data: GameData) -> TutorialOut:
 
 
 def _set_tutorial(path: Path, data: GameData, *, on: bool | None, skip: bool) -> None:
-    state, _ = saves.read_state(path)
+    """Turn the tutorial on or off, or skip it. Turning it on ticks what is already done (the
+    one write that reads the whole state)."""
+    state = saves.read_state(path)[0] if on else None
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session, session.begin():
-        t = tutorial_io.ticked(session, state, data)
+        t = tutorial_io.load_tutorial(session)
+        if state is not None:
+            t = tutorial_io.ticked(session, state, data)
         if on is not None:
             t = tutorial_io.Tutorial(on=on, skipped=False if on else t.skipped, done=t.done)
         if skip:
@@ -253,8 +268,8 @@ def make_modes_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     )
     def get_mode(slug: str) -> ModeOut:
         path = saves.open_save(get_settings().resolved_save_dir(), slug)
-        state, _ = saves.read_state(path)
-        return mode_out(state, loader.game_data())
+        modes, start, _ = _small(path)
+        return mode_out(modes, start, loader.game_data())
 
     @router.get(
         "/api/saves/{slug}/tutorial",

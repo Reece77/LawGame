@@ -17,9 +17,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ptk.db.core import make_sessionmaker, shared_engine
-from ptk.db.models import DecisionLogRow, TutorialRow
+from ptk.db.models import DecisionLogRow, SaveMetaRow, TutorialRow
+from ptk.db.modes_io import load_modes
+from ptk.db.state_io import META_ID
 from ptk.sim.data_models import GameData
-from ptk.sim.modes.tutorial import StepView, progress
+from ptk.sim.modes.models import start_turn
+from ptk.sim.modes.tutorial import StepView, progress, recorded
 from ptk.sim.state import GameState
 
 ROW_ID = 1  # the one row
@@ -67,6 +70,15 @@ def player_actions(session: Session) -> frozenset[str]:
 def views(session: Session, state: GameState, data: GameData) -> list[StepView]:
     tutorial = load_tutorial(session)
     return progress(data.tutorial, state, player_actions(session), tutorial.done)
+
+
+def saved_views(session: Session, data: GameData) -> list[StepView]:
+    """The steps as last ticked (after the last turn or action), in the firm's month now, read
+    from the save's small rows only (never the whole state: every screen asks for this)."""
+    meta = session.get(SaveMetaRow, META_ID)
+    turn = meta.current_turn if meta is not None else 0
+    month = turn - start_turn(load_modes(session).mode) + 1
+    return recorded(data.tutorial, month, load_tutorial(session).done)
 
 
 def ticked(session: Session, state: GameState, data: GameData) -> Tutorial:

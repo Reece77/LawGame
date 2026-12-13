@@ -73,12 +73,13 @@ def progress(
     tutorial: TutorialData, state: GameState, actions: Collection[str], done: Collection[str]
 ) -> list[StepView]:
     """Every step with whether it is ticked (`done`: steps ticked before, kept once ticked)."""
-    month = firm_month(state)
-    out = []
-    for step in tutorial.steps:
-        ticked = step.key in done or step_done(step, state, actions)
-        out.append(StepView(step, ticked, month, month >= step.months[0]))
-    return out
+    ticked = set(done) | {s.key for s in tutorial.steps if step_done(s, state, actions)}
+    return recorded(tutorial, firm_month(state), ticked)
+
+
+def recorded(tutorial: TutorialData, month: int, done: Collection[str]) -> list[StepView]:
+    """Every step as ticked so far (`done`), in the firm's `month`: no state is read."""
+    return [StepView(s, s.key in done, month, month >= s.months[0]) for s in tutorial.steps]
 
 
 def current(views: list[StepView]) -> StepView | None:

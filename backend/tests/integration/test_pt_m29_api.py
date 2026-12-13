@@ -185,3 +185,27 @@ def test_the_tutorial_changes_no_result(save_dir: Path, data: GameData, balance:
             done = tutorial_io.load_tutorial(session).done
         assert ("first_december" in done) == on
     assert results[False] == results[True]
+
+
+def test_a_judged_challenge_keeps_its_name_and_verdict(client: TestClient, save_dir: Path) -> None:
+    from ptk.db.modes_io import write_modes
+    from ptk.sim.modes.models import GameMode
+
+    made = client.post(
+        "/api/saves",
+        json={"slug": "done", "firm_name": "Done LLP", "seed": 6, "challenge": "through_the_crash"},
+    )
+    assert made.status_code == 200, made.text
+    path = saves.open_save(save_dir, "done")
+    judged = GameMode(
+        kind="challenge",
+        challenge="through_the_crash",
+        result="success",
+        result_turn=71,
+        score=1200,
+    )
+    with make_sessionmaker(shared_engine(path))() as session, session.begin():
+        write_modes(session, ModesState(judged))
+    mode = client.get("/api/saves/done/mode").json()
+    assert mode["challenge"]["name"] == "Through the crash"
+    assert (mode["result"], mode["result_label"], mode["score"]) == ("success", "Dec 2010", 1200)

@@ -58,7 +58,7 @@ Before PT-M30a a contested matter's merit was a hidden number drawn at intake fr
 
 11. **Streams 370-375** are lane D's (370-379); ADR PT-0012's table lists them. Each has one call site.
 
-12. **T26** (docs/research/case-merit.md, summary) is printed by `ptk.balance.cases` and in the balance summary's rows, with the proposed bands. Nothing is tuned to them, and no T26 row is gated, until the product manager approves the bands. The settlement keys were set so that most cases settle (sub-task 3), as the brief asks; the values are in the brief's "Decisions made".
+12. **T26** (docs/research/case-merit.md, summary) is printed by `ptk.balance.cases` and in the balance summary's rows. The product manager approved the dossier's bands on 2026-12-13 (funded 75-94% by count). PT-M30a tuned its own settlement keys toward them (`cases.offers`: the trial stage's offer 6000 to 10000 bp, `arbitration_mult` 0.6 to 0.25, `client_margin_bp` 1000 to 3000) and prints the rows; PT-M30b judges and tunes them. The readings are in the brief's "Decisions made". The game has no dismissals, so T26.settled and T26.dispositive cannot both reach their bands while T26.trial stays at 2-6%: a dismissal mechanic is a PT-M30b question.
 
 ## Consequences
 

@@ -109,4 +109,4 @@ Before PT-M27a, the slowest job readings were taken against each job's limit. Tw
 | nightly test shards | **110.8 min** (120) | 92% |
 | nightly balance shards | **90.2 min** (120) | 75% |
 
-The readings after PT-M27a are in the brief's "Decisions made".
+The readings after PT-M27a are in the brief's "Decisions made" (decision 13): every job at most 62% of its limit.

@@ -80,3 +80,17 @@
     On the same commit, the `check` test shards took 5.3-11.1 minutes (37%), `static` 8.9 (30%), the e2e shards 2.9-8.7 (44%) and the determinism passes 5.2-7.3 (49%). `main` then moved (PT-M27, #61) and was merged in, so the three consecutive nightlies were counted again from the merge's head, with the balance seeds dealt by cost (decision 6).
 11. **An e2e flake fixed in its fixture** (CLAUDE.md section 9 rule 5 by analogy). On ff874c8, `m2.spec.ts` found two links named "Whitney Young": a game founded from the UI takes a random seed, and that draw gave two people one name. The spec now takes the leader's profile link from the practice group's card and follows that exact link from the People list. It adds no retry or wait. The row is in `docs/testing.md`'s flake log.
 12. **The pin after merging `main` (580c4e8).** PT-M28 (#64) pinned sim-core `v1.1.0` on `main` while this branch was open, passing over 1.0.0; its conversations use 1.1's `simcore.talks`. The merge keeps `main`'s `v1.1.0` (pyproject, lock and `check_vendored.py`), because going back to 1.0.0 would break PT-M28. It keeps this branch's pytest-xdist 3.9.0, the only lock difference from `main`. So the criterion "the pin is v1.0.0" is met as a superset: 1.1.0 contains 1.0.0's freeze. Both checks hold: 1.0.0 left golden snapshots and the state cache unchanged (decision 7, again after merging PT-M27), and PT-M28 recorded the same for 1.1.0. VENDORED.md keeps both sections, with 1.0's marked superseded.
+13. **The after-readings: three consecutive nightlies on the branch,** each `success` with no shard timeout, against 120-minute limits:
+
+    | Run | Commit | Test shards | Balance shards | `properties` |
+    | --- | --- | --- | --- | --- |
+    | 49052878413 | f9d561c | 29-71 min (59%) | 29-62 min (52%) | 5.2 min |
+    | 49067995333 | f9d561c | 29-69 min (58%) | 26-58 min (48%) | skipped (not asked) |
+    | 49084117264 | d94fe8b (after merging PT-M28) | 33-69 min (57%) | 24-74 min (62%) | 4.0 min |
+
+    On d94fe8b, the other checks were:
+    - `check`: test shards 3.9-8.9 minutes (30%), `static` 9.3 (31%);
+    - `e2e`: shards 3.0-8.5 minutes (43%);
+    - `determinism`: passes 5.4-6.1 minutes (41%).
+
+    Before this milestone, the slowest shares were e2e at 86%, nightly test shards at 92% and balance shards at 75%. The third nightly ran on the merge of `main`, after PT-M28 had merged. `main` merges every few hours, while a nightly takes two to three hours with the account's runner queue, so the count is of consecutive nightlies on the branch, the last on its head. This commit adds these readings and changes no code.

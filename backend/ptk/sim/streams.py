@@ -115,6 +115,14 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "arm_tranche": 322,  # (arm_id, n): a tranche's life, outcome, multiple and conflict
         # PT-M27 (ids 330-339): phase 2 balance
         "rival_capital": 330,  # (rival_key...) in January: a rival's outside-capital draw
+        # PT-M30 (lane C, ids 360-369): careers after the firm (ptk.sim.careers; ADR PT-0031)
+        "career_move": 360,  # (person_id,): a leaver's destination and where in it
+        "alumni": 361,  # (person_id,): an alum's month: a referral and its client and practice
+        "revolving": 362,  # (person_id,): a partner's month: a post, its agency, years, return
+        "election": 363,  # (year,) at turn 0: a drawn US election's change of party
+        "bench": 364,  # (person_id,): a lawyer's or the founder's appointment, its court, traits
+        "secondment": 365,  # (secondment_id,): a returning secondee joins the client
+        "post_return": 366,  # (person_id,): a returning partner's contacts and their clients
     }
 )
 

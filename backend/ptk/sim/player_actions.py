@@ -39,6 +39,7 @@ from ptk.sim.billing.actions import (
 )
 from ptk.sim.capital.conversion import CAPITAL_ACTION_TYPES, ProposeConversion, propose
 from ptk.sim.capital.deals import DEAL_ACTION_TYPES, DealAction, apply_deal_action
+from ptk.sim.careers.actions import CAREERS_ACTION_TYPES, CareersAction, apply_careers_action
 from ptk.sim.competitors.actions import (
     COMPETITOR_ACTION_TYPES,
     CompetitorAction,
@@ -109,6 +110,7 @@ type Action = (
     | ProposeConversion
     | DealAction
     | FinanceAction
+    | CareersAction  # PT-M30
 )
 
 HIRING_ACTION_TYPES: Final[dict[str, type[Any]]] = {
@@ -207,6 +209,7 @@ for _kinds, _handler in (
     ),
     (MATTER_ACTION_TYPES, lambda c, a: apply_matter_action(c.state, a, c.draws, c.balance, c.data)),
     (COMPETITOR_ACTION_TYPES, lambda c, a: apply_competitor_action(c.state, a, c.data, c.balance)),
+    (CAREERS_ACTION_TYPES, lambda c, a: apply_careers_action(c.state, a, c.data, c.balance)),
 ):
     REGISTRY.register(_kinds, _handler)
 REGISTRY.register_fallback(

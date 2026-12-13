@@ -31,6 +31,7 @@ from ptk.sim.billing.kpis import firm_snapshot
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.billing.phase import billing_month
 from ptk.sim.capital import phase as capital
+from ptk.sim.careers import phase as careers
 from ptk.sim.competitors import phase as competitors
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
@@ -155,13 +156,14 @@ def apply_player_decisions(ctx: TurnContext) -> TurnContext:
     ctx = replace(ctx, state=state).post(*answered).log(*answer_log)
     recruiting = PTRecruiting(ctx.balance, ctx.data)
     state, left = hiring.end_notices(ctx.state, recruiting, recruiting.text)
+    state, moved = careers.phase_one(state, ctx.rng, ctx.data, ctx.balance)  # PT-M30: alumni
     state, entries, resolved = hiring.resolve_offers(state, ctx.rng, recruiting, stream="hiring")
     state, started = hiring.start_signed(state, recruiting)
     talks = mergers.before_votes(state, ctx.rng, ctx.data, ctx.balance)  # PT-M13: answers
     state, voted, votes = partnership.votes_and_offers(talks.state, ctx.rng, ctx.balance, ctx.data)
     closed = mergers.after_votes(state, ctx.rng, ctx.data, ctx.balance)  # PT-M13: closings
     ctx = replace(ctx, state=closed.state).post(*entries, *voted, *closed.entries)
-    ctx = ctx.log(*left, *resolved, *started, *talks.log, *votes, *closed.log)
+    ctx = ctx.log(*left, *moved, *resolved, *started, *talks.log, *votes, *closed.log)
     state, trained, joined = geo.phase_one(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M11
     ctx = replace(ctx, state=state).post(*trained).log(*joined)
     state, licensed, converted = capital.phase_one(
@@ -262,7 +264,7 @@ def people_updates(ctx: TurnContext) -> TurnContext:
     """8. Strain, growth (times the supervising partner's mentoring, PT-M2), familiarity,
     class years, reveals (PT-M1a); morale, resignations and tag reveals (PT-M1b); the org's
     one-off morale changes are cleared (PT-M2); partner flight, up or out and lateral
-    books (PT-M4)."""
+    books (PT-M4); alumni send work, the alumni programme is paid (PT-M30)."""
     mentoring = growth_multipliers(ctx.state, ctx.balance)  # TST 13.5, before anyone grows
     state = people_phase(ctx.state, ctx.rng, ctx.data, ctx.balance, ctx.work, mentoring)
     recruiting = PTRecruiting(ctx.balance, ctx.data)
@@ -278,7 +280,10 @@ def people_updates(ctx: TurnContext) -> TurnContext:
     ctx = ctx.log(*departures, *tags, *moves)
     state, _, geo_logs = geo.phase_eight(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M11
     ctx = replace(ctx, state=state).log(*geo_logs)
-    return ctx.take(rival_phase.people(ctx.state, ctx.rng, ctx.data, ctx.balance))  # PT-M5
+    ctx = ctx.take(rival_phase.people(ctx.state, ctx.rng, ctx.data, ctx.balance))  # PT-M5
+    step = careers.phase_eight(ctx.state, ctx.rng, ctx.data, ctx.balance, ctx.balances)  # PT-M30
+    ctx = replace(ctx, state=step.state, personal_book=ctx.personal_book + step.personal)
+    return ctx.post(*step.entries).log(*step.log)
 
 
 def market_and_macro_update(ctx: TurnContext) -> TurnContext:

@@ -99,6 +99,13 @@
 | `paccar` | 321 | `()` at turn 0 | The seeded date of PACCAR's forward-only reversal, or never (ADR PT-0028 6) | PT-M26 |
 | `arm_tranche` | 322 | `(arm_id, tranche_no)` | An owned arm's quarterly tranche: conflict, months to resolve, loss and value (`ptk.sim.finance.arm`) | PT-M26 |
 | `rival_capital` | 330 | `rival_key` in January | A rival's outside-capital draw from 2026, by its home bar's ownership rule (`ptk.sim.rivals.capital`; PT-M27's range 330-339) | PT-M27 |
+| `career_move` | 360 | `person_id` | A leaver's destination and where in it: another firm (a rival or one off the books), a company's legal team, government, public work, out of the law or retirement (`ptk.sim.careers.alumni`; lane C's range 360-369) | PT-M30 |
+| `alumni` | 361 | `person_id` | An alum's month: whether they send work, the client and the practice | PT-M30 |
+| `revolving` | 362 | `person_id` | A partner's month in the revolving door: a government post, its agency, years in it and whether they return | PT-M30 |
+| `election` | 363 | `year` at turn 0 | A drawn US election (from 2029): whether the governing party changes | PT-M30 |
+| `bench` | 364 | `person_id` | A lawyer's or the founder's appointment to the bench, its court and the judge's procedural traits | PT-M30 |
+| `secondment` | 365 | `secondment_id` | A returning secondee joins the client instead | PT-M30 |
+| `post_return` | 366 | `person_id` | A partner back from government: the clients they bring | PT-M30 |
 
 ## Consequences
 

@@ -35,6 +35,7 @@ from typing import Final
 import numpy as np
 from simcore.kernel.calendar import turn_to_ym
 
+from ptk.sim.careers.alumni import rfp_term as rfp_alumni_term
 from ptk.sim.competitors.bigfour import contenders, record_award
 from ptk.sim.competitors.models import is_competitor
 from ptk.sim.data_models import Balance, GameData
@@ -307,6 +308,10 @@ def player_score(state: GameState, rfp: Rfp, data: GameData, balance: Balance) -
     gap = tech_rfp_gap(state, state.player.id, data, balance)
     if gap is not None:
         score += balance.tech.clients.w_rfp * gap
+    # PT-M30 (ADR PT-0031 2): alumni in the client's legal team (no term with none)
+    alumni = rfp_alumni_term(state, rfp.client_id, balance)
+    if alumni:
+        score += alumni
     return score
 
 

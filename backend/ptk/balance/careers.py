@@ -101,6 +101,7 @@ class Reading:
     posts: int = 0  # partners who took a government post
     returned: int = 0  # of them, back at the firm
     posts_ended: int = 0  # of them, posts that ended (back at the firm, or gone elsewhere)
+    to_practice: int = 0  # of the ended, back in private practice: the firm or a rival
     appointed: int = 0  # the firm's lawyers appointed judges (the founder included)
     secondments: int = 0
     real_moved: tuple[int, ...] = field(default=())  # never anything: ADR PT-0013
@@ -174,6 +175,16 @@ def reading_of(g: Game, strategy: str, seed: int, work: NewWork) -> Reading:
         posts=len(cs.posts),
         returned=sum(1 for p in cs.posts if p.status == "returned"),
         posts_ended=sum(1 for p in cs.posts if p.status in ("returned", "out")),
+        to_practice=sum(
+            1
+            for p in cs.posts
+            if p.status == "returned"
+            or (
+                p.status == "out"
+                and (a := cs.alum(p.person_id)) is not None
+                and a.destination == "rival"
+            )
+        ),
         appointed=len(cs.appointments),
         secondments=len(cs.secondments),
         real_moved=real_events(g.state),
@@ -335,10 +346,10 @@ def t25_rows(
     out.append(
         (
             "T25.revolving",
-            "government posts a run; of the posts that ended, returned to the firm",
+            "government posts a run; of the posts that ended, back in practice (the firm)",
             posts / len(long_rows),
-            f"returned {sum(r.returned for r in long_rows)} of "
-            f"{sum(r.posts_ended for r in long_rows)} ended (55%-75%)",
+            f"{sum(r.to_practice for r in long_rows)} ({sum(r.returned for r in long_rows)}) of "
+            f"{sum(r.posts_ended for r in long_rows)} ended (55%-75% in practice)",
             None,
         )
     )

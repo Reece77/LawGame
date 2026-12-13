@@ -103,9 +103,11 @@
 | `alumni` | 361 | `person_id` | An alum's month: whether they send work, the client and the practice | PT-M30 |
 | `revolving` | 362 | `person_id` | A partner's month in the revolving door: a government post, its agency, years in it and whether they return | PT-M30 |
 | `election` | 363 | `year` at turn 0 | A drawn US election (from 2029): whether the governing party changes | PT-M30 |
-| `bench` | 364 | `person_id` | A lawyer's or the founder's appointment to the bench, its court and the judge's procedural traits | PT-M30 |
+| `bench` | 364 | `person_id` | A partner's appointment to the bench, its court and the judge's procedural traits | PT-M30 |
 | `secondment` | 365 | `secondment_id` | A returning secondee joins the client instead | PT-M30 |
 | `post_return` | 366 | `person_id` | A partner back from government: the clients they bring | PT-M30 |
+| `bench_offer` | 367 | `person_id` | The founder is offered a seat on the bench this month | PT-M30 |
+| `bench_seat` | 368 | `person_id` | The founder's seat on accepting: the court and the judge's traits | PT-M30 |
 
 ## Consequences
 

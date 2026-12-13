@@ -120,9 +120,11 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "alumni": 361,  # (person_id,): an alum's month: a referral and its client and practice
         "revolving": 362,  # (person_id,): a partner's month: a post, its agency, years, return
         "election": 363,  # (year,) at turn 0: a drawn US election's change of party
-        "bench": 364,  # (person_id,): a lawyer's or the founder's appointment, its court, traits
+        "bench": 364,  # (person_id,): a partner's appointment, its court and traits
         "secondment": 365,  # (secondment_id,): a returning secondee joins the client
         "post_return": 366,  # (person_id,): a returning partner's contacts and their clients
+        "bench_offer": 367,  # (person_id,): the founder is offered a seat this month
+        "bench_seat": 368,  # (person_id,): the founder's seat on accepting: court and traits
     }
 )
 

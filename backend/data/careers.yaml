@@ -10,10 +10,14 @@
 # here, because appointments to the bench are their own draw (B s4). Retirement is drawn only
 # at or above balance careers.alumni.retire_min_age (A s1.5: age-driven).
 destinations:
-  associate_us: { firm: 48, in_house: 24, government: 11, public: 5, out: 12 } # [S]/[D] A s1.3, bands (a)
-  associate_uk: { firm: 54, in_house: 26, government: 5, public: 2, out: 13 } # [A] A s1.6, bands (a)
-  partner_us: { firm: 62, in_house: 7, government: 4, public: 0, out: 5, retired: 22 } # [D]/[A] A s1.5, bands (b)
-  partner_uk: { firm: 58, in_house: 5, government: 2, public: 0, out: 5, retired: 30 } # [A] A bands (b)
+  us:
+    associate: { firm: 48, in_house: 24, government: 11, public: 5, out: 12 } # [S]/[D] A s1.3, bands (a)
+    partner: { firm: 62, in_house: 7, government: 4, public: 0, out: 5, retired: 22 } # [D]/[A] A s1.5, bands (b)
+  gb:
+    associate: { firm: 54, in_house: 26, government: 5, public: 2, out: 13 } # [A] A s1.6, bands (a)
+    partner: { firm: 58, in_house: 5, government: 2, public: 0, out: 5, retired: 30 } # [A] A bands (b)
+fallback: us # [A] other countries' offices: the US row (no source splits their departures)
+turnover_country: us # [S] B s3.6-3.7: US political appointees turn over; UK posts do not
 
 # The revolving door's calendar (B s3.6-3.7). `change`: the governing party changed, so senior
 # legal posts turn over; a second term turns over less (balance careers.revolving.second_term).
@@ -28,10 +32,10 @@ governments:
   - { country: us, start: [2017, 1], label: "the 2017 administration", change: true } # [S] B s3.6
   - { country: us, start: [2021, 1], label: "the 2021 administration", change: true } # [S] B s3.6
   - { country: us, start: [2025, 1], label: "the 2025 administration", change: true } # [S] B s3.6
-  - { country: uk, start: [1997, 5], label: "the Labour government", change: true } # [S] B s3.7
-  - { country: uk, start: [2010, 5], label: "the coalition government", change: true } # [S] B s3.7
-  - { country: uk, start: [2015, 5], label: "the Conservative government", change: false } # [S] B s3.7
-  - { country: uk, start: [2024, 7], label: "the Labour government from 2024", change: true } # [S] B s3.7
+  - { country: gb, start: [1997, 5], label: "the Labour government", change: true } # [S] B s3.7
+  - { country: gb, start: [2010, 5], label: "the coalition government", change: true } # [S] B s3.7
+  - { country: gb, start: [2015, 5], label: "the Conservative government", change: false } # [S] B s3.7
+  - { country: gb, start: [2024, 7], label: "the Labour government from 2024", change: true } # [S] B s3.7
 
 # Agencies a partner may join (B s3.1-3.2, s3.7), with the practices they draw on.
 agencies:
@@ -39,10 +43,10 @@ agencies:
   - { key: sec, label: "the Securities and Exchange Commission", country: us, practices: [financial_regulation, capital_markets, corporate_ma, private_equity] }
   - { key: ftc, label: "the Federal Trade Commission", country: us, practices: [antitrust, technology_privacy] }
   - { key: treasury, label: "the Treasury", country: us, practices: [tax, banking_finance, restructuring, energy] }
-  - { key: sfo, label: "the Serious Fraud Office", country: uk, practices: [white_collar, commercial_litigation] }
-  - { key: fca, label: "the Financial Conduct Authority", country: uk, practices: [financial_regulation, banking_finance, capital_markets] }
-  - { key: cma, label: "the Competition and Markets Authority", country: uk, practices: [antitrust, technology_privacy] }
-  - { key: gld, label: "the Government Legal Department", country: uk, practices: [tax, employment, real_estate, energy] }
+  - { key: sfo, label: "the Serious Fraud Office", country: gb, practices: [white_collar, commercial_litigation] }
+  - { key: fca, label: "the Financial Conduct Authority", country: gb, practices: [financial_regulation, banking_finance, capital_markets] }
+  - { key: cma, label: "the Competition and Markets Authority", country: gb, practices: [antitrust, technology_privacy] }
+  - { key: gld, label: "the Government Legal Department", country: gb, practices: [tax, employment, real_estate, energy] }
 
 # Practices that follow enforcement (white_collar, antitrust, financial_regulation follow the
 # macro enforcement index) and the other government-facing ones: their partners are likelier to
@@ -55,7 +59,7 @@ bench_courts:
   - { court: sdny, country: us, weight: 5 } # [D] B bands d3 (SDNY and EDNY are 43 of about 680 seats)
   - { court: edny, country: us, weight: 3 } # [D] B bands d3
   - { court: ny_commercial, country: us, weight: 2 } # [A] B bands d4
-  - { court: ew_commercial, country: uk, weight: 1 } # [S] B s4.4 (via the Deputy High Court Judge route)
+  - { court: ew_commercial, country: gb, weight: 1 } # [S] B s4.4 (via the Deputy High Court Judge route)
 
 # Practices whose partners the bench draws on most (B s4.1: appointees are mostly litigators;
 # B s4.4: the High Court's solicitor appointees come through litigation and arbitration).

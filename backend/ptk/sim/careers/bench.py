@@ -199,7 +199,7 @@ def founder_offers(
     country = country_of(person, data)
     if country is None:
         return Step(state)
-    gen = rng.stream(state.turn, "bench", you)
+    gen = rng.stream(state.turn, "bench_offer", you)
     if float(gen.random()) >= b.founder_bp_year / BP / MONTHS_PER_YEAR:
         return Step(state)
     court = _court(gen, data, country)
@@ -249,7 +249,7 @@ def accepted(
         # the successor left or the player changed since: the offer lapses
         cs = with_offer(state.careers, replace(offer, status="lapsed"))
         return Step(replace(state, careers=cs)), ()
-    gen = rng.stream(state.turn, "bench", offer.person_id)
+    gen = rng.stream(state.turn, "bench_seat", offer.person_id)
     month = hand_over(state, successor, "bench", rng, balance, data, balances)
     state = month.state
     state, entries, log = _seat(

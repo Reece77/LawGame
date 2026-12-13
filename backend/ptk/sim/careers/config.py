@@ -8,8 +8,6 @@ and every result is as before (ADR PT-0031 1).
 
 from __future__ import annotations
 
-from typing import Literal
-
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 YM = tuple[int, int]
@@ -38,18 +36,16 @@ class Weights(_Strict):
 
 
 class DestinationTable(_Strict):
-    """A s1.3-1.6 and A bands (a)-(b): by group, US and UK offices."""
+    """A s1.3-1.6 and A bands (a)-(b): one country's weights by group."""
 
-    associate_us: Weights
-    associate_uk: Weights
-    partner_us: Weights
-    partner_uk: Weights
+    associate: Weights
+    partner: Weights
 
 
 class Government(_Strict):
     """An administration (US) or government (UK) (B s3.6-3.7)."""
 
-    country: Literal["us", "uk"]
+    country: str = Field(pattern=r"^[a-z]{2}$")  # bar_rules.yaml countries
     start: YM
     label: str
     change: bool  # a change of governing party (the revolving door turns)
@@ -58,18 +54,24 @@ class Government(_Strict):
 class Agency(_Strict):
     key: str
     label: str
-    country: Literal["us", "uk"]
+    country: str = Field(pattern=r"^[a-z]{2}$")  # bar_rules.yaml countries
     practices: tuple[str, ...]  # practices.yaml keys whose partners it draws on
 
 
 class BenchCourt(_Strict):
     court: str  # courts.yaml key
-    country: Literal["us", "uk"]
+    country: str = Field(pattern=r"^[a-z]{2}$")  # bar_rules.yaml countries
     weight: float = Field(gt=0)
 
 
 class CareersData(_Strict):
-    destinations: DestinationTable | None = None
+    # by country (bar_rules.yaml's ISO codes); a country with no row uses `fallback`'s
+    destinations: dict[str, DestinationTable] = Field(default_factory=dict)
+    fallback: str | None = None  # the destinations row for a country with none
+    # the country whose new administrations turn over senior legal posts (B s3.6-3.7): its
+    # changes of government open the revolving door's window, and its elections after the
+    # record are drawn; elsewhere partners leave for posts at the steady rate only
+    turnover_country: str | None = None
     governments: tuple[Government, ...] = ()
     agencies: tuple[Agency, ...] = ()
     bench_courts: tuple[BenchCourt, ...] = ()
@@ -79,7 +81,9 @@ class CareersData(_Strict):
 
     @model_validator(mode="after")
     def _sorted(self) -> CareersData:
-        for country in ("us", "uk"):
+        if self.fallback is not None and self.fallback not in self.destinations:
+            raise ValueError("careers.yaml fallback must name a destinations row")
+        for country in sorted({g.country for g in self.governments}):
             starts = [ym_months(g.start) for g in self.governments if g.country == country]
             if starts != sorted(starts):
                 raise ValueError(f"careers.yaml governments ({country}) must be in date order")
@@ -92,6 +96,13 @@ class CareersData(_Strict):
             if g.country == country and ym_months(g.start) <= m:
                 out = g
         return out
+
+    def table(self, country: str | None) -> DestinationTable | None:
+        """The destinations row for a country (the fallback's where it has none)."""
+        row = self.destinations.get(country) if country is not None else None
+        if row is None and self.fallback is not None:
+            row = self.destinations.get(self.fallback)
+        return row
 
     def agency(self, key: str) -> Agency:
         return next(a for a in self.agencies if a.key == key)

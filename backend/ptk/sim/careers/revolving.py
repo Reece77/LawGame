@@ -46,8 +46,8 @@ FIRST_DRAWN_TERM = 2001  # tunable-exempt: the cycle's anchor year (B s3.6's fir
 
 
 def inauguration_years(data: CareersData, c: CareersBalance) -> dict[int, bool]:
-    """US inauguration years -> whether the governing party changed (data, then drawn)."""
-    out = {g.start[0]: g.change for g in data.governments if g.country == "us"}
+    """The turnover country's inauguration years -> whether the governing party changed."""
+    out = {g.start[0]: g.change for g in data.governments if g.country == data.turnover_country}
     return out
 
 
@@ -56,10 +56,13 @@ def _drawn_change(rng: RngFactory, year: int, c: CareersBalance) -> bool:
     return float(gen.random()) < c.revolving.change_bp / BP
 
 
-def us_window(
+def turnover_window(
     turn: int, start_ym: tuple[int, int], rng: RngFactory, data: CareersData, c: CareersBalance
 ) -> float:
-    """The US window's multiplier this month: 1 (a change), `second_term`, or 0 (no window)."""
+    """The turnover country's window multiplier this month: 1 (a change), `second_term`, or 0
+    (no window, or no turnover country)."""
+    if data.turnover_country is None:
+        return 0.0
     rv = c.revolving
     known = inauguration_years(data, c)
     year = turn_to_ym(turn, start_ym)[0]
@@ -111,7 +114,7 @@ def departures(
     if state.partnership.of(pid) is None:
         return Step(state)
     start_ym = state.save_meta.start_ym
-    window = us_window(state.turn, start_ym, rng, data.careers, c)
+    window = turnover_window(state.turn, start_ym, rng, data.careers, c)
     months = max(1, rv.window_before + rv.window_after)
     in_window = rv.change_mean * window / (rv.reference_partners * months)
     steady = rv.steady_bp_year / BP / MONTHS_PER_YEAR
@@ -121,11 +124,12 @@ def departures(
     for person_id in _candidates(state, c):
         person = state.person(person_id)
         country = country_of(person, data)
-        if country is None:
+        if country is None or not any(a.country == country for a in data.careers.agencies):
             continue
         practice = home_practice(person, data)
         weight = rv.regulatory_weight if practice in regulatory else rv.other_weight
-        p = (steady + (in_window if country == "us" else 0.0)) * weight
+        turnover = country == data.careers.turnover_country
+        p = (steady + (in_window if turnover else 0.0)) * weight
         gen = rng.stream(state.turn, "revolving", person_id)
         if float(gen.random()) >= p:
             continue

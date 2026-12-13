@@ -30,7 +30,7 @@ def test_windows_follow_the_calendar() -> None:
     rng = RngFactory(1)
 
     def at(y: int, m: int) -> float:
-        return revolving.us_window(ym_to_turn(y, m, START), START, rng, data.careers, c)
+        return revolving.turnover_window(ym_to_turn(y, m, START), START, rng, data.careers, c)
 
     assert at(2009, 1) == 1.0 and at(2008, 11) == 1.0 and at(2009, 6) == 1.0
     assert at(2009, 7) == 0.0 and at(2008, 10) == 0.0
@@ -41,7 +41,7 @@ def test_windows_follow_the_calendar() -> None:
     assert drawn in (1.0, c.revolving.second_term)
     assert at(2029, 1) == drawn  # seeded by the year at turn 0, whenever it is asked
     assert (
-        revolving.us_window(ym_to_turn(2029, 1, START), START, RngFactory(1), data.careers, c)
+        revolving.turnover_window(ym_to_turn(2029, 1, START), START, RngFactory(1), data.careers, c)
         == drawn
     )
 

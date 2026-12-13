@@ -11,7 +11,7 @@ Spec section 19 asks for an alumni engine, a revolving door and secondments. Unt
 
 ## Decision
 
-1. **One sub-state, one row, off by default.** `GameState.careers` (`ptk/sim/careers/models.py`, `CareersState`) holds alumni, referrals, government posts, appointments, bench offers, secondments and alumni programmes. One `careers` row holds it as JSON (schema v24, `ptk/db/careers_io.py`). Nothing runs while `balance.careers` is absent. In that case every result matches PT-M27's: `tests/unit/test_pt_m30_off.py` replays the state cache's games with the section removed against `tests/fixtures/pt_m30_off_hashes.json`, a copy of `main`'s. The empty sub-state and a judge's new `firm_id` and `person_id` (None) are left out of the state-cache digest. The milestone uses RNG ids 360-366 (PT-0012): `career_move`, `alumni`, `revolving`, `election`, `bench`, `secondment`, `post_return`.
+1. **One sub-state, one row, off by default.** `GameState.careers` (`ptk/sim/careers/models.py`, `CareersState`) holds alumni, referrals, government posts, appointments, bench offers, secondments and alumni programmes. One `careers` row holds it as JSON (schema v24, `ptk/db/careers_io.py`). Nothing runs while `balance.careers` is absent. In that case every result matches PT-M27's: `tests/unit/test_pt_m30_off.py` replays the state cache's games with the section removed against `tests/fixtures/pt_m30_off_hashes.json`, a copy of `main`'s. The empty sub-state and a judge's new `firm_id` and `person_id` (None) are left out of the state-cache digest. The milestone uses RNG ids 360-368 (PT-0012): `career_move`, `alumni`, `revolving`, `election`, `bench`, `secondment`, `post_return`, `bench_offer`, `bench_seat`.
 
 2. **Alumni** (`alumni.py`).
    - **Who becomes an alum.** Every generated lawyer whose employment with the player's firm ends (phase 1, after notices end) becomes an alum. Founders and people flagged `real` never do (PT-0013).
@@ -19,7 +19,7 @@ Spec section 19 asks for an alumni engine, a revolving door and secondments. Unt
      - a rival's accepted approach, or a flight to a rival suitor: that rival;
      - a static suitor: another firm;
      - a retirement, a government post, the bench, or a secondee joining the client: those places.
-   - **The draw for the rest.** The others draw from the dossier's destination table (`data/careers.yaml destinations`) by group (associates; counsel and partners) and country (stream `career_move`):
+   - **The draw for the rest.** The others draw from the dossier's destination table (`data/careers.yaml destinations`) by group (associates; counsel and partners) and country, other countries using the `fallback` row (stream `career_move`):
      - moves to another firm are `rival_share` to a rival on the books;
      - in-house moves are `client_share` to one of the firm's clients, by its fees;
      - `in_house_drift` a year moves weight from firms to in-house after 2005;
@@ -33,7 +33,7 @@ Spec section 19 asks for an alumni engine, a revolving door and secondments. Unt
    - **The alumni programme** (`StartProgramme` and `StopProgramme`). It costs its tier's yearly cost, set by the firm's lawyer count and paid monthly (6400 marketing).
 
 3. **The revolving door** (`revolving.py`).
-   - **Windows.** US windows follow administrations (`data/careers.yaml governments`, real inauguration dates to 2025). A change of party opens a full window; a second term opens `second_term` of one. Changes from 2029 are drawn once per inauguration year (stream `election`). The UK follows its general elections.
+   - **Windows.** US windows follow administrations (`data/careers.yaml governments`, real inauguration dates to 2025). A change of party opens a full window; a second term opens `second_term` of one. Changes from 2029 are drawn once per inauguration year (stream `election`). Only `turnover_country` (the US) has windows: UK posts do not turn over with governments (dossier B s3.7), so elsewhere partners leave at the steady rate only. Countries are the data's (bar_rules.yaml's ISO codes, `us` and `gb`): the destination table, agencies, courts and governments are keyed by them, and the code names none (PT-M19c's frame guard).
    - **Who goes.** In a window, generated partners aged `min_age`-`max_age` (never the founder or a real person) take posts at `steady_bp_year` a year for every `reference_partners` partners, scaled by the window and weighted `regulatory_weight` for the regulatory practices (`data/careers.yaml regulatory`) against `other_weight` for the rest (stream `revolving`). Each goes to an agency of their country that suits their practice. They leave through the partnership's flight hook with reason "government" (capital repaid as any departure), and become an alum at the agency.
    - **The return.** After `years` the post ends. With chance `return_bp` they come back to the firm as a lateral (`arrive`), with market comp, familiarity raised by `familiarity_gain`, book raised by `book_gain`, and `contacts` new relationships at `contact_score` (stream `post_return`). Otherwise `to_firm_bp` of them join a rival and the rest leave practice. Whether they will return is a hidden field (SC-0008).
 

@@ -162,9 +162,9 @@ def test_destination_shares_follow_the_associate_table() -> None:
         alum = out.careers.alum(pid)
         assert alum is not None
         seen["firm" if alum.destination == "rival" else alum.destination] += 1
-    table = data.careers.destinations
+    table = data.careers.table(alumni.country_of(state.person(pid), data))
     assert table is not None
-    w = table.associate_us
+    w = table.associate
     total = w.firm + w.in_house + w.government + w.public + w.out
     assert abs(seen["firm"] / n - w.firm / total) < 0.08  # tunable-exempt: sampling tolerance
     assert abs(seen["in_house"] / n - w.in_house / total) < 0.08  # tunable-exempt

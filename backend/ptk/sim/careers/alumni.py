@@ -83,14 +83,13 @@ def group_of(level: str) -> Group:
 
 
 def country_of(person: Person, data: GameData) -> str | None:
-    """'us', 'uk' or None (another country) by the person's city's jurisdiction."""
+    """The country (bar_rules.yaml's ISO code) of the person's city's jurisdiction; the first
+    listed jurisdiction's where the city is unknown (test states); None with no jurisdiction."""
     try:
         jur = data.geo.city(person.city).jurisdiction
     except KeyError:
-        return "us"
-    if jur == "ew":
-        return "uk"
-    return "us" if jur.startswith("us") else None
+        return data.geo.jurisdictions[0].country if data.geo.jurisdictions else None
+    return next((j.country for j in data.geo.jurisdictions if j.key == jur), None)
 
 
 def eligible(person: Person) -> bool:
@@ -230,15 +229,10 @@ def new_alum(
     if placed is not None:
         dest, where, rival = placed
         return replace(base, destination=dest, where=where, rival_id=rival)
-    table = data.careers.destinations
+    table = data.careers.table(country_of(person, data))
     if table is None:
         return base
-    country = country_of(person, data)
-    weights = {
-        ("associate", "uk"): table.associate_uk,
-        ("partner", "uk"): table.partner_uk,
-        ("partner", "us"): table.partner_us,
-    }.get((group, country or "us"), table.associate_us)
+    weights = table.partner if group == "partner" else table.associate
     year = turn_to_ym(state.turn, state.save_meta.start_ym)[0]
     dest = _pick(gen, _weights(weights, person.age(state.turn), c, year))
     u = float(gen.random())
@@ -354,6 +348,11 @@ def _refer(
     return state, Referral(state.turn, alum.person_id, client_id, practice, new)
 
 
+def _alumni_gen(rng: RngFactory, turn: int, person_id: int) -> np.random.Generator:
+    """An alum's month: the draw to send, then what they send (`month`, `refer_now`)."""
+    return rng.stream(turn, "alumni", person_id)
+
+
 def _send(
     state: GameState,
     alum: Alum,
@@ -393,7 +392,7 @@ def refer_now(
     alum = state.careers.alum(person_id)
     if c is None or alum is None:
         return Step(state)
-    gen = rng.stream(state.turn, "alumni", person_id)
+    gen = _alumni_gen(rng, state.turn, person_id)
     state, ref, item = _send(
         state, alum, gen, held_practices(state, data, balance), data, balance, c
     )
@@ -452,7 +451,7 @@ def month(
         base_bp = c.alumni.referral_bp.get(alum.destination, 0)
         if alum.firm_id != pid or base_bp <= 0 or not active(alum, state, c):
             continue
-        gen = rng.stream(state.turn, "alumni", alum.person_id)
+        gen = _alumni_gen(rng, state.turn, alum.person_id)
         p = base_bp / BP * alum.affinity / AFFINITY_MID * mult
         if float(gen.random()) >= p:
             continue

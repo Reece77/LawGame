@@ -124,6 +124,11 @@ def _apply(
     if t in EVENT_ACTION_TYPES.values():
         e = apply_event_action(state, a, b, data)  # type: ignore[arg-type]
         return e.state, e.entries, e.log
+    from ptk.sim.talks.service import TALK_ACTION_TYPES, hold  # PT-M28: the Conversations area
+
+    if t in TALK_ACTION_TYPES.values():
+        c = hold(state, a, rng, b, data)  # type: ignore[arg-type]
+        return c.state, c.entries, c.log
     from ptk.sim.risk.actions import RISK_ACTION_TYPES, apply_risk_action  # PT-M15
 
     if t in RISK_ACTION_TYPES.values():

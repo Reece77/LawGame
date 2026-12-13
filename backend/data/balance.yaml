@@ -1526,6 +1526,18 @@ automation: # PT-M9: automation everywhere (spec 9.4; TST formulas.md 40)
       seat: coo
       energy: 10
       does: "Answers routine events no other automated area answers; critical events always come to you."
+    conversations: # PT-M28 sub-task 4 (ADR PT-0029; note Part E): off by default (opt_in)
+      label: Conversations
+      rule: conversations
+      seat: executive_committee
+      opt_in: true # never given by "automate every area"; the player gives it by name
+      energy: 10
+      guardrails:
+        - { key: pitches, label: "Hold the pitch meeting for each pitched RFP (1 yes, 0 no)", default: 1, min: 0, max: 1 }
+        - { key: fee_move, label: "Offer a fee concession on a big matter (1 yes, 0 no)", default: 0, min: 0, max: 1 }
+        - { key: laterals, label: "Interview lateral candidates after diligence (1 yes, 0 no)", default: 1, min: 0, max: 1 }
+        - { key: pay_talks, label: "December pay talks at most (partners)", default: 5, min: 0, max: 30 }
+      does: "Holds the pitch meeting for each RFP the firm pitched, interviews lateral candidates after diligence and, in December, holds pay talks with the equity partners whose share of last year's allocation is below their share of this year's work; merger talks, client crises and rainmaker talks come to you."
 tech: # PT-M14: legal technology and AI (spec 13; ADR PT-0011; ptk/sim/tech/, data/legal_eras.yaml)
   exposed_min: 0.5 # a task is "exposed" (review, diligence, research, drafting) at this practices.yaml ai_exposure or more
   adoption: # ADR PT-0011 3: adoption 0-1 by era moves monthly toward a target set by coverage, training and buy-in
@@ -1982,6 +1994,77 @@ finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research
     reversal_from: [2027, 1] # the government promised a forward-only reversal (17 December 2025); no bill by December 2026 [S] C s5
     reversal_to: [2029, 12] # the seeded reversal falls in 2027-2029 (Reece, 2026-12-09)
     never_bp: 1000 # a small seeded chance it never passes (Reece, 2026-12-09) [A]
+talks: # PT-M28 (ADR PT-0029; docs/research/conversations.md): conversations on sim-core's simcore.talks (1.1). Strengths are -1..1 a move; an output is (sum of scaled answers) x points, clamped to its step. Each step sits below the system's own lever of the same kind (note Part C).
+  engine:
+    skill: [0.8, 1.2] # factor: the speaker's weighted skills (1-20) onto this band; a gain x factor, a loss x (2 - factor) (TST 61)
+    trait_band: [0.7, 1.3] # factor: a personality trait's scaling of its move, 1 + weight x (trait - 10.5) / 9.5, within this band
+    receptiveness: [0.8, 1.2] # factor: the other side's draw at each prompt (stream talk_open)
+    delegate_noise: 0.25 # share of the skill band: a delegate's draw moves their factor by up to +- this (stream talk_delegate)
+    max_moves: 2 # moves one answer counts at most
+    kinds:
+      pitch: # C.1: the pitch meeting with the client's general counsel, after the firm pitched an RFP
+        moves: [track_record, relationship, offer_fee, named_team, listen, overclaim, neutral]
+        effects: { track_record: 0.3, relationship: 0.3, offer_fee: 0.4, named_team: 0.25, listen: 0.15, overclaim: -0.3, neutral: 0.0 } # strength a move
+        topic_effects: { price: { offer_fee: 0.5, track_record: 0.1 }, team: { named_team: 0.4 } }
+        requires: { offer_fee: big_matter, relationship: relationship } # a fee move only on a big-matter RFP; the relationship only with one
+        prompts: [3, 3] # prompts a pitch meeting takes
+        outputs:
+          score: { points: 0.25, step: 0.4 } # award-score points; at most +-0.4 (two substantiated claims' worth, rivals.rfp.w_claim 0.2)
+      lateral: # C.2: an interview with an open lateral candidate, before the offer
+        moves: [sell_platform, discuss_book, talk_comp, offer_guarantee, probe_conflicts, listen, push, neutral]
+        effects: { sell_platform: 0.3, discuss_book: 0.2, talk_comp: 0.2, offer_guarantee: 0.3, probe_conflicts: 0.1, listen: 0.15, push: -0.25, neutral: 0.0 }
+        topic_effects: { book: { discuss_book: 0.35 }, terms: { talk_comp: 0.35 } }
+        requires: { discuss_book: diligence } # the book is discussed only once diligence names it
+        trait_weights: { sell_platform: [ambition, 0.5], push: [ego, 0.5] }
+        prompts: [3, 3]
+        outputs:
+          accept: { points: 0.3, step: 0.5 } # logit points in the acceptance chance; at most +-0.5
+          ask: { points: -0.03, step: 0.05 } # share of the ask; at most +-5% (its draw noise is 4%)
+          guarantee: { points: -0.5, step: 1.0 } # years of guarantee asked, rounded; at most +-1 within 0-3
+      pay_talk: # C.3: December, before the allocation, with an equity partner
+        moves: [explain_round, recognise, promise_points, move_up, hold_gate, warn, listen, neutral]
+        effects: { explain_round: 0.2, recognise: 0.3, promise_points: 0.35, move_up: 0.3, hold_gate: -0.15, warn: -0.35, listen: 0.2, neutral: 0.0 }
+        topic_effects: { round: { explain_round: 0.35 }, contribution: { recognise: 0.4 } }
+        trait_weights: { recognise: [ego, 0.5], promise_points: [ambition, 0.5], warn: [loyalty, -0.5] }
+        prompts: [3, 3]
+        outputs:
+          confidence: { points: 2.0, step: 3.0 } # confidence points (0-100) through Partner.nudge; at most +-3
+      client_crisis: # C.5: a key client threatening to move its work (the client_walkout event)
+        moves: [apologise, take_responsibility, fee_holiday, senior_time, explain, deflect, let_go, neutral]
+        effects: { apologise: 0.3, take_responsibility: 0.35, fee_holiday: 0.3, senior_time: 0.35, explain: 0.15, deflect: -0.3, let_go: -0.4, neutral: 0.0 }
+        topic_effects: { remedy: { fee_holiday: 0.45, senior_time: 0.45 } }
+        prompts: [3, 3]
+        outputs:
+          relationship: { points: 3.0, step: 5.0 } # relationship points (0-100) beyond the event's own choice; at most +-5
+      rainmaker: # C.6: a partner with an open approach from a rival
+        moves: [listen, recognise, counter_comp, offer_points, offer_guarantee, offer_seat, call_bluff, neutral]
+        effects: { listen: 0.2, recognise: 0.3, counter_comp: 0.3, offer_points: 0.3, offer_guarantee: 0.25, offer_seat: 0.25, call_bluff: -0.35, neutral: 0.0 }
+        trait_weights: { recognise: [ego, 0.5], call_bluff: [loyalty, -0.5] }
+        prompts: [3, 3]
+        outputs:
+          confidence: { points: 2.0, step: 3.0 } # confidence points through Partner.nudge; the counter-offer stays the departure's lever
+  meetings:
+    skill: [0.8, 1.2] # factor, as engine.skill
+    impression: 0.0 # x (factor - 1) on every answer (TST 59.4's manner); off
+    receptiveness: [0.85, 1.15] # factor: each party's draw (stream talk_meeting)
+    priority_noise: 0.3 # share: a party's draw moves its weight on a topic by up to +- this
+    max_moves: 2
+    kinds:
+      merger: # C.4: a round of merger talks with the other firm's leadership (up to three partners)
+        moves: [make_case, concede_name, concede_mp, offer_comp, reassure_rates, press, listen, neutral]
+        topics: [pep, name, leadership, comp, rates, clients]
+        effects: { make_case: 0.3, concede_name: 0.4, concede_mp: 0.4, offer_comp: 0.35, reassure_rates: 0.3, press: -0.3, listen: 0.15, neutral: 0.0 }
+        problem_effects: { make_case: 0.3, concede_name: 0.4, concede_mp: 0.4, offer_comp: 0.35, reassure_rates: 0.3, press: -0.3, listen: 0.15, neutral: 0.0 }
+        item_points: 0.04 # utility points a full-strength answer moves its asker
+        spill: 0.3 # share the other parties feel
+        step: 0.15 # utility points; most one party's goodwill moves
+        priority_weight: 0.5 # how much a party's weight on a topic counts
+        items: [4, 6] # agenda items a round takes, drawn
+  skill_weights: { business_development: 0.3, client_care: 0.2, communication: 0.3, negotiation: 0.2 } # the speaker's factor (sums to 1)
+  pitch_fee_cut_bp: 500 # bp off a big-matter RFP's rate index when the pitch offered a fee concession (note: 0-10%)
+  goodwill_step: 0.15 # utility points; most merger talks move the other partnership's mean (mergers.answer.mp_weight is 0.25)
+  crisis_choices: { apologise: A, take_responsibility: A, senior_time: A, explain: A, fee_holiday: B, deflect: C, let_go: C } # a crisis move -> the walkout event's choice
+  keep_months: 36 # months a held conversation's record is kept (an award, offer or answer reads it)
 cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; T26 approved by the product manager (2026-12-13) and tuned with the keys marked "T26 tuning"
   enabled: true # PT-M30a ships on; false (or no section): merit, offers by stage, the screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py)
   energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend

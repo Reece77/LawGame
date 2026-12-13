@@ -88,6 +88,7 @@ from ptk.sim.rankings.config import RankingsBalance
 from ptk.sim.reputation.config import ReputationBalance
 from ptk.sim.risk.config import InsuranceData, RiskBalance
 from ptk.sim.rivals.data import RivalsBalance, RivalsData, WorldBalance
+from ptk.sim.talks.config import TalksBalance
 from ptk.sim.tech.config import TASKS as TECH_TASKS
 from ptk.sim.tech.config import LegalEras, TechBalance
 
@@ -1248,6 +1249,7 @@ class Balance(_Strict):
     capital: OutsideCapitalBalance  # PT-M24 (ptk.sim.capital.config): outside capital
     competitors: CompetitorsBalance | None = None  # PT-M25 (ptk.sim.competitors; None: off)
     finance: FinanceBalance  # PT-M26 (ptk.sim.finance.config): litigation finance
+    talks: TalksBalance  # PT-M28 (ptk.sim.talks.config; ADR PT-0029): conversations
     cases: CasesBalance | None = None  # PT-M30a (ptk.sim.cases.config; None or disabled: off)
 
 

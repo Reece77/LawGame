@@ -99,6 +99,9 @@
 | `paccar` | 321 | `()` at turn 0 | The seeded date of PACCAR's forward-only reversal, or never (ADR PT-0028 6) | PT-M26 |
 | `arm_tranche` | 322 | `(arm_id, tranche_no)` | An owned arm's quarterly tranche: conflict, months to resolve, loss and value (`ptk.sim.finance.arm`) | PT-M26 |
 | `rival_capital` | 330 | `rival_key` in January | A rival's outside-capital draw from 2026, by its home bar's ownership rule (`ptk.sim.rivals.capital`; PT-M27's range 330-339) | PT-M27 |
+| `talk_open` | 340 | `(kind_index, subject_id)` | A conversation's prompts and the other side's receptiveness at each, drawn when the conversation is held (`ptk.sim.talks`; lane A's range 340-349, ADR PT-0029) | PT-M28 |
+| `talk_delegate` | 341 | `(kind_index, subject_id)` | A delegate's factor when the executive committee holds a conversation (ADR PT-0029) | PT-M28 |
+| `talk_meeting` | 342 | `(deal_id, round)` | Merger talks: the number of items, each party's priority noise and receptiveness (ADR PT-0029) | PT-M28 |
 | `case_merit` | 370 | `(matter_id,)` at its opening turn | A contested matter's side (an `either` kind's) and its merit, and the other side's and the client's errors (`ptk.sim.cases.merit.open_file`; lane D's range 370-379, ADR PT-0032) | PT-M30a |
 | `case_funder` | 371 | `(matter_id,)` at its opening turn | A funder's error in its estimate of the case (ADR PT-0032 6) | PT-M30a |
 | `case_evidence` | 372 | `(matter_id, step)` | A step of evidence: where the narrowed range centres (ADR PT-0032 4) | PT-M30a |

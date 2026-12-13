@@ -49,6 +49,16 @@ jobs:
       - working-directory: frontend
         run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
       - run: make e2e-shard E2E_SHARDS=3 E2E_SHARD=${{ matrix.shard }}
+      # PT-M29: a failed test's page snapshot (error-context.md) and trace (console, network,
+      # DOM at each step; `trace: 'retain-on-failure'`), so a failure seen only on CI can be read.
+      - name: Keep a failed test's snapshot and trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-${{ matrix.shard }}
+          path: frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
   e2e:
     needs: shard

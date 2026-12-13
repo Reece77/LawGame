@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -104,7 +105,22 @@ def game_data() -> GameData:
 
 @lru_cache(maxsize=1)
 def balance() -> Balance:
-    return with_case_merit(load_balance(get_settings().data_dir), get_settings().case_merit)
+    return with_case_merit(load_balance(get_settings().data_dir), case_merit_env())
+
+
+def case_merit_env() -> bool | None:
+    """PT-M30a (the product manager, 2026-12-13: merit ships off): `PTK_CASE_MERIT=1` turns case
+    merit on over `balance.yaml cases.enabled`, `0` turns it off; unset or empty, the file decides.
+    The e2e server and merit's own tests set it; PT-M30b turns merit on in the file. It is read
+    here, not in `ptk/config.py`, because that file is vendored AS IS from TST."""
+    raw = os.environ.get("PTK_CASE_MERIT", "").strip().lower()
+    if not raw:
+        return None
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    raise InvalidDataError(f"PTK_CASE_MERIT must be 1 or 0, not {raw!r}")
 
 
 def with_case_merit(balance: Balance, on: bool | None) -> Balance:

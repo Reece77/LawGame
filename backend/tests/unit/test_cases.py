@@ -18,7 +18,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from ptk.loader import with_case_merit
+from ptk.loader import case_merit_env, with_case_merit
 from ptk.sim.cases.config import CASE_STAGES, TRIAL_STEPS, CasesBalance
 from ptk.sim.cases.funders import accepts, screen, strength
 from ptk.sim.cases.merit import (
@@ -33,6 +33,7 @@ from ptk.sim.cases.models import CaseFile, with_file
 from ptk.sim.cases.settlement import ceiling_bp, counter_accepted, make_offer, offer_bp
 from ptk.sim.cases.trial import STEP_DRAWS, grant_chance, list_trial, play_step
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.errors import InvalidDataError
 from ptk.sim.matters.models import Matter
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -328,3 +329,28 @@ def test_prompts_never_carry_a_case_files_hidden_values(
             "chance",
             "swing",
         }
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [(None, None), ("", None), ("1", True), ("true", True), ("0", False), ("off", False)],
+)
+def test_ptk_case_merit_switches_merit_over_the_file(
+    monkeypatch: pytest.MonkeyPatch, balance: Balance, raw: str | None, expected: bool | None
+) -> None:
+    """PT-M30a ships merit off; PTK_CASE_MERIT turns it on or off over the file, unset keeps it."""
+    if raw is None:
+        monkeypatch.delenv("PTK_CASE_MERIT", raising=False)
+    else:
+        monkeypatch.setenv("PTK_CASE_MERIT", raw)
+    assert case_merit_env() is expected
+    assert balance.cases is not None
+    switched = with_case_merit(balance, case_merit_env())
+    assert switched.cases is not None
+    assert switched.cases.enabled is (balance.cases.enabled if expected is None else expected)
+
+
+def test_ptk_case_merit_refuses_anything_else(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PTK_CASE_MERIT", "maybe")
+    with pytest.raises(InvalidDataError):
+        case_merit_env()

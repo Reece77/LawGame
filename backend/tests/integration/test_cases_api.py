@@ -37,7 +37,7 @@ CASE_HIDDEN = FORBIDDEN | {
 @pytest.fixture(autouse=True)
 def merit_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """PT-M30a ships merit off (the product manager, 2026-12-13): these tests turn it on, as
-    the e2e does (PTK_CASE_MERIT), and leave the cached settings and balance as they found them."""
+    the e2e does (PTK_CASE_MERIT), and leave the cached balance as they found it."""
     monkeypatch.setenv("PTK_CASE_MERIT", "1")
     get_settings.cache_clear()
     loader.balance.cache_clear()

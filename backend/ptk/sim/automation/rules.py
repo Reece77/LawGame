@@ -41,6 +41,13 @@ rest act through the player's own action functions. Rules read only what the fir
   (its moving average starts at zero), the credit policy stepped toward `target_hours` pro bono
   hours a lawyer a year when the firm is more than `tolerance_pct` away.
 - Routine events: answered in phase 1 (`ptk.sim.automation.events`); nothing here.
+- Conversations (an executive committee member, PT-M28; off by default, `opt_in`): the pitch
+  meeting for each RFP the firm pitched (track record and listen; a fee concession on a big
+  matter only under `fee_move`), an interview with each lateral candidate after diligence
+  (sell the platform and listen) and, in December, pay talks (recognise and explain the round)
+  with up to `pay_talks` equity partners whose share of last year's allocation is below their
+  share of this year's own work. Each is a delegated `HoldTalk` (the holder's skill with stream
+  `talk_delegate`'s noise); a mistake holds it with the first move only.
 
 A mistake is the seat rule's own (one fewer, the second best, a month late) or a noisy step
 within the guardrails (`AutoRun.noisy`).
@@ -613,6 +620,92 @@ def events(run: AutoRun) -> None:
     """Routine events are answered in phase 1 (`ptk.sim.automation.events`)."""
 
 
+# PT-M28 sub-task 4 (note Part E): each delegated conversation's fixed moves (the same at every
+# prompt, `simcore.talks.engine.fixed_rounds`). A mistake drops the second move.
+PITCH_MOVES: Final = ("track_record", "listen")
+PITCH_FEE_MOVES: Final = ("track_record", "offer_fee")
+LATERAL_MOVES: Final = ("sell_platform", "listen")
+PAY_MOVES: Final = ("recognise", "explain_round")
+
+
+def _hold(run: AutoRun, talk: str, subject_id: int, moves: tuple[str, ...], text: str) -> None:
+    from ptk.sim.errors import InvalidActionError
+    from ptk.sim.talks.service import HoldTalk, open_conversation
+
+    if not run.right:
+        moves = moves[:1]
+    try:
+        _, opened = open_conversation(
+            run.state, talk, subject_id, run.rng, run.balance, run.data,
+            delegated=True, holder=run.owner.person_id,
+        )  # fmt: skip
+    except InvalidActionError:
+        return
+    rounds = tuple(moves for _ in opened.prompts)
+    run.attempt(
+        HoldTalk(run.owner.person_id, talk, subject_id, rounds, delegated=True),
+        text,
+        mistake=not run.right,
+    )
+
+
+def _pay_gaps(run: AutoRun, fp: FirmPartnership) -> list[int]:
+    """Equity partners (not the MP) whose share of last December's allocation is below their
+    share of this year's own work (both shown), widest gap first."""
+    eq = [p for p in fp.partners if p.equity and p.person_id != fp.mp_id]
+    comp = sum(p.comp_last_cents for p in eq)
+    work = sum(p.working_ytd_cents for p in eq)
+    if comp <= 0 or work <= 0:
+        return []
+    gaps = [
+        (p.comp_last_cents / comp - p.working_ytd_cents / work, p.person_id)
+        for p in eq
+        if p.comp_last_cents * work < p.working_ytd_cents * comp
+    ]
+    return [pid for _, pid in sorted(gaps)]
+
+
+def conversations(run: AutoRun) -> None:
+    """PT-M28: the pitch meeting for each RFP the firm pitched, an interview with each lateral
+    candidate after diligence, and December's pay talks (note Part E). Off by default."""
+    from ptk.sim.talks.service import held_already
+
+    state, firm = run.state, run.firm_id
+    if run.rail("pitches"):
+        for rfp in state.rivals.rfps:
+            if rfp.pitch is None or rfp.status != "open" or held_already(state, "pitch", rfp.id):
+                continue
+            fee = run.rail("fee_move") and rfp.kind == "matter"
+            client = state.market.client(rfp.client_id).name
+            _hold(
+                run, "pitch", rfp.id, PITCH_FEE_MOVES if fee else PITCH_MOVES,
+                f"held the pitch meeting with {client}",
+            )  # fmt: skip
+    fp = run.state.partnership.of(firm)
+    if fp is None:
+        return
+    if run.rail("laterals"):
+        for cand in fp.laterals:
+            if cand.status != "open" or not cand.diligence:
+                continue
+            if held_already(run.state, "lateral", cand.person_id):
+                continue
+            _hold(
+                run, "lateral", cand.person_id, LATERAL_MOVES,
+                f"interviewed {_full(run.state, cand.person_id)}",
+            )  # fmt: skip
+    if turn_to_ym(run.state.turn, run.state.save_meta.start_ym)[1] != DECEMBER:
+        return
+    fp = run.state.partnership.of(firm)
+    assert fp is not None
+    for pid in _pay_gaps(run, fp)[: run.rail("pay_talks")]:
+        if not held_already(run.state, "pay_talk", pid):
+            _hold(
+                run, "pay_talk", pid, PAY_MOVES,
+                f"held a pay talk with {_full(run.state, pid)}",
+            )  # fmt: skip
+
+
 RULES: Final[dict[str, Callable[[AutoRun], None]]] = {
     "staffing": staffing,
     "intake": intake,
@@ -627,6 +720,7 @@ RULES: Final[dict[str, Callable[[AutoRun], None]]] = {
     "risk": risk,
     "pro_bono": pro_bono,
     "events": events,
+    "conversations": conversations,
 }
 
 

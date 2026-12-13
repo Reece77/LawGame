@@ -52,6 +52,7 @@ from ptk.sim.recruitment.pay import band_cents
 from ptk.sim.staff import new_person
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
+from ptk.sim.talks.models import talk_value
 
 EQUITY = "equity_partner"
 INCOME = "income_partner"
@@ -235,12 +236,14 @@ def offer(
     return put(state, with_lateral(fp, cand))
 
 
-def accept_probability(cand: LateralCandidate, balance: Balance) -> float:
+def accept_probability(cand: LateralCandidate, balance: Balance, talk: float = 0.0) -> float:
+    """`talk`: the interview's logit term (PT-M28, ADR PT-0029; 0.0 without one)."""
     cfg = balance.partnership.lateral
     x = (
         cfg.accept_base
         + cfg.accept_k * (cand.offer_comp_cents / max(cand.ask_cents, 1) - 1)
         + cfg.guarantee_weight * (cand.offer_guarantee_years - cand.guarantee_ask_years)
+        + talk
     )
     return 1 / (1 + math.exp(-x))
 
@@ -263,7 +266,8 @@ def resolve_lateral_offers(
             if cand.status != "offered":
                 continue
             gen = lateral_stream(rng, state.turn, cand.person_id)
-            accepted = float(gen.random()) < accept_probability(cand, balance)
+            talk = talk_value(state.talks, cand.firm_id, "lateral", cand.person_id, "accept")
+            accepted = float(gen.random()) < accept_probability(cand, balance, talk)
             person = state.person(cand.person_id)
             if not accepted:
                 state = put(

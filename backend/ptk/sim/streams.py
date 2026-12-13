@@ -115,6 +115,10 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "arm_tranche": 322,  # (arm_id, n): a tranche's life, outcome, multiple and conflict
         # PT-M27 (ids 330-339): phase 2 balance
         "rival_capital": 330,  # (rival_key...) in January: a rival's outside-capital draw
+        # PT-M28 (lane A, ids 340-349; 343-349 reserved): conversations (ptk.sim.talks)
+        "talk_open": 340,  # (kind_index, subject_id): a talk's prompts and receptiveness
+        "talk_delegate": 341,  # (kind_index, subject_id): a delegate's factor in a talk
+        "talk_meeting": 342,  # (deal_id, round): merger talks' parties, priorities, receptiveness
         # PT-M30 (lane C, ids 360-369): careers after the firm (ptk.sim.careers; ADR PT-0031)
         "career_move": 360,  # (person_id,): a leaver's destination and where in it
         "alumni": 361,  # (person_id,): an alum's month: a referral and its client and practice

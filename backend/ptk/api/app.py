@@ -31,6 +31,7 @@ from ptk.api.people import make_router
 from ptk.api.risk import make_risk_router
 from ptk.api.screens import make_screens_router
 from ptk.api.standing import make_standing_router
+from ptk.api.talks import make_talks_router
 from ptk.api.tech import make_tech_router
 from ptk.config import get_settings
 from ptk.db import saves
@@ -365,6 +366,7 @@ def create_app() -> FastAPI:
     app.include_router(make_capital_router(errors))  # PT-M24
     app.include_router(make_offices_router(errors))  # PT-M11
     app.include_router(make_mergers_router(errors))  # PT-M13
+    app.include_router(make_talks_router(errors))  # PT-M28
     return app
 
 

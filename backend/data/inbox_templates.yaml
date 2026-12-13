@@ -538,6 +538,9 @@ templates:
   facility_called:
     title: "The lender has called the advances"
     body: "The advances against WIP and receivables ({drawn_cents}) have stayed above the borrowing base too long. The lender has called them, at a higher rate, to be repaid over {months} months."
+  talk_held:
+    title: "{title}: the reaction was {reaction}"
+    body: "The conversation is over. What it changed shows where it always does: the award, the offer, the partner's year, the client's file or the other partnership's answer."
   # PT-M30: careers after the firm (ADR PT-0031)
   alumni_referral:
     title: "{name} sends work from {client}"

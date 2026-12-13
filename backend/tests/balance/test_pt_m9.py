@@ -16,6 +16,7 @@ import pytest
 
 from ptk.balance.report import play
 from ptk.balance.seeds import SEEDS as BALANCE_SEEDS
+from ptk.sim.automation import owners as owners_mod
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
 from ptk.sim.ledger import apply_entries
@@ -35,7 +36,7 @@ def test_a_100_lawyer_firm_runs_a_year_on_its_owners(data: GameData, balance: Ba
     state = automated_firm(data, b, lawyers=100)
     firm = state.player.id
     areas = {(o.area, o.slot) for o in state.automation.owners}
-    assert {a for a, _ in areas} == set(b.automation.areas) - {"knowledge"}
+    assert {a for a, _ in areas} == set(owners_mod.default_area_keys(b)) - {"knowledge"}
     balances = funded(state)
     rng = RngFactory(state.save_meta.master_seed)
     approvals = decisions = 0

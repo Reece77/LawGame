@@ -49,6 +49,7 @@ from ptk.sim.rivals import streams
 from ptk.sim.rivals.models import PLAYER_PANEL_KEY, Pitch, Rfp, RfpKind, RivalsState
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
+from ptk.sim.talks.models import talk_value
 
 CLAIMS: Final = (  # tunable-exempt: claim keys
     "references",
@@ -304,6 +305,8 @@ def player_score(state: GameState, rfp: Rfp, data: GameData, balance: Balance) -
         for claim in rfp.pitch.claims:
             good = substantiated(state, rfp, claim, rfp.pitch.team, data, balance)
             score += rb.w_claim if good else -rb.w_claim
+        # PT-M28 (ADR PT-0029): the pitch meeting's term, within talks.engine.kinds.pitch's step
+        score += talk_value(state.talks, state.player.id, "pitch", rfp.id, "score")
     # PT-M14 (spec 13, ADR PT-0011 4): from 2023 RFPs ask for AI and efficiency
     gap = tech_rfp_gap(state, state.player.id, data, balance)
     if gap is not None:
@@ -452,9 +455,10 @@ def _open_matter(
         state.turn,
         data,
         balance,
-        client_indexes(state, state.player, balance)(
-            practice.key, client.id
-        ),  # PT-M7b: fees on the practice's card; PT-M7c: the client's tier
+        client_indexes(state, state.player, balance)(practice.key, client.id)
+        # PT-M28 (ADR PT-0029): a fee concession offered in the pitch meeting (0 without one)
+        * (1.0 - talk_value(state.talks, state.player.id, "pitch", rfp.id, "fee_cut")),
+        # PT-M7b: fees on the practice's card; PT-M7c: the client's tier
     )
     # PT-M23: an office abroad's RFP matter is under the law its intake would draw and passes
     # the office's rules (a Beijing office won a client's RFP under PRC law, which its provider

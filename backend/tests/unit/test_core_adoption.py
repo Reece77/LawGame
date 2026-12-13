@@ -248,6 +248,8 @@ HOMONYMS: typing.Final = frozenset(
         "ptk.sim.interfaces.manager_morale_term",  # the state-level term over seats and units
         "ptk.sim.partnership.phase.people_month",  # the partnership's month for its people
         "ptk.sim.reputation.formulas.Fundamentals",  # PT-M24: reputation's, not the market's
+        "ptk.sim.press.claims.check",  # PT-M28 (1.1's simcore.talks): a press claim's check
+        "ptk.sim.whatnext.Item",  # PT-M28 (1.1's simcore.talks): a what-next list's item
     }
 )
 

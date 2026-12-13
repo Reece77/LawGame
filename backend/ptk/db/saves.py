@@ -43,6 +43,7 @@ from ptk.db.state_io import (
     write_people,
     write_turn,
 )
+from ptk.db.talks_io import write_talks
 from ptk.db.tech_io import write_tech
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
@@ -217,6 +218,7 @@ def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> 
         write_capital(session, outcome.state.capital)  # PT-M24
         write_competitors(session, outcome.state.competitors)  # PT-M25
         write_finance(session, outcome.state.finance)  # PT-M26
+        write_talks(session, outcome.state.talks)  # PT-M28
         write_careers(session, outcome.state.careers)  # PT-M30
         write_founder_life(session, outcome.state.founder_life, outcome.state.family)  # PT-M17
         write_standing(session, outcome.state.standing)  # PT-M16: the press, the submission

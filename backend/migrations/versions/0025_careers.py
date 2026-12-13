@@ -1,4 +1,4 @@
-"""Schema v24 (PT-M30): careers after the firm.
+"""Schema v25 (PT-M30): careers after the firm.
 
 One `careers` row holding alumni, their referrals, government posts, appointments to the bench,
 the founder's offers, secondments and the alumni programme as JSON (`ptk.db.careers_io`). A
@@ -6,8 +6,8 @@ save from before PT-M30, or one with PT-M30 off, has no row. The `judge` table g
 and person an appointed judge came from (null for every other judge): appointed judges join
 the table during play (`ptk.db.market_io.write_new_judges`).
 
-Revision ID: 0024_careers
-Revises: 0023_finance
+Revision ID: 0025_careers
+Revises: 0024_talks
 Create Date: 2026-12-13
 """
 
@@ -16,8 +16,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0024_careers"
-down_revision = "0023_finance"
+revision = "0025_careers"
+down_revision = "0024_talks"
 branch_labels = None
 depends_on = None
 

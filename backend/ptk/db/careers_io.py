@@ -1,4 +1,4 @@
-"""Load and write PT-M30's careers (schema v24): one row holding the `CareersState` as JSON
+"""Load and write PT-M30's careers (schema v25): one row holding the `CareersState` as JSON
 (alumni, referrals, government posts, appointments, the founder's offers, secondments, the
 programme), as `ptk.db.mergers_io` does. A save from before PT-M30, or one with PT-M30 off,
 has no row. A government post's return (a hidden value) is stored here and never served.

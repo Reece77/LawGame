@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { AutomationScreen } from './screens/AutomationScreen';
 import { ClientScreen } from './screens/ClientScreen';
 import { ClientsScreen } from './screens/ClientsScreen';
+import { ConversationScreen } from './screens/ConversationScreen';
 import { FamilyScreen } from './screens/FamilyScreen';
 import { FinanceScreen } from './screens/FinanceScreen';
 import { FounderScreen } from './screens/FounderScreen';
@@ -59,6 +60,7 @@ export default function App() {
           <Route path="rankings" element={<RankingsScreen />} />
           <Route path="offices" element={<OfficesScreen />} />
           <Route path="mergers" element={<MergersScreen />} />
+          <Route path="conversations" element={<ConversationScreen />} />
           <Route path="press" element={<PressScreen />} />
           <Route path="partnership" element={<PartnershipScreen />} />
           <Route path="history" element={<HistoryScreen />} />

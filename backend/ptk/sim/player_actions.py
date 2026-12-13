@@ -46,7 +46,7 @@ from ptk.sim.competitors.actions import (
     apply_competitor_action,
 )
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import GameOverError
+from ptk.sim.errors import GameOverError, InvalidActionError
 from ptk.sim.finance.actions import (
     FINANCE_ACTION_TYPES,
     FinanceAction,
@@ -87,6 +87,7 @@ from ptk.sim.risk.actions import RISK_ACTION_TYPES, RiskAction, apply_risk_actio
 from ptk.sim.rivals.actions import RIVAL_ACTION_TYPES, RivalAction, apply_rival_action
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
+from ptk.sim.talks.service import TALK_ACTION_TYPES, HoldTalk, hold
 from ptk.sim.tech.actions import TECH_ACTION_TYPES, TechAction, apply_tech_action
 
 type Action = (
@@ -110,6 +111,7 @@ type Action = (
     | ProposeConversion
     | DealAction
     | FinanceAction
+    | HoldTalk  # PT-M28
     | CareersAction  # PT-M30
 )
 
@@ -163,6 +165,13 @@ def _seat(c: _Ctx, action: Any) -> Outcome:  # PT-M8
     return Outcome(seated.state, (), seated.log)
 
 
+def _talk(c: _Ctx, action: Any) -> Outcome:  # PT-M28 (ADR PT-0029): a conversation
+    if action.delegated:  # only the Conversations area holds a delegated talk (sub-task 4)
+        raise InvalidActionError("the player holds their own conversations")
+    held = hold(c.state, action, c.rng, c.balance, c.data)
+    return Outcome(held.state, held.entries, held.log)
+
+
 def _risk(c: _Ctx, action: Any) -> Outcome:  # PT-M15: claims, cases, the policy
     cash = reported(c.ledger_balances, c.state.player.id, CASH)
     return apply_risk_action(c.state, action, c.balance, c.data, cash)
@@ -189,6 +198,7 @@ for _kinds, _handler in (
     ),
     (MERGER_ACTION_TYPES, lambda c, a: apply_merger_action(c.state, a, c.rng, c.balance, c.data)),
     (EVENT_ACTION_TYPES, lambda c, a: apply_event_action(c.state, a, c.balance, c.data)),
+    (TALK_ACTION_TYPES, _talk),  # PT-M28
     ({"answer_pitch": AnswerPitch}, _pitch),
     (SEAT_ACTION_TYPES, _seat),
     (STANDING_ACTION_TYPES, lambda c, a: apply_standing_action(c.state, a, c.balance, c.data)),

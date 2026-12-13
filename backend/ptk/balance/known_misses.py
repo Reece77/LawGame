@@ -115,67 +115,34 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "branch (Reece, 2026-11-25)",
     ),
     # PT-M26 (the product manager, 2026-12-10, "C both"): funders lose money on PT-M12's
-    # contingency yield (about 10-12% of WIP comes back as fees). PT-M26 caps each case's
-    # advance loosely (finance.portfolio.budget_bp 3000); PT-M27 raises the yield and tightens
-    # the cap. Each row is bounded at nightly run 48468700683 (fee6676, seeds 1-40), at the
-    # printed precision of its reading (CLAUDE.md 12.5). PT-M27 (Reece, 2026-12-12): re-owned by
-    # PT-M30b with the same bounds, read again on 831ec12 (nightly 48919153390).
-    KnownMiss(
-        target="T24.return",  # funders' realised return 50-100% on concluded deals
-        owner="PT-M30b",
-        # score: the gap below 50%; read -28% (so at most 0.785 at the printed precision)
-        worse_than=0.785,
-        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M30b; bounds unchanged, the "
-        "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
-        "player's funded cases lose about 60% of the time while real funded claims succeed "
-        "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
-        "firm's case strength), not a tuning. Seeds 1-40: settling every offer -15% / 46% / "
-        "1.2 y, 10-30x mass-tort stakes -5% / 42% / 1.2 y, a merits screen -67% / 72% / 1.5 y"
-        " (return / loss / duration). "
-        "PT-M26 (the product manager, 2026-12-10): -28% on 28 concluded deals over "
-        "seeds 1-40 (-77% on 8 seeds before the per-case cap); the cases' fees are PT-M12's "
-        "contingency yield, PT-M27's to raise (docs/tasks/PT-M26-litigation-finance.md)",
-    ),
+    # contingency yield. PT-M27 (Reece, 2026-12-12): re-owned by PT-M30b. PT-M30a (case merit;
+    # its brief: "T24's rows move to PT-M30b with the new readings"): funders screen merit and
+    # merit decides outcomes, so T24.return (83%) and PT-M26.cash (0.73 against 0.75) pass on
+    # seeds 1-40 and their rows go; T24.loss and T24.duration are re-bounded at PT-M30a's 40-seed
+    # readings (`python -m ptk.balance.funded --seeds 1-40`), at their printed precision.
     KnownMiss(
         target="T24.loss",  # funders' loss rate 10-20% of deployed
         owner="PT-M30b",
-        # score: the gap above 20%; read 47% (at most 0.275)
-        worse_than=0.275,
-        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M30b; bounds unchanged, the "
-        "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
-        "player's funded cases lose about 60% of the time while real funded claims succeed "
-        "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
-        "firm's case strength), not a tuning. Seeds 1-40: settling every offer -15% / 46% / "
-        "1.2 y, 10-30x mass-tort stakes -5% / 42% / 1.2 y, a merits screen -67% / 72% / 1.5 y"
-        " (return / loss / duration). "
-        "PT-M26 (the product manager, 2026-12-10): 47% of advances on concluded deals "
-        "never repaid over seeds 1-40 (82% on 8 seeds before the per-case cap); lost cases and "
-        "releases at PT-M12's win rates",
+        # score: the gap outside 10-20%; PT-M30a read 0% (below the band), so at most 0.10
+        worse_than=0.10,
+        reason="PT-M30a (its brief: T24's rows move to PT-M30b with the new readings): 0% of "
+        "advances on 17 concluded portfolio deals never repaid, over seeds 1-40: funders now "
+        "take only cases their merit estimate favours, and nearly all of those recover something "
+        "(most settle), so no concluded portfolio lost its advance; real funders lose 10-20% "
+        "(dossier A s2.4). PT-M30b tunes funders' threshold and the settlement keys together. "
+        "Earlier: 47% on PT-M26 and PT-M27 (cases lost about 60% of the time, without merit)",
     ),
     KnownMiss(
         target="T24.duration",  # funding to resolution 2-4.5 years
         owner="PT-M30b",
-        # score: the gap below 2 years; read a median 1.6 years (at most 0.45)
-        worse_than=0.45,
-        reason="PT-M27 (Reece, 2026-12-12: known misses owned by PT-M30b; bounds unchanged, the "
-        "nightly on 831ec12 read the same): no balance lever reaches the band, because the "
-        "player's funded cases lose about 60% of the time while real funded claims succeed "
-        "89-94% (dossier A s2.4); it needs a case-win mechanic (funders' selection or the "
-        "firm's case strength), not a tuning. Seeds 1-40: settling every offer -15% / 46% / "
-        "1.2 y, 10-30x mass-tort stakes -5% / 42% / 1.2 y, a merits screen -67% / 72% / 1.5 y"
-        " (return / loss / duration). "
-        "PT-M26 (the product manager, 2026-12-10): a median 1.6 years over 301 portfolio "
-        "cases on seeds 1-40; case length is PT-M3a's and PT-M12's, PT-M27's to tune",
-    ),
-    KnownMiss(
-        target="PT-M26.cash",  # funded's cash smoother than mass-torts'
-        owner="PT-M30b",
-        # score: funded's volatility less mass-torts' (higher is worse); read 0.77 against 0.74
-        # (at most 0.04 at the printed precision)
-        worse_than=0.04,
-        reason="PT-M26 (the product manager, 2026-12-10): funded 0.77 against mass-torts 0.74 "
-        "over seeds 1-40; advances smooth WIP but the capped advance leaves most of it carried, "
-        "so cash moves with the wins as before",
+        # score: the gap below 2 years; PT-M30a read a median 1.0 years (at most 1.05)
+        worse_than=1.05,
+        reason="PT-M30a (its brief: T24's rows move to PT-M30b with the new readings): a median "
+        "1.0 years from funding to resolution over 119 portfolio cases, seeds 1-40 (1.6 on "
+        "PT-M26 and PT-M27): with merit, the cases funders take settle (91% of court cases "
+        "settle, T26.settled), most before trial, and settlement comes sooner than a verdict. "
+        "Real funded cases run 2-4.5 years (dossier A s2.4); PT-M30b tunes T26.settled and T24 "
+        "together, as both read the same settlement keys",
     ),
 )
 

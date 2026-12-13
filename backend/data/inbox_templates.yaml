@@ -71,6 +71,15 @@ templates:
   rates_rose: # PT-M7a
     title: "The rate card moves {pct}"
     body: "January's rate review moved the firm's standard rates {pct}. The card now stands at {index} times 2005's; clients compare it with the market's."
+  trial_listed: # PT-M30a (ADR PT-0032 5): a trial week the player may follow or leave to the lead
+    title: "Trial listed: {matter}"
+    body: "{matter} goes to trial: about {days} court days, from next month. Follow it on the Trial screen, or leave it to the lead."
+  counter_rejected: # PT-M30a (ADR PT-0032 3)
+    title: "Counter-offer turned down: {matter}"
+    body: "The other side turned down the firm's counter-offer of {counter_cents} on {matter}. Its own offer still stands until it lapses."
+  expert_instructed: # PT-M30a (ADR PT-0032 2)
+    title: "Expert instructed: {matter}"
+    body: "An outside expert is instructed on {matter} for {fee_cents}, paid out next month as a disbursement."
   case_assessed: # PT-M7a: early case assessment (spec 7.6)
     title: "Case assessment: {matter}"
     body: "{name} assessed the merits of {matter}: {merits}."

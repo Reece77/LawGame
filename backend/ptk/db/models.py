@@ -689,6 +689,14 @@ class FinanceRow(Base):
     data_json: Mapped[str] = mapped_column(Text)
 
 
+class CasesRow(Base):
+    """PT-M30a (schema v24): case files as JSON (`ptk.db.cases_io`)."""
+
+    __tablename__ = "cases"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
 class RiskRow(Base):
     """PT-M15 (schema v19): claims, policies, cases and the rest as JSON (`ptk.db.risk_io`)."""
 

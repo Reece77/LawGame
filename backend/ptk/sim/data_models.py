@@ -63,6 +63,7 @@ from simcore.people.config import (
 from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
 from ptk.sim.capital.config import CapitalData, OutsideCapitalBalance
+from ptk.sim.cases.config import CasesBalance, CasesData
 from ptk.sim.competitors.config import CompetitorsBalance, CompetitorsData
 from ptk.sim.finance.config import FinanceBalance, FinanceData
 from ptk.sim.firmevents.data import CATALOG, EventsBalance, LawTemplate
@@ -1247,6 +1248,7 @@ class Balance(_Strict):
     capital: OutsideCapitalBalance  # PT-M24 (ptk.sim.capital.config): outside capital
     competitors: CompetitorsBalance | None = None  # PT-M25 (ptk.sim.competitors; None: off)
     finance: FinanceBalance  # PT-M26 (ptk.sim.finance.config): litigation finance
+    cases: CasesBalance | None = None  # PT-M30a (ptk.sim.cases.config; None or disabled: off)
 
 
 # --- People seed data (PT-M1a) ------------------------------------------------------------
@@ -1726,6 +1728,7 @@ class GameData(_Strict):
     capital: CapitalData = CapitalData()  # PT-M24: capital.yaml
     competitors: CompetitorsData = CompetitorsData()  # PT-M25: competitors.yaml (empty: off)
     finance: FinanceData = FinanceData()  # PT-M26: finance.yaml
+    cases: CasesData = CasesData()  # PT-M30a: cases.yaml
 
     @model_validator(mode="after")
     def _regions(self) -> GameData:

@@ -80,6 +80,7 @@ def load_game_data(data_dir: Path) -> GameData:
             insurance=_read(data_dir / "insurance.yaml"),  # PT-M15
             capital=_read(data_dir / "capital.yaml"),  # PT-M24
             finance=_read(data_dir / "finance.yaml"),  # PT-M26
+            cases=_optional(data_dir / "cases.yaml"),  # PT-M30a
             fx=load_fx(_read(data_dir / "currencies.yaml"), _read(data_dir / "fx_history.yaml")),
             world=_read(data_dir / "jurisdictions.yaml"),  # PT-M19
             regions=_read(data_dir / "regions.yaml"),  # PT-M19c

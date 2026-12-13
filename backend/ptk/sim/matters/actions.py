@@ -464,6 +464,11 @@ def respond_settlement(
     if offer is None or state.turn > offer.expires_turn:
         raise MatterActionError(f"matter {a.matter_id} has no open settlement offer")
     state = spend_energy(state, a.actor_id, "settlement", balance.energy.cost["settlement"])
+    from ptk.sim.cases.actions import respond_on_file  # PT-M30a: the firm's advice on its file
+
+    on_file = respond_on_file(state, matter, a.accept, balance, data)
+    if on_file is not None:
+        return on_file
     if not a.accept:
         return Outcome(
             state=replace(state, market=with_matter(state.market, replace(matter, settlement=None)))

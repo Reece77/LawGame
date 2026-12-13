@@ -1982,3 +1982,40 @@ finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research
     reversal_from: [2027, 1] # the government promised a forward-only reversal (17 December 2025); no bill by December 2026 [S] C s5
     reversal_to: [2029, 12] # the seeded reversal falls in 2027-2029 (Reece, 2026-12-09)
     never_bp: 1000 # a small seeded chance it never passes (Reece, 2026-12-09) [A]
+cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; tuned to T26 only once the product manager approves its band
+  enabled: false # false (or no section): merit, offers by stage, the screen and trial weeks are off, and every result is PT-M3a's
+  energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
+  evidence:
+    first_half: 1.2 # logit points: a range's half-width when discovery first opens one (as assessment.half_width at skill 10) [A]
+    centre_share: 0.6 # a range's centre lies within this share of its half-width of the true merit, uniform (as assessment.centre_share)
+    narrow: { pleadings: 0.85, discovery: 0.6, motions: 0.8, expert: 0.7 } # each step's factor on the half-width and every side's error [A]: D s1 (court events move views more than diligence), D s2 (lawyers still miscalibrated months before trial)
+  views:
+    other_sd: 0.8 # logit points: the other side's error about the merit at the opening [A] D s3 (61% of claimants who rejected an offer did worse at trial)
+    client_sd: 1.0 # logit points: a client's own error before the firm has a range [A] D s2
+    funder_sd: 0.5 # logit points: a funder's diligence error (less than a client's, more than discovery's) [A] C s2
+  offers:
+    stage_bp: { pleadings: 4000, discovery: 5500, motions: 6000, trial: 6000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps) [A] D s4 (settlements cluster after rulings), B s2-s3
+    month_bp: 300 # chance a month in discovery or motions, besides the stage's [A] (PT-M3a's settlement.base_bp was 400 with no stage offers)
+    arbitration_mult: 0.6 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5
+    discount: 0.05 # the other side opens this far below its own view of the client's chance (PT-M3a: 0.85 x the view) [A]
+    costs_bp: { pleadings: 1200, discovery: 800, motions: 500, trial: 300 } # each side's costs still to come, bp of the stakes [D] B s6 (Jackson's costs by stage)
+    client_margin_bp: 1000 # a client takes up to this much less than its view less its costs (risk aversion) [A]
+    window_turns: 1 # months an offer stands (as settlement.window_turns)
+    counter_max: 2 # counter-offers the firm may make to one offer [A]
+  expert:
+    fee_bp: 40 # bp of the stakes: an outside expert's fee, a disbursement [A] B s6
+    min_cents: 5000000 # $50k at least [A]
+    max_cents: 150000000 # $1.5M at most [A]
+    trial: 0.3 # logit points against the client at the trial's experts step when the firm has no expert of its own [A]
+  trial:
+    swing: { steady: 0.15, press: 0.4 } # a trial step's swing sd by approach, logit points [A] E s4
+    press_skill: 0.3 # logit points per 10 of the lead's advocacy over 10 when pressing [A]
+    press_at: 13 # a lead left to run the trial presses from this advocacy [A]
+    ruling_bp: 5000 # chance of a contested ruling at a step (objections, the experts' scope) [A] E s2
+    ruling_k: 0.3 # logit points per craft point of the movant over the other side (as outcomes.case_k): strength alone, never the judge (ADR PT-0013)
+    ruling_swing: 0.15 # logit points a granted ruling moves toward its movant [A]
+    jmol_bp: 300 # at most this chance that the defence's motion after the claimant's case ends the trial (x 2 x the claimant's weakness) [A] E s2 (grant rates not found)
+  funders:
+    min_p_bp: 6000 # a funder takes a case only at this estimated chance of a win or better [S] C s2 (funders look for 60%+ merits)
+    full_p_bp: 8500 # its best price and budget from this chance [A]
+    budget_floor_bp: 5000 # its budget at min_p, bp of the full budget [A]

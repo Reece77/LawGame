@@ -167,7 +167,7 @@ def _seek(
         p.firm_id == firm and p.jurisdiction == a.jurisdiction and p.is_open for p in fs.portfolios
     ):
         raise FinanceActionError("the firm already has a portfolio deal there")
-    offer = pf.draw_offer(state, firm, a.jurisdiction, rng, b.finance, data, fs.next_id)
+    offer = pf.draw_offer(state, firm, a.jurisdiction, rng, b.finance, data, fs.next_id, b)
     if offer is None:
         raise FinanceActionError(
             "no funder offers a portfolio there now (the rules, the funders, or too few open "
@@ -282,7 +282,10 @@ def case_budget(state: GameState, e: Engagement, b: Balance) -> int:
     """A portfolio funder's budget for one case (ADR PT-0028 2): by its claim."""
     m = state.market.matter(e.matter_id)
     stakes = m.stakes_cents if m is not None else 0
-    return pf.budget_cents(stakes, e.share_bp, b.billing.recovery_bp, b.finance.portfolio.budget_bp)
+    full = pf.budget_cents(stakes, e.share_bp, b.billing.recovery_bp, b.finance.portfolio.budget_bp)
+    from ptk.sim.cases.funders import portfolio_budget  # PT-M30a: by the funder's screen
+
+    return portfolio_budget(state, e.matter_id, full, b)
 
 
 # --- facilities ------------------------------------------------------------------------------

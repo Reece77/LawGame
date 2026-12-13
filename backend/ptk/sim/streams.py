@@ -115,6 +115,13 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "arm_tranche": 322,  # (arm_id, n): a tranche's life, outcome, multiple and conflict
         # PT-M27 (ids 330-339): phase 2 balance
         "rival_capital": 330,  # (rival_key...) in January: a rival's outside-capital draw
+        # PT-M30a (lane D, ids 370-379): case merit, settlement, trials (ptk.sim.cases; PT-0032)
+        "case_merit": 370,  # (matter_id,) at its opening: side, merit, the views of both sides
+        "case_funder": 371,  # (matter_id,) at its opening: a funder's estimate
+        "case_evidence": 372,  # (matter_id, step): where a range's narrowing centres
+        "case_offer": 373,  # (matter_id,): a month's offers, by stage
+        "trial_week": 374,  # (matter_id, 0): a listed trial's length in days
+        "trial_step": 375,  # (matter_id, step): each step of a trial its lead plays
     }
 )
 

@@ -112,7 +112,7 @@ DEFAULT_OMITTED: Final[Mapping[str, tuple[str, ...]]] = {
     "ptk.sim.geo.models.Office": ("jurisdiction",),
     "ptk.sim.matters.models.Matter": ("law", "advocate", "provider"),
     # PT-M24: hashed once a firm converts; PT-M25 (ADR PT-0027 1); PT-M26: once used
-    "ptk.sim.state.GameState": ("capital", "competitors", "finance"),
+    "ptk.sim.state.GameState": ("capital", "competitors", "finance", "cases"),  # PT-M30a
     "ptk.sim.billing.models.Engagement": ("portfolio_id",),  # PT-M26: hashed once in a deal
     # PT-M27 (work item 2): hashed once a rival takes outside capital (from 2026)
     "ptk.sim.rivals.models.RivalFirm": ("ownership", "capital_turn"),

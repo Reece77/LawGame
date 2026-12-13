@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from simcore.kernel.calendar import format_turn, turn_to_ym
 
 from ptk import loader
+from ptk.api.case_view import CaseOut, case_out
 from ptk.api.tech import matter_ai_fields
 from ptk.config import get_settings
 from ptk.db import saves
@@ -218,6 +219,8 @@ class MatterOut(MatterRowOut):
     funder_advances_cents: int = 0
     funding_offer_bp: int | None = None
     funding_offer_return_bp: int | None = None
+    # PT-M30a (ADR PT-0032): the Case view, for a matter with a case file (merit on)
+    case: CaseOut | None = None
 
 
 class ConflictChecksOut(BaseModel):
@@ -449,7 +452,7 @@ def _row_fields(m: Matter, state: GameState, data: GameData) -> dict[str, Any]:
         "office": city_label(data, office_city(state, m.firm_id, oid)),
         "law": data.world.get(m.law).label if m.law and data.world.jurisdictions else "",
         "settlement": None
-        if s is None or state.turn > s.expires_turn
+        if s is None or state.turn > s.expires_turn or not m.is_open  # PT-M30a: kept on settling
         else SettlementOut(
             offer_cents=m.stakes_cents * s.fraction_bp // 10000,
             expires_label=format_turn(s.expires_turn, start),
@@ -529,6 +532,7 @@ def matter_view(state: GameState, matter_id: int, data: GameData, balance: Balan
             "opposing_firm_id": opposing_counsel(state, m.id)[1],
             **matter_ai_fields(state, m, data, balance),  # PT-M14
             **_billing_fields(state, m, balance),  # PT-M12
+            "case": case_out(state, m, data, balance),  # PT-M30a
         }
     )
 
@@ -553,12 +557,15 @@ def _billing_fields(state: GameState, m: Matter, balance: Balance) -> dict[str, 
     if e.funded_turn is not None:
         out |= {"funded_bp": e.funded_bp, "funder_return_bp": e.funder_return_bp}
         return out
+    from ptk.sim.cases.funders import screen  # PT-M30a: the funder screens merit
+
     offer = funding_offer(
         e,
         state.turn,
         state.save_meta.start_ym,
         RngFactory(state.save_meta.master_seed),
         balance.billing.funding,
+        screen(state, m.id, balance),
     )
     if offer is not None:
         out |= {"funding_offer_bp": offer.funded_bp, "funding_offer_return_bp": offer.return_bp}

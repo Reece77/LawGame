@@ -1,0 +1,230 @@
+"""PT-M30a's readings (sub-tasks 3-5): T26, proposed (docs/research/case-merit.md, summary).
+
+Plays a script with merit on, on each seed, and reads every case file of the run at its end
+(files stay in the state when their matters close):
+
+- **court cases**: files of a court kind (pleadings to trial) heard in a court, closed;
+  **arbitrations**: the same in an arbitral forum;
+- **T26.trial / T26.award**: the share ending in a trial's verdict (an award);
+- **T26.settled**: the share settled; **T26.sj**: ended at summary judgment (closed won or lost
+  with no trial; the game has no other dispositive ruling, so T26.dispositive reads the same);
+- **T26.win**: the claimant's win rate at trial (the firm's client's when it claims, else one
+  minus it);
+- **T26.time**: months from opening to the trial's listing (US courts), the median;
+- **T26.length**: a trial's court days, the median, and the share within ten (two weeks);
+- **T26.offer_error**: claimants' trials after a rejected offer that recovered no more than it
+  (a win recovers `billing.recovery_bp` of the stakes);
+- **T26.funded**: funded cases (a single funder or a portfolio) closed with a recovery (won, or
+  settled for something), by count; **T26.accept**: a funder's acceptance of the firm's
+  contingency cases screened (printed: the band is for cases pitched by every firm).
+
+The bands are the dossier's proposal, not yet approved (`BANDS`): nothing is gated here.
+Printed by `uv run python -m ptk.balance.cases --seeds 1-40 --jobs 4`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import statistics
+from collections.abc import Sequence
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field
+from typing import Final
+
+from ptk.balance.gulf import parse_seeds
+from ptk.sim.data_models import Balance
+
+UNTIL: Final = 2015
+BP: Final = 10_000  # tunable-exempt: basis points
+# T26's proposed bands (docs/research/case-merit.md, summary; for the product manager's
+# approval). tunable-exempt: targets
+BANDS: Final[dict[str, tuple[float, float]]] = {
+    "T26.trial": (0.02, 0.06),
+    "T26.award": (0.40, 0.60),
+    "T26.settled": (0.60, 0.80),
+    "T26.dispositive": (0.05, 0.20),
+    "T26.sj": (0.03, 0.08),
+    "T26.win": (0.50, 0.70),
+    "T26.time": (20.0, 36.0),
+    "T26.length": (3.0, 10.0),
+    "T26.offer_error": (0.50, 0.70),
+    "T26.funded": (0.75, 0.94),
+    "T26.accept": (0.02, 0.10),
+}
+
+
+@dataclass(slots=True)
+class CaseRow:
+    forum: str  # "court" or "arbitration"
+    side: str
+    outcome: str  # won, lost, settled, disqualified, open
+    trial: bool  # ended in a verdict
+    months_to_trial: int | None
+    days: int | None
+    rejected_bp: int | None
+    funded: bool
+    contingency: bool
+    settled_bp: int | None
+    screened_ok: bool | None  # a funder's screen of a contingency case (None: not one)
+
+
+@dataclass(slots=True)
+class CasesRun:
+    script: str
+    seed: int
+    rows: list[CaseRow] = field(default_factory=list)
+
+
+def _enable(balance: Balance) -> Balance:
+    cfg = balance.cases
+    if cfg is None:
+        raise SystemExit("balance.yaml has no cases section")
+    return balance.model_copy(update={"cases": cfg.model_copy(update={"enabled": True})})
+
+
+def cases_run(script: str, seed: int, until: int = UNTIL) -> CasesRun:
+    from ptk.balance.game import start_game
+    from ptk.balance.state_cache import fill_seats, loaded
+    from ptk.balance.strategies import PLAYABLE
+    from ptk.sim.cases import funders
+
+    data, balance = loaded()
+    balance = _enable(balance)
+    scripts = dict(PLAYABLE)
+    from ptk.balance.funded import SCRIPTS as FUNDED
+
+    scripts.update(FUNDED)
+    g = start_game(data, balance, seed)
+    play = scripts[script]
+    while g.ym[0] <= until and not g.state.ended:
+        fill_seats(g)
+        play(g)
+        g.turn()
+    st = g.state
+    run = CasesRun(script, seed)
+    for f in st.cases.files:
+        m = st.market.matter(f.matter_id)
+        if m is None:
+            continue
+        kind = data.market.kinds[m.kind]
+        if not any(p.key == "trial" for p in kind.phases):
+            continue
+        arb = m.court is not None and data.courts.court(m.court).kind == "arbitration"
+        e = st.billing.engagement(m.id)
+        contingency = e is not None and e.model == "contingency"
+        funded = e is not None and (e.funded_turn is not None or e.portfolio_id is not None)
+        t = f.trial
+        tried = t is not None and t.status == "verdict"
+        run.rows.append(
+            CaseRow(
+                forum="arbitration" if arb else "court",
+                side=f.side,
+                outcome=m.outcome or m.status,
+                trial=tried,
+                months_to_trial=None if t is None else t.listed_turn - m.opened_turn,
+                days=None if t is None else t.days,
+                rejected_bp=f.rejected_bp,
+                funded=funded,
+                contingency=contingency,
+                settled_bp=m.settlement.fraction_bp
+                if m.outcome == "settled" and m.settlement is not None
+                else None,
+                screened_ok=funders.accepts(st, m.id, balance) if contingency else None,
+            )
+        )
+    return run
+
+
+@dataclass(frozen=True, slots=True)
+class Reading:
+    label: str
+    value: float
+    text: str
+
+
+def _share(n: int, d: int) -> float:
+    return n / d if d else float("nan")
+
+
+def readings(runs: Sequence[CasesRun], recovery_bp: int = 6000) -> list[Reading]:
+    rows = [r for run in runs for r in run.rows]
+    closed = [r for r in rows if r.outcome != "open"]
+    court = [r for r in closed if r.forum == "court" and r.outcome != "disqualified"]
+    arb = [r for r in closed if r.forum == "arbitration" and r.outcome != "disqualified"]
+    sj = [r for r in court if r.outcome in ("won", "lost") and not r.trial]
+    tried = [r for r in closed if r.trial]
+    claimant_wins = [
+        (r.outcome == "won") == (r.side == "claimant")
+        for r in tried
+        if r.outcome in ("won", "lost")
+    ]
+    months = [
+        r.months_to_trial for r in rows if r.months_to_trial is not None and r.forum == "court"
+    ]
+    days = [r.days for r in rows if r.days is not None]
+    err = [
+        (recovery_bp if r.outcome == "won" else 0) <= (r.rejected_bp or 0)
+        for r in tried
+        if r.side == "claimant" and r.rejected_bp is not None
+    ]
+    funded = [r for r in closed if r.funded and r.outcome != "disqualified"]
+    recovered = [
+        r
+        for r in funded
+        if r.outcome == "won" or (r.outcome == "settled" and (r.settled_bp or 0) > 0)
+    ]
+    screened = [r.screened_ok for r in rows if r.screened_ok is not None]
+    n = len(court)
+    out = [
+        Reading("T26.trial", _share(sum(r.trial for r in court), n), f"{n} court cases closed"),
+        Reading(
+            "T26.award", _share(sum(r.trial for r in arb), len(arb)), f"{len(arb)} arbitrations"
+        ),
+        Reading("T26.settled", _share(sum(r.outcome == "settled" for r in court), n), ""),
+        Reading("T26.dispositive", _share(len(sj), n), "summary judgment only"),
+        Reading("T26.sj", _share(len(sj), n), ""),
+        Reading(
+            "T26.win",
+            _share(sum(claimant_wins), len(claimant_wins)),
+            f"{len(claimant_wins)} trials",
+        ),
+        Reading(
+            "T26.time", statistics.median(months) if months else float("nan"), "months, median"
+        ),
+        Reading(
+            "T26.length",
+            statistics.median(days) if days else float("nan"),
+            f"days, median; {_share(sum(d <= 10 for d in days), len(days)):.0%} within ten",
+        ),
+        Reading("T26.offer_error", _share(sum(err), len(err)), f"{len(err)} claimants' trials"),
+        Reading("T26.funded", _share(len(recovered), len(funded)), f"{len(funded)} funded cases"),
+        Reading("T26.accept", _share(sum(screened), len(screened)), f"{len(screened)} screened"),
+    ]
+    return out
+
+
+def run_all(seeds: Sequence[int], scripts: Sequence[str], jobs: int, until: int) -> list[CasesRun]:
+    plan = [(s, seed) for s in scripts for seed in seeds]
+    if jobs <= 1:
+        return [cases_run(s, seed, until) for s, seed in plan]
+    with ProcessPoolExecutor(jobs) as pool:
+        return list(pool.map(cases_run, *zip(*plan, strict=True), [until] * len(plan)))
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="ptk.balance.cases")
+    parser.add_argument("--seeds", default="1-40")
+    parser.add_argument("--scripts", default="steady")
+    parser.add_argument("--until", type=int, default=UNTIL)
+    parser.add_argument("--jobs", type=int, default=1)
+    args = parser.parse_args(argv)
+    runs = run_all(parse_seeds(args.seeds), args.scripts.split(","), args.jobs, args.until)
+    for r in readings(runs):
+        lo, hi = BANDS[r.label]
+        fmt = "{:.1f}" if r.label in ("T26.time", "T26.length") else "{:.1%}"
+        band = f"{fmt.format(lo)}-{fmt.format(hi)}"
+        print(f"{r.label:16} {fmt.format(r.value):>8}  [{band}]  {r.text}")
+
+
+if __name__ == "__main__":
+    main()

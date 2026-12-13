@@ -23,6 +23,7 @@ from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.capital.models import EMPTY_CAPITAL, CapitalState
+from ptk.sim.cases.models import EMPTY_CASES, CasesState
 from ptk.sim.competitors.models import EMPTY_COMPETITORS, CompetitorsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.finance.models import EMPTY_FINANCE, FinanceState
@@ -149,6 +150,7 @@ class GameState(RootState):
     # PT-M25 (ADR PT-0027): audits, competitors' seats, outsourcing, own centres
     competitors: CompetitorsState = EMPTY_COMPETITORS
     finance: FinanceState = EMPTY_FINANCE  # portfolios, facilities, an owned arm (PT-M26)
+    cases: CasesState = EMPTY_CASES  # case files: merit, offers, trial weeks (PT-M30a)
 
     @property
     def ended(self) -> bool:
@@ -306,6 +308,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("capital", CapitalState, EMPTY_CAPITAL),
         SubStateSpec("competitors", CompetitorsState, EMPTY_COMPETITORS),
         SubStateSpec("finance", FinanceState, EMPTY_FINANCE),
+        SubStateSpec("cases", CasesState, EMPTY_CASES),
     )
 ).freeze()
 GameState.__substates__ = SUB_STATES

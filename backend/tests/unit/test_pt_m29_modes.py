@@ -184,7 +184,7 @@ def test_the_book_card_reads_the_founding_month(data: GameData, balance: Balance
 
 
 def test_only_the_challenges_check_is_registered() -> None:
-    assert registered() == (challenges.check,)
+    assert registered() == (challenges.check_limits,)
 
 
 def test_every_delegate_request_names_its_player_action() -> None:

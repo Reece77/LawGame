@@ -1,14 +1,15 @@
 """Challenges (PT-M29 sub-task 4): a start with a goal, limits and a score.
 
 Ported from backend/tst/sim/modes/challenges.py @ 9b79e27 (Tech Startup Tycoon): each limit is
-enforced as a refusal with the challenge named (`check`, run before every action through
+enforced as a refusal with the challenge named (`check_limits`, run before every action through
 `ptk.sim.action_checks`: the player's, an automated area's approval and a delegate's hiring
 request), and the result's score. Changed: the rules are data (scenarios.yaml `challenges`,
 `ptk.sim.modes.config.LimitSpec`), one challenge a game; the score is base plus months to spare,
 times the difficulty's multiplier (balance `challenges.score`). TST's `hard_rivals` quality
-rule and its scenario difficulty from wins are not ported.
+rule and its scenario difficulty from wins are not ported. TST's `check` is `check_limits` here
+(sim-core 1.1's lifted `simcore.talks` defines a `check`).
 
-A game without a challenge has none of this: `check` returns at once.
+A game without a challenge has none of this: `check_limits` returns at once.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ def challenge_of(state: GameState, data: GameData) -> ChallengeDef | None:
     return data.challenge(mode.challenge)
 
 
-def check(state: GameState, kind: str, action: object, data: GameData) -> None:
+def check_limits(state: GameState, kind: str, action: object, data: GameData) -> None:
     """Raise ChallengeRefusedError when the game's challenge forbids an action of `kind`."""
     mode = state.modes.mode
     if mode is None or mode.challenge is None:
@@ -59,7 +60,7 @@ def check(state: GameState, kind: str, action: object, data: GameData) -> None:
             raise ChallengeRefusedError(f"Refused by the {found.name} challenge: {limit.reason}.")
 
 
-action_checks.register(check)
+action_checks.register(check_limits)
 
 
 def validate(challenge_id: str, scenario: Scenario, difficulty: str, data: GameData) -> None:

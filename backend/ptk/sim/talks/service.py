@@ -164,6 +164,7 @@ def hold(
         goodwill = bounds.bounded(sum(deltas) / len(deltas), cfg.goodwill_step)
         values: tuple[tuple[str, float], ...] = (("goodwill", goodwill),)
         moves = tuple(m.kind for a in done_m.answers for m in a.moves)
+        shown = [a.strength for a in done_m.answers]
     else:
         o, talk = open_conversation(
             state, kind, sid, rng, balance, data, delegated=action.delegated, holder=action.actor_id
@@ -173,6 +174,7 @@ def hold(
         out = bounds.checked(done.outcome, cfg.engine.kinds[kind])
         values = out.values
         moves = tuple(m.kind for a in done.answers for m in a.moves)
+        shown = [a.strength for a in done.answers]
         fp = firm_partnership(state, firm) if kind != "pitch" and kind != "client_crisis" else None
         if kind == "pitch":
             rfp = state.rivals.rfp(sid)
@@ -219,16 +221,15 @@ def hold(
         firm,
         "talk_held",
         title=LABELS.get(kind, kind),
-        reaction=reaction(_net(values)),
+        reaction=reaction(shown_strength(shown)),
     )
     return Result(state, entries, (*logs, log))
 
 
-def _net(values: tuple[tuple[str, float], ...]) -> float:
-    main = [
-        v for k, v in values if k in ("score", "accept", "confidence", "relationship", "goodwill")
-    ]
-    return sum(main)
+def shown_strength(strengths: list[float]) -> float:
+    """The answers' mean public strength (the published table's, before any hidden scaling):
+    what the inbox's and the screen's overall reaction is worded from."""
+    return sum(strengths) / len(strengths) if strengths else 0.0
 
 
 def reaction(strength: float) -> str:

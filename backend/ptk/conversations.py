@@ -17,11 +17,14 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
+from pathlib import Path
 from typing import Any, Final
 
 from simcore.kernel.hidden import check_public
 from simcore.talks.models import TalkView
-from simcore_llm.base import ConversationPrompt, LLMAdapter, classify_schema
+from simcore_llm.base import ConversationPrompt, LLMAdapter, Usage, classify_schema
+from simcore_llm.settings import add_spend, load_settings, month_spend
 
 from ptk.sim.talks.service import Preview
 
@@ -111,9 +114,15 @@ def check_reply(text: str) -> str | None:
     return None
 
 
-def classify(adapter: LLMAdapter, p: Preview, answer: str, max_moves: int) -> tuple[str, ...]:
+def classify(
+    adapter: LLMAdapter,
+    p: Preview,
+    answer: str,
+    max_moves: int,
+    on_usage: Callable[[Usage | None], None] | None = None,
+) -> tuple[str, ...]:
     """The moves a free-text answer makes, from the kind's closed set only (empty when the LLM
-    is off, fails or proposes nothing valid)."""
+    is off, fails or proposes nothing valid). `on_usage` receives the call's tokens (spend)."""
     prompt = ConversationPrompt(
         kind="classify",
         system=SYSTEM,
@@ -121,7 +130,10 @@ def classify(adapter: LLMAdapter, p: Preview, answer: str, max_moves: int) -> tu
         fallback={"moves": []},
         schema=classify_schema(p.moves),
     )
-    out: Any = adapter.generate_conversation(prompt).content
+    done = adapter.generate_conversation(prompt)
+    if on_usage is not None:
+        on_usage(done.usage)
+    out: Any = done.content
     if isinstance(out, str):
         try:
             out = json.loads(out)
@@ -152,3 +164,30 @@ def reply(adapter: LLMAdapter, p: Preview) -> tuple[str, str]:
     if text is None or check_reply(text) is not None:
         return fallback, "template"
     return text.strip(), adapter.name
+
+
+def classify_within_budget(
+    save_dir: Path, adapter: LLMAdapter, p: Preview, answer: str, max_moves: int
+) -> tuple[tuple[str, ...], str]:
+    """`classify` under the save's LLM settings (TST ADR-0023's conversation cap): template mode,
+    or a month whose spend has reached the monthly budget or the conversations' own cap, gives
+    no moves and no call ("templates"; the player picks moves from the buttons). A call's cost
+    is added to the month's spend. Returns the moves and the adapter that answered."""
+    settings = load_settings(save_dir)
+    spend = month_spend(save_dir)
+    cap = settings.conversation_budget_cents
+    cap = settings.monthly_budget_cents if cap is None else cap
+    if (
+        settings.conversation_mode == "template"
+        or spend.cents >= settings.monthly_budget_cents
+        or spend.conversation_cents >= cap
+    ):
+        return (), "templates"
+
+    def spent(usage: Usage | None) -> None:
+        cents = 0.0
+        if usage is not None:
+            cents = settings.cost_cents(usage.model, usage.input_tokens, usage.output_tokens)
+        add_spend(save_dir, cents, calls=1, conversation_cents=cents, conversation_calls=1)
+
+    return classify(adapter, p, answer, max_moves, on_usage=spent), adapter.name

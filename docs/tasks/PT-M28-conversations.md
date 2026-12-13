@@ -61,6 +61,13 @@
    - Its guardrails, with their defaults: `pitches` 1, `fee_move` 0, `laterals` 1, `pay_talks` 5.
    - A mistake (the area's quality draw) holds the talk with its first move only.
 
+8. **Sub-task 5 (2026-12-13): the Conversation screen.**
+   - The endpoints are `GET /talks`, `POST /talks/preview`, `POST /talks/hold` (one player action) and `POST /talks/classify` (`ptk/api/talks.py`).
+   - A preview is `check_public`ed before it is mapped. No schema names a receptiveness, skill, trait, priority, factor, outcome or value (`tests/integration/test_pt_m28_talks_api.py`).
+   - The overall reaction, in the inbox's `talk_held` item too, is worded from the answers' mean **public** strength. Sub-task 3 worded the inbox item from the outcome's values, which carry the hidden scaling; that is corrected here.
+   - The classifier runs only within the save's LLM settings: template mode, or a month at the monthly budget or the conversations' own cap, makes no call. Each call is added to the month's conversation spend. This is the cap TST ADR-0023 gives conversations, already in `simcore_llm.settings`.
+   - e2e `m28.spec.ts`: on a copy of `pt-2008`, the player pitches an RFP and holds its pitch meeting, then in December 2008 holds a pay talk, both with moves picked from the buttons (the mock adapter, no LLM).
+
 ## Follow-ups
 
 - A panel review's fee concession, through a per-client price term in the rate cards (PT-M7c's `ClientCards`).

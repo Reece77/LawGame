@@ -133,3 +133,24 @@ def test_no_conversation_text_attaches_blame_to_anyone() -> None:
     for text in texts:
         assert conv.FORBIDDEN_RE.search(text) is None, text
         assert conv.check_reply(text.replace("{", "").replace("}", "")) is None, text
+
+
+def test_the_classifier_keeps_to_the_conversation_budget(
+    pitched: tuple[GameState, Preview], tmp_path: Any
+) -> None:
+    """Template mode or a spent month makes no call (the player picks from the buttons); a call
+    is counted in the month's conversation spend (TST ADR-0023's cap)."""
+    from simcore_llm.settings import LLMSettings, add_spend, month_spend, save_settings
+
+    _, p = pitched
+    adapter = MockLLMAdapter(conversation=_hostile)
+    save_settings(tmp_path, LLMSettings(conversation_mode="template"))
+    assert conv.classify_within_budget(tmp_path, adapter, p, "x", 2) == ((), "templates")
+    save_settings(tmp_path, LLMSettings(monthly_budget_cents=100, conversation_budget_cents=5))
+    moves, used = conv.classify_within_budget(tmp_path, adapter, p, "x", 2)
+    assert (moves, used) == (("offer_fee", "listen"), "mock")
+    assert month_spend(tmp_path).conversation_calls == 1
+    add_spend(tmp_path, 5.0, conversation_cents=5.0)  # the conversations' cap is reached
+    calls = len(adapter.calls)
+    assert conv.classify_within_budget(tmp_path, adapter, p, "x", 2) == ((), "templates")
+    assert len(adapter.calls) == calls

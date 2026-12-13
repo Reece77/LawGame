@@ -34,5 +34,11 @@ LABELS: Final[dict[str, str]] = {
 }
 
 
+def move_label(move: str) -> str:
+    """A move's button text: its key in words ("track_record" -> "Track record")."""
+    words = move.replace("_", " ")
+    return words[:1].upper() + words[1:]
+
+
 def kind_index(kind: str) -> int:
     return KINDS.index(kind)

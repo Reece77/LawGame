@@ -689,8 +689,16 @@ class FinanceRow(Base):
     data_json: Mapped[str] = mapped_column(Text)
 
 
+class TalksRow(Base):
+    """PT-M28 (schema v24): held conversations as JSON (`ptk.db.talks_io`; ADR PT-0029)."""
+
+    __tablename__ = "talks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
 class ModesRow(Base):
-    """PT-M29 (schema v24): the game's mode as JSON (`ptk.db.modes_io`)."""
+    """PT-M29 (schema v25): the game's mode as JSON (`ptk.db.modes_io`)."""
 
     __tablename__ = "modes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
@@ -698,7 +706,7 @@ class ModesRow(Base):
 
 
 class TutorialRow(Base):
-    """PT-M29 (schema v24): the tutorial's progress as JSON, outside the game's state
+    """PT-M29 (schema v25): the tutorial's progress as JSON, outside the game's state
     (`ptk.db.tutorial_io`)."""
 
     __tablename__ = "tutorial"

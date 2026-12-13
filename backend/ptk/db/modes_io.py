@@ -1,4 +1,4 @@
-"""Load and write the game's mode (schema v24, PT-M29): one row holding the `ModesState` as JSON
+"""Load and write the game's mode (schema v25, PT-M29): one row holding the `ModesState` as JSON
 (a later start's first month, a challenge and its verdict), as `ptk.db.finance_io` does. A save
 without a row is a 2005 campaign without a challenge.
 """

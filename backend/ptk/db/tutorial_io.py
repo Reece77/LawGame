@@ -1,4 +1,4 @@
-"""The tutorial's save-level row (schema v24, PT-M29 sub-task 5; design note Part D): on or off,
+"""The tutorial's save-level row (schema v25, PT-M29 sub-task 5; design note Part D): on or off,
 skipped, and the steps ticked so far, as JSON. It lives outside `GameState`: the turn never
 reads it, golden snapshots and the state cache never see it, and turning it on or off changes
 no result. A save without a row has the tutorial off.

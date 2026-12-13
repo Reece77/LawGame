@@ -40,6 +40,19 @@
    - **Not ported:** `rankings.py` (PT-M16 ported its pattern), `serial.py`, `continue_until.py` (PT-M7a's Holiday is Partner Track's continue-until, TST 17.1's pattern) and the custom-scenario editor (`custom.py`, `custom_config.py`; a follow-up). A verdict does not end the game: TST's `scenario_done` would be a new game state, so the campaign plays on with the verdict and score in the mode.
    - **The New York 2010 founders** use existing backgrounds (a trial lawyer, the player's, and an M&A partner aged 49), with restructuring brought by a third-year associate and a paralegal. A new `restructuring_partner` background would be selectable at every start (backgrounds have no per-start flag), which is beyond this brief; it is a follow-up.
    - **Challenges:** six of the note's seven. The City challenger waits for the London start (Decisions made 3).
+5. **Sub-task 3 (2026-12-13): the New York 2010 start's founding** (my own keys, `scenarios.yaml` `ny_2010_boutique`). `steady` (with `fill_seats`) from January 2010, standard difficulty, seeds 1-40, the firm not dissolved by its 36th month (`ptk.balance.later_starts survival`):
+
+   | Capital | Revolver | Alive | Dissolved seeds |
+   | --- | --- | --- | --- |
+   | $500,000 | $750,000 | 30 of 40 (75%) | 3, 5, 7, 14, 17, 22, 27, 28, 34, 37 |
+   | $700,000 | $1M | 38 of 40 (95%) | 17, 27 |
+   | **$600,000** | **$1M** | **35 of 40 (88%)** | 14, 17, 22, 27, 34 |
+
+   Kept: $600,000 and $1M, the 2005 spin-out's money, in the band's middle (32-38 seeds). The firms that fail run out of cash in 2010 before their first collections, as the 2005 spin-out's do. Staff unchanged.
+6. **The world against a 2005 game** (acceptance criterion 1; `later_starts world`): on seeds 1-2, 107 real rivals in January 2010, worst trailing-revenue gap 0.07% (seed 1) and 0.00% (seed 2), no status difference, macro history equal; the gap is the 2005 game's player taking a little work from rivals (`offset_cents`), so the nightly gates it within T11's band (`rivals.pin.band`), with status and macro history equal, and prints T11's measure on the 2010 start played to December 2025.
+7. **Sub-task 4: rankings** are `rankings.json` beside the saves (`ptk.db.challenge_rankings`), written after the turn's transaction when a challenge is judged, never inside the save, so they change no result. Each challenge keeps its `challenges.rankings_kept` (10) best: successes by score, then the earlier month; failures after them. A failure is recorded with score 0.
+8. **Sub-task 5: the tutorial** is six steps (`data/tutorial.yaml`), each ticked by reading the state or the kinds of the player's actions in the decision log (`ptk.sim.modes.tutorial.step_done`), recorded once ticked in the save's `tutorial` row after a turn's or action's own transaction. It is off unless New Game (or `ptk new-game --tutorial`) turns it on. Checked: a year with it on and off gives the same snapshots, entries, log and state (`tests/integration/test_pt_m29_api.py`), and golden seed 1 with it on matches its snapshot (nightly).
+9. **Sub-task 6:** New Game offers Campaign or Challenge (challenges filtered to the chosen start and difficulty) and the tutorial; the header shows the challenge and its verdict; Rankings gains a Challenges tab. The e2e (`e2e/m29.spec.ts`) is read for the New York start (Decisions made 3). New errors: `invalid_mode` 400, `challenge_refused` 409.
 
 ## Follow-ups
 

@@ -348,19 +348,6 @@ New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity 
 | | `data_json` | text | `ptk.sim.talks.models.TalksState` as JSON. `held` holds one record per conversation, each with:<br>- `id`, `firm_id`;<br>- `kind`: pitch, lateral, pay_talk, merger, client_crisis or rainmaker;<br>- `subject_id`: the RFP, candidate person, partner, deal, event or approach;<br>- `turn`;<br>- `values`: what it moved, by name, each within its `talks:` bound. These are `score` and `fee_cut` (a share), `accept` (logit points), `ask` (a share), `guarantee` (years), `confidence`, `relationship` and `goodwill`;<br>- `moves`: the checked moves of every answer;<br>- `delegated`.<br><br>Records older than `talks.keep_months` are dropped when the next one is held. `next_id` is also stored. |
 
 `inbox_item` gains template `talk_held`. Decision-log payloads gain kind `hold_talk` (`talk`, `subject_id`, `rounds`: each prompt's claimed move names, `delegated`).
-## Schema v25 (`0025_modes`, PT-M29; chained after `0024_talks`)
-
-| Table | Column | Type | Meaning |
-| --- | --- | --- | --- |
-| `modes` | `id` | int, pk | Always 1 (no row: a 2005 campaign without a challenge) |
-| | `data_json` | text | `ptk.sim.modes.models.ModesState` as JSON (ADR PT-0030): `mode` null, or `kind` (campaign or challenge), `start_turn` (the save's first played month, counted from January 2005: 60 for January 2010), `challenge` (a `scenarios.yaml` challenge id or null), `result` (success, failure or null), `result_turn`, `score` |
-| `tutorial` | `id` | int, pk | Always 1 (no row: the tutorial is off) |
-| | `data_json` | text | The tutorial's progress (`ptk.db.tutorial_io`), outside the game's state: `on`, `skipped`, `done` (step keys ticked, in order) |
-
-A later start's save is written in its founding month: `save.current_turn` is that month, the ledger opens with one `Balances brought forward` entry a rival and currency at that turn (the dormant years' entries and per-month rows are not written), then the founders' capital. `scenarios.yaml` gains `founding_ym` on a start (null: founded at turn 0) and a `challenges` list (goals, `keep` goals, deadline, limits); new data file `data/tutorial.yaml` (the tutorial's steps). `decision_log` is unchanged: a challenge's refusal writes nothing.
-
-Outside any save, `rankings.json` in the save directory (`ptk.db.challenge_rankings`, written atomically when a challenge is judged): `version` (1) and `rows`, each `save` (slug), `firm_name`, `challenge`, `start` (scenario id), `difficulty`, `result` (success or failure), `year` and `month` (when it was judged), `score` (0 for a failure); each challenge keeps its `challenges.rankings_kept` best rows (successes by score, then failures, latest first). Deleting a save keeps its row.
-
 ## Schema v23 (`0023_finance`, PT-M26; chained after `0022_competitors`)
 
 | Table | Column | Type | Meaning |
@@ -442,3 +429,27 @@ Seed data:
 | | `data_json` | text | `ptk.sim.competitors.models.CompetitorsState` as JSON: `audits` (`client_id`, `arm`: the Big Four arm whose network audits the client, "" for none; client data, drawn once); `seats` (`client_id`, `arm`, `since_turn`: an arm on the client's panel); `panel_status` (client ids whose latest panel review the player won); `outsourced` (`matter_id`, `provider` a providers key or "centre", `from_turn`, `starts_turn` after the provider's lead time, last month's `tenths` and `cost_cents`, `errors` so far); `centres` (`firm_id`, `city` a centre_cities key, `decided_turn`, `open_turn`, `capex_cents`, last month's `used_tenths`, `closed_turn`); `recoveries` (`firm_id`, `due_turn`, `cents`, `full`: disbursements and centre fees the client pays back next month) |
 
 The matter's JSON (`matter.data_json`) gains `provider` (written only when set): who does its exposed tasks when not the firm's lawyers (an ALSP's or centre's key from data/competitors.yaml `providers`, or "centre" for the firm's own centre).
+
+## Schema v25 (`0025_careers`, PT-M30; ADR PT-0031; chained after `0024_talks`)
+
+| Table | Column | Type | Meaning |
+|---|---|---|---|
+| `careers` | `id` | int, pk | Always 1 (no row: PT-M30 is off, or nothing has happened yet) |
+| | `data_json` | text | `ptk.sim.careers.models.CareersState` as JSON: `alumni` (`person_id`, `firm_id`, `left_turn`, `level`, `group` associate or partner, `reason` the employment's end reason, `destination` firm, rival, in_house, government, public, bench, out or retired, `where` a name, `client_id` in a client's legal team, `rival_id` at a rival, `affinity` 0-100, `to_client` whether the company was the firm's client when they left, `referrals`, `last_referral_turn`); `referrals` (`turn`, `person_id`, `client_id`, `practice`, `new_client`); `posts` (`person_id`, `firm_id`, `agency` a careers.yaml agencies key, `country`, `noticed_turn`, `end_turn`, hidden `returns`, `status` notice, serving, returned or out, `start_turn`, `returned_turn`); `appointments` (`person_id`, `firm_id`, `court`, `judge_id`, `turn`, `sits_turn`, `founder`); `offers` (`id`, `person_id`, `firm_id`, `court`, `made_turn`, `expires_turn`, `status` open, accepted, declined, lapsed or done); `secondments` (`id`, `person_id`, `firm_id`, `client_id`, `start_turn`, `end_turn`, `status` out, back or joined); `programmes` (`firm_id`, `start_turn`, `end_turn` null while running) |
+| `judge` | `firm_id`, `person_id` | int, int (nullable) | A judge appointed from a firm during play (ids from 200,001): the firm they left and their person id. They recuse from that firm's matters. Null for every other judge. Appointed judges are inserted as they are appointed (`market_io.write_new_judges`) |
+
+Employment `end_reason` gains `government`, `bench` (partners leaving through the flight hook) and `client` (a secondee who joins the client).
+
+## Schema v26 (`0026_modes`, PT-M29; chained after `0025_careers`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `modes` | `id` | int, pk | Always 1 (no row: a 2005 campaign without a challenge) |
+| | `data_json` | text | `ptk.sim.modes.models.ModesState` as JSON (ADR PT-0030): `mode` null, or `kind` (campaign or challenge), `start_turn` (the save's first played month, counted from January 2005: 60 for January 2010), `challenge` (a `scenarios.yaml` challenge id or null), `result` (success, failure or null), `result_turn`, `score` |
+| `tutorial` | `id` | int, pk | Always 1 (no row: the tutorial is off) |
+| | `data_json` | text | The tutorial's progress (`ptk.db.tutorial_io`), outside the game's state: `on`, `skipped`, `done` (step keys ticked, in order) |
+
+A later start's save is written in its founding month: `save.current_turn` is that month, the ledger opens with one `Balances brought forward` entry a rival and currency at that turn (the dormant years' entries and per-month rows are not written), then the founders' capital. `scenarios.yaml` gains `founding_ym` on a start (null: founded at turn 0) and a `challenges` list (goals, `keep` goals, deadline, limits); new data file `data/tutorial.yaml` (the tutorial's steps). `decision_log` is unchanged: a challenge's refusal writes nothing.
+
+Outside any save, `rankings.json` in the save directory (`ptk.db.challenge_rankings`, written atomically when a challenge is judged): `version` (1) and `rows`, each `save` (slug), `firm_name`, `challenge`, `start` (scenario id), `difficulty`, `result` (success or failure), `year` and `month` (when it was judged), `score` (0 for a failure); each challenge keeps its `challenges.rankings_kept` best rows (successes by score, then failures, latest first). Deleting a save keeps its row.
+

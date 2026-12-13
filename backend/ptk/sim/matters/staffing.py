@@ -146,6 +146,8 @@ def fee_earners(
     training = tech_hours(state, firm_id, data, balance).training_tenths  # PT-M14
     lax_hours = lax_supervision_hours(state, firm_id, balance)  # PT-M15
     off = suspended_ids(state) if state.risk.cases else frozenset()  # PT-M15: suspended
+    if state.careers.secondments:  # PT-M30: a secondee works at the client, not for the firm
+        off = off | state.careers.seconded_ids()
     out = []
     for person in state.people:
         if person.id not in staff:
@@ -162,7 +164,7 @@ def fee_earners(
             + assessing.get(person.id, 0)
             + training.get(person.id, 0)
         )
-        if person.id in off:  # PT-M15: a suspended lawyer does no billable work
+        if person.id in off:  # PT-M15, PT-M30: suspended or seconded: no billable work
             other = capacity
         hit = _EARNERS.get((id(person), other))
         if hit is not None and hit[0] is data and hit[1] is balance and hit[2].person is person:

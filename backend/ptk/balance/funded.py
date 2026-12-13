@@ -323,6 +323,7 @@ def _trade(base: dict[int, FundedRun], fun: dict[int, FundedRun]) -> list[Readin
             f"{TRADE_YEARS[0]}-{TRADE_YEARS[1]})",
             "funded more",
             _med(fc) > _med(bc),
+            _med(bc) - _med(fc),  # PT-M30: a known miss's score (higher is worse)
         ),
         Reading(
             "PT-M26.share",

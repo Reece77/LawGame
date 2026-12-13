@@ -23,6 +23,7 @@ from simcore.state import RootState, SubStateRegistry, SubStateSpec, check_root
 from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.capital.models import EMPTY_CAPITAL, CapitalState
+from ptk.sim.careers.models import EMPTY_CAREERS, CareersState
 from ptk.sim.competitors.models import EMPTY_COMPETITORS, CompetitorsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.finance.models import EMPTY_FINANCE, FinanceState
@@ -152,6 +153,7 @@ class GameState(RootState):
     competitors: CompetitorsState = EMPTY_COMPETITORS
     finance: FinanceState = EMPTY_FINANCE  # portfolios, facilities, an owned arm (PT-M26)
     talks: TalksState = EMPTY_TALKS  # held conversations (PT-M28; ADR PT-0029)
+    careers: CareersState = EMPTY_CAREERS  # alumni, posts, the bench, secondments (PT-M30)
     modes: ModesState = EMPTY_MODES  # PT-M29 (ADR PT-0030): a later start, a challenge
 
     @property
@@ -311,6 +313,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("competitors", CompetitorsState, EMPTY_COMPETITORS),
         SubStateSpec("finance", FinanceState, EMPTY_FINANCE),
         SubStateSpec("talks", TalksState, EMPTY_TALKS),
+        SubStateSpec("careers", CareersState, EMPTY_CAREERS),
         SubStateSpec("modes", ModesState, EMPTY_MODES),
     )
 ).freeze()

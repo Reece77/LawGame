@@ -63,6 +63,7 @@ from simcore.people.config import (
 from ptk.sim.automation.config import AutomationBalance
 from ptk.sim.billing.models import BILLING_MODELS
 from ptk.sim.capital.config import CapitalData, OutsideCapitalBalance
+from ptk.sim.careers.config import CareersBalance, CareersData
 from ptk.sim.competitors.config import CompetitorsBalance, CompetitorsData
 from ptk.sim.finance.config import FinanceBalance, FinanceData
 from ptk.sim.firmevents.data import CATALOG, EventsBalance, LawTemplate
@@ -1261,6 +1262,7 @@ class Balance(_Strict):
     competitors: CompetitorsBalance | None = None  # PT-M25 (ptk.sim.competitors; None: off)
     finance: FinanceBalance  # PT-M26 (ptk.sim.finance.config): litigation finance
     talks: TalksBalance  # PT-M28 (ptk.sim.talks.config; ADR PT-0029): conversations
+    careers: CareersBalance | None = None  # PT-M30 (ptk.sim.careers; None: off)
     challenges: ChallengesBalance  # PT-M29 (ptk.sim.modes.config): challenges' scores
 
 
@@ -1741,6 +1743,7 @@ class GameData(_Strict):
     capital: CapitalData = CapitalData()  # PT-M24: capital.yaml
     competitors: CompetitorsData = CompetitorsData()  # PT-M25: competitors.yaml (empty: off)
     finance: FinanceData = FinanceData()  # PT-M26: finance.yaml
+    careers: CareersData = CareersData()  # PT-M30: careers.yaml
     challenges: tuple[ChallengeDef, ...] = ()  # PT-M29: scenarios.yaml `challenges`
     tutorial: TutorialData = TutorialData()  # PT-M29: tutorial.yaml
 

@@ -309,6 +309,9 @@ class JudgeRow(Base):
     real: Mapped[bool]
     from_turn: Mapped[int] = mapped_column(Integer, default=0)  # PT-M5: on the bench from
     until_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)  # PT-M5: off it from
+    # PT-M30 (schema v25): an appointed judge's firm and person (null for every other judge)
+    firm_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    person_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class RelationshipRow(Base):
@@ -681,6 +684,14 @@ class CompetitorsRow(Base):
     data_json: Mapped[str] = mapped_column(Text)
 
 
+class CareersRow(Base):
+    """PT-M30 (schema v25): careers after the firm as JSON (`ptk.db.careers_io`)."""
+
+    __tablename__ = "careers"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
 class FinanceRow(Base):
     """PT-M26 (schema v23): litigation finance's deals as JSON (`ptk.db.finance_io`)."""
 
@@ -698,7 +709,7 @@ class TalksRow(Base):
 
 
 class ModesRow(Base):
-    """PT-M29 (schema v25): the game's mode as JSON (`ptk.db.modes_io`)."""
+    """PT-M29 (schema v26): the game's mode as JSON (`ptk.db.modes_io`)."""
 
     __tablename__ = "modes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
@@ -706,7 +717,7 @@ class ModesRow(Base):
 
 
 class TutorialRow(Base):
-    """PT-M29 (schema v25): the tutorial's progress as JSON, outside the game's state
+    """PT-M29 (schema v26): the tutorial's progress as JSON, outside the game's state
     (`ptk.db.tutorial_io`)."""
 
     __tablename__ = "tutorial"

@@ -83,6 +83,8 @@ END_REASONS: dict[str, EndReason] = {
     "expelled": "fired",
     "retired": "retired",
     "dissolved": "firm_dissolved",
+    "government": "government",  # PT-M30: the revolving door
+    "bench": "bench",  # PT-M30: appointed a judge
 }
 
 

@@ -488,8 +488,17 @@ def fee_earner_capacity_tenths(
 # market value or a true vote utility (CLAUDE.md section 10).
 
 type ApproachStatus = Literal["open", "countered", "stayed", "left", "withdrawn"]
+# PT-M30 (ADR PT-0031 3-4): a government post (the revolving door) and an appointment to the bench
 type DepartureReason = Literal[
-    "approach", "flight", "up_or_out", "de_equitised", "retired", "expelled", "dissolved"
+    "approach",
+    "flight",
+    "up_or_out",
+    "de_equitised",
+    "retired",
+    "expelled",
+    "dissolved",
+    "government",
+    "bench",
 ]
 
 

@@ -32,6 +32,7 @@ from simcore.kernel.calendar import turn_to_ym
 from simcore.people.models import Person
 from simcore.people.reveal import new_reveal_state
 
+from ptk.sim.careers.alumni import poach_term
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import InvalidActionError
 from ptk.sim.log import LogItem, inbox_item
@@ -172,6 +173,9 @@ def answer_odds(state: GameState, approach: Approach, data: GameData, balance: B
         ratio, 50.0 if morale is None else morale, loyalty, pb
     )  # tunable-exempt: neutral morale
     score += (person.hidden["poachability"] - pb.loyalty_mid) / pb.poachability_divisor
+    pull = poach_term(state, approach.firm_id, balance)  # PT-M30: alumni there (none: no term)
+    if pull:
+        score += pull
     p = f.poach_probability(score, pb)
     return Answer(p, f.poach_band(p, pb))
 

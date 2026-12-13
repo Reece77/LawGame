@@ -28,6 +28,7 @@ import { RecruitmentScreen } from './screens/RecruitmentScreen';
 import { RivalScreen } from './screens/RivalScreen';
 import { SavesScreen } from './screens/SavesScreen';
 import { CapitalScreen } from './screens/CapitalScreen';
+import { AlumniScreen } from './screens/AlumniScreen';
 import { RiskScreen } from './screens/RiskScreen';
 import { TechScreen } from './screens/TechScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="technology" element={<TechScreen />} />
           <Route path="risk" element={<RiskScreen />} />
           <Route path="capital" element={<CapitalScreen />} />
+          <Route path="alumni" element={<AlumniScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

@@ -307,6 +307,7 @@ function LegacyCard({ f }: { f: Founder }) {
       <Text size="sm">
         The firm {l.firm}; name on the door {l.name_on_door}; the foundation {l.giving}; persona{' '}
         {l.persona}; family {l.family}; bar office {l.bar}
+        {l.bench ? <span data-testid="legacy-bench">; the bench {l.bench}</span> : null}
       </Text>
     </Card>
   );

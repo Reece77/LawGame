@@ -18,7 +18,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.geo.jurisdictions import BP, DataRules, JurisdictionDef, PresenceRule
 from ptk.sim.geo.law import draw_law, law_weights
 from ptk.sim.geo.models import Office
-from ptk.sim.matters.models import PRO_BONO_CLIENT, Client, Matter
+from ptk.sim.matters.models import PRO_BONO_CLIENT, Client, Judge, Matter
 from ptk.sim.rivals.models import RivalFirm
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
@@ -61,6 +61,7 @@ def test_default_omitted_fields_exist_with_defaults() -> None:
         "ptk.sim.state.GameState": GameState,  # PT-M24 (capital), PT-M25 (ADR PT-0027 1)
         "ptk.sim.billing.models.Engagement": Engagement,  # PT-M26: a case's portfolio deal
         "ptk.sim.rivals.models.RivalFirm": RivalFirm,  # PT-M27: a rival's outside capital
+        "ptk.sim.matters.models.Judge": Judge,  # PT-M30: an appointed judge's firm and person
     }
     assert set(m30.DEFAULT_OMITTED) == set(classes)
     for name, fields in m30.DEFAULT_OMITTED.items():

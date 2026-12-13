@@ -1897,6 +1897,15 @@ capital:
     take_private_bp: 400 # a year's chance of a take-private, bp: two in about sixty listed years (DWF, Anexo)
     premium: [0.13, 0.72] # a take-private's premium to the price, drawn uniformly (B9, B10, C1)
     delist_below_bp: 1000 # a price under this share of the offer, bp, ends in delisting (Ince, RBG) [A]
+  rivals: # PT-M27 work item 2 (PT-M24's follow-up): rivals take outside capital after 2025, by their home bar's ownership rule (ptk.sim.rivals.capital; docs/research/outside-capital.md)
+    from_year: 2026 # the first January: rivals play free from 2026 (history holds to 2025) [D]
+    investors_bp: 60 # a year's chance, bp, where the home bar allows outside owners (England and Wales, Australia): about 4 of the UK top 50 took outside capital 2012-2025 (Gateley, Knights, DWF, HF: B4, B7, B9, B11) and 3 of the Australian leaders 2007-2025 (B1-B3), about 0.6% a year [D]
+    mso_bp: 50 # a year's chance, bp, where the bar allows only an MSO (the US from 2024): about 7 MSO deals reported in 2025, mostly mid-size firms, against about 200 large ones; most named deals from 2026 (A7) [A]
+    growth_bp: 630 # extra demand growth a year after investors' money: 12 PE-backed UK firms grew 30% in two years against 15% for the top 50 (B11 F54): (1.30 / 1.15)^(1/2) - 1 [D]
+    mso_growth_bp: 300 # extra growth a year after an MSO deal (systems and staff, no capital in the practice) [A]
+    growth_years: 3 # years the extra growth lasts (a sponsor's buy-and-build window; HF's 2023-2027 plan, B11) [A]
+    investor_share_bp: 3000 # investors' share of profit: CBPE's 30% stake in HF (B11) [S]; it comes off the partners' PEP
+    mso_cost_bp: 500 # an MSO's fee on the firm's cost per lawyer, cost-plus (A7: a fee not tied to revenue) [A]
   corporation_tax: # bp of profit, by jurisdiction, dated (a converted entity pays it; a partnership is transparent) [S]
     ew:
       - { from_ym: [2005, 1], bp: 3000 }

@@ -70,15 +70,9 @@ def test_a_100_lawyer_firm_runs_a_year_on_its_owners(data: GameData, balance: Ba
 
 
 @pytest.mark.nightly
-@pytest.mark.xfail(
-    strict=False,
-    reason="PT-M27 (the product manager, 2026-12-05: re-owned from PT-M23, non-strict). "
-    "Earlier PT-M23 (the product manager's decision, 2026-11-27: carried from PT-M18, "
-    "non-strict). Seeds 1-40 on PT-M18 (4d91fac): revenue -19.7% (passes), PEP +32.9% "
-    "(fails): automated steady grows more slowly and keeps a smaller equity tier. Earlier, "
-    "main 04efa78: seeds 1-10 -21.5% / +9.1%, seeds 11-40 -18.6% / -11.5%; PT-M12's twenty "
-    "practices: seeds 1-10 -34.3% / -17.7%, seeds 11-40 -31.5% / -2.1%",
-)
+# PT-M27 (Reece, 2026-12-12): the expected failure goes. Automated steady now sets steady's
+# equity rail (ptk/balance/automated.py PER_EQUITY 2): seeds 1-40 revenue -8.9%, PEP +3.4%
+# (rail 3: -13.8%, +23.0%; the default 4 read +32.9% on PT-M18)
 def test_steady_automated_is_within_20_percent_of_steady() -> None:
     from concurrent.futures import ProcessPoolExecutor
 

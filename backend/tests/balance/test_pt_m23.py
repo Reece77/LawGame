@@ -71,7 +71,7 @@ def test_london_earns_its_keep_in_the_2010s() -> None:
     assert read and profitable >= LONDON_SHARE * read
 
 
-ASIA_KNOWN = 29  # PT-M27's expected failure: asia's survival, bounded at PT-M23's reading
+ASIA_KNOWN = 29  # PT-M30b's expected failure (Reece, 2026-12-12): asia's survival, bounded at 29
 
 
 @pytest.mark.nightly
@@ -88,8 +88,9 @@ def test_each_region_strategy_is_a_believable_path(strategy: str) -> None:
     assert opened and fifth >= FIFTH_SHARE * opened
     if strategy == "asia" and ASIA_KNOWN <= alive < SURVIVE_SHARE * seeds:
         pytest.xfail(
-            "PT-M27 (the product manager, 2026-12-05, non-strict): asia alive in December 2025 "
-            "on 29 of seeds 1-40 on PT-M23 (main 30); bounded at 29"
+            "PT-M30b (Reece, 2026-12-12, non-strict; re-owned from PT-M27, which read 29 of "
+            "seeds 1-40 on 831ec12): asia alive in December 2025 on 29 of seeds 1-40 on PT-M23 "
+            "(main 30); bounded at 29"
         )
     assert alive >= SURVIVE_SHARE * seeds
 

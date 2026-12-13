@@ -113,6 +113,11 @@ centre_cities:
 # these rows on, keep-back moved T4.steady ($1.242M -> $1.354M), PT-M15's cowboy guard (24 -> 20
 # of 40) and PT-M19's US-only fixture, so the rows below pass to PT-M27 to tune (brief, Decisions
 # made 13). The engine's keep-back is built and tested; uncomment them to turn it on.
+# PT-M27 (Reece, 2026-12-12: left off, passed to the next balance milestone): on seeds 1-40 every
+# setting of `balance.yaml competitors.in_house` tried (panel_relief/panel_share 0.5/0.0, 0.5/0.5,
+# 0.3/0.5, 0.2/0.65, 0.25/1.0, 0.7/0.65, 0.5/1.0) raised steady's dissolutions from 2 to 4-5 and
+# flipped seed 37 of the heeded exodus; 0.5/1.0 held T4.steady and the cowboy guard but moved
+# T9.heeded, T3.lawyers, asia, T14 and PT-M24.growth (docs/tasks/PT-M27-phase-2-balance.md).
 in_house: []
 #  - { sector: banking, points: [[2005, 0.42], [2015, 0.48], [2025, 0.54], [2035, 0.57]] }
 #  - { sector: insurance, points: [[2005, 0.42], [2015, 0.47], [2025, 0.52], [2035, 0.55]] }

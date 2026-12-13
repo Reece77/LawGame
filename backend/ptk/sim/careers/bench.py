@@ -21,16 +21,15 @@ their legacy gains the bench part (`legacy_points`, `founder.legacy`). No new ga
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
-from simcore.hiring.records import with_employment
 from simcore.kernel.calendar import MONTHS_PER_YEAR
 from simcore.kernel.scale import clamp_attr
 
 from ptk.sim.careers.alumni import Step, country_of, eligible
 from ptk.sim.careers.config import CareersBalance
+from ptk.sim.careers.leaving import leave_for
 from ptk.sim.careers.models import Appointment, BenchOffer, next_id, with_offer
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.founder.models import PersonalEntry
@@ -45,10 +44,6 @@ APPOINTED_BASE = 200_000  # tunable-exempt: appointed judges' ids (real judges f
 BP = 10_000  # tunable-exempt: basis points
 TRAIT_MEAN = 10.0  # tunable-exempt: as generated judges' (matters.setup)
 TRAIT_SD = 3.5  # tunable-exempt: as generated judges' (matters.setup)
-
-
-def _fixed(gen: np.random.Generator) -> Callable[[], np.random.Generator]:
-    return lambda: gen
 
 
 def recused(judge: Judge, matter: Matter) -> bool:
@@ -102,46 +97,6 @@ def _with_judge(market: MarketState, judge: Judge) -> MarketState:
     return replace(market, judges=tuple(sorted((*market.judges, judge), key=lambda j: j.id)))
 
 
-def _leave(
-    state: GameState,
-    person_id: int,
-    gen: np.random.Generator,
-    balance: Balance,
-    data: GameData,
-) -> tuple[GameState, tuple[LedgerEntry, ...], int]:
-    """The person gives notice for the bench: a partner through PT-M4's departure; anyone
-    else (a retired founder's notice included) by their notice's reason. Returns the month
-    they leave."""
-    from ptk.sim.interfaces import partner_account, partner_flight
-
-    entries: tuple[LedgerEntry, ...] = ()
-    e = state.employment_of(person_id)
-    if e is None:
-        return state, entries, state.turn
-    account = partner_account(state, e.entity_id, person_id)
-    if e.status == "active" and account is not None and account.partner:
-        res = partner_flight().depart(
-            state,
-            person_id,
-            None,
-            "bench",
-            draws=_fixed(gen),
-            balance=balance,
-            data=data,
-            balances={},
-        )
-        state, entries = res.state, res.entries
-        e = state.employment_of(person_id)
-    elif e is not None:
-        end = e.end_turn if e.status == "notice" and e.end_turn else state.turn + 1
-        state = with_employment(
-            state, replace(e, status="notice", end_turn=end, end_reason="bench")
-        )
-        e = state.employment_of(person_id)
-    leave = e.end_turn if e is not None and e.end_turn is not None else state.turn + 1
-    return state, entries, leave
-
-
 def _seat(
     state: GameState,
     person_id: int,
@@ -153,7 +108,7 @@ def _seat(
     *,
     founder: bool = False,
 ) -> tuple[GameState, tuple[LedgerEntry, ...], LogItem]:
-    state, entries, leave = _leave(state, person_id, gen, balance, data)
+    state, entries, leave = leave_for(state, person_id, "bench", gen, balance, data)
     judge = _judge(state, person_id, court, leave, gen, data, c)
     state = replace(state, market=_with_judge(state.market, judge))
     appt = Appointment(

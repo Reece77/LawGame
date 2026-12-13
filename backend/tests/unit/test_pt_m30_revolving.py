@@ -147,3 +147,20 @@ def test_one_who_does_not_return_stays_out() -> None:
     assert step.state.employment_of(pid) is None
     post = step.state.careers.post(pid)
     assert post is not None and post.status == "out"
+
+
+def test_a_lawyer_with_no_partnership_record_leaves_by_notice() -> None:
+    """leave_for: a partner on the partnership's books departs through PT-M4's hook; anyone
+    else (here an associate standing in for a partner-level lawyer with no partnership record,
+    as events' scale tests build) gives notice with the reason, never an error."""
+    from ptk.sim.careers.leaving import leave_for
+    from tests.unit.test_pt_m30_alumni import _lawyer, _loaded, _state
+
+    data, balance = _loaded()
+    state = _state()
+    pid = _lawyer(state, balance)
+    gen = RngFactory(1).stream(state.turn, "revolving", pid)
+    state, entries, leave = leave_for(state, pid, "government", gen, balance, data)
+    e = state.employment_of(pid)
+    assert e is not None and e.status == "notice" and e.end_reason == "government"
+    assert leave == state.turn + 1 and entries == ()

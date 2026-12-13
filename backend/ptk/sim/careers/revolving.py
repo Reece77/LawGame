@@ -22,7 +22,6 @@ their practice (stream `post_return`). The rest join a rival (an alum there) or 
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import replace
 
 import numpy as np
@@ -32,6 +31,7 @@ from simcore.kernel.scale import clamp_attr
 
 from ptk.sim.careers.alumni import Step, country_of, eligible
 from ptk.sim.careers.config import CareersBalance, CareersData
+from ptk.sim.careers.leaving import fixed, leave_for
 from ptk.sim.careers.models import GovPost, with_alum, with_post
 from ptk.sim.data_models import PARTNER_LEVELS, Balance, GameData
 from ptk.sim.ledger import LedgerEntry
@@ -43,11 +43,6 @@ from ptk.sim.streams import RngFactory
 BP = 10_000  # tunable-exempt: basis points
 ELECTION_CYCLE = 4  # tunable-exempt: US presidential terms, years
 FIRST_DRAWN_TERM = 2001  # tunable-exempt: the cycle's anchor year (B s3.6's first term)
-
-
-def _fixed(gen: np.random.Generator) -> Callable[[], np.random.Generator]:
-    """A hook's `draws` that hands back this generator."""
-    return lambda: gen
 
 
 def inauguration_years(data: CareersData, c: CareersBalance) -> dict[int, bool]:
@@ -110,7 +105,6 @@ def _candidates(state: GameState, c: CareersBalance) -> list[int]:
 def departures(
     state: GameState, rng: RngFactory, data: GameData, balance: Balance, c: CareersBalance
 ) -> Step:
-    from ptk.sim.interfaces import partner_flight
 
     rv = c.revolving
     pid = state.player.id
@@ -138,24 +132,8 @@ def departures(
         agency = _agency(gen, data, country, practice)
         years = float(gen.uniform(*rv.years))
         returns = float(gen.random()) < rv.return_bp / BP
-        res = partner_flight().depart(
-            state,
-            person_id,
-            None,
-            "government",
-            draws=_fixed(gen),
-            balance=balance,
-            data=data,
-            balances={},
-        )
-        state = res.state
-        entries += res.entries
-        e = next(
-            x
-            for x in reversed(state.employments)
-            if x.person_id == person_id and x.entity_id == pid
-        )
-        leave = e.end_turn if e.end_turn is not None else state.turn + 1
+        state, left, leave = leave_for(state, person_id, "government", gen, balance, data)
+        entries += left
         post = GovPost(
             person_id=person_id,
             firm_id=pid,
@@ -264,7 +242,7 @@ def posts_month(
         res = partner_flight().arrive(
             state,
             LateralArrival(person.id, pid, None, max(1, comp)),
-            draws=_fixed(gen),
+            draws=fixed(gen),
             balance=balance,
             data=data,
             balances={},

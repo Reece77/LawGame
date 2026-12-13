@@ -99,6 +99,12 @@
 | `paccar` | 321 | `()` at turn 0 | The seeded date of PACCAR's forward-only reversal, or never (ADR PT-0028 6) | PT-M26 |
 | `arm_tranche` | 322 | `(arm_id, tranche_no)` | An owned arm's quarterly tranche: conflict, months to resolve, loss and value (`ptk.sim.finance.arm`) | PT-M26 |
 | `rival_capital` | 330 | `rival_key` in January | A rival's outside-capital draw from 2026, by its home bar's ownership rule (`ptk.sim.rivals.capital`; PT-M27's range 330-339) | PT-M27 |
+| `case_merit` | 370 | `(matter_id,)` at its opening turn | A contested matter's side (an `either` kind's) and its merit, and the other side's and the client's errors (`ptk.sim.cases.merit.open_file`; lane D's range 370-379, ADR PT-0032) | PT-M30a |
+| `case_funder` | 371 | `(matter_id,)` at its opening turn | A funder's error in its estimate of the case (ADR PT-0032 6) | PT-M30a |
+| `case_evidence` | 372 | `(matter_id, step)` | A step of evidence: where the narrowed range centres (ADR PT-0032 4) | PT-M30a |
+| `case_offer` | 373 | `(matter_id,)` | A case's month of offers: six numbers, used or not (ADR PT-0032 5) | PT-M30a |
+| `trial_week` | 374 | `(matter_id, 0)` | A listed trial's length in court days (ADR PT-0032 7) | PT-M30a |
+| `trial_step` | 375 | `(matter_id, step)` | A trial step the lead plays: six numbers (ADR PT-0032 7) | PT-M30a |
 
 ## Consequences
 

@@ -807,10 +807,15 @@ def _open_matters(
     count: int,
     data: GameData,
     balance: Balance,
+    keep: Callable[[GameState, int], bool] | None = None,
 ) -> GameState:
     """Open `count` matters of `kind_key` for the largest clients in `practice_key` that the
     conflicts check clears, through intake's own calls (`new_matter`, `open_checked`). Only the
-    relationships are written by hand, as `_panels` gives every practice save its clients."""
+    relationships are written by hand, as `_panels` gives every practice save its clients.
+    With `keep` (PT-M30a), each matter's case file is opened at once (the cases step's own
+    `before_work`, the same draws as the month's) and only matters `keep` accepts count: the
+    others stay open, as they would in play."""
+    from ptk.sim.cases.phase import before_work
     from ptk.sim.matters.conflicts import conflict_index
     from ptk.sim.matters.intake import key_clients, new_matter, open_checked
     from ptk.sim.matters.market import client_weight
@@ -862,6 +867,10 @@ def _open_matters(
         if m is None or m.status == "conflicted":
             continue
         state = after
+        if keep is not None:
+            state = before_work(state, rng, data, balance)
+            if not keep(state, matter.id):
+                continue
         opened += 1
     return state
 
@@ -889,11 +898,22 @@ def funding_demo(
     entries: list[LedgerEntry],
 ) -> tuple[GameState, list[LedgerEntry]]:
     """PT-M26's demo, through the engine's own calls: the founder takes plaintiff class actions
-    for the five largest clients in mass torts that the conflicts check clears (`_open_matters`,
-    as `brussels_demo`), then the month is played once so billing draws their terms (most
-    become contingency cases, unfunded)."""
+    for the largest clients in mass torts that the conflicts check clears (`_open_matters`, as
+    `brussels_demo`) until five are cases a funder would take (PT-M30a: funders screen merit),
+    then the month is played once so billing draws their terms (most become contingency cases,
+    unfunded)."""
+    from ptk.sim.cases.funders import accepts
+    from ptk.sim.cases.merit import cases_cfg
+
     rng = RngFactory(spec.seed)
-    state = _open_matters(state, rng, FUNDING_PRACTICE, FUNDING_KIND, FUNDING_CASES, data, balance)
+
+    def fundable(st: GameState, matter_id: int) -> bool:  # PT-M30a: a funder screens merit
+        return accepts(st, matter_id, balance)
+
+    keep = fundable if cases_cfg(balance) is not None else None
+    state = _open_matters(
+        state, rng, FUNDING_PRACTICE, FUNDING_KIND, FUNDING_CASES, data, balance, keep
+    )
     return _play_month(state, rng, data, balance, entries)
 
 
@@ -932,7 +952,7 @@ def cases_demo(
     ids = [
         m.id
         for m in state.market.open_matters(state.player.id)
-        if m.id >= first_id and m.kind == CASES_KIND and state.cases.file(m.id) is not None
+        if m.id >= first_id and m.kind_key == CASES_KIND and state.cases.file(m.id) is not None
     ][:CASES_OPENED]
     assert len(ids) == CASES_OPENED, ids
     settle_id, trial_id = ids

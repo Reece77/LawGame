@@ -48,6 +48,9 @@ class Ruling:
     subject: RulingSubject
     movant: Side
     granted: bool
+    # the chance it was granted with (from the parties' craft): the side-bias check's
+    # expectation (tests/balance/test_pt_m30a.py); hidden, as craft reads hidden traits
+    chance: float = hidden_field(default=0.0)
 
 
 @dataclass(frozen=True, slots=True)

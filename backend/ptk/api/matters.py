@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from simcore.kernel.calendar import format_turn, turn_to_ym
 
 from ptk import loader
-from ptk.api.case_view import CaseOut, case_out
+from ptk.api.case_view import CaseViewOut, case_out
 from ptk.api.tech import matter_ai_fields
 from ptk.config import get_settings
 from ptk.db import saves
@@ -220,7 +220,7 @@ class MatterOut(MatterRowOut):
     funding_offer_bp: int | None = None
     funding_offer_return_bp: int | None = None
     # PT-M30a (ADR PT-0032): the Case view, for a matter with a case file (merit on)
-    case: CaseOut | None = None
+    case: CaseViewOut | None = None
 
 
 class ConflictChecksOut(BaseModel):

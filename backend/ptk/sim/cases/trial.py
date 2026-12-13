@@ -77,10 +77,10 @@ def lead_approach(matter: Matter, people: Mapping[int, Person], cfg: CasesBalanc
     return "press" if adv >= cfg.trial.press_at else "steady"
 
 
-def rule(movant_craft: float, other_craft: float, u: float, cfg: CasesBalance) -> bool:
-    """A contested ruling: granted by the motion's strength alone. It takes no judge, by design
+def grant_chance(movant_craft: float, other_craft: float, cfg: CasesBalance) -> float:
+    """A contested motion's chance: its strength alone. It takes no judge and no side, by design
     (ADR PT-0013): every judge, real or generated, rules the same way on the same motion."""
-    return u < fx.sigmoid(cfg.trial.ruling_k * (movant_craft - other_craft))
+    return fx.sigmoid(cfg.trial.ruling_k * (movant_craft - other_craft))
 
 
 def _toward(side: Side, ours: Side) -> float:
@@ -116,8 +116,11 @@ def play_step(
         q_us = craft_us(matter, t.prep, people, b)
         q_them = matter.opposing_quality
         ours = movant == f.side
-        granted = rule(q_us if ours else q_them, q_them if ours else q_us, u_grant, cfg)
-        rulings.append(Ruling(step=i, subject=SUBJECTS[i], movant=movant, granted=granted))
+        chance = grant_chance(q_us if ours else q_them, q_them if ours else q_us, cfg)
+        granted = u_grant < chance
+        rulings.append(
+            Ruling(step=i, subject=SUBJECTS[i], movant=movant, granted=granted, chance=chance)
+        )
         if granted:
             swing += tc.ruling_swing * _toward(movant, f.side)
     logit = base_logit(matter, t.prep, people, b) + t.swing + swing

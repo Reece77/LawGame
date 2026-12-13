@@ -1983,7 +1983,7 @@ finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research
     reversal_to: [2029, 12] # the seeded reversal falls in 2027-2029 (Reece, 2026-12-09)
     never_bp: 1000 # a small seeded chance it never passes (Reece, 2026-12-09) [A]
 cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; tuned to T26 only once the product manager approves its band
-  enabled: false # false (or no section): merit, offers by stage, the screen and trial weeks are off, and every result is PT-M3a's
+  enabled: true # PT-M30a ships on; false (or no section): merit, offers by stage, the screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py)
   energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
   evidence:
     first_half: 1.2 # logit points: a range's half-width when discovery first opens one (as assessment.half_width at skill 10) [A]

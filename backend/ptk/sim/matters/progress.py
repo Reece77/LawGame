@@ -430,13 +430,13 @@ def matter_month(
         if float(rng.stream(turn, "deal_collapse", matter.id).random()) < hazard:
             outcome, collapse_points = "collapsed", 0.0
             quality = matter.craft_hours / matter.craft_weight if matter.craft_weight > 0 else 10.0
-    # settlement offers (cases): the other side's view of our expected recovery (PT-M30a: with
-    # merit on, the cases step makes them, by stage, from both sides' beliefs)
+    # settlement offers (cases): the other side's view of our expected recovery (PT-M30a: a
+    # matter with a case file has the cases step's, by stage, from both sides' beliefs)
     if (
         outcome is None
         and matter.kind in CASE_KINDS
         and matter.stakes_cents > 0
-        and cases_cfg(balance) is None
+        and (cases_cfg(balance) is None or state.cases.file(matter.id) is None)
     ):
         if matter.settlement is not None and turn > matter.settlement.expires_turn:
             matter = replace(matter, settlement=None)

@@ -349,6 +349,15 @@ New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity 
 
 `billing.data_json`'s engagements gain `portfolio_id` (the portfolio deal funding a contingency case; null otherwise). New accounts (`data/accounts.yaml`): 1520 arm investments (asset), 2810 monetisation advances (liability), 4500 funding income (revenue), 6760 funding losses and 6810 monetisation interest (expense). New data file `data/finance.yaml`: funding rules by jurisdiction (dates for single-case and portfolio funding, contingency fees and their caps, PACCAR, ATE), owned-arm rules, real funders (firm-level facts only) and the US prime rate by year. `inbox_item` gains templates `portfolio_offer`, `portfolio_signed`, `portfolio_ended`, `paccar_renegotiated` and `facility_called` (link kind `finance`).
 
+## Schema v24 (`0024_cases`, PT-M30a; ADR PT-0032; chained after `0023_finance`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `cases` | `id` | int, pk | Always 1 (no row: no case file, or a save from before PT-M30a) |
+| | `data_json` | text | `ptk.sim.cases.models.CasesState` as JSON: `files`, one per contested matter of the player's firm, by matter id: `matter_id`, `firm_id`, `side` (claimant or defendant), `opened_turn`; hidden `other_error`, `client_error`, `funder_error` (each view's error around the merit, in logit points; never served); `narrow` (how far evidence has shrunk the errors, 0-1), `steps` (evidence steps so far), `seen_phase` (the matter's phase last read); `offers` (turn, stage, `by` other_side/firm, `fraction_bp` of the stakes, `result` open/accepted/rejected/expired/countered/lapsed, `answered_by` client/firm), `counters` (to the open offer); `expert_turn`, `expert_cents`, `expert_posted` (0 not yet, 1 paid out, 2 recovered or absorbed); `trial` (`listed_turn`, `days`, `prep`, `steps` (step, approach steady/press, `delegated`, `swing` (engine-only), `rulings` (step, subject objection/expert_scope/jmol, `movant`, `granted`, hidden `chance`)), `status` listed/verdict/settled/ended, `delegated`, `verdict_turn`); `closed_turn`. |
+
+With `balance.yaml cases.enabled` true, a contested matter's `merits` (schema v3's `matter.data_json`) is redrawn when its file opens (ADR PT-0032 3) and its `assessment` is the firm's revealed range, which evidence narrows. A matter that settles keeps its agreed `settlement` terms after closing. New data file `data/cases.yaml`: each contested kind's side, `claimant_mean`, `sd` and `trial_days`, with sources. `decision_log` gains actions `counter_offer`, `instruct_expert`, `trial_step` and `delegate_trial`. `inbox_item` gains templates `trial_listed` (link kind `trial`), `counter_rejected` and `expert_instructed` (link kind `matter`); `settlement_offer` is also made by the cases step. Expert fees post to 1300 (disbursements), cash and 6600 (absorbed on a contingency case); no new account.
+
 ## Schema v19 (`0019_risk`, PT-M15; chained after PT-M13's `0018_mergers`)
 
 | Table | Column | Type | Notes |

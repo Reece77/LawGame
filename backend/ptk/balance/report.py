@@ -24,6 +24,8 @@ from simcore.kernel.calendar import ym_to_turn
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
 from ptk.balance.capital import SCRIPTS as CAPITAL_SCRIPTS
 from ptk.balance.capital import CapitalRun, capital_rows, capital_run
+from ptk.balance.cases import CasesRun, read_cases
+from ptk.balance.cases import report_rows as case_report_rows
 from ptk.balance.competitors import (
     EUROPE_LONG,
     EUROPE_LONG_TURNS,
@@ -136,6 +138,8 @@ class RunResult:
     # PT-M27 (work item 2; the long runs only): rivals' outside capital 2026-2034, by route:
     # ((route, rival-Januaries its partners owned it with the route open, deals), ...)
     rival_capital: tuple[tuple[str, int, int], ...] = ()
+    # PT-M30a (the long runs only): every case file at the end, for T26 and the judges' check
+    cases: CasesRun | None = None
 
     @property
     def dissolved(self) -> bool:
@@ -254,6 +258,9 @@ def _result(
         rivals_2025=long_rivals[2],
         free_mergers=free_mergers(state, game.data) if turns >= LONG_TURNS else (),
         rival_capital=rival_capital(state, game.data) if turns >= LONG_TURNS else (),
+        cases=read_cases(state, game.data, game.balance, strategy, seed)
+        if turns >= LONG_TURNS and game.balance.cases is not None
+        else None,
     )
 
 
@@ -587,6 +594,7 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *_pt_m12(results),
         *europe_rows(results),  # PT-M20 (ptk/balance/europe.py)
         *competitor_rows(results),  # PT-M25 (ptk/balance/competitors.py)
+        *case_report_rows([r.cases for r in results if r.cases is not None]),  # PT-M30a
     ]
 
 

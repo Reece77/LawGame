@@ -29,10 +29,14 @@ import statistics
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from ptk.balance.gulf import parse_seeds
-from ptk.sim.data_models import Balance
+from ptk.sim.data_models import Balance, GameData
+from ptk.sim.state import GameState
+
+if TYPE_CHECKING:
+    from ptk.balance.report import Row
 
 UNTIL: Final = 2015
 BP: Final = 10_000  # tunable-exempt: basis points
@@ -68,11 +72,24 @@ class CaseRow:
     screened_ok: bool | None  # a funder's screen of a contingency case (None: not one)
 
 
+@dataclass(frozen=True, slots=True)
+class RulingRow:
+    """A contested ruling at trial, for the side-bias check (ADR PT-0013): the matter's judge,
+    whether real, the movant's side, the outcome and the chance it was granted with."""
+
+    judge_id: int | None
+    real: bool
+    movant: str
+    granted: bool
+    chance: float
+
+
 @dataclass(slots=True)
 class CasesRun:
     script: str
     seed: int
     rows: list[CaseRow] = field(default_factory=list)
+    rulings: list[RulingRow] = field(default_factory=list)
 
 
 def _enable(balance: Balance) -> Balance:
@@ -82,35 +99,22 @@ def _enable(balance: Balance) -> Balance:
     return balance.model_copy(update={"cases": cfg.model_copy(update={"enabled": True})})
 
 
-def cases_run(script: str, seed: int, until: int = UNTIL) -> CasesRun:
-    from ptk.balance.game import start_game
-    from ptk.balance.state_cache import fill_seats, loaded
-    from ptk.balance.strategies import PLAYABLE
+def read_cases(
+    state: GameState, data: GameData, balance: Balance, script: str, seed: int
+) -> CasesRun:
+    """Every court-kind case file of the run (files stay when their matters close)."""
     from ptk.sim.cases import funders
 
-    data, balance = loaded()
-    balance = _enable(balance)
-    scripts = dict(PLAYABLE)
-    from ptk.balance.funded import SCRIPTS as FUNDED
-
-    scripts.update(FUNDED)
-    g = start_game(data, balance, seed)
-    play = scripts[script]
-    while g.ym[0] <= until and not g.state.ended:
-        fill_seats(g)
-        play(g)
-        g.turn()
-    st = g.state
     run = CasesRun(script, seed)
-    for f in st.cases.files:
-        m = st.market.matter(f.matter_id)
+    for f in state.cases.files:
+        m = state.market.matter(f.matter_id)
         if m is None:
             continue
         kind = data.market.kinds[m.kind]
         if not any(p.key == "trial" for p in kind.phases):
             continue
         arb = m.court is not None and data.courts.court(m.court).kind == "arbitration"
-        e = st.billing.engagement(m.id)
+        e = state.billing.engagement(m.id)
         contingency = e is not None and e.model == "contingency"
         funded = e is not None and (e.funded_turn is not None or e.portfolio_id is not None)
         t = f.trial
@@ -129,10 +133,97 @@ def cases_run(script: str, seed: int, until: int = UNTIL) -> CasesRun:
                 settled_bp=m.settlement.fraction_bp
                 if m.outcome == "settled" and m.settlement is not None
                 else None,
-                screened_ok=funders.accepts(st, m.id, balance) if contingency else None,
+                screened_ok=funders.accepts(state, m.id, balance) if contingency else None,
             )
         )
+        judge = state.market.judge(m.judge_id) if m.judge_id is not None else None
+        for step in t.steps if t is not None else ():
+            for r in step.rulings:
+                if r.subject == "jmol":  # the defence's motion only: not a contest of sides
+                    continue
+                run.rulings.append(
+                    RulingRow(
+                        judge_id=m.judge_id,
+                        real=judge is not None and judge.real,
+                        movant=r.movant,
+                        granted=r.granted,
+                        chance=r.chance,
+                    )
+                )
     return run
+
+
+def cases_run(script: str, seed: int, until: int = UNTIL) -> CasesRun:
+    from ptk.balance.funded import SCRIPTS as FUNDED
+    from ptk.balance.game import start_game
+    from ptk.balance.state_cache import fill_seats, loaded
+    from ptk.balance.strategies import PLAYABLE
+
+    data, balance = loaded()
+    balance = _enable(balance)
+    scripts = dict(PLAYABLE)
+    scripts.update(FUNDED)
+    g = start_game(data, balance, seed)
+    play = scripts[script]
+    while g.ym[0] <= until and not g.state.ended:
+        fill_seats(g)
+        play(g)
+        g.turn()
+    return read_cases(g.state, data, balance, script, seed)
+
+
+def side_bias(rulings: Sequence[RulingRow]) -> list[tuple[str, int, float, float]]:
+    """For real judges' rulings, by the movant's side: (side, rulings, granted minus expected
+    over them, the z-score of that excess). A judge who favoured a side would show a positive
+    excess for it and a negative one for the other; craft alone gives none."""
+    out = []
+    for side in ("claimant", "defendant"):
+        rs = [r for r in rulings if r.real and r.movant == side]
+        excess = sum(r.granted - r.chance for r in rs)
+        var = sum(r.chance * (1.0 - r.chance) for r in rs)
+        out.append(
+            (side, len(rs), excess / len(rs) if rs else 0.0, excess / var**0.5 if var else 0.0)
+        )
+    return out
+
+
+MAX_Z: Final = 3.0  # tunable-exempt: the side-bias check's limit, in standard errors
+
+
+def report_rows(runs: Sequence[CasesRun]) -> list[Row]:
+    """The balance summary's rows: T26 printed (proposed, not yet approved) and the side-bias
+    check (gated: ADR PT-0013)."""
+    from ptk.balance.report import Row
+
+    if not runs:
+        return []
+    out = []
+    for r in readings(runs):
+        lo, hi = BANDS[r.label]
+        fmt = "{:.1f}" if r.label in ("T26.time", "T26.length") else "{:.1%}"
+        out.append(
+            Row(
+                r.label,
+                f"PT-M30a (proposed): {r.text}",
+                fmt.format(r.value),
+                f"{fmt.format(lo)}-{fmt.format(hi)} (proposed)",
+                None,
+            )
+        )
+    bias = side_bias([x for run in runs for x in run.rulings])
+    ok = all(abs(z) <= MAX_Z for _, n, _, z in bias if n)
+    text = "; ".join(f"{side} {n} rulings, excess {e:+.3f} (z {z:+.2f})" for side, n, e, z in bias)
+    out.append(
+        Row(
+            "PT-M30a.judges",
+            "real judges' rulings: granted minus expected by the movant's side",
+            text,
+            f"|z| <= {MAX_Z:.0f}",
+            ok,
+            gate=True,
+        )
+    )
+    return out
 
 
 @dataclass(frozen=True, slots=True)

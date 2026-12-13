@@ -75,13 +75,22 @@ def open_file(
         funder_error=cfg.views.funder_sd * z_funder,
         seen_phase=matter.phase_index,
     )
-    return replace(matter, merits=merit), f
+    a = matter.assessment
+    if a is not None:  # assessed before its file opened: the range moves with the merit
+        shift = merit - matter.merits
+        a = replace(a, lo=a.lo + shift, hi=a.hi + shift)
+    return replace(matter, merits=merit, assessment=a), f
 
 
 def craft_now(matter: Matter, balance: Balance, prep: float = 1.0) -> float:
-    """Q_us as far as the work so far shows it (no big moments: those are the trial's)."""
-    craft = matter.craft_hours / matter.craft_weight if matter.craft_weight > 0 else 10.0
-    return fx.case_quality(craft, prep, 10.0, balance.outcomes)
+    """Q_us as far as the work so far shows it (no big moments: those are the trial's). Before
+    any work, a firm of the usual quality (`outcomes.opposing_mean`): every view at intake is
+    then the merit's alone."""
+    out = balance.outcomes
+    craft = (
+        matter.craft_hours / matter.craft_weight if matter.craft_weight > 0 else out.opposing_mean
+    )
+    return fx.case_quality(craft, prep, 10.0, out)
 
 
 def _merit(matter: Matter, balance: Balance) -> float:
@@ -125,10 +134,10 @@ def client_logit(matter: Matter, f: CaseFile, kind: CaseKind, balance: Balance) 
 
 
 def funder_p(matter: Matter, f: CaseFile, balance: Balance) -> float:
-    """A funder's estimate of the client's chance at trial, from its own diligence."""
-    out = balance.outcomes
-    own = _merit(matter, balance) + f.funder_error
-    return fx.sigmoid(out.case_k * (craft_now(matter, balance) - out.opposing_mean) + own)
+    """A funder's estimate of the client's chance at trial from its own diligence on the merit
+    (the brief: "its own estimate of merit"), the firm and opposing counsel assumed of the usual
+    quality: the work so far does not move it."""
+    return fx.sigmoid(_merit(matter, balance) + f.funder_error)
 
 
 def narrowed(

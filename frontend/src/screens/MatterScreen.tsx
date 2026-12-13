@@ -8,6 +8,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Table,
   Text,
   Title,
 } from '@mantine/core';
@@ -26,6 +27,7 @@ import {
   usePracticeLabels,
   useStaffingBoard,
   type BoardPerson,
+  type CaseView,
   type MatterAction,
   type MatterDetail,
   type StaffingBoard,
@@ -147,6 +149,7 @@ export function MatterScreen() {
           </Group>
         </Alert>
       )}
+      {m.case && <CasePanel slug={slug} m={m} c={m.case} run={run} busy={action.isPending} />}
       {m.forums.length > 0 && <ForumPanel m={m} run={run} />}
       {(m.can_assess || m.assessed_merits) && (
         <Alert color="gray" title="Early case assessment" data-testid="assessment">
@@ -712,5 +715,117 @@ function ContingencyPanel({
         )}
       </Stack>
     </Alert>
+  );
+}
+
+// PT-M30a (ADR PT-0032): the Case view. The firm's range as a chance at trial (revealed only),
+// every offer and counter-offer in money, an outside expert and the trial. The API's numbers.
+function CasePanel({
+  slug,
+  m,
+  c,
+  run,
+  busy,
+}: {
+  slug: string;
+  m: MatterDetail;
+  c: CaseView;
+  run: (a: MatterAction) => void;
+  busy: boolean;
+}) {
+  const [counter, setCounter] = useState<number | string>('');
+  const dollars = typeof counter === 'number' ? counter : Number(counter);
+  return (
+    <div className="tst-panel" data-testid="case-view">
+      <Group justify="space-between">
+        <Title order={4}>Case</Title>
+        {c.trial && (
+          <Link to={`/game/${slug}/trials/${m.id}`} data-testid="case-trial-link">
+            {c.trial === 'listed' ? 'The trial' : `The trial (${humanize(c.trial)})`}
+          </Link>
+        )}
+      </Group>
+      <Text size="sm" data-testid="case-range">
+        For the {c.side} · {humanize(c.stage)} ·{' '}
+        {c.chance_lo_pct !== null && c.chance_hi_pct !== null ? (
+          <>
+            the firm puts its chance at trial at{' '}
+            <span className="tst-num">
+              {c.chance_lo_pct}-{c.chance_hi_pct}%
+            </span>
+          </>
+        ) : (
+          'the merits are not yet known: discovery, an assessment or an expert will tell'
+        )}
+      </Text>
+      {c.offers.length > 0 && (
+        <Table mt="xs" data-testid="case-offers">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>Month</Table.Th>
+              <Table.Th>Stage</Table.Th>
+              <Table.Th>By</Table.Th>
+              <Table.Th>Amount</Table.Th>
+              <Table.Th>Result</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {c.offers.map((o, i) => (
+              <Table.Tr key={i} data-testid="case-offer">
+                <Table.Td>{o.month_label}</Table.Td>
+                <Table.Td>{humanize(o.stage)}</Table.Td>
+                <Table.Td>{o.by === 'firm' ? 'Us' : 'The other side'}</Table.Td>
+                <Table.Td className="tst-num">{formatMoneyWhole(o.amount_cents)}</Table.Td>
+                <Table.Td>
+                  {humanize(o.result)}
+                  {o.answered_by && <span className="tst-muted"> ({o.answered_by})</span>}
+                </Table.Td>
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      )}
+      {c.can_counter && (
+        <Group mt="xs" align="end" data-testid="case-counter">
+          <NumberInput
+            size="xs"
+            label="Counter-offer (dollars)"
+            min={1}
+            value={counter}
+            onChange={setCounter}
+            thousandSeparator=","
+          />
+          <Button
+            size="xs"
+            loading={busy}
+            disabled={!(dollars > 0)}
+            onClick={() => run({ kind: 'counter', amountCents: Math.round(dollars * 100) })}
+          >
+            Counter
+          </Button>
+          <Text size="xs" c="dimmed">
+            {c.counters_left} counter{c.counters_left === 1 ? '' : 's'} left
+          </Text>
+        </Group>
+      )}
+      <Group mt="xs" gap="xs">
+        <Text size="sm" data-testid="case-expert">
+          {c.expert
+            ? `An outside expert is instructed (${formatMoneyWhole(c.expert_fee_cents)}).`
+            : 'No outside expert yet.'}
+        </Text>
+        {c.can_instruct_expert && (
+          <Button
+            size="xs"
+            variant="default"
+            loading={busy}
+            onClick={() => run({ kind: 'expert' })}
+            data-testid="instruct-expert"
+          >
+            Instruct an expert
+          </Button>
+        )}
+      </Group>
+    </div>
   );
 }

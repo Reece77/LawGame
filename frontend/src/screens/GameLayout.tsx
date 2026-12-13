@@ -45,6 +45,7 @@ export function GameLayout() {
           />
           <NavLink component={Link} to={`/game/${slug}/people`} label="People" />
           <NavLink component={Link} to={`/game/${slug}/matters`} label="Matters" />
+          <NavLink component={Link} to={`/game/${slug}/trials`} label="Trials" />
           <NavLink component={Link} to={`/game/${slug}/clients`} label="Clients" />
           <NavLink component={Link} to={`/game/${slug}/practices`} label="Practices" />
           <NavLink component={Link} to={`/game/${slug}/recruitment`} label="Recruitment" />

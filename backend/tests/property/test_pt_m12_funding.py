@@ -55,11 +55,13 @@ def test_the_waterfall_repays_or_bears_every_advance(advances: int, fee: int, re
 
 
 def _contingency_world(balance: Balance) -> Balance:
-    """Every case on contingency, and funders from the start."""
+    """Every case on contingency, and funders from the start. Case merit off (PT-M30a): a
+    funder takes every case, as in PT-M12, so the books are tested on every funded case; the
+    funders' screen is tested in tests/unit/test_cases.py."""
     models = {**balance.billing.models, "case": {"contingency": 1.0}}
     funding = balance.billing.funding.model_copy(update={"from_ym": (2005, 1)})
     billing = balance.billing.model_copy(update={"models": models, "funding": funding})
-    return balance.model_copy(update={"billing": billing})
+    return balance.model_copy(update={"billing": billing, "cases": None})
 
 
 def _founder(state: Any) -> int:

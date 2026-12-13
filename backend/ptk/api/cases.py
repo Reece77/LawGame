@@ -90,7 +90,7 @@ class TrialRowOut(BaseModel):
     result: str | None
 
 
-class CounterIn(BaseModel):
+class CaseCounterIn(BaseModel):
     amount_cents: int = Field(gt=0)
 
 
@@ -213,7 +213,7 @@ def make_cases_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         return trial_out(state, matter_id, loader.game_data(), loader.balance())
 
     @router.post(f"{base}/matters/{{matter_id}}/counter", operation_id="counterOffer", **matter_kw)
-    def counter(slug: str, matter_id: int, body: CounterIn) -> MatterOut:
+    def counter(slug: str, matter_id: int, body: CaseCounterIn) -> MatterOut:
         """PT-M30a: answer the other side's offer with the firm's own price."""
         fraction = counter_fraction(_state(slug), matter_id, body.amount_cents)
         return matter_out(_act(slug, lambda a: CounterOffer(a, matter_id, fraction)), matter_id)

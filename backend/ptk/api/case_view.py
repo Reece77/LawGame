@@ -32,7 +32,7 @@ class CaseOfferOut(BaseModel):
     answered_by: Literal["client", "firm"] | None
 
 
-class CaseOut(BaseModel):
+class CaseViewOut(BaseModel):
     side: Literal["claimant", "defendant"]
     stage: str
     chance_lo_pct: int | None  # the firm's range as a chance at trial (revealed only)
@@ -53,7 +53,7 @@ def _stage(m: Matter, f: CaseFile, data: GameData) -> str:
     return phases[min(m.phase_index, len(phases) - 1)].key
 
 
-def case_out(state: GameState, m: Matter, data: GameData, b: Balance) -> CaseOut | None:
+def case_out(state: GameState, m: Matter, data: GameData, b: Balance) -> CaseViewOut | None:
     """The Matter screen's Case view, for a matter with a case file (merit on)."""
     cfg = cases_cfg(b)
     f = state.cases.file(m.id)
@@ -68,7 +68,7 @@ def case_out(state: GameState, m: Matter, data: GameData, b: Balance) -> CaseOut
     live = m.is_open and m.settlement is not None and state.turn <= m.settlement.expires_turn
     open_offer = f.open_offer is not None and live
     court = court_case(data.market.kinds[m.kind]) and case_kind(m, data) is not None
-    return CaseOut(
+    return CaseViewOut(
         side=f.side,
         stage=_stage(m, f, data),
         chance_lo_pct=lo,

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answerDialog, continueMonth } from './helpers';
+import { answerDialog, continueMonth } from './helpers.js';
 
 // PT-M29 sub-task 6 (read for the New York start: the London 2010 start is a follow-up, the
 // brief's decision 3): found the New York 2010 boutique under a challenge with the tutorial on,

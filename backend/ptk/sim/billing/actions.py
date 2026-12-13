@@ -145,7 +145,16 @@ def accept_funding(state: GameState, a: AcceptFunding, rng: RngFactory, b: Balan
     e = state.billing.engagement(a.matter_id)
     if e is None or e.firm_id != firm or e.closed:
         raise UnknownMatterError(f"no open engagement for matter {a.matter_id}")
-    offer = funding.funding_offer(e, state.turn, state.save_meta.start_ym, rng, b.billing.funding)
+    from ptk.sim.cases.funders import screen  # PT-M30a: the funder screens merit
+
+    offer = funding.funding_offer(
+        e,
+        state.turn,
+        state.save_meta.start_ym,
+        rng,
+        b.billing.funding,
+        screen(state, a.matter_id, b),
+    )
     if offer is None:
         raise BillingActionError(
             "no funder offers on this matter (open contingency cases from 2010)"

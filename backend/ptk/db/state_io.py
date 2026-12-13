@@ -26,6 +26,7 @@ from ptk.db.automation_io import load_automation, write_automation
 from ptk.db.billing_io import load_billing, write_billing, write_client_book
 from ptk.db.capital_io import load_capital, write_capital
 from ptk.db.careers_io import load_careers, write_careers
+from ptk.db.cases_io import load_cases, write_cases
 from ptk.db.competitors_io import load_competitors, write_competitors
 from ptk.db.events_io import load_events, write_events
 from ptk.db.finance_io import load_finance, write_finance
@@ -136,6 +137,7 @@ def insert_new(session: Session, state: GameState, entries: tuple[LedgerEntry, .
     write_finance(session, state.finance)  # PT-M26
     write_talks(session, state.talks)  # PT-M28
     write_careers(session, state.careers)  # PT-M30
+    write_cases(session, state.cases)  # PT-M30a
     write_events(session, state.events)
     write_entries(session, entries)
     write_founder_life(session, state.founder_life, state.family)  # PT-M17
@@ -222,6 +224,7 @@ def load_state(session: Session) -> GameState:
         finance=load_finance(session),  # PT-M26
         talks=load_talks(session),  # PT-M28
         careers=load_careers(session),  # PT-M30
+        cases=load_cases(session),  # PT-M30a
         events=load_events(session),
         searches=tuple(
             _search(r) for r in session.scalars(select(SearchRow).order_by(SearchRow.id))
@@ -611,6 +614,7 @@ def write_turn(
     write_finance(session, new_state.finance)  # PT-M26
     write_talks(session, new_state.talks)  # PT-M28
     write_careers(session, new_state.careers)  # PT-M30
+    write_cases(session, new_state.cases)  # PT-M30a
     write_founder_life(session, new_state.founder_life, new_state.family)  # PT-M17
     write_standing(session, new_state.standing, new_state.turn - 1)  # PT-M16
     write_tech(session, new_state.tech)  # PT-M14

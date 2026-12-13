@@ -4431,6 +4431,493 @@
         }
       }
     },
+    "/api/saves/{slug}/matters/{matter_id}/counter": {
+      "post": {
+        "summary": "Counter",
+        "description": "PT-M30a: answer the other side's offer with the firm's own price.",
+        "operationId": "counterOffer",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseCounterIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatterOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/matters/{matter_id}/expert": {
+      "post": {
+        "summary": "Expert",
+        "description": "PT-M30a: instruct an outside expert (a disbursement); the range narrows.",
+        "operationId": "instructExpert",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatterOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/trials": {
+      "get": {
+        "summary": "List Trials",
+        "operationId": "listTrials",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TrialRowOut"
+                  },
+                  "title": "Response Listtrials"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/trials/{matter_id}": {
+      "get": {
+        "summary": "Get Trial",
+        "operationId": "getTrial",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/trials/{matter_id}/step": {
+      "post": {
+        "summary": "Step",
+        "description": "PT-M30a: play the trial's next step with an approach.",
+        "operationId": "playTrialStep",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StepIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/trials/{matter_id}/delegate": {
+      "post": {
+        "summary": "Delegate",
+        "description": "PT-M30a: leave the rest of the trial to its lead (played next month).",
+        "operationId": "delegateTrial",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "matter_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Matter Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/events": {
       "get": {
         "summary": "List Events",
@@ -16624,6 +17111,73 @@
         ],
         "title": "CareersOut"
       },
+      "CaseCounterIn": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount_cents"
+        ],
+        "title": "CaseCounterIn"
+      },
+      "CaseOfferOut": {
+        "properties": {
+          "month_label": {
+            "type": "string",
+            "title": "Month Label"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "other_side",
+              "firm"
+            ],
+            "title": "By"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "title": "Amount Cents"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "answered_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "client",
+                  "firm"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month_label",
+          "stage",
+          "by",
+          "amount_cents",
+          "result",
+          "answered_by"
+        ],
+        "title": "CaseOfferOut"
+      },
       "CaseOut": {
         "properties": {
           "id": {
@@ -16709,6 +17263,103 @@
           "bp",
           "morale"
         ]
+      },
+      "CaseViewOut": {
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "claimant",
+              "defendant"
+            ],
+            "title": "Side"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "chance_lo_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chance Lo Pct"
+          },
+          "chance_hi_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chance Hi Pct"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/CaseOfferOut"
+            },
+            "type": "array",
+            "title": "Offers"
+          },
+          "can_counter": {
+            "type": "boolean",
+            "title": "Can Counter"
+          },
+          "counters_left": {
+            "type": "integer",
+            "title": "Counters Left"
+          },
+          "expert": {
+            "type": "boolean",
+            "title": "Expert"
+          },
+          "expert_fee_cents": {
+            "type": "integer",
+            "title": "Expert Fee Cents"
+          },
+          "can_instruct_expert": {
+            "type": "boolean",
+            "title": "Can Instruct Expert"
+          },
+          "trial": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "listed",
+                  "verdict",
+                  "settled",
+                  "ended"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trial"
+          }
+        },
+        "type": "object",
+        "required": [
+          "side",
+          "stage",
+          "chance_lo_pct",
+          "chance_hi_pct",
+          "offers",
+          "can_counter",
+          "counters_left",
+          "expert",
+          "expert_fee_cents",
+          "can_instruct_expert",
+          "trial"
+        ],
+        "title": "CaseViewOut"
       },
       "CauseIn": {
         "properties": {
@@ -21694,6 +22345,16 @@
               }
             ],
             "title": "Funding Offer Return Bp"
+          },
+          "case": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaseViewOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -28339,6 +29000,33 @@
         ],
         "title": "RulesOut"
       },
+      "RulingOut": {
+        "properties": {
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "movant": {
+            "type": "string",
+            "enum": [
+              "firm",
+              "other_side"
+            ],
+            "title": "Movant"
+          },
+          "granted": {
+            "type": "boolean",
+            "title": "Granted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject",
+          "movant",
+          "granted"
+        ],
+        "title": "RulingOut"
+      },
       "RunByOut": {
         "properties": {
           "area": {
@@ -29232,6 +29920,23 @@
           "events"
         ],
         "title": "StaffingBoardOut"
+      },
+      "StepIn": {
+        "properties": {
+          "approach": {
+            "type": "string",
+            "enum": [
+              "steady",
+              "press"
+            ],
+            "title": "Approach"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approach"
+        ],
+        "title": "StepIn"
       },
       "SubmissionIn": {
         "properties": {
@@ -30436,6 +31141,252 @@
           "cents"
         ],
         "title": "TrendPointOut"
+      },
+      "TrialOut": {
+        "properties": {
+          "matter_id": {
+            "type": "integer",
+            "title": "Matter Id"
+          },
+          "matter": {
+            "type": "string",
+            "title": "Matter"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "claimant",
+              "defendant"
+            ],
+            "title": "Side"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "judge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Judge"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lead"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "listed_label": {
+            "type": "string",
+            "title": "Listed Label"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "verdict",
+              "settled",
+              "ended"
+            ],
+            "title": "Status"
+          },
+          "delegated": {
+            "type": "boolean",
+            "title": "Delegated"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TrialStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Step"
+          },
+          "can_step": {
+            "type": "boolean",
+            "title": "Can Step"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matter_id",
+          "matter",
+          "client",
+          "side",
+          "court",
+          "judge",
+          "lead",
+          "days",
+          "listed_label",
+          "status",
+          "delegated",
+          "steps",
+          "next_step",
+          "can_step",
+          "result"
+        ],
+        "title": "TrialOut"
+      },
+      "TrialRowOut": {
+        "properties": {
+          "matter_id": {
+            "type": "integer",
+            "title": "Matter Id"
+          },
+          "matter": {
+            "type": "string",
+            "title": "Matter"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "verdict",
+              "settled",
+              "ended"
+            ],
+            "title": "Status"
+          },
+          "listed_label": {
+            "type": "string",
+            "title": "Listed Label"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "matter_id",
+          "matter",
+          "status",
+          "listed_label",
+          "result"
+        ],
+        "title": "TrialRowOut"
+      },
+      "TrialStepOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "played": {
+            "type": "boolean",
+            "title": "Played"
+          },
+          "approach": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "steady",
+                  "press"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approach"
+          },
+          "by_lead": {
+            "type": "boolean",
+            "title": "By Lead"
+          },
+          "went": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "well",
+                  "evenly",
+                  "badly"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Went"
+          },
+          "rulings": {
+            "items": {
+              "$ref": "#/components/schemas/RulingOut"
+            },
+            "type": "array",
+            "title": "Rulings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "played",
+          "approach",
+          "by_lead",
+          "went",
+          "rulings"
+        ],
+        "title": "TrialStepOut"
       },
       "Unit": {
         "type": "string",

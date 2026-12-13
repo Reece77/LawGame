@@ -24,6 +24,7 @@ from ptk.sim.automation.models import EMPTY_AUTOMATION, AutomationState
 from ptk.sim.billing.models import EMPTY_BILLING, BillingState
 from ptk.sim.capital.models import EMPTY_CAPITAL, CapitalState
 from ptk.sim.careers.models import EMPTY_CAREERS, CareersState
+from ptk.sim.cases.models import EMPTY_CASES, CasesState
 from ptk.sim.competitors.models import EMPTY_COMPETITORS, CompetitorsState
 from ptk.sim.family.models import EMPTY_FAMILY, FamilyState
 from ptk.sim.finance.models import EMPTY_FINANCE, FinanceState
@@ -153,6 +154,7 @@ class GameState(RootState):
     finance: FinanceState = EMPTY_FINANCE  # portfolios, facilities, an owned arm (PT-M26)
     talks: TalksState = EMPTY_TALKS  # held conversations (PT-M28; ADR PT-0029)
     careers: CareersState = EMPTY_CAREERS  # alumni, posts, the bench, secondments (PT-M30)
+    cases: CasesState = EMPTY_CASES  # case files: merit, offers, trial weeks (PT-M30a)
 
     @property
     def ended(self) -> bool:
@@ -312,6 +314,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("finance", FinanceState, EMPTY_FINANCE),
         SubStateSpec("talks", TalksState, EMPTY_TALKS),
         SubStateSpec("careers", CareersState, EMPTY_CAREERS),
+        SubStateSpec("cases", CasesState, EMPTY_CASES),
     )
 ).freeze()
 GameState.__substates__ = SUB_STATES

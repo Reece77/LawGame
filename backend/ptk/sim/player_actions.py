@@ -40,6 +40,7 @@ from ptk.sim.billing.actions import (
 from ptk.sim.capital.conversion import CAPITAL_ACTION_TYPES, ProposeConversion, propose
 from ptk.sim.capital.deals import DEAL_ACTION_TYPES, DealAction, apply_deal_action
 from ptk.sim.careers.actions import CAREERS_ACTION_TYPES, CareersAction, apply_careers_action
+from ptk.sim.cases.actions import CASE_ACTION_TYPES, CaseAction, apply_case_action
 from ptk.sim.competitors.actions import (
     COMPETITOR_ACTION_TYPES,
     CompetitorAction,
@@ -113,6 +114,7 @@ type Action = (
     | FinanceAction
     | HoldTalk  # PT-M28
     | CareersAction  # PT-M30
+    | CaseAction  # PT-M30a
 )
 
 HIRING_ACTION_TYPES: Final[dict[str, type[Any]]] = {
@@ -218,6 +220,7 @@ for _kinds, _handler in (
         lambda c, a: apply_billing_action(c.state, a, c.draws, c.balance, c.data, c.rng),
     ),
     (MATTER_ACTION_TYPES, lambda c, a: apply_matter_action(c.state, a, c.draws, c.balance, c.data)),
+    (CASE_ACTION_TYPES, lambda c, a: apply_case_action(c.state, a, c.draws, c.balance, c.data)),
     (COMPETITOR_ACTION_TYPES, lambda c, a: apply_competitor_action(c.state, a, c.data, c.balance)),
     (CAREERS_ACTION_TYPES, lambda c, a: apply_careers_action(c.state, a, c.data, c.balance)),
 ):

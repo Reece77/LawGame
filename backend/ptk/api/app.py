@@ -14,6 +14,7 @@ from ptk.api import recruitment
 from ptk.api.automation import make_automation_router
 from ptk.api.capital import make_capital_router
 from ptk.api.careers import make_careers_router
+from ptk.api.cases import make_cases_router
 from ptk.api.competitors import make_competitors_router
 from ptk.api.events import blocking_event_id, make_events_router
 from ptk.api.finance import make_finance_router
@@ -348,6 +349,7 @@ def create_app() -> FastAPI:
     app.include_router(recruitment.make_router(errors))
     app.include_router(make_org_router(errors))
     app.include_router(make_matters_router(errors))
+    app.include_router(make_cases_router(errors))  # PT-M30a
     app.include_router(make_events_router(errors))
     app.include_router(make_screens_router(errors))
     app.include_router(make_finance_router(errors))

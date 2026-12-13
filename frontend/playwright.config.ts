@@ -37,6 +37,9 @@ export default defineConfig({
         PTK_LLM_ADAPTER: 'mock',
         PTK_SQLITE_SYNC: 'OFF',
         PTK_DEBUG_ROUTES: '1', // test-only routes (PT-M4's e2e: set up a vote, an approach)
+        // PT-M30a ships case merit off (the product manager, 2026-12-13); the e2e turns it on so
+        // the Case view and Trial screens are exercised (the pt-cases save needs it)
+        PTK_CASE_MERIT: '1',
       },
       reuseExistingServer: false,
       timeout: 120_000,

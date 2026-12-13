@@ -340,6 +340,15 @@ PT-M12 also adds `contested` to a merger's integration record (`mergers.data_jso
 
 New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity (equity); 5030 shareholder salaries, 6985 management fee and 6990 outside share (expense). New personal accounts (`ptk/sim/founder/models.py`): 9450 salary and 9460 dividends.
 
+## Schema v26 (`0026_cases`, PT-M30a; ADR PT-0032; chained after `0025_careers`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `cases` | `id` | int, pk | Always 1 (no row: no case file, or a save from before PT-M30a) |
+| | `data_json` | text | `ptk.sim.cases.models.CasesState` as JSON: `files`, one per contested matter of the player's firm, by matter id: `matter_id`, `firm_id`, `side` (claimant or defendant), `opened_turn`; hidden `other_error`, `client_error`, `funder_error` (each view's error around the merit, in logit points; never served); `narrow` (how far evidence has shrunk the errors, 0-1), `steps` (evidence steps so far), `seen_phase` (the matter's phase last read); `offers` (turn, stage, `by` other_side/firm, `fraction_bp` of the stakes, `result` open/accepted/rejected/expired/countered/lapsed, `answered_by` client/firm), `counters` (to the open offer); `expert_turn`, `expert_cents`, `expert_posted` (0 not yet, 1 paid out, 2 recovered or absorbed); `trial` (`listed_turn`, `days`, `prep`, `steps` (step, approach steady/press, `delegated`, `swing` (engine-only), `rulings` (step, subject objection/expert_scope/jmol, `movant`, `granted`, hidden `chance`)), `status` listed/verdict/settled/ended, `delegated`, `verdict_turn`); `closed_turn`. |
+
+With `balance.yaml cases.enabled` true, a contested matter's `merits` (schema v3's `matter.data_json`) is redrawn when its file opens (ADR PT-0032 3) and its `assessment` is the firm's revealed range, which evidence narrows. A matter that settles keeps its agreed `settlement` terms after closing. New data file `data/cases.yaml`: each contested kind's side, `claimant_mean`, `sd` and `trial_days`, with sources. `decision_log` gains actions `counter_offer`, `instruct_expert`, `trial_step` and `delegate_trial`. `inbox_item` gains templates `trial_listed` (link kind `trial`), `counter_rejected` and `expert_instructed` (link kind `matter`); `settlement_offer` is also made by the cases step. Expert fees post to 1300 (disbursements), cash and 6600 (absorbed on a contingency case); no new account.
+
 ## Schema v24 (`0024_talks`, PT-M28; ADR PT-0029; chained after `0023_finance`)
 
 | Table | Column | Type | Meaning |

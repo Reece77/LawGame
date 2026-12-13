@@ -4,6 +4,21 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
 
 ## Unreleased
 
+- **PT-M30a, case merit, settlement and trial weeks** (brief `docs/tasks/PT-M30a-case-merit-and-trials.md`, dossier `docs/research/case-merit.md`, ADR PT-0032; lane D).
+  - **The engine** (`ptk/sim/cases/`; migration `0026_cases`, schema v26). Each contested matter of the player's firm has a case file:
+    - a hidden merit by kind and side (`data/cases.yaml`);
+    - a revealed range that evidence narrows and that always holds the merit;
+    - offers and counter-offers priced from both sides' views, the client deciding an unanswered offer on its floor;
+    - outside experts, whose fees are disbursements.
+  - **Funders screen merit.** A funder screens a contingency case on its own estimate: it declines below `min_p_bp`, and its price and budget improve above it.
+  - **Trial weeks.** A court case that reaches trial is listed and played as five steps, by the player or its lead. Its rulings read the parties' craft only, never the judge or the side.
+  - **Screens.** A Case view on the Matter screen, a Trials list and a Trial screen; the inbox links trials and matters.
+  - **Merit ships off** (`balance.yaml cases.enabled: false`; the product manager, 2026-12-13). With merit on, the nightly on fbbfe46 was worse than `main` on seven guards (T13, PT-M23's London, T14, PT-M15's cowboy, T4.steady, T5.easy, PT-M24.growth; the brief's decision 8). PT-M30b turns merit on and retunes them together. `PTK_CASE_MERIT=1` turns it on over the file (`ptk.loader.case_merit_env`, `ptk.loader.with_case_merit`): the e2e server and merit's own tests set it.
+    - With it off every result is `main`'s: `tests/unit/test_pt_m30a_off.py` checks `tests/fixtures/pt_m30a_off_hashes.json`, which equals `main`'s state cache (taken again from `main` after PT-M30 re-recorded it with careers on, in the merge of 06612bd). **Golden snapshots, the state cache, PT-M25's off fixture and PT-M19's US-only fixture are unchanged** (re-recorded with merit on during the milestone, then restored to `main`'s; the US-only re-record the product manager allowed is not used). T24's known misses keep `main`'s rows.
+  - **T26 approved** (the product manager, 2026-12-13) with the dossier's bands, funded 75-94%; printed by `python -m ptk.balance.cases` (which turns merit on), judged from PT-M30b. Tuned on PT-M30a's own keys (`cases.offers`): the trial stage's offer 6000 to 10000 bp, `arbitration_mult` 0.6 to 0.25, `client_margin_bp` 1000 to 3000. Seeds 1-40 (steady to 2015): trial 5.4%, award 42.1%, sj 3.1%, time 22 months and length 7 days in band; settled 91.4%, dispositive 3.1%, win 48.2%, offer error 39.2% and acceptance 26.7% miss, for PT-M30b.
+  - **T24 with merit** (recorded for PT-M30b, seeds 1-40, merit on): return 83%, loss 0%, duration 1.0 years, PT-M26.cash 0.73 against 0.75; T24.recovered (a new printed row) 99% of 119 concluded funded cases.
+  - **m13's e2e waits on the approach before it advances** (with merit on its second path ran and advanced while the approach was still being written).
+  - Streams 370-375.
 - **PT-M27a, CI reliability and sim-core 1.0** (brief `docs/tasks/PT-M27a-ci-reliability.md`; `docs/testing.md`). Infrastructure only: no simulated system, key or result changes.
   - **sim-core `v1.0.0`** was pinned in place of `v0.7.0` (SC-0022), with golden snapshots and the state cache unchanged. PT-M28 then pinned `v1.1.0` on `main`, and the merge keeps `main`'s pin.
   - **Per-test timeouts** (`tests/timeouts.py`): a hang fails its own test by name instead of a whole shard.

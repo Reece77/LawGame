@@ -1,0 +1,30 @@
+# PT-M30a (ADR PT-0032): contested matter kinds' merit (balance.yaml `cases`). Keys are practices.yaml
+# matter_kinds keys with `kind: case` or `kind: investigation`. A kind not listed has no case file:
+# its merit is PT-M3a's (outcomes.merits_sd at intake). docs/research/case-merit.md, tags there.
+#   side: the side the firm's client takes (either: an even draw)
+#   claimant_mean: the claimant's merit mean, logit points (a defendant's is minus it); 0 is even
+#   sd: logit points (outcomes.merits_sd is 1.0)
+#   trial_days: court days of a trial, uniform [lo, hi] (E s1: commercial trials 3-10 days)
+kinds:
+  commercial_case: { side: either, claimant_mean: 0.4, sd: 1.0, trial_days: [3, 10], src: "A s3: contract claimants win 60-70% at trial [S]" }
+  securities_class_action: { side: defendant, claimant_mean: -0.4, sd: 1.0, trial_days: [8, 15], src: "A s2, A s6: dismissals end 40-57% [S]; large firms defend [A]" }
+  arbitration: { side: either, claimant_mean: 0.2, sd: 1.0, trial_days: [4, 10], src: "B s5 [A]" }
+  enforcement_defence: { side: defendant, claimant_mean: 0.4, sd: 1.0, trial_days: [5, 12], src: "the government brings it [A]" }
+  patent_litigation: { side: either, claimant_mean: 0.6, sd: 1.0, trial_days: [4, 8], src: "A s3: patent owners win 62-76% at trial [S]" }
+  employment_litigation: { side: defendant, claimant_mean: -0.2, sd: 1.0, trial_days: [3, 6], src: "A s3: employees win fewer trials [S]; large firms defend employers [A]" }
+  employment_class_action: { side: defendant, claimant_mean: -0.2, sd: 1.0, trial_days: [5, 10], src: "as employment_litigation [A]" }
+  commercial_arbitration: { side: either, claimant_mean: 0.2, sd: 1.0, trial_days: [5, 10], src: "B s5 [A]" }
+  treaty_arbitration: { side: either, claimant_mean: -0.2, sd: 1.0, trial_days: [8, 15], src: "B s5: investors win fewer treaty awards [S]" }
+  tax_controversy: { side: claimant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 6], src: "the taxpayer petitions [A]" }
+  antitrust_litigation: { side: either, claimant_mean: 0.0, sd: 1.0, trial_days: [8, 15], src: "[A]" }
+  estate_litigation: { side: either, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 6], src: "[A]" }
+  coverage_dispute: { side: either, claimant_mean: 0.2, sd: 1.0, trial_days: [3, 8], src: "[A]" }
+  reinsurance_arbitration: { side: either, claimant_mean: 0.2, sd: 1.0, trial_days: [4, 10], src: "B s5 [A]" }
+  mass_tort: { side: claimant, claimant_mean: 0.0, sd: 1.0, trial_days: [10, 20], src: "plaintiffs' firms take the claimant's side [A]" }
+  plaintiff_class_action: { side: claimant, claimant_mean: 0.0, sd: 1.0, trial_days: [8, 15], src: "[A]" }
+  individual_claim: { side: claimant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 6], src: "[A]" }
+  investigation: { side: defendant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 10], src: "no trial: merit only [A]" }
+  cartel_investigation: { side: defendant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 10], src: "no trial: merit only [A]" }
+  regulatory_enforcement: { side: defendant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 10], src: "no trial: merit only [A]" }
+  fraud_abuse: { side: defendant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 10], src: "no trial: merit only [A]" }
+  breach_response: { side: defendant, claimant_mean: 0.0, sd: 1.0, trial_days: [3, 10], src: "no trial: merit only [A]" }

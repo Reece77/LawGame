@@ -17,6 +17,7 @@ from ptk.db.automation_io import write_area_decisions, write_automation
 from ptk.db.billing_io import write_billing
 from ptk.db.capital_io import write_capital
 from ptk.db.careers_io import write_careers
+from ptk.db.cases_io import write_cases
 from ptk.db.competitors_io import write_competitors
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.events_io import add_text_requests, write_events, write_pending
@@ -220,6 +221,7 @@ def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> 
         write_finance(session, outcome.state.finance)  # PT-M26
         write_talks(session, outcome.state.talks)  # PT-M28
         write_careers(session, outcome.state.careers)  # PT-M30
+        write_cases(session, outcome.state.cases)  # PT-M30a
         write_founder_life(session, outcome.state.founder_life, outcome.state.family)  # PT-M17
         write_standing(session, outcome.state.standing)  # PT-M16: the press, the submission
         write_tech(session, outcome.state.tech)  # PT-M14

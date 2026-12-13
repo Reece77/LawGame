@@ -927,6 +927,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/matters/{matter_id}/counter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Counter
+         * @description PT-M30a: answer the other side's offer with the firm's own price.
+         */
+        post: operations["counterOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/matters/{matter_id}/expert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Expert
+         * @description PT-M30a: instruct an outside expert (a disbursement); the range narrows.
+         */
+        post: operations["instructExpert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/trials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Trials */
+        get: operations["listTrials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/trials/{matter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trial */
+        get: operations["getTrial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/trials/{matter_id}/step": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Step
+         * @description PT-M30a: play the trial's next step with an approach.
+         */
+        post: operations["playTrialStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/trials/{matter_id}/delegate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delegate
+         * @description PT-M30a: leave the rest of the trial to its lead (played next month).
+         */
+        post: operations["delegateTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/events": {
         parameters: {
             query?: never;
@@ -3870,6 +3984,29 @@ export interface components {
             /** Seconded Now */
             seconded_now: number;
         };
+        /** CaseCounterIn */
+        CaseCounterIn: {
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** CaseOfferOut */
+        CaseOfferOut: {
+            /** Month Label */
+            month_label: string;
+            /** Stage */
+            stage: string;
+            /**
+             * By
+             * @enum {string}
+             */
+            by: "other_side" | "firm";
+            /** Amount Cents */
+            amount_cents: number;
+            /** Result */
+            result: string;
+            /** Answered By */
+            answered_by: ("client" | "firm") | null;
+        };
         /** CaseOut */
         CaseOut: {
             /** Id */
@@ -3897,6 +4034,34 @@ export interface components {
         };
         /** @enum {string} */
         CaseUnitOut: "cents" | "people" | "bp" | "morale";
+        /** CaseViewOut */
+        CaseViewOut: {
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "claimant" | "defendant";
+            /** Stage */
+            stage: string;
+            /** Chance Lo Pct */
+            chance_lo_pct: number | null;
+            /** Chance Hi Pct */
+            chance_hi_pct: number | null;
+            /** Offers */
+            offers: components["schemas"]["CaseOfferOut"][];
+            /** Can Counter */
+            can_counter: boolean;
+            /** Counters Left */
+            counters_left: number;
+            /** Expert */
+            expert: boolean;
+            /** Expert Fee Cents */
+            expert_fee_cents: number;
+            /** Can Instruct Expert */
+            can_instruct_expert: boolean;
+            /** Trial */
+            trial: ("listed" | "verdict" | "settled" | "ended") | null;
+        };
         /** CauseIn */
         CauseIn: {
             /** Cause */
@@ -5680,6 +5845,7 @@ export interface components {
             funding_offer_bp?: number | null;
             /** Funding Offer Return Bp */
             funding_offer_return_bp?: number | null;
+            case?: components["schemas"]["CaseViewOut"] | null;
         };
         /** MatterRowOut */
         MatterRowOut: {
@@ -7895,6 +8061,18 @@ export interface components {
              */
             options?: components["schemas"]["PresenceOut"][];
         };
+        /** RulingOut */
+        RulingOut: {
+            /** Subject */
+            subject: string;
+            /**
+             * Movant
+             * @enum {string}
+             */
+            movant: "firm" | "other_side";
+            /** Granted */
+            granted: boolean;
+        };
         /** RunByOut */
         RunByOut: {
             /** Area */
@@ -8207,6 +8385,14 @@ export interface components {
             people: components["schemas"]["BoardPersonOut"][];
             /** Events */
             events: components["schemas"]["MatterEventOut"][];
+        };
+        /** StepIn */
+        StepIn: {
+            /**
+             * Approach
+             * @enum {string}
+             */
+            approach: "steady" | "press";
         };
         /** SubmissionIn */
         SubmissionIn: {
@@ -8627,6 +8813,78 @@ export interface components {
             date_label: string;
             /** Cents */
             cents: number;
+        };
+        /** TrialOut */
+        TrialOut: {
+            /** Matter Id */
+            matter_id: number;
+            /** Matter */
+            matter: string;
+            /** Client */
+            client: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "claimant" | "defendant";
+            /** Court */
+            court: string | null;
+            /** Judge */
+            judge: string | null;
+            /** Lead */
+            lead: string | null;
+            /** Days */
+            days: number;
+            /** Listed Label */
+            listed_label: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "listed" | "verdict" | "settled" | "ended";
+            /** Delegated */
+            delegated: boolean;
+            /** Steps */
+            steps: components["schemas"]["TrialStepOut"][];
+            /** Next Step */
+            next_step: string | null;
+            /** Can Step */
+            can_step: boolean;
+            /** Result */
+            result: string | null;
+        };
+        /** TrialRowOut */
+        TrialRowOut: {
+            /** Matter Id */
+            matter_id: number;
+            /** Matter */
+            matter: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "listed" | "verdict" | "settled" | "ended";
+            /** Listed Label */
+            listed_label: string;
+            /** Result */
+            result: string | null;
+        };
+        /** TrialStepOut */
+        TrialStepOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Played */
+            played: boolean;
+            /** Approach */
+            approach: ("steady" | "press") | null;
+            /** By Lead */
+            by_lead: boolean;
+            /** Went */
+            went: ("well" | "evenly" | "badly") | null;
+            /** Rulings */
+            rulings: components["schemas"]["RulingOut"][];
         };
         /** @enum {string} */
         Unit: "cents" | "hours" | "percent" | "ratio" | "text" | "range";
@@ -12211,6 +12469,367 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConflictChecksOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    counterOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseCounterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatterOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    instructExpert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatterOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listTrials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialRowOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    playTrialStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delegateTrial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                matter_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialOut"];
                 };
             };
             /** @description Bad Request */

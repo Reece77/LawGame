@@ -111,6 +111,12 @@
 | `post_return` | 366 | `person_id` | A partner back from government: the clients they bring | PT-M30 |
 | `bench_offer` | 367 | `person_id` | The founder is offered a seat on the bench this month | PT-M30 |
 | `bench_seat` | 368 | `person_id` | The founder's seat on accepting: the court and the judge's traits | PT-M30 |
+| `case_merit` | 370 | `(matter_id,)` at its opening turn | A contested matter's side (an `either` kind's) and its merit, and the other side's and the client's errors (`ptk.sim.cases.merit.open_file`; lane D's range 370-379, ADR PT-0032) | PT-M30a |
+| `case_funder` | 371 | `(matter_id,)` at its opening turn | A funder's error in its estimate of the case (ADR PT-0032 6) | PT-M30a |
+| `case_evidence` | 372 | `(matter_id, step)` | A step of evidence: where the narrowed range centres (ADR PT-0032 4) | PT-M30a |
+| `case_offer` | 373 | `(matter_id,)` | A case's month of offers: six numbers, used or not (ADR PT-0032 5) | PT-M30a |
+| `trial_week` | 374 | `(matter_id, 0)` | A listed trial's length in court days (ADR PT-0032 7) | PT-M30a |
+| `trial_step` | 375 | `(matter_id, step)` | A trial step the lead plays: six numbers (ADR PT-0032 7) | PT-M30a |
 
 ## Consequences
 

@@ -33,7 +33,7 @@ from ptk.sim.finance.rules import (
 
 if TYPE_CHECKING:
     from ptk.sim.billing.models import Engagement
-    from ptk.sim.data_models import GameData
+    from ptk.sim.data_models import Balance, GameData
     from ptk.sim.state import GameState
     from ptk.sim.streams import RngFactory
 
@@ -86,10 +86,16 @@ def capped_advance(want_cents: int, advanced_cents: int, budget: int) -> int:
 
 
 def eligible_cases(
-    state: GameState, firm_id: int, jurisdiction: str, data: GameData
+    state: GameState,
+    firm_id: int,
+    jurisdiction: str,
+    data: GameData,
+    balance: Balance | None = None,
 ) -> tuple[Engagement, ...]:
     """Open contingency cases of the firm in the jurisdiction with no funder of their own and in
-    no portfolio, by matter id."""
+    no portfolio, by matter id. With `balance` and merit on (PT-M30a, ADR PT-0032 4), only those
+    the funder's own screen takes (`ptk.sim.cases.funders.accepts`)."""
+    from ptk.sim.cases.funders import accepts
     from ptk.sim.finance.rules import matter_jurisdiction
 
     out = []
@@ -100,6 +106,8 @@ def eligible_cases(
             continue
         m = state.market.matter(e.matter_id)
         if m is None or matter_jurisdiction(state, m, data) != jurisdiction:
+            continue
+        if balance is not None and not accepts(state, e.matter_id, balance):
             continue
         out.append(e)
     return tuple(sorted(out, key=lambda e: e.matter_id))
@@ -123,6 +131,7 @@ def draw_offer(
     cfg: FinanceBalance,
     data: GameData,
     offer_id: int,
+    balance: Balance | None = None,
 ) -> PortfolioOffer | None:
     """A funder's portfolio terms for the firm's cases in a jurisdiction this month, or None
     (no rule allows it yet, no funder deals there, or too few eligible cases). Stream
@@ -132,7 +141,7 @@ def draw_offer(
     rule = rule_of(data, jurisdiction)
     if not portfolio_allowed(rule, ym):
         return None
-    cases = eligible_cases(state, firm_id, jurisdiction, data)
+    cases = eligible_cases(state, firm_id, jurisdiction, data, balance)  # PT-M30a: screened
     if len(cases) < cfg.portfolio.min_cases:
         return None
     funders = active_funders(data, jurisdiction, ym)

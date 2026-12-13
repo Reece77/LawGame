@@ -34,6 +34,8 @@ from simcore.org.formulas import span_limit
 from simcore.people.models import Person
 from simcore.people.strain import burnout_effects_active
 
+from ptk.sim.cases.hooks import defers_trial
+from ptk.sim.cases.merit import cases_cfg
 from ptk.sim.competitors.outsourcing import matter_view
 from ptk.sim.data_models import Balance, GameData, KindDef
 from ptk.sim.interfaces import seat_effect, tech_hours
@@ -421,9 +423,11 @@ def matter_month(
         if kind.outcome == "deal"
         else 0.0
     )
-    if outcome is None and finished:
+    # PT-M30a (ADR PT-0032 5): with merit on, a court case's trial is the cases step's
+    deferred = defers_trial(state, matter, kind, balance)
+    if outcome is None and finished and not deferred:
         outcome, quality = resolve(matter, 1.0, u[U_OUTCOME], people, data, balance, shortfall)
-    elif outcome is None and turn >= due and kind.outcome in ("case", "deal"):
+    elif outcome is None and turn >= due and kind.outcome in ("case", "deal") and not deferred:
         prep = _completed(matter, kind)
         outcome, quality = resolve(matter, prep, u[U_OUTCOME], people, data, balance, shortfall)
     collapse_points: float | None = None
@@ -434,8 +438,14 @@ def matter_month(
         if float(rng.stream(turn, "deal_collapse", matter.id).random()) < hazard:
             outcome, collapse_points = "collapsed", 0.0
             quality = matter.craft_hours / matter.craft_weight if matter.craft_weight > 0 else 10.0
-    # settlement offers (cases): the other side's view of our expected recovery
-    if outcome is None and matter.kind in CASE_KINDS and matter.stakes_cents > 0:
+    # settlement offers (cases): the other side's view of our expected recovery (PT-M30a: a
+    # matter with a case file has the cases step's, by stage, from both sides' beliefs)
+    if (
+        outcome is None
+        and matter.kind in CASE_KINDS
+        and matter.stakes_cents > 0
+        and (cases_cfg(balance) is None or state.cases.file(matter.id) is None)
+    ):
         if matter.settlement is not None and turn > matter.settlement.expires_turn:
             matter = replace(matter, settlement=None)
         if matter.settlement is None and phase_key in SETTLEMENT_PHASES:

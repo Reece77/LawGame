@@ -26,7 +26,14 @@ async function approach(
   await panel.getByTestId('approach-firm').click();
   await page.locator(`[role="option"][value="${key}"]`).click();
   await panel.getByText(form, { exact: true }).click();
+  // PT-M30a: wait for the approach to be written before the caller reads or advances (an
+  // advance sent while it is still writing meets a locked save)
+  const written = page.waitForResponse(
+    (r) =>
+      r.url().endsWith(`/api/saves/${slug}/mergers/approach`) && r.request().method() === 'POST',
+  );
   await panel.getByTestId('approach').click();
+  expect((await written).ok()).toBeTruthy();
 }
 
 async function practiceCopy(page: Page, slug: string): Promise<void> {
@@ -50,7 +57,11 @@ test('merge with a generated firm through both votes and clearance', async ({ pa
   for (const name of ['Murphy Cook', 'Murphy LLP']) {
     await approach(page, slug, name, 'Merger');
     const talks = deal.getByTestId('deal-stage').filter({ hasText: 'Talks' });
-    const declined = page.getByTestId('past-deals').filter({ hasText: 'declined to talk' });
+    // this firm's own refusal (an earlier firm's stays listed)
+    const declined = page
+      .getByTestId('past-deals')
+      .getByText(name)
+      .filter({ hasText: 'declined to talk' });
     await expect(talks.or(declined)).toBeVisible();
     if (await talks.isVisible()) {
       firm = name;

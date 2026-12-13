@@ -74,9 +74,12 @@
 
 6. **Funders' estimate reads merit only.** A funder's screen is `sigmoid(merit + its error)`, without the firm's craft in the first month (which read about 6 against an opposing mean of 12 and left no case fundable). Where craft weighs nothing, `craft_now` falls back to the opposing mean, a neutral reading. PT-M12's funding property (`tests/property/test_pt_m12_funding.py`) runs with merit off (`cases: None`), since it tests PT-M12's world, where funders take every case; `funding_demo` keeps only cases the funders accept when merit is on.
 
+7. **m13's e2e waits on the approach** (`frontend/e2e/m13.spec.ts`, PT-M13's spec; CLAUDE.md section 11, TST rule 5: wait on state). With merit on, the first firm the spec approaches (Murphy Cook) declines, so the spec takes its second path. There, the first refusal's row satisfied the wait for the second firm, so the spec advanced while the approach was still being written, and the advance met a locked save (500; the trace showed the two requests overlapping). The helper now waits for the approach's response, and the refusal it looks for is the firm's own row. On `main` the first firm talks and the path never runs.
+
 ## Follow-ups
 
 - **Dismissals (PT-M30b).** A motion to dismiss at pleadings would let T26.settled fall to 60-80% and T26.dispositive rise to 5-20% while T26.trial stays at 2-6%.
 - **Funders' screen (PT-M30b).** Funders accept too many of the cases put to them (T26.accept 26.7% against 2-10%), and nearly all they fund recover (T24.recovered 99% against 89-94%). A noisier estimate with a higher `min_p_bp` would move both toward their bands, and T24.loss and T24.duration with them.
+- **A turn sent while an action is still writing fails with a 500** (SQLite's lock), not a 409 or a wait. Nothing in the UI sends both at once; an API-level write lock (sim-core's turn lock) would make it a clean refusal. PT-M27a's CI-reliability lane may own it.
 - **Rivals' case files.** Rivals keep PT-M3a's settlement model (decision 2).
 - **T26 in the nightly's 30-year runs** reads every long strategy's case files; PT-M30b may prefer the steady script to 2015, as here.

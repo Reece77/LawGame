@@ -1,6 +1,6 @@
 # ADR PT-0032: Case merit, evidence, settlement and trial weeks
 
-- Status: **Accepted** (PT-M30a, 2026-12-13); T26's bands are proposed, not yet approved
+- Status: **Accepted** (PT-M30a, 2026-12-13); T26's bands approved by the product manager (2026-12-13)
 - Date: 2026-12-13
 - Builds on: ADR PT-0009 (conflicts), PT-0013 (real judges rule procedurally only and never favour a side), PT-0018 (contingency and single-case funding), PT-0028 (portfolio funding), SC-0008 (hidden values)
 - Research: `docs/research/case-merit.md` (Parts A-E; the frame check is Part F)

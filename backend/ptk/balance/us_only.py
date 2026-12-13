@@ -21,6 +21,12 @@ cross-region rival mergers are a follow-up for PT-M23.
 Its rival economics (home-currency costs, path-linked costs, the growth equity factor) and its
 history fixes (Hogan Lovells' and A&O Shearman's double counts) change US rivals from 2005, so
 the check guards PT-M23's results from here on. It is not re-recorded otherwise.
+
+**PT-M30a (the product manager's decision, 2026-12-13): re-recorded once** on PT-M30a's build,
+with case merit on: the player's contested matters settle, go to trial and are won on their
+merit, so a steady US firm's fees and cash move from its first contested matter. With merit off
+(`cases: None`) every value is the recorded one before this re-record. It guards PT-M30a's
+results from here on.
 """
 
 from __future__ import annotations

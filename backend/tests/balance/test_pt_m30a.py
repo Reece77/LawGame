@@ -2,10 +2,10 @@
 
 The nightly's long runs (every script, seeds 1-40, to December 2034) carry each run's case
 files (`RunResult.cases`, `ptk.balance.cases.read_cases`), and the balance summary prints T26
-(proposed bands, for the product manager) and gates **PT-M30a.judges**: across the 30-year runs,
-real judges' rulings show no side bias (granted minus expected, by the movant's side, within
-`MAX_Z` standard errors; ADR PT-0013). Here the arithmetic is checked on made-up rulings, so the
-gate itself is tested in `check`.
+(bands approved by the product manager, 2026-12-13; printed until PT-M30b judges them) and gates
+**PT-M30a.judges**: across the 30-year runs, real judges' rulings show no side bias (granted
+minus expected, by the movant's side, within `MAX_Z` standard errors; ADR PT-0013). Here the
+arithmetic is checked on made-up rulings, so the gate itself is tested in `check`.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ def test_craft_alone_shows_no_bias() -> None:
     assert all(n == 2000 and abs(z) <= MAX_Z for _, n, _, z in bias)
     rows = {r.target: r for r in report_rows([CasesRun("steady", 1, rulings=_rulings(4000))])}
     assert rows["PT-M30a.judges"].ok and rows["PT-M30a.judges"].gate
-    assert rows["T26.settled"].ok is None  # proposed: printed, not judged
+    assert rows["T26.settled"].ok is None  # printed, not judged (PT-M30b judges T26)
 
 
 def test_a_judge_who_favoured_claimants_fails() -> None:

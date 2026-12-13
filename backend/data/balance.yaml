@@ -1982,7 +1982,7 @@ finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research
     reversal_from: [2027, 1] # the government promised a forward-only reversal (17 December 2025); no bill by December 2026 [S] C s5
     reversal_to: [2029, 12] # the seeded reversal falls in 2027-2029 (Reece, 2026-12-09)
     never_bp: 1000 # a small seeded chance it never passes (Reece, 2026-12-09) [A]
-cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; tuned to T26 only once the product manager approves its band
+cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; T26 approved by the product manager (2026-12-13) and tuned with the keys marked "T26 tuning"
   enabled: true # PT-M30a ships on; false (or no section): merit, offers by stage, the screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py)
   energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
   evidence:
@@ -1994,12 +1994,12 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     client_sd: 1.0 # logit points: a client's own error before the firm has a range [A] D s2
     funder_sd: 0.5 # logit points: a funder's diligence error (less than a client's, more than discovery's) [A] C s2
   offers:
-    stage_bp: { pleadings: 4000, discovery: 5500, motions: 6000, trial: 6000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps) [A] D s4 (settlements cluster after rulings), B s2-s3
+    stage_bp: { pleadings: 4000, discovery: 5500, motions: 6000, trial: 10000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps; PT-M30a's T26 tuning, 2026-12-13: 6000 to 10000, every listed case gets one) [A] D s4 (settlements cluster after rulings), B s2-s3
     month_bp: 300 # chance a month in discovery or motions, besides the stage's [A] (PT-M3a's settlement.base_bp was 400 with no stage offers)
-    arbitration_mult: 0.6 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5
+    arbitration_mult: 0.25 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5; T26 tuning: 0.6 to 0.25 keeps T26.award at 40-60% once clients settle more
     discount: 0.05 # the other side opens this far below its own view of the client's chance (PT-M3a: 0.85 x the view) [A]
     costs_bp: { pleadings: 1200, discovery: 800, motions: 500, trial: 300 } # each side's costs still to come, bp of the stakes [D] B s6 (Jackson's costs by stage)
-    client_margin_bp: 1000 # a client takes up to this much less than its view less its costs (risk aversion) [A]
+    client_margin_bp: 3000 # a client takes up to this much less than its view less its costs (risk aversion; the firm's advice to settle) [A]; T26 tuning: 1000 to 3000 brings T26.trial from 32% to about 4% (seeds 1-10)
     window_turns: 1 # months an offer stands (as settlement.window_turns)
     counter_max: 2 # counter-offers the firm may make to one offer [A]
   expert:

@@ -1,4 +1,5 @@
-"""PT-M30a's readings (sub-tasks 3-5): T26, proposed (docs/research/case-merit.md, summary).
+"""PT-M30a's readings (sub-tasks 3-5): T26 (docs/research/case-merit.md, summary; bands approved
+by the product manager, 2026-12-13).
 
 Plays a script with merit on, on each seed, and reads every case file of the run at its end
 (files stay in the state when their matters close):
@@ -40,8 +41,8 @@ if TYPE_CHECKING:
 
 UNTIL: Final = 2015
 BP: Final = 10_000  # tunable-exempt: basis points
-# T26's proposed bands (docs/research/case-merit.md, summary; for the product manager's
-# approval). tunable-exempt: targets
+# T26's bands (docs/research/case-merit.md, summary), approved by the product manager
+# (2026-12-13); printed here, judged from PT-M30b. tunable-exempt: targets
 BANDS: Final[dict[str, tuple[float, float]]] = {
     "T26.trial": (0.02, 0.06),
     "T26.award": (0.40, 0.60),
@@ -191,8 +192,9 @@ MAX_Z: Final = 3.0  # tunable-exempt: the side-bias check's limit, in standard e
 
 
 def report_rows(runs: Sequence[CasesRun]) -> list[Row]:
-    """The balance summary's rows: T26 printed (proposed, not yet approved) and the side-bias
-    check (gated: ADR PT-0013)."""
+    """The balance summary's rows: T26 printed against its bands (approved by the product
+    manager, 2026-12-13; judged from PT-M30b, which tunes them) and the side-bias check (gated:
+    ADR PT-0013)."""
     from ptk.balance.report import Row
 
     if not runs:
@@ -204,9 +206,9 @@ def report_rows(runs: Sequence[CasesRun]) -> list[Row]:
         out.append(
             Row(
                 r.label,
-                f"PT-M30a (proposed): {r.text}",
+                f"PT-M30a (printed; PT-M30b judges): {r.text}",
                 fmt.format(r.value),
-                f"{fmt.format(lo)}-{fmt.format(hi)} (proposed)",
+                f"{fmt.format(lo)}-{fmt.format(hi)}",
                 None,
             )
         )

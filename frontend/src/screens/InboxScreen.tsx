@@ -19,6 +19,7 @@ function linkTo(slug: string, item: InboxItem): string | null {
   if (item.link_kind === 'press') return `/game/${slug}/press`;
   if (item.link_kind === 'tech') return `/game/${slug}/technology`; // PT-M14
   if (item.link_kind === 'risk') return `/game/${slug}/risk`; // PT-M15
+  if (item.link_kind === 'alumni') return `/game/${slug}/alumni`; // PT-M30
   if (item.link_kind === 'trial' && item.link_id !== null)
     return `/game/${slug}/trials/${item.link_id}`; // PT-M30a
   if (item.link_kind === 'matter' && item.link_id !== null)

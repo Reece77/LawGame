@@ -224,6 +224,10 @@ class Judge:
     real: bool = False  # real judges arrive with PT-M5 (ADR PT-0013)
     from_turn: int = 0  # PT-M5: first turn on the bench
     until_turn: int | None = None  # PT-M5: first turn off it (None: never leaves)
+    # PT-M30 (ADR PT-0031 4): a lawyer appointed from a firm: the firm (it recuses from that
+    # firm's cases) and their person record; None for every other judge
+    firm_id: int | None = None
+    person_id: int | None = None
 
     def sits(self, turn: int) -> bool:
         return self.from_turn <= turn and (self.until_turn is None or turn < self.until_turn)

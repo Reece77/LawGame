@@ -1,4 +1,4 @@
-"""Load and write case files (schema v25, PT-M30a): one row holding the `CasesState` as JSON
+"""Load and write case files (schema v26, PT-M30a): one row holding the `CasesState` as JSON
 (merit's views, offers, experts and trial weeks; rewritten when it changes), as
 `ptk.db.finance_io` does. A save from before PT-M30a, or with merit off, has no row.
 """

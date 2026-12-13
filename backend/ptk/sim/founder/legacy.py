@@ -36,6 +36,7 @@ class Legacy:
     bar: float
     grants_cents: int
     best_revenue_cents: int
+    bench: float = 0.0  # PT-M30 (ADR PT-0031 4): appointed to the bench (careers' legacy part)
 
 
 def legacy_of(state: GameState, person_id: int, balance: Balance) -> Legacy:
@@ -77,5 +78,8 @@ def legacy_of(state: GameState, person_id: int, balance: Balance) -> Legacy:
         if life is not None
         else 0.0
     )
-    total = round(firm + door + giving + persona + family + bar)
-    return Legacy(total, firm, door, giving, persona, family, bar, grants, best)
+    from ptk.sim.careers.bench import legacy_points
+
+    bench = legacy_points(state, person_id, balance)  # PT-M30: 0 unless they were appointed
+    total = round(firm + door + giving + persona + family + bar + bench)
+    return Legacy(total, firm, door, giving, persona, family, bar, grants, best, bench)

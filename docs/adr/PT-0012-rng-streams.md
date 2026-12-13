@@ -102,6 +102,15 @@
 | `talk_open` | 340 | `(kind_index, subject_id)` | A conversation's prompts and the other side's receptiveness at each, drawn when the conversation is held (`ptk.sim.talks`; lane A's range 340-349, ADR PT-0029) | PT-M28 |
 | `talk_delegate` | 341 | `(kind_index, subject_id)` | A delegate's factor when the executive committee holds a conversation (ADR PT-0029) | PT-M28 |
 | `talk_meeting` | 342 | `(deal_id, round)` | Merger talks: the number of items, each party's priority noise and receptiveness (ADR PT-0029) | PT-M28 |
+| `career_move` | 360 | `person_id` | A leaver's destination and where in it: another firm (a rival or one off the books), a company's legal team, government, public work, out of the law or retirement (`ptk.sim.careers.alumni`; lane C's range 360-369) | PT-M30 |
+| `alumni` | 361 | `person_id` | An alum's month: whether they send work, the client and the practice | PT-M30 |
+| `revolving` | 362 | `person_id` | A partner's month in the revolving door: a government post, its agency, years in it and whether they return | PT-M30 |
+| `election` | 363 | `year` at turn 0 | A drawn US election (from 2029): whether the governing party changes | PT-M30 |
+| `bench` | 364 | `person_id` | A partner's appointment to the bench, its court and the judge's procedural traits | PT-M30 |
+| `secondment` | 365 | `secondment_id` | A returning secondee joins the client instead | PT-M30 |
+| `post_return` | 366 | `person_id` | A partner back from government: the clients they bring | PT-M30 |
+| `bench_offer` | 367 | `person_id` | The founder is offered a seat on the bench this month | PT-M30 |
+| `bench_seat` | 368 | `person_id` | The founder's seat on accepting: the court and the judge's traits | PT-M30 |
 | `case_merit` | 370 | `(matter_id,)` at its opening turn | A contested matter's side (an `either` kind's) and its merit, and the other side's and the client's errors (`ptk.sim.cases.merit.open_file`; lane D's range 370-379, ADR PT-0032) | PT-M30a |
 | `case_funder` | 371 | `(matter_id,)` at its opening turn | A funder's error in its estimate of the case (ADR PT-0032 6) | PT-M30a |
 | `case_evidence` | 372 | `(matter_id, step)` | A step of evidence: where the narrowed range centres (ADR PT-0032 4) | PT-M30a |

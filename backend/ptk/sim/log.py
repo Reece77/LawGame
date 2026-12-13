@@ -32,6 +32,7 @@ type LinkKind = Literal[
     "offices",  # PT-M11: the Offices screen (an office)
     "risk",  # PT-M15: the Risk screen (a claim, a case, an inquiry, the policy)
     "mergers",  # PT-M13: the Mergers screen (a deal)
+    "alumni",  # PT-M30: the Alumni screen (an alum, a post, an appointment, a secondment)
     "trial",  # PT-M30a: the Trial screen (a matter's trial week)
 ]  # appended by each milestone that links a new screen
 LINK_KINDS: frozenset[str] = frozenset(get_args(LinkKind.__value__))

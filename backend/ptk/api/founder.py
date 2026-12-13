@@ -135,6 +135,7 @@ class LegacyOut(BaseModel):
     persona: int
     family: int
     bar: int
+    bench: int = 0  # PT-M30: appointed to the bench (ADR PT-0031 4)
 
 
 class SuccessorCandidateOut(BaseModel):
@@ -426,6 +427,7 @@ def founder_view(
             persona=round(lg.persona),
             family=round(lg.family),
             bar=round(lg.bar),
+            bench=round(lg.bench),
         ),
         annuities_granted=t.granted,
         annuity_share_bp=t.share_bp,

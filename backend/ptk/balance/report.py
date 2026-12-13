@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import time
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 from functools import cache
@@ -24,6 +24,11 @@ from simcore.kernel.calendar import ym_to_turn
 from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
 from ptk.balance.capital import SCRIPTS as CAPITAL_SCRIPTS
 from ptk.balance.capital import CapitalRun, capital_rows, capital_run
+from ptk.balance.careers import LONG_RUN as CAREERS_LONG_RUN
+from ptk.balance.careers import PROGRAMME_FROM_TURN, NewWork, t25_gated, t25_rows, t25_score
+from ptk.balance.careers import PROGRAMME_RUN as CAREERS_PROGRAMME_RUN
+from ptk.balance.careers import Reading as CareerReading
+from ptk.balance.careers import reading_of as careers_reading
 from ptk.balance.cases import CasesRun, read_cases
 from ptk.balance.cases import report_rows as case_report_rows
 from ptk.balance.competitors import (
@@ -128,6 +133,9 @@ class RunResult:
     capital: CapitalRun | None = None
     # PT-M26: a `funded:<script>` pseudo-run's reading (ptk.balance.funded), long runs only
     funded: FundedRun | None = None
+    # PT-M30 (T25): careers' reading (ptk.balance.careers): steady's 30-year and 132-month
+    # runs, and the `careers:alumni` pseudo-run
+    careers: CareerReading | None = None
     # PT-M23 (item 3; the long runs only): each free-play rival merger 2026-2034, True when the
     # target's region differs from the buyer's
     free_mergers: tuple[bool, ...] = ()
@@ -197,6 +205,7 @@ def play(
     script = PLAYABLE[strategy]
     world: list[WorldReading] = []
     rivals_read: list[CompetitorReading] = []  # PT-M25
+    work = _career_work(game, strategy, difficulty, turns)  # PT-M30 (T25)
     for _ in range(turns):
         if game.state.ended:
             break
@@ -206,8 +215,46 @@ def play(
         game.turn()
         world = _world(game, world)
         rivals_read = record_competitors(game, rivals_read)
+        if work is not None:
+            work.step(game)
     result = _result(game, strategy, seed, difficulty, turns, time.perf_counter() - started)
-    return replace(result, world=tuple(world), competitors=tuple(rivals_read))
+    careers = None if work is None else careers_reading(game, strategy, seed, work)
+    return replace(result, world=tuple(world), competitors=tuple(rivals_read), careers=careers)
+
+
+def _career_work(game: Game, strategy: str, difficulty: str, turns: int) -> NewWork | None:
+    """PT-M30 (T25): steady's 30-year runs count new work from 2009; its 132-month runs from
+    2013 (against the `careers:alumni` pseudo-run). None when careers are off."""
+    if game.balance.careers is None or difficulty != "standard":
+        return None
+    if strategy == CAREERS_LONG_RUN and turns >= LONG_TURNS:
+        return NewWork(game)
+    if strategy == "steady" and turns == TURNS:
+        return NewWork(game, PROGRAMME_FROM_TURN)
+    return None
+
+
+def play_careers(seed: int) -> RunResult:
+    """PT-M30 (T25.programme): the `alumni` strategy (steady with a programme from 2010) to
+    December 2015, its new work counted from 2013: a pseudo-run, judged in T25's rows only."""
+    from ptk.balance.careers import readings as career_readings
+
+    started = time.perf_counter()
+    reading = career_readings("alumni", seed, TURNS, PROGRAMME_FROM_TURN)
+    return RunResult(
+        strategy=CAREERS_PROGRAMME_RUN,
+        seed=seed,
+        difficulty="standard",
+        turns=TURNS,
+        seconds=time.perf_counter() - started,
+        game_state="reading",
+        ended_turn=None,
+        months=(),
+        class_size=0,
+        class_equity=0,
+        rivals=None,
+        careers=reading,
+    )
 
 
 def _world(game: Game, world: list[WorldReading]) -> list[WorldReading]:
@@ -399,19 +446,27 @@ def run_all(
     capital = [(s, seed) for s in CAPITAL_SCRIPTS for seed in seeds] if long_runs else []
     # PT-M26: the funded strategy against its base, a seed each, to December 2025
     funded = [(s, seed) for s in FUNDED_SCRIPTS for seed in seeds] if long_runs else []
+    # PT-M30 (T25.programme): the alumni programme against steady, a seed each, to 2015
+    careers = list(seeds) if long_runs and _careers_on(data_dir) else []
     if jobs <= 1:
         return (
             [play_ai_era(seed, data_dir) for seed in ai_seeds]
             + [play_capital(s, seed) for s, seed in capital]
             + [play_funded(s, seed) for s, seed in funded]
+            + [play_careers(seed) for seed in careers]
             + [play(s, seed, n, d, data_dir) for s, seed, d, n in plan]
         )
     with ProcessPoolExecutor(jobs) as pool:
         futures = [pool.submit(play_ai_era, seed, data_dir) for seed in ai_seeds]
         futures += [pool.submit(play_capital, s, seed) for s, seed in capital]
         futures += [pool.submit(play_funded, s, seed) for s, seed in funded]
+        futures += [pool.submit(play_careers, seed) for seed in careers]
         futures += [pool.submit(play, s, seed, n, d, data_dir) for s, seed, d, n in plan]
         return [f.result() for f in futures]
+
+
+def _careers_on(data_dir: str) -> bool:
+    return _loaded(data_dir)[1].careers is not None
 
 
 def play_funded(script: str, seed: int) -> RunResult:
@@ -566,10 +621,13 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
     capital = [r.capital for r in results if r.capital is not None]
     # T18's and PT-M24's pseudo-runs are read in their own rows
     funded = [r.funded for r in results if r.funded is not None]
+    careers = _careers_rows(results)  # PT-M30 (T25; ptk/balance/careers.py)
+    results = [r for r in results if r.strategy != CAREERS_PROGRAMME_RUN]
     results = [r for r in results if r.ai_era is None and r.capital is None and r.funded is None]
     return [
         *capital_rows(capital),  # PT-M24 (ptk/balance/capital.py)
         *funded_rows(funded),  # PT-M26 (ptk/balance/funded.py)
+        *careers,
         *_t1(results),
         *_t2(results),
         *_t3(results),
@@ -596,6 +654,37 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
         *competitor_rows(results),  # PT-M25 (ptk/balance/competitors.py)
         *case_report_rows([r.cases for r in results if r.cases is not None]),  # PT-M30a
     ]
+
+
+def _careers_rows(results: Sequence[RunResult]) -> list[Row]:
+    """T25 (PT-M30): steady's 30-year runs; steady's 132-month runs against the programme's
+    pseudo-runs (docs/balance-targets.md T25, approved 2026-12-13): the share, the programme,
+    the associate rows, the to-client row and real people are gates; the partner rows print,
+    judged against their bands, as other systems' outcomes (known misses owned by PT-M30b)."""
+
+    def of(pred: Callable[[RunResult], bool]) -> list[CareerReading]:
+        return [r.careers for r in results if r.careers is not None and pred(r)]
+
+    long_rows = of(lambda r: r.strategy == CAREERS_LONG_RUN)
+    steady = of(lambda r: r.strategy == "steady" and r.difficulty == "standard")
+    programme = of(lambda r: r.strategy == CAREERS_PROGRAMME_RUN)
+    rows = []
+    for target, measure, value, band, ok in t25_rows(long_rows, steady, programme):
+        shown = "-" if value is None else (str(value) if target == "T25.real" else _pct(value))
+        if target in ("T25.revolving", "T25.bench") and value is not None:
+            shown = f"{value:.2f}"
+        rows.append(
+            Row(
+                target,
+                measure,
+                shown,
+                band,
+                ok,
+                gate=t25_gated(target),
+                score=t25_score(value, band),
+            )
+        )
+    return rows
 
 
 def real_2005(cents: float, year: int, data: GameData, balance: Balance) -> float:

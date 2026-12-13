@@ -166,7 +166,15 @@ def team_month(
 def assign_judge(
     matter: Matter, market: MarketState, u: float, data: GameData, balance: Balance
 ) -> Matter:
-    judges = [j for j in market.judges if j.court == matter.court and j.sits(matter.opened_turn)]
+    # PT-M30 (ADR PT-0031 4): a judge appointed from the matter's firm never sits on its cases
+    # (no judge carries a firm unless one was appointed, so the list is otherwise unchanged)
+    judges = [
+        j
+        for j in market.judges
+        if j.court == matter.court
+        and j.sits(matter.opened_turn)
+        and (j.firm_id is None or j.firm_id != matter.firm_id)
+    ]
     if not judges:
         return matter
     judge = judges[min(int(u * len(judges)), len(judges) - 1)]

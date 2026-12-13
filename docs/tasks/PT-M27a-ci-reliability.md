@@ -78,3 +78,4 @@
     - `properties` 5.5 minutes; `balance-summary` 0.7.
 
     On the same commit, the `check` test shards took 5.3-11.1 minutes (37%), `static` 8.9 (30%), the e2e shards 2.9-8.7 (44%) and the determinism passes 5.2-7.3 (49%). `main` then moved (PT-M27, #61) and was merged in, so the three consecutive nightlies were counted again from the merge's head, with the balance seeds dealt by cost (decision 6).
+11. **An e2e flake fixed in its fixture** (CLAUDE.md section 9 rule 5 by analogy). On ff874c8, `m2.spec.ts` found two links named "Whitney Young": a game founded from the UI takes a random seed, and that draw gave two people one name. The spec now takes the leader's profile link from the practice group's card and follows that exact link from the People list. It adds no retry or wait. The row is in `docs/testing.md`'s flake log.

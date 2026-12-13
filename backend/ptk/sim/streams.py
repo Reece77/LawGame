@@ -115,6 +115,8 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "arm_tranche": 322,  # (arm_id, n): a tranche's life, outcome, multiple and conflict
         # PT-M27 (ids 330-339): phase 2 balance
         "rival_capital": 330,  # (rival_key...) in January: a rival's outside-capital draw
+        # PT-M29 (lane B, ids 350-359): modes (ptk.sim.modes; ADR PT-0030)
+        "scenario_people": 350,  # (0,) at a later founding: the seed of its people's generator
     }
 )
 

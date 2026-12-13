@@ -13576,6 +13576,336 @@
           }
         }
       }
+    },
+    "/api/challenges": {
+      "get": {
+        "summary": "Get Challenges",
+        "operationId": "getChallenges",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChallengeOut"
+                  },
+                  "type": "array",
+                  "title": "Response Getchallenges"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/challenge-rankings": {
+      "get": {
+        "summary": "Get Challenge Rankings",
+        "operationId": "getChallengeRankings",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChallengeRankingOut"
+                  },
+                  "type": "array",
+                  "title": "Response Getchallengerankings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/mode": {
+      "get": {
+        "summary": "Get Mode",
+        "operationId": "getMode",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/tutorial": {
+      "get": {
+        "summary": "Get Tutorial",
+        "operationId": "getTutorial",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Set Tutorial",
+        "description": "Turn the tutorial on (from its first open step) or off.",
+        "operationId": "setTutorial",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorialIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/tutorial/skip": {
+      "post": {
+        "summary": "Skip Tutorial",
+        "description": "Skip the rest of the tutorial (it can be turned on again).",
+        "operationId": "skipTutorial",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -15709,6 +16039,97 @@
           "used_tenths"
         ],
         "title": "CentreOut"
+      },
+      "ChallengeOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "starts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Starts"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Goals"
+          },
+          "keep": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keep"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          },
+          "deadline_label": {
+            "type": "string",
+            "title": "Deadline Label"
+          },
+          "ironman_only": {
+            "type": "boolean",
+            "title": "Ironman Only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "starts",
+          "goals",
+          "keep",
+          "limits",
+          "deadline_label",
+          "ironman_only"
+        ],
+        "title": "ChallengeOut"
+      },
+      "ChallengeRankingOut": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "title": "Challenge"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RankingRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge",
+          "name",
+          "rows"
+        ],
+        "title": "ChallengeRankingOut"
       },
       "ChannelOptionOut": {
         "properties": {
@@ -21774,6 +22195,64 @@
           "outlook"
         ]
       },
+      "ModeOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "start_label": {
+            "type": "string",
+            "title": "Start Label"
+          },
+          "challenge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChallengeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "result_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result Label"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "start_label",
+          "challenge",
+          "result",
+          "result_label",
+          "score"
+        ],
+        "title": "ModeOut"
+      },
       "MomentOut": {
         "properties": {
           "id": {
@@ -22028,6 +22507,22 @@
             },
             "type": "array",
             "title": "Child Ages"
+          },
+          "challenge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Challenge"
+          },
+          "tutorial": {
+            "type": "boolean",
+            "title": "Tutorial",
+            "default": false
           }
         },
         "type": "object",
@@ -25936,6 +26431,49 @@
         ],
         "title": "RangeOut"
       },
+      "RankingRowOut": {
+        "properties": {
+          "save": {
+            "type": "string",
+            "title": "Save"
+          },
+          "firm_name": {
+            "type": "string",
+            "title": "Firm Name"
+          },
+          "start": {
+            "type": "string",
+            "title": "Start"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "month_label": {
+            "type": "string",
+            "title": "Month Label"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "save",
+          "firm_name",
+          "start",
+          "difficulty",
+          "result",
+          "month_label",
+          "score"
+        ],
+        "title": "RankingRowOut"
+      },
       "RankingsOut": {
         "properties": {
           "tables_year": {
@@ -27176,13 +27714,18 @@
           "description": {
             "type": "string",
             "title": "Description"
+          },
+          "founding_label": {
+            "type": "string",
+            "title": "Founding Label"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "description"
+          "description",
+          "founding_label"
         ],
         "title": "ScenarioOut"
       },
@@ -28781,6 +29324,115 @@
           "cents"
         ],
         "title": "TrendPointOut"
+      },
+      "TutorialIn": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on"
+        ],
+        "title": "TutorialIn"
+      },
+      "TutorialOut": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "skipped": {
+            "type": "boolean",
+            "title": "Skipped"
+          },
+          "month": {
+            "type": "integer",
+            "title": "Month"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/TutorialStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "skipped",
+          "month",
+          "current",
+          "finished",
+          "steps"
+        ],
+        "title": "TutorialOut"
+      },
+      "TutorialStepOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen"
+          },
+          "control": {
+            "type": "string",
+            "title": "Control"
+          },
+          "months_label": {
+            "type": "string",
+            "title": "Months Label"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          },
+          "offered": {
+            "type": "boolean",
+            "title": "Offered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "text",
+          "screen",
+          "control",
+          "months_label",
+          "done",
+          "offered"
+        ],
+        "title": "TutorialStepOut"
       },
       "Unit": {
         "type": "string",

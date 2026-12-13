@@ -13,6 +13,7 @@ import {
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
+import { ChallengeRankings } from '../components/ChallengeRankings';
 import { DataTable } from '../components/DataTable';
 import {
   useMakeSubmission,
@@ -37,7 +38,7 @@ import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 // Rankings (spec 12.2-12.3, 16; PT-M16): the spring revenue and PEP tables, the quarter's
 // league tables by practice, October's directory bands by practice with the firm's band in
 // every year, ranked individuals, Best places to work, and the March-April submission. Every
-// number is the API's; the firm's own row is highlighted.
+// number is the API's; the firm's own row is highlighted. PT-M29: the Challenges tab.
 
 const you = (name: string, isPlayer: boolean) => (
   <span>
@@ -577,6 +578,9 @@ export function RankingsScreen() {
               </Badge>
             )}
           </Tabs.Tab>
+          <Tabs.Tab value="challenges" data-testid="tab-challenges">
+            Challenges
+          </Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="tables" pt="md">
           <TablesTab r={r} />
@@ -595,6 +599,9 @@ export function RankingsScreen() {
         </Tabs.Panel>
         <Tabs.Panel value="submission" pt="md">
           <SubmissionTab key={`${s.year}-${s.made}`} slug={slug} s={s} practice={practice} />
+        </Tabs.Panel>
+        <Tabs.Panel value="challenges" pt="md">
+          <ChallengeRankings slug={slug} />
         </Tabs.Panel>
       </Tabs>
     </Stack>

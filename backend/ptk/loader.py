@@ -84,6 +84,8 @@ def load_game_data(data_dir: Path) -> GameData:
             world=_read(data_dir / "jurisdictions.yaml"),  # PT-M19
             regions=_read(data_dir / "regions.yaml"),  # PT-M19c
             competitors=_optional(data_dir / "competitors.yaml"),  # PT-M25
+            challenges=tuple(scenarios.get("challenges", ())),  # PT-M29
+            tutorial=_optional(data_dir / "tutorial.yaml"),  # PT-M29
         )
     except (ValidationError, KeyError, FileNotFoundError) as exc:
         raise InvalidDataError(f"invalid seed data: {exc}") from exc

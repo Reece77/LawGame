@@ -1,7 +1,20 @@
-import { Alert, Button, NumberInput, Select, Stack, TextInput, Title } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Checkbox,
+  List,
+  NumberInput,
+  SegmentedControl,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useMeta, useNewGame } from '../lib/api';
+import { useChallenges } from '../lib/modesApi';
 
 function slugify(name: string): string {
   return name
@@ -22,7 +35,19 @@ export function NewGameScreen() {
   const [age, setAge] = useState<string | number>(''); // PT-M17: '' = the default age
   const [family, setFamily] = useState<string | null>('none'); // PT-M17 (TST 45.1)
   const [childAges, setChildAges] = useState('');
+  // PT-M29: a campaign or a challenge, and the tutorial (which changes no result)
+  const challenges = useChallenges();
+  const [mode, setMode] = useState('campaign');
+  const [challenge, setChallenge] = useState<string | null>(null);
+  const [tutorial, setTutorial] = useState(false);
   const slug = slugify(firmName) || 'firm';
+  const playable = (challenges.data ?? []).filter(
+    (c) =>
+      (c.starts.length === 0 || c.starts.includes(scenario ?? '')) &&
+      (!c.ironman_only || difficulty === 'ironman'),
+  );
+  const chosen = mode === 'challenge' ? playable.find((c) => c.id === challenge) : undefined;
+  const scenarioInfo = meta.data?.scenarios.find((s) => s.id === scenario);
 
   const start = () =>
     create.mutate(
@@ -41,6 +66,8 @@ export function NewGameScreen() {
                 .map((a) => Number(a.trim()))
                 .filter((a) => Number.isFinite(a) && a >= 0)
             : [],
+        challenge: chosen?.id,
+        tutorial,
       },
       { onSuccess: (game) => navigate(`/game/${game.slug}`) },
     );
@@ -58,6 +85,10 @@ export function NewGameScreen() {
         data={(meta.data?.scenarios ?? []).map((s) => ({ value: s.id, label: s.name }))}
         value={scenario}
         onChange={setScenario}
+        description={
+          scenarioInfo && `Founded ${scenarioInfo.founding_label}. ${scenarioInfo.description}`
+        }
+        data-testid="scenario"
       />
       <Select
         label="Difficulty"
@@ -65,6 +96,44 @@ export function NewGameScreen() {
         value={difficulty}
         onChange={setDifficulty}
       />
+      <SegmentedControl
+        data={[
+          { value: 'campaign', label: 'Campaign' },
+          { value: 'challenge', label: 'Challenge' },
+        ]}
+        value={mode}
+        onChange={setMode}
+        data-testid="mode"
+      />
+      {mode === 'challenge' && (
+        <Select
+          label="Challenge"
+          placeholder={playable.length ? 'Choose a challenge' : 'None for this start'}
+          data={playable.map((c) => ({ value: c.id, label: c.name }))}
+          value={chosen?.id ?? null}
+          onChange={setChallenge}
+          data-testid="challenge"
+        />
+      )}
+      {chosen && (
+        <Stack gap={4} data-testid="challenge-detail">
+          <Text size="sm">{chosen.description}</Text>
+          <List size="sm">
+            {chosen.goals.map((g) => (
+              <List.Item key={g}>{g}</List.Item>
+            ))}
+            {chosen.keep.map((g) => (
+              <List.Item key={g}>Throughout: {g}</List.Item>
+            ))}
+            {chosen.limits.map((l) => (
+              <List.Item key={l}>Rule: {l}</List.Item>
+            ))}
+          </List>
+          <Text size="xs" c="dimmed">
+            Judged by {chosen.deadline_label}.
+          </Text>
+        </Stack>
+      )}
       <Select
         label="Your background"
         placeholder="The scenario's founding partner"
@@ -101,8 +170,18 @@ export function NewGameScreen() {
           onChange={(e) => setChildAges(e.currentTarget.value)}
         />
       )}
+      <Checkbox
+        label="Guide my first months (the tutorial; it changes nothing in the game)"
+        checked={tutorial}
+        onChange={(e) => setTutorial(e.currentTarget.checked)}
+        data-testid="tutorial"
+      />
       {create.error && <Alert color="warn">{create.error.message}</Alert>}
-      <Button onClick={start} loading={create.isPending} disabled={!firmName.trim()}>
+      <Button
+        onClick={start}
+        loading={create.isPending}
+        disabled={!firmName.trim() || (mode === 'challenge' && !chosen)}
+      >
         Found the firm
       </Button>
     </Stack>

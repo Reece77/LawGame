@@ -52,6 +52,8 @@ def new_game_cmd(
     background: str | None = typer.Option(
         None, help="The founding partner's background (backgrounds.yaml); scenario default"
     ),
+    challenge: str | None = typer.Option(None, help="PT-M29: play under a challenge"),
+    tutorial: bool = typer.Option(False, help="PT-M29: turn the tutorial on"),
 ) -> None:
     state = saves.create_save(
         get_settings().resolved_save_dir(),
@@ -63,8 +65,11 @@ def new_game_cmd(
         balance=loader.balance(),
         seed=seed,
         founder=FounderSpec(background=background) if background else None,
+        challenge=challenge,
+        tutorial=tutorial,
     )
-    typer.echo(f"Created {name}: {state.player.name}, {format_turn(0, state.save_meta.start_ym)}")
+    first = format_turn(state.turn, state.save_meta.start_ym)  # PT-M29: a later start's month
+    typer.echo(f"Created {name}: {state.player.name}, {first}")
 
 
 @app.command()

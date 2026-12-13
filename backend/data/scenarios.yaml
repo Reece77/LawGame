@@ -53,6 +53,31 @@ scenarios:
       - { role: white_collar, level: associate_4 }
       - { role: white_collar, level: associate_1 }
       - { role: paralegal, level: paralegal, practice: commercial_litigation }
+  # PT-M29 (ADR PT-0030): a later start. The world is played unseen from start_ym (January
+  # 2005, the world's turn 0) to founding_ym, and the firm is founded then; its money is in
+  # 2010 dollars (docs/research/scenarios.md B1; every number [A], tuned by the survival gate).
+  - id: ny_2010_boutique
+    name: New York, 2010
+    description: >-
+      January 2010. The crash has emptied the big firms' associate classes and pushed partners
+      out. A litigator and a deal partner leave a shrinking firm to found a boutique for the
+      work the crash made: the litigation that follows it, restructuring and the deals that
+      come back. Three associates and a paralegal. $500,000 of partners' capital and a
+      $750,000 revolver.
+    start_ym: [2005, 1]
+    founding_ym: [2010, 1]
+    home_city: new_york
+    partners_capital_cents: 60000000
+    revolver_limit_cents: 100000000
+    home_jurisdiction: us_ny
+    default_background: trial_lawyer
+    co_founders:
+      - { background: biglaw_ma_partner, age: 49 }
+    starting_staff: # generated in the founding month (laid-off associates, cheap to hire in 2009)
+      - { role: restructuring, level: associate_3 }
+      - { role: commercial_litigation, level: associate_4 }
+      - { role: commercial_litigation, level: associate_2 }
+      - { role: paralegal, level: paralegal, practice: restructuring }
 # Bar admissions (spec 2.1). v1 has one country; foreign and state rules arrive in v2.
 jurisdictions:
   - { key: us_ny, label: New York }
@@ -109,3 +134,70 @@ difficulties:
   - { id: standard, name: Standard, capital_mult_bp: 10000 }
   - { id: hard, name: Hard, capital_mult_bp: 8000, books_mult_bp: 8500, revolver_mult_bp: 7500, loyalty_points: -5, card_mult_bp: 9500 }  # PT-M7: capital 6000 -> 8000 (T5: steady dissolved on 7 of 10 seeds at 6000); PT-M7b: the brief's books 7000, revolver 5000, loyalty -10, card 9000 dissolved steady on 10 of 10 seeds (most in year one), tuned to 8500, 7500, -5, 9500
   - { id: ironman, name: Ironman, capital_mult_bp: 10000 }  # difficulty from no reloads
+# PT-M29: challenges (docs/research/scenarios.md Part C): a start, goals judged each month (all
+# must hold; `keep` goals must hold every month), a deadline and limits (action kinds refused,
+# or a partnership term kept within its allowed values). Money in integer cents, nominal.
+challenges:
+  - id: back_from_the_brink
+    name: Back from the brink
+    description: >-
+      Found a boutique in the wreck of 2009 and put it in the revenue table (the Am Law 200
+      analogue) for fiscal 2015.
+    starts: [ny_2010_boutique]
+    goals:
+      - { kind: revenue_place, value: 200, year: 2015 }
+    deadline_ym: [2016, 4] # the spring tables for fiscal 2015
+  - id: through_the_crash
+    name: Through the crash
+    description: >-
+      Take a 2005 spin-out through the crash without a single lay-off: 40 lawyers or more and
+      profit per equity partner of at least $1M in fiscal 2010.
+    starts: [biglaw_spinout]
+    goals:
+      - { kind: lawyers, value: 40 }
+      - { kind: pep, value: 100000000, year: 2010 }
+    deadline_ym: [2010, 12]
+    limits:
+      - { kinds: [lay_off], reason: no lay-offs }
+  - id: lockstep_and_proud
+    name: Lockstep and proud
+    description: >-
+      Reach profit per equity partner of $2M in fiscal 2020 with the partnership in lockstep
+      throughout: no de-equitisation, and no move to a merit or committee system.
+    goals:
+      - { kind: pep, value: 200000000, year: 2020 }
+    deadline_ym: [2020, 12]
+    limits:
+      - { kinds: [deequitise], reason: no partner is de-equitised }
+      - { term: comp_system, allowed: [lockstep, modified_lockstep], reason: the partnership stays in lockstep }
+  - id: partners_money_only
+    name: Partners' money only
+    description: >-
+      Reach the top 100 of the revenue table for fiscal 2025 on the partners' own money: no
+      outside investors, listings, litigation funders or facilities.
+    goals:
+      - { kind: revenue_place, value: 100, year: 2025 }
+    deadline_ym: [2026, 4]
+    limits:
+      - { kinds: [capital_convert, capital_list, capital_place, accept_funding, seek_portfolio, open_facility], reason: no outside capital or funding }
+  - id: ten_cities
+    name: Ten cities
+    description: >-
+      From a 2010 New York boutique, practise in ten cities across three regions by December
+      2022, with profit per equity partner of at least $1M in fiscal 2022.
+    starts: [ny_2010_boutique]
+    goals:
+      - { kind: offices, value: 10, regions: 3 }
+      - { kind: pep, value: 100000000, year: 2022 }
+    deadline_ym: [2022, 12]
+  - id: founders_firm
+    name: The founder's firm
+    description: >-
+      Grow a solo practice to 500 lawyers by December 2034, with its founding partner as
+      managing partner throughout.
+    starts: [solo_founder]
+    goals:
+      - { kind: lawyers, value: 500 }
+    keep:
+      - { kind: founder_mp }
+    deadline_ym: [2034, 12]

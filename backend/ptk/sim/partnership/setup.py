@@ -28,6 +28,23 @@ def founding_partnership(
     balance: Balance,
     data: GameData | None = None,
 ) -> PartnershipState:
+    return PartnershipState(
+        firms=(founding_firm(state, firm_id, capital_cents, scenario, balance, data),)
+    )
+
+
+def founding_firm(
+    state: GameState,
+    firm_id: int,
+    capital_cents: int,
+    scenario: Scenario,
+    balance: Balance,
+    data: GameData | None = None,
+    *,
+    turn: int = 0,
+) -> FirmPartnership:
+    """The firm's partnership record at its founding; `turn` (PT-M29, ADR PT-0030 3) is the
+    founding month, when its partners are admitted."""
     cfg = balance.partnership
     staff = set(state.staff_ids(firm_id))
     founders = [p for p in state.people if p.founding_member and p.id in staff]
@@ -40,7 +57,7 @@ def founding_partnership(
             person_id=p.id,
             firm_id=firm_id,
             klass="equity",
-            admitted_turn=0,
+            admitted_turn=turn,
             points=cfg.lockstep.founder_points,
             capital_required_cents=capital[p.id],
             capital_cents=capital[p.id],
@@ -50,7 +67,7 @@ def founding_partnership(
         for p in sorted(founders, key=lambda p: p.id)
     )
     mp = state.founder_of(firm_id)
-    fp = FirmPartnership(
+    return FirmPartnership(
         firm_id=firm_id,
         agreement=Agreement.of(cfg.agreement),
         mp_id=mp,
@@ -61,4 +78,3 @@ def founding_partnership(
             else scenario.revolver_limit_cents
         ),
     )
-    return PartnershipState(firms=(fp,))

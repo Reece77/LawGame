@@ -340,6 +340,19 @@ PT-M12 also adds `contested` to a merger's integration record (`mergers.data_jso
 
 New accounts (`data/accounts.yaml`): 3300 share capital and 3400 outside equity (equity); 5030 shareholder salaries, 6985 management fee and 6990 outside share (expense). New personal accounts (`ptk/sim/founder/models.py`): 9450 salary and 9460 dividends.
 
+## Schema v24 (`0024_modes`, PT-M29; chained after `0023_finance`)
+
+| Table | Column | Type | Meaning |
+| --- | --- | --- | --- |
+| `modes` | `id` | int, pk | Always 1 (no row: a 2005 campaign without a challenge) |
+| | `data_json` | text | `ptk.sim.modes.models.ModesState` as JSON (ADR PT-0030): `mode` null, or `kind` (campaign or challenge), `start_turn` (the save's first played month, counted from January 2005: 60 for January 2010), `challenge` (a `scenarios.yaml` challenge id or null), `result` (success, failure or null), `result_turn`, `score` |
+| `tutorial` | `id` | int, pk | Always 1 (no row: the tutorial is off) |
+| | `data_json` | text | The tutorial's progress (`ptk.db.tutorial_io`), outside the game's state: `on`, `skipped`, `done` (step keys ticked, in order) |
+
+A later start's save is written in its founding month: `save.current_turn` is that month, the ledger opens with one `Balances brought forward` entry a rival and currency at that turn (the dormant years' entries and per-month rows are not written), then the founders' capital. `scenarios.yaml` gains `founding_ym` on a start (null: founded at turn 0) and a `challenges` list (goals, `keep` goals, deadline, limits); new data file `data/tutorial.yaml` (the tutorial's steps). `decision_log` is unchanged: a challenge's refusal writes nothing.
+
+Outside any save, `rankings.json` in the save directory (`ptk.db.challenge_rankings`, written atomically when a challenge is judged): `version` (1) and `rows`, each `save` (slug), `firm_name`, `challenge`, `start` (scenario id), `difficulty`, `result` (success or failure), `year` and `month` (when it was judged), `score` (0 for a failure); each challenge keeps its `challenges.rankings_kept` best rows (successes by score, then failures, latest first). Deleting a save keeps its row.
+
 ## Schema v23 (`0023_finance`, PT-M26; chained after `0022_competitors`)
 
 | Table | Column | Type | Meaning |

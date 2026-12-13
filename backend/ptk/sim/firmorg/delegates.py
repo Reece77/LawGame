@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
+from typing import Final
 
 from simcore.hiring.hook import CandidateView, HireView, SearchView
 from simcore.kernel.money import Cents
@@ -35,6 +36,7 @@ from simcore.org.models import HiringPlan, OrgState, PlanActivity
 from simcore.people.models import PA_KEY
 from simcore.people.reveal import revealed_range
 
+from ptk.sim.action_checks import check_action
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.firmorg.actions import may_own_plan, with_org
 from ptk.sim.firmorg.kinds import POTENTIAL_LEVELS
@@ -111,6 +113,17 @@ def known_potential(state: GameState, firm_id: int, person_id: int) -> float:
 # --- Partner Track's delegation ------------------------------------------------------------------
 
 
+# PT-M29: the player action kind each delegate request stands for (`action_checks`)
+REQUEST_KINDS: Final = {
+    "OpenSearchRequest": "open_search",
+    "CloseSearchRequest": "close_search",
+    "InterviewRequest": "interview",
+    "ReferenceCheckRequest": "reference_check",
+    "ScoutRequest": "scout",
+    "OfferRequest": "make_offer",
+}
+
+
 @dataclass(frozen=True, slots=True)
 class PTDelegation:
     """sim-core's `Delegation` (and `OrgAccess`) over PT-M1b's delegate hook."""
@@ -177,6 +190,8 @@ class PTDelegation:
         draws: Draws,
         balances: Balances,
     ) -> Applied[GameState, LedgerEntry, LogItem]:
+        # PT-M29: a game's rules (challenges) see a delegate's request as the player's action
+        check_action(state, REQUEST_KINDS.get(type(request).__name__, ""), self.data, request)
         out = self._hook().apply(
             state,
             request,

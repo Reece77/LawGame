@@ -164,7 +164,7 @@ Changes in ported files:
 - `backend/ptk/sim/snapshot.py`: PT KPIs.
 - `backend/tests/unit/test_sim_purity.py`: package rename; from PT-M19a the scanner is `simcore_testing.purity`.
 - `backend/tests/unit/test_rng_call_sites.py`: known names a parameter; from PT-M19a the scanner is `simcore_testing.call_sites`.
-- `frontend/src/main.tsx`: no glossary or busy retry yet.
+- `frontend/src/main.tsx`: no glossary or busy retry yet; PT-M29: every write refreshes the tutorial, the mode and the challenge rankings.
 - `backend/ptk/sim/founding.py` (PT-M1a): the founding partner build: home practice role at equity partner, familiarity, book, bar admissions, age 34-52; stream keyed by founder index.
 - `backend/data/tags.yaml` (PT-M1a): PT's seven new tags appended; the `negative` flag (ADR PT-0013).
 - `backend/data/names.yaml` (PT-M1a): one `us` pool (TST's north_america list); rival names dropped.
@@ -271,3 +271,21 @@ PT-M11 (offices, cities and London, lane B) ported TST's geography (`tst/sim/geo
 - `backend/ptk/sim/geo/formulas.py`: rent per lawyer seat by city over a term; the lease as a liability (2500) against a right-of-use asset (1510); fit-out capitalised (1500) and amortised straight-line; a city's rate factor; no localisation, regional sizes or talent bonuses.
 - `backend/ptk/sim/geo/cities.py`: a person works in the firm's office in their city; a client's work is its city's; rivals are present in their headquarters' region; no units' offices, remote work or flexible seats.
 - `backend/ptk/sim/geo/offices.py`: the lease's monthly postings, renewal and break, England and Wales's indemnity insurance, each office's P&L from the ledger's office dimension; no crowding or flexible-seat costs.
+
+PT-M29 (scenarios, challenges and the tutorial, lane B) ported TST's game modes (`tst/sim/modes/`, formulas.md 30 and 63) from upstream commit **`9b79e27a8ff36dbadfc7aadeb805f02e1bf2ee74`** (2026-12-12), not the commit above, into Partner Track (not sim-core: the brief), under ADR PT-0030: each file's header names it and what changed. Not ported: `rankings.py` (TST's industry lists; PT-M16 ported its pattern into `ptk/sim/rankings/`), `serial.py` (serial founders: not in the brief), `continue_until.py` (Partner Track's continue-until is PT-M7a's Holiday, `ptk/holiday.py`, TST 17.1's pattern), and `custom.py` and `custom_config.py` (custom scenarios: a follow-up).
+
+| Local | Upstream | Mark | SHA-256 after rename |
+| --- | --- | --- | --- |
+| `backend/ptk/sim/modes/models.py` | `backend/tst/sim/modes/models.py` | ported | — |
+| `backend/ptk/sim/modes/world.py` | `backend/tst/sim/modes/world.py` | ported | — |
+| `backend/ptk/sim/modes/challenges.py` | `backend/tst/sim/modes/challenges.py` | ported | — |
+| `backend/ptk/sim/modes/goals.py` | `backend/tst/sim/modes/scenarios.py` | ported | — |
+| `backend/ptk/sim/modes/config.py` | `backend/tst/sim/modes/config.py` | ported | — |
+
+- `backend/ptk/sim/modes/models.py`: `GameMode` with Partner Track's kinds (a campaign, or one under a challenge), its first month counted from January 2005 and a challenge's verdict and score; no Sandbox, eras, rivals options or dynasty length; TST's scores, rankings, quarter marks and ventures not ported.
+- `backend/ptk/sim/modes/world.py`: the world played dormant to the founding month (no cash lent to the dormant firm), its records cleared, each rival's balances brought forward a currency, the firm founded by `ptk.sim.setup.found_firm` with people drawn from stream `scenario_people` (350); no Sandbox, rival thinning or custom overrides.
+- `backend/ptk/sim/modes/challenges.py`: limits as data per challenge (action kinds, a partnership term's allowed values, an end month), checked through `ptk.sim.action_checks` on every action path; a score of base plus months to spare times the difficulty's multiplier; no hard-rivals rule or rated difficulty.
+- `backend/ptk/sim/modes/goals.py` (from `scenarios.py`'s `reached` and `judge`): Partner Track's goals on published figures; `keep` goals; a verdict does not end the game.
+- `backend/ptk/sim/modes/config.py`: Partner Track's goal, limit, challenge, score and tutorial models; no historical scenarios' start specs, Sandbox, story or serial balances.
+
+Not ported, patterns only (no upstream code): `backend/ptk/sim/modes/tutorial.py` follows `tutorial.py`'s `step_done` (each step ticked by reading what the player can see) for one guided start instead of TST's five scenario chapters; `backend/ptk/db/challenge_rankings.py` (`rankings.json`) follows TST's hall of fame (`tst/api/history_views.py`), kept per save directory.

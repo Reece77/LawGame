@@ -1982,3 +1982,9 @@ finance: # PT-M26 (ADR PT-0028): litigation finance as a business; docs/research
     reversal_from: [2027, 1] # the government promised a forward-only reversal (17 December 2025); no bill by December 2026 [S] C s5
     reversal_to: [2029, 12] # the seeded reversal falls in 2027-2029 (Reece, 2026-12-09)
     never_bp: 1000 # a small seeded chance it never passes (Reece, 2026-12-09) [A]
+challenges: # PT-M29 (ptk.sim.modes): challenges' scores (docs/research/scenarios.md Part C)
+  score:
+    base: 1000 # points for a met goal [A]
+    early: 500 # up to this many more for months to spare: linear in the share of the challenge's months left [A]
+    mult: { easy: 0.75, standard: 1.0, hard: 1.5, ironman: 2.0 } # x the score by difficulty id [A]
+  rankings_kept: 10 # rows kept a challenge in a save directory's rankings.json, the best by score

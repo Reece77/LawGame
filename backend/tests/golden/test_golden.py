@@ -157,3 +157,22 @@ def test_golden_seeded_world(
     history = [(y, m) for y in range(2005, 2026) for m in range(1, 13)]
     assert all(level(a.macro, s, ym) == level(b.macro, s, ym) for s in SERIES for ym in history)
     assert any(level(a.macro, s, (2026, 1)) != level(b.macro, s, (2026, 1)) for s in SERIES)
+
+
+@pytest.mark.nightly
+def test_golden_seed_with_the_tutorial_on(save_dir: Path, data: GameData, balance: Balance) -> None:
+    """PT-M29 (the tutorial changes no result): seed 1 played with the tutorial on matches its
+    golden snapshot, recorded with it off."""
+    saves.create_save(
+        save_dir,
+        "g1-tutorial",
+        firm_name="Founders LLP",
+        scenario_id="biglaw_spinout",
+        difficulty="standard",
+        data=data,
+        balance=balance,
+        seed=1,
+        tutorial=True,
+    )
+    got = _fingerprint(saves.open_save(save_dir, "g1-tutorial"), balance, data)
+    assert json.loads((SNAPSHOTS / "seed_1.json").read_text()) == got

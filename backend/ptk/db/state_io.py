@@ -49,6 +49,7 @@ from ptk.db.models import (
     TurnLogRow,
     TurnSnapshotRow,
 )
+from ptk.db.modes_io import load_modes, write_modes
 from ptk.db.org_io import load_org, write_org
 from ptk.db.partnership_io import load_partnership, write_partnership
 from ptk.db.risk_io import load_risk, write_risk
@@ -132,6 +133,7 @@ def insert_new(session: Session, state: GameState, entries: tuple[LedgerEntry, .
     write_capital(session, state.capital)  # PT-M24
     write_competitors(session, state.competitors)  # PT-M25
     write_finance(session, state.finance)  # PT-M26
+    write_modes(session, state.modes)  # PT-M29
     write_events(session, state.events)
     write_entries(session, entries)
     write_founder_life(session, state.founder_life, state.family)  # PT-M17
@@ -216,6 +218,7 @@ def load_state(session: Session) -> GameState:
         capital=load_capital(session),  # PT-M24
         competitors=load_competitors(session),  # PT-M25
         finance=load_finance(session),  # PT-M26
+        modes=load_modes(session),  # PT-M29
         events=load_events(session),
         searches=tuple(
             _search(r) for r in session.scalars(select(SearchRow).order_by(SearchRow.id))
@@ -603,6 +606,7 @@ def write_turn(
     write_capital(session, new_state.capital)  # PT-M24
     write_competitors(session, new_state.competitors)  # PT-M25
     write_finance(session, new_state.finance)  # PT-M26
+    write_modes(session, new_state.modes)  # PT-M29
     write_founder_life(session, new_state.founder_life, new_state.family)  # PT-M17
     write_standing(session, new_state.standing, new_state.turn - 1)  # PT-M16
     write_tech(session, new_state.tech)  # PT-M14

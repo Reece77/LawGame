@@ -1,4 +1,4 @@
-// Ported from TST frontend/src/main.tsx @ 02fba2aa; changed: no glossary or busy retry yet.
+// Ported from TST frontend/src/main.tsx @ 02fba2aa; changed: no glossary or busy retry yet; PT-M29: writes refresh the tutorial and the mode.
 // Wireframe fonts, self-hosted (no network needed): the weights the tokens use.
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
@@ -11,7 +11,7 @@ import '@mantine/core/styles.css';
 import './styles/tokens.css';
 
 import { MantineProvider, createTheme } from '@mantine/core';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -66,7 +66,15 @@ const theme = createTheme({
   },
 });
 
-const queryClient = new QueryClient({
+// PT-M29: any write (a month, an action) may tick a tutorial step or judge a challenge.
+const queryClient: QueryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['tutorial'] });
+      void queryClient.invalidateQueries({ queryKey: ['mode'] });
+      void queryClient.invalidateQueries({ queryKey: ['challenge-rankings'] });
+    },
+  }),
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false },
     mutations: { retry: false },

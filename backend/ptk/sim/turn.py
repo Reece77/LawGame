@@ -54,6 +54,7 @@ from ptk.sim.log import LogItem
 from ptk.sim.macro_seed import world_data
 from ptk.sim.matters import phase as matters
 from ptk.sim.mergers import phase as mergers
+from ptk.sim.modes.goals import judge as judge_challenge
 from ptk.sim.partnership import phase as partnership
 from ptk.sim.recruitment.phases import PTRecruiting
 from ptk.sim.reputation import turn_hooks as standing
@@ -487,6 +488,7 @@ def _resolve(
     )
     next_state = founder_life.month_start(next_state, balance)  # PT-M17: committee, family time
     next_state = close_at_campaign_end(next_state, balance)
+    next_state = judge_challenge(next_state, balance, data)  # PT-M29: a challenge's verdict
     return TurnResult(
         new_state=next_state,
         ledger_entries=ctx.entries,

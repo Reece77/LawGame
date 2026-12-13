@@ -23,6 +23,7 @@ from ptk.api.leadership import make_leadership_router
 from ptk.api.market import make_market_router
 from ptk.api.matters import make_matters_router
 from ptk.api.mergers import make_mergers_router
+from ptk.api.modes import make_modes_router
 from ptk.api.offices import make_offices_router
 from ptk.api.org import make_org_router
 from ptk.api.partnership import make_partnership_router
@@ -37,6 +38,7 @@ from ptk.holiday import REASON_TEXT, HolidayError, run_holiday
 from ptk.sim.errors import (
     BillingActionError,
     CampusSeasonError,
+    ChallengeRefusedError,
     ConflictError,
     CriticalEventOpenError,
     EventActionError,
@@ -49,6 +51,7 @@ from ptk.sim.errors import (
     InterviewRequiredError,
     InvalidActionError,
     InvalidFounderError,
+    InvalidModeError,
     InvalidSaveNameError,
     MatterActionError,
     NotFoundError,
@@ -70,6 +73,7 @@ from ptk.sim.errors import (
 from ptk.sim.family.setup import FamilySpec
 from ptk.sim.founding import FounderSpec
 from ptk.sim.ledger import CASH, reported
+from ptk.sim.modes.world import founding_turn
 
 _STATUS: dict[type[SimError], int] = {
     HolidayError: 400,  # PT-M7a
@@ -108,6 +112,9 @@ _STATUS: dict[type[SimError], int] = {
     FounderLifeError: 409,
     FamilyError: 409,
     SuccessionError: 409,
+    # PT-M29: modes
+    InvalidModeError: 400,  # a challenge the start or difficulty cannot play
+    ChallengeRefusedError: 409,  # an action the save's challenge refuses
 }
 
 
@@ -120,6 +127,7 @@ class ScenarioOut(BaseModel):
     id: str
     name: str
     description: str
+    founding_label: str  # PT-M29: the firm's first month (January 2005, or a later start's)
 
 
 class DifficultyOut(BaseModel):
@@ -158,6 +166,8 @@ class NewGameIn(BaseModel):
     founder_age: int | None = None  # PT-M17: the founding partner's age (founder.age_range)
     family: Literal["none", "partner", "children"] = "none"  # PT-M17 (TST 45.1)
     child_ages: list[int] = Field(default_factory=list)  # with "children": each child's age
+    challenge: str | None = None  # PT-M29: play under a challenge (GET /api/challenges)
+    tutorial: bool = False  # PT-M29: the guided first months (changes no result)
 
 
 class HolidayIn(BaseModel):
@@ -235,7 +245,12 @@ def create_app() -> FastAPI:
         data = loader.game_data()
         return MetaOut(
             scenarios=[
-                ScenarioOut(id=s.id, name=s.name, description=s.description)
+                ScenarioOut(
+                    id=s.id,
+                    name=s.name,
+                    description=s.description,
+                    founding_label=format_turn(founding_turn(s), s.start_ym),
+                )
                 for s in data.scenarios
                 if s.available
             ],
@@ -276,6 +291,8 @@ def create_app() -> FastAPI:
             family=FamilySpec(body.family, tuple(body.child_ages))
             if body.family != "none"
             else None,
+            challenge=body.challenge,
+            tutorial=body.tutorial,
         )
         return _game(body.slug)
 
@@ -363,6 +380,7 @@ def create_app() -> FastAPI:
     app.include_router(make_capital_router(errors))  # PT-M24
     app.include_router(make_offices_router(errors))  # PT-M11
     app.include_router(make_mergers_router(errors))  # PT-M13
+    app.include_router(make_modes_router(errors))  # PT-M29
     return app
 
 

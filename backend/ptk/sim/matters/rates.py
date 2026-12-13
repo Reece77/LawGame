@@ -158,22 +158,22 @@ class ClientCards:
 
 
 def client_indexes(state: GameState, firm: FirmState, balance: Balance) -> ClientCards:
-    """PT-M7c: the firm's `ClientCards` this month."""
-    from ptk.sim.matters.setup import SETUP_TURN
-
+    """PT-M7c: the firm's `ClientCards` this month. PT-M29 (ADR PT-0030 5): the book is the
+    clients the firm was founded with, and its windows count from the founding month."""
     cfg = balance.rates.card
+    age = state.turn - firm.founded_turn  # months since founding (the turn at a 2005 start)
     book = (
         frozenset(
             r.client_id
             for r in state.market.relationships
-            if r.firm_id == firm.id and r.since_turn == SETUP_TURN
+            if r.firm_id == firm.id and r.since_turn == firm.founded_turn
         )
-        if firm.id == state.player.id and state.turn < cfg.book_months + cfg.book_fade_months
+        if firm.id == state.player.id and age < cfg.book_months + cfg.book_fade_months
         else frozenset()
     )
     fade = 0.0
-    if state.turn >= cfg.book_months and cfg.book_fade_months > 0:
-        fade = min(1.0, (state.turn - cfg.book_months + 1) / (cfg.book_fade_months + 1))
+    if age >= cfg.book_months and cfg.book_fade_months > 0:
+        fade = min(1.0, (age - cfg.book_months + 1) / (cfg.book_fade_months + 1))
     return ClientCards(
         rate_index=firm.rate_index,
         cards=dict(firm.rate_card),

@@ -32,6 +32,7 @@ from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.billing.phase import billing_month
 from ptk.sim.capital import phase as capital
 from ptk.sim.careers import phase as careers
+from ptk.sim.cases import phase as cases
 from ptk.sim.competitors import phase as competitors
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
@@ -218,13 +219,17 @@ def work_and_billing(ctx: TurnContext) -> TurnContext:
     """5. Hours to WIP at standard value, progress and outcomes, relationships (PT-M3a);
     bills and collections (PT-M3b)."""
     before = competitors.worked_before(ctx.state)  # PT-M25: outsourced matters' hours so far
-    state, logs = matters.work_phase(ctx.state, ctx.rng, ctx.unserved, ctx.data, ctx.balance)
+    state = cases.before_work(ctx.state, ctx.rng, ctx.data, ctx.balance)  # PT-M30a: merit
+    state, logs = matters.work_phase(state, ctx.rng, ctx.unserved, ctx.data, ctx.balance)
+    # PT-M30a (ADR PT-0032): evidence, offers, trial weeks and experts' fees, before billing
+    state, case_entries, case_logs = cases.after_work(state, ctx.rng, ctx.data, ctx.balance)
+    logs = (*logs, *case_logs)
     state, outsourced, outsourced_log = competitors.after_work(
         state, ctx.rng, ctx.data, ctx.balance, before
     )
     month = billing_month(state, ctx.rng, ctx.data, ctx.balance)
     ctx = replace(ctx, state=month.state, client_book=ctx.client_book + month.book)
-    ctx = ctx.post(*outsourced).log(*outsourced_log)
+    ctx = ctx.post(*outsourced, *case_entries).log(*outsourced_log)
     ctx = ctx.post(*month.entries).log(*logs, *month.log)
     # PT-M26 (ADR PT-0028): portfolios, facilities and an owned arm, after the month's bills
     finance = finance_month(ctx.state, ctx.rng, ctx.balances, ctx.balance, ctx.data)

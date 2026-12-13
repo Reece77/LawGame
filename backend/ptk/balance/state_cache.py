@@ -114,12 +114,14 @@ DEFAULT_OMITTED: Final[Mapping[str, tuple[str, ...]]] = {
     # PT-M24: hashed once a firm converts; PT-M25 (ADR PT-0027 1); PT-M26: once used
     # PT-M28 (ADR PT-0029): hashed once a conversation is held
     # PT-M30 (ADR PT-0031 1): careers, and a judge's origin, hashed once used
+    # PT-M30a: case files, hashed once a case file opens
     "ptk.sim.state.GameState": (
         "capital",
         "competitors",
         "finance",
         "talks",
         "careers",
+        "cases",
         "modes",
     ),  # PT-M29: modes
     "ptk.sim.matters.models.Judge": ("firm_id", "person_id"),

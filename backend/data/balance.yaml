@@ -2129,6 +2129,43 @@ careers: # PT-M30 (ADR PT-0031; ptk/sim/careers/, data/careers.yaml; numbers fro
     return_score: 5.0 # relationship score points when they come back [A]
     join_bp: 800 # bp a returning secondee joins the client instead (B bands g5: 5-15% within 2 years) [A]
     max_share_bp: 500 # the most of the firm's associates out at once (B bands g3: 1-5%) [A]
+cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; T26 approved by the product manager (2026-12-13) and tuned with the keys marked "T26 tuning"
+  enabled: false # PT-M30a ships off (the product manager, 2026-12-13: merit on moved seven earlier guards; PT-M30b turns it on and retunes them together). Off: merit, offers by stage, the funders' screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py). PTK_CASE_MERIT=1 turns it on (the e2e and merit's own tests)
+  energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
+  evidence:
+    first_half: 1.2 # logit points: a range's half-width when discovery first opens one (as assessment.half_width at skill 10) [A]
+    centre_share: 0.6 # a range's centre lies within this share of its half-width of the true merit, uniform (as assessment.centre_share)
+    narrow: { pleadings: 0.85, discovery: 0.6, motions: 0.8, expert: 0.7 } # each step's factor on the half-width and every side's error [A]: D s1 (court events move views more than diligence), D s2 (lawyers still miscalibrated months before trial)
+  views:
+    other_sd: 0.8 # logit points: the other side's error about the merit at the opening [A] D s3 (61% of claimants who rejected an offer did worse at trial)
+    client_sd: 1.0 # logit points: a client's own error before the firm has a range [A] D s2
+    funder_sd: 0.5 # logit points: a funder's diligence error (less than a client's, more than discovery's) [A] C s2
+  offers:
+    stage_bp: { pleadings: 4000, discovery: 5500, motions: 6000, trial: 10000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps; PT-M30a's T26 tuning, 2026-12-13: 6000 to 10000, every listed case gets one) [A] D s4 (settlements cluster after rulings), B s2-s3
+    month_bp: 300 # chance a month in discovery or motions, besides the stage's [A] (PT-M3a's settlement.base_bp was 400 with no stage offers)
+    arbitration_mult: 0.25 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5; T26 tuning: 0.6 to 0.25 keeps T26.award at 40-60% once clients settle more
+    discount: 0.05 # the other side opens this far below its own view of the client's chance (PT-M3a: 0.85 x the view) [A]
+    costs_bp: { pleadings: 1200, discovery: 800, motions: 500, trial: 300 } # each side's costs still to come, bp of the stakes [D] B s6 (Jackson's costs by stage)
+    client_margin_bp: 3000 # a client takes up to this much less than its view less its costs (risk aversion; the firm's advice to settle) [A]; T26 tuning: 1000 to 3000 brings T26.trial from 32% to about 4% (seeds 1-10)
+    window_turns: 1 # months an offer stands (as settlement.window_turns)
+    counter_max: 2 # counter-offers the firm may make to one offer [A]
+  expert:
+    fee_bp: 40 # bp of the stakes: an outside expert's fee, a disbursement [A] B s6
+    min_cents: 5000000 # $50k at least [A]
+    max_cents: 150000000 # $1.5M at most [A]
+    trial: 0.3 # logit points against the client at the trial's experts step when the firm has no expert of its own [A]
+  trial:
+    swing: { steady: 0.15, press: 0.4 } # a trial step's swing sd by approach, logit points [A] E s4
+    press_skill: 0.3 # logit points per 10 of the lead's advocacy over 10 when pressing [A]
+    press_at: 13 # a lead left to run the trial presses from this advocacy [A]
+    ruling_bp: 5000 # chance of a contested ruling at a step (objections, the experts' scope) [A] E s2
+    ruling_k: 0.3 # logit points per craft point of the movant over the other side (as outcomes.case_k): strength alone, never the judge (ADR PT-0013)
+    ruling_swing: 0.15 # logit points a granted ruling moves toward its movant [A]
+    jmol_bp: 300 # at most this chance that the defence's motion after the claimant's case ends the trial (x 2 x the claimant's weakness) [A] E s2 (grant rates not found)
+  funders:
+    min_p_bp: 6000 # a funder takes a case only at this estimated chance of a win or better [S] C s2 (funders look for 60%+ merits)
+    full_p_bp: 8500 # its best price and budget from this chance [A]
+    budget_floor_bp: 5000 # its budget at min_p, bp of the full budget [A]
 challenges: # PT-M29 (ptk.sim.modes): challenges' scores (docs/research/scenarios.md Part C)
   score:
     base: 1000 # points for a met goal [A]

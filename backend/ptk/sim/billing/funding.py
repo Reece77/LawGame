@@ -27,6 +27,7 @@ from ptk.sim.streams import RngFactory
 
 if TYPE_CHECKING:
     from ptk.sim.billing.models import Engagement
+    from ptk.sim.cases.funders import Screen
     from ptk.sim.data_models import FundingBalance
 
 
@@ -84,11 +85,21 @@ class FundingOffer:
 
 
 def funding_offer(
-    e: Engagement, turn: int, start: tuple[int, int], rng: RngFactory, cfg: FundingBalance
+    e: Engagement,
+    turn: int,
+    start: tuple[int, int],
+    rng: RngFactory,
+    cfg: FundingBalance,
+    screen: Screen | None = None,
 ) -> FundingOffer | None:
     """The funder's offer on an open, unfunded contingency case from `cfg.from_ym`; None
     otherwise. Stream `funding` (120), keyed (matter_id,) at the case's opening month, so the
-    terms do not change while the offer stands."""
+    terms do not change while the offer stands.
+
+    `screen` (PT-M30a, ADR PT-0032 4; `ptk.sim.cases.funders.screen`): the funder's own view of
+    the case. Declined: no offer. Otherwise its advance share is the drawn one x the screen's
+    budget share, and its multiple falls from the top of its range to the bottom with the
+    screen's strength. None (merit off): PT-M12's terms."""
     if e.model != "contingency" or e.closed or e.funded_turn is not None:
         return None
     if turn_to_ym(turn, start) < cfg.from_ym:
@@ -97,6 +108,13 @@ def funding_offer(
     u_fund, u_return = (float(x) for x in gen.random(2))
     lo, hi = cfg.funded_bp
     rlo, rhi = cfg.return_bp
+    if screen is not None:
+        if screen.declined:
+            return None
+        return FundingOffer(
+            funded_bp=round((lo + (hi - lo) * u_fund) * screen.budget),
+            return_bp=round(rhi - (rhi - rlo) * screen.strength),
+        )
     return FundingOffer(
         funded_bp=round(lo + (hi - lo) * u_fund), return_bp=round(rlo + (rhi - rlo) * u_return)
     )

@@ -1,12 +1,12 @@
-"""Schema v26 (PT-M29): modes and the tutorial.
+"""Schema v27 (PT-M29): modes and the tutorial.
 
 One `modes` row holding the game's mode as JSON (`ptk.db.modes_io`): a later start's first month,
 a challenge and its verdict. One `tutorial` row holding the tutorial's progress as JSON
 (`ptk.db.tutorial_io`), kept outside the game's state. A save from before PT-M29 has neither row:
 a 2005 campaign without a challenge, and no tutorial.
 
-Revision ID: 0026_modes
-Revises: 0025_careers
+Revision ID: 0027_modes
+Revises: 0026_cases
 Create Date: 2026-12-13
 """
 
@@ -15,8 +15,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0026_modes"
-down_revision = "0025_careers"
+revision = "0027_modes"
+down_revision = "0026_cases"
 branch_labels = None
 depends_on = None
 

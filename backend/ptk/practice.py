@@ -46,7 +46,7 @@ from ptk.events.service import Writer, write_pending_events
 from ptk.sim.billing.models import ClientBookEntry
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.decisions import Decisions
-from ptk.sim.errors import SaveExistsError
+from ptk.sim.errors import InvalidActionError, SaveExistsError
 from ptk.sim.geo.regions import home_bar
 from ptk.sim.interfaces import LateralArrival, partner_flight
 from ptk.sim.ledger import CASH, PARTNERS_CAPITAL, BalanceKey, LedgerEntry, apply_entries, reported
@@ -129,6 +129,7 @@ class PracticeSave:
     brussels_demo: bool = False  # PT-M20: a Brussels office with an EU merger filing open
     capital_demo: str = ""  # PT-M24: "london" (a London office) or "offer" (an ABS, an offer)
     funding_demo: bool = False  # PT-M26: open mass-torts cases a funder will take as a portfolio
+    cases_demo: bool = False  # PT-M30a: a case with an offer to settle and one listed for trial
 
 
 PRACTICE_SAVES: Final = {
@@ -218,6 +219,19 @@ PRACTICE_SAVES: Final = {
         lateral_book_cents=350_000_000,  # tunable-exempt: as pt-2016
         fees_per_lawyer_cents=100_000_000,  # tunable-exempt: as pt-2016
         funding_demo=True,
+    ),
+    # PT-M30a (the e2e): settle one commercial case and take another to a verdict
+    "pt-cases": PracticeSave(
+        key="pt-cases",
+        label="June 2016: a case with an offer to settle and another listed for trial",
+        seed=2022,  # tunable-exempt: as pt-2016
+        scenario="biglaw_spinout",
+        until_ym=(2016, 5),
+        capital_cents=2_500_000_000,  # tunable-exempt: as pt-2016
+        lateral_comp_cents=200_000_000,  # tunable-exempt: as pt-2016
+        lateral_book_cents=350_000_000,  # tunable-exempt: as pt-2016
+        fees_per_lawyer_cents=100_000_000,  # tunable-exempt: as pt-2016
+        cases_demo=True,
     ),
     # PT-M14 (the brief's manual check): decide the firm's AI strategy a month after ChatGPT
     "pt-2022": PracticeSave(
@@ -474,6 +488,9 @@ def create_practice_save(
         entries += more
     if spec.funding_demo:
         state, more = funding_demo(state, spec, data, balance, entries)
+        entries += more
+    if spec.cases_demo:
+        state, more = cases_demo(state, spec, data, balance, entries)
         entries += more
     meta = replace(state.save_meta, name=slug or spec.key)
     state = replace(state, save_meta=meta)
@@ -782,36 +799,40 @@ FUNDING_KIND: Final = "plaintiff_class_action"
 FUNDING_CASES: Final = 5  # tunable-exempt: the demo's cases (a funder needs three unfunded)
 
 
-def funding_demo(
+def _open_matters(
     state: GameState,
-    spec: PracticeSave,
+    rng: RngFactory,
+    practice_key: str,
+    kind_key: str,
+    count: int,
     data: GameData,
     balance: Balance,
-    entries: list[LedgerEntry],
-) -> tuple[GameState, list[LedgerEntry]]:
-    """PT-M26's demo, through the engine's own calls: the founder takes plaintiff class actions
-    for the five largest clients in mass torts that the conflicts check clears (intake's
-    `new_matter` and `open_checked`, as `brussels_demo`), then the month is played once so
-    billing draws their terms (most become contingency cases, unfunded). Only the
-    relationships are written by hand, as `_panels` gives every practice save its clients."""
+    keep: Callable[[GameState, int], bool] | None = None,
+) -> GameState:
+    """Open `count` matters of `kind_key` for the largest clients in `practice_key` that the
+    conflicts check clears, through intake's own calls (`new_matter`, `open_checked`). Only the
+    relationships are written by hand, as `_panels` gives every practice save its clients.
+    With `keep` (PT-M30a), each matter's case file is opened at once (the cases step's own
+    `before_work`, the same draws as the month's) and only matters `keep` accepts count: the
+    others stay open, as they would in play."""
+    from ptk.sim.cases.phase import before_work
     from ptk.sim.matters.conflicts import conflict_index
     from ptk.sim.matters.intake import key_clients, new_matter, open_checked
     from ptk.sim.matters.market import client_weight
     from ptk.sim.mergers.verein import verein_clients
 
-    rng = RngFactory(spec.seed)
     firm = state.player.id
     founder = state.founder_of(firm)
     assert founder is not None
-    practice = data.practice(FUNDING_PRACTICE)
-    kind = next(k for k in practice.matter_kinds if k.key == FUNDING_KIND)
+    practice = data.practice(practice_key)
+    kind = next(k for k in practice.matter_kinds if k.key == kind_key)
     opened = 0
     clients = sorted(
         state.market.clients,
         key=lambda c: (-client_weight(c, practice.key, data, balance), c.id),
     )
     for client in clients:
-        if opened >= FUNDING_CASES:
+        if opened >= count:
             break
         rel = state.market.relationship(client.id, firm)
         rel = Relationship(
@@ -846,7 +867,19 @@ def funding_demo(
         if m is None or m.status == "conflicted":
             continue
         state = after
+        if keep is not None:
+            state = before_work(state, rng, data, balance)
+            if not keep(state, matter.id):
+                continue
         opened += 1
+    return state
+
+
+def _play_month(
+    state: GameState, rng: RngFactory, data: GameData, balance: Balance, entries: list[LedgerEntry]
+) -> tuple[GameState, list[LedgerEntry]]:
+    """One month over the pure sim, critical events answered, events written by the mock."""
+    firm = state.player.id
     balances = dict(apply_entries({}, entries))
     writer = Writer(MockLLMAdapter(), LLMSettings(), lambda: 1_000_000.0)
     result = advance_turn(state, Decisions(), rng, balance, data, balances, answer_critical=True)
@@ -855,3 +888,90 @@ def funding_demo(
         result.new_state, reported(balances, firm, CASH), writer, balance, data
     )
     return state, list(result.ledger_entries)
+
+
+def funding_demo(
+    state: GameState,
+    spec: PracticeSave,
+    data: GameData,
+    balance: Balance,
+    entries: list[LedgerEntry],
+) -> tuple[GameState, list[LedgerEntry]]:
+    """PT-M26's demo, through the engine's own calls: the founder takes plaintiff class actions
+    for the largest clients in mass torts that the conflicts check clears (`_open_matters`, as
+    `brussels_demo`) until five are cases a funder would take (PT-M30a: funders screen merit),
+    then the month is played once so billing draws their terms (most become contingency cases,
+    unfunded)."""
+    from ptk.sim.cases.funders import accepts
+    from ptk.sim.cases.merit import cases_cfg
+
+    rng = RngFactory(spec.seed)
+
+    def fundable(st: GameState, matter_id: int) -> bool:  # PT-M30a: a funder screens merit
+        return accepts(st, matter_id, balance)
+
+    keep = fundable if cases_cfg(balance) is not None else None
+    state = _open_matters(
+        state, rng, FUNDING_PRACTICE, FUNDING_KIND, FUNDING_CASES, data, balance, keep
+    )
+    return _play_month(state, rng, data, balance, entries)
+
+
+CASES_PRACTICE: Final = "commercial_litigation"
+CASES_KIND: Final = "commercial_case"
+CASES_OPENED: Final = 2  # tunable-exempt: the demo's cases: one to settle, one to try
+
+
+def cases_demo(
+    state: GameState,
+    spec: PracticeSave,
+    data: GameData,
+    balance: Balance,
+    entries: list[LedgerEntry],
+) -> tuple[GameState, list[LedgerEntry]]:
+    """PT-M30a's demo: two commercial cases opened through intake's own calls
+    (`_open_matters`) and a month played, so each is staffed and has its case file (its
+    merit drawn, its first range). Then, through the cases engine's own calls with the timing
+    forced (the rules, not the luck, are what the save shows): the other side offers to settle
+    the first (`settlement.make_offer` at its stage), and the second is listed for trial this
+    month (`trial.list_trial`, an expert instructed) for the player to play step by step."""
+    from ptk.sim.cases.merit import case_kind, cases_cfg
+    from ptk.sim.cases.models import with_file
+    from ptk.sim.cases.phase import instruct
+    from ptk.sim.cases.settlement import lapse, make_offer
+    from ptk.sim.cases.trial import list_trial
+    from ptk.sim.matters.intake import with_matter
+
+    cfg = cases_cfg(balance)
+    if cfg is None:
+        # PT-M30a ships merit off: the save is for the e2e and for PT-M30b (PTK_CASE_MERIT=1)
+        raise InvalidActionError("the pt-cases save needs case merit on (PTK_CASE_MERIT=1)")
+    rng = RngFactory(spec.seed)
+    first_id = state.market.next_matter_id
+    state = _open_matters(state, rng, CASES_PRACTICE, CASES_KIND, CASES_OPENED, data, balance)
+    state, more = _play_month(state, rng, data, balance, entries)
+    ids = [
+        m.id
+        for m in state.market.open_matters(state.player.id)
+        if m.id >= first_id and m.kind_key == CASES_KIND and state.cases.file(m.id) is not None
+    ][:CASES_OPENED]
+    assert len(ids) == CASES_OPENED, ids
+    settle_id, trial_id = ids
+    market, cases = state.market, state.cases
+    m, f = market.matter(settle_id), cases.file(settle_id)
+    assert m is not None and f is not None
+    if f.open_offer is None:
+        phases = data.market.kinds[m.kind].phases
+        stage = phases[min(m.phase_index, len(phases) - 1)].key
+        m, f, _ = make_offer(m, f, stage, state.turn, balance, cfg)
+    market, cases = with_matter(market, m), with_file(cases, f)
+    m, f = market.matter(trial_id), cases.file(trial_id)
+    assert m is not None and f is not None
+    kind = case_kind(m, data)
+    assert kind is not None
+    if f.open_offer is not None:
+        m, f = lapse(m, f, "lapsed", None)
+    f = replace(f, trial=list_trial(m, kind, 1.0, 0.5, state.turn))
+    f = instruct(f, m, state.turn, cfg)
+    market, cases = with_matter(market, m), with_file(cases, f)
+    return replace(state, market=market, cases=cases), more

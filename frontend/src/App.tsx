@@ -32,6 +32,7 @@ import { AlumniScreen } from './screens/AlumniScreen';
 import { RiskScreen } from './screens/RiskScreen';
 import { TechScreen } from './screens/TechScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { TrialScreen, TrialsScreen } from './screens/TrialScreen';
 
 export default function App() {
   return (
@@ -51,6 +52,8 @@ export default function App() {
           <Route path="automation" element={<AutomationScreen />} />
           <Route path="matters" element={<MattersScreen />} />
           <Route path="matters/:matterId" element={<MatterScreen />} />
+          <Route path="trials" element={<TrialsScreen />} />
+          <Route path="trials/:matterId" element={<TrialScreen />} />
           <Route path="clients" element={<ClientsScreen />} />
           <Route path="clients/:clientId" element={<ClientScreen />} />
           <Route path="practices" element={<PracticesScreen />} />

@@ -50,7 +50,18 @@ def test_the_trade_and_t24_rows() -> None:
         assert rows[f"T24.{label}"].ok, label
     assert rows["T24.funded_share"].ok is None  # printed, not gated (PT-M27)
     assert "2010 5/250 = 2.0%" in rows["T24.funded_share"].value
+    assert rows["T24.recovered"].ok is None  # printed (PT-M30a; PT-M30b tunes)
     assert all(r.gate for r in funded_rows(runs) if r.ok is not None)
+
+
+def test_recovered_counts_concluded_funded_cases() -> None:
+    """PT-M30a: the share of concluded funded cases that won or settled for something."""
+    f = _funded(1, 100)
+    f.cases[1].recovered = True
+    f.cases[2].recovered = False
+    f.cases[3] = Case(3, True, 0, 20_000, 10, None, recovered=None)  # open: not counted
+    rows = {r.label: r for r in readings([_run("mass-torts", 1, 200, 20, 100), f])}
+    assert rows["T24.recovered"].value.startswith("50% of 2 concluded funded cases")
 
 
 def test_a_dominant_or_costless_funded_fails() -> None:

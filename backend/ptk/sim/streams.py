@@ -131,6 +131,13 @@ OWN_ROWS: Final[Mapping[str, int]] = MappingProxyType(
         "post_return": 366,  # (person_id,): a returning partner's contacts and their clients
         "bench_offer": 367,  # (person_id,): the founder is offered a seat this month
         "bench_seat": 368,  # (person_id,): the founder's seat on accepting: court and traits
+        # PT-M30a (lane D, ids 370-379): case merit, settlement, trials (ptk.sim.cases; PT-0032)
+        "case_merit": 370,  # (matter_id,) at its opening: side, merit, the views of both sides
+        "case_funder": 371,  # (matter_id,) at its opening: a funder's estimate
+        "case_evidence": 372,  # (matter_id, step): where a range's narrowing centres
+        "case_offer": 373,  # (matter_id,): a month's offers, by stage
+        "trial_week": 374,  # (matter_id, 0): a listed trial's length in days
+        "trial_step": 375,  # (matter_id, step): each step of a trial its lead plays
     }
 )
 

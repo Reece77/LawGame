@@ -377,6 +377,9 @@ export function useWriteDown(slug: string) {
 
 export type MatterRow = Schemas['MatterRowOut'];
 export type MatterDetail = Schemas['MatterOut'];
+export type CaseView = Schemas['CaseViewOut'];
+export type Trial = Schemas['TrialOut'];
+export type TrialStep = Schemas['TrialStepOut'];
 export type StaffingBoard = Schemas['StaffingBoardOut'];
 export type BoardPerson = Schemas['BoardPersonOut'];
 export type ClientRow = Schemas['ClientRowOut'];
@@ -430,7 +433,9 @@ export type MatterAction =
   | { kind: 'settlement'; accept: boolean }
   | { kind: 'forum'; court: string }
   | { kind: 'assess' }
-  | { kind: 'funding' };
+  | { kind: 'funding' }
+  | { kind: 'counter'; amountCents: number }
+  | { kind: 'expert' };
 
 async function runMatter(slug: string, id: number, a: MatterAction): Promise<MatterDetail> {
   const path = { slug, matter_id: id };
@@ -496,6 +501,17 @@ async function runMatter(slug: string, id: number, a: MatterAction): Promise<Mat
     case 'funding': // PT-M12: take the litigation funder's offer on a contingency case
       return unwrap(
         await api.POST('/api/saves/{slug}/matters/{matter_id}/funding', { params: { path } }),
+      );
+    case 'counter': // PT-M30a: answer the other side's offer with the firm's own price
+      return unwrap(
+        await api.POST('/api/saves/{slug}/matters/{matter_id}/counter', {
+          params: { path },
+          body: { amount_cents: a.amountCents },
+        }),
+      );
+    case 'expert': // PT-M30a: instruct an outside expert
+      return unwrap(
+        await api.POST('/api/saves/{slug}/matters/{matter_id}/expert', { params: { path } }),
       );
   }
 }
@@ -1361,3 +1377,50 @@ export const useCloseCentre = (slug: string) =>
   useCompetitorsMutation(slug, async () =>
     unwrap(await api.POST('/api/saves/{slug}/centre/close', { params: { path: { slug } } })),
   );
+
+// PT-M30a: trial weeks (the Trial screen)
+export const useTrials = (slug: string) =>
+  useQuery({
+    queryKey: ['trials', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/trials', { params: { path: { slug } } })),
+  });
+
+export const useTrial = (slug: string, matterId: number) =>
+  useQuery({
+    queryKey: ['trials', slug, matterId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET('/api/saves/{slug}/trials/{matter_id}', {
+          params: { path: { slug, matter_id: matterId } },
+        }),
+      ),
+  });
+
+export type TrialAction = { kind: 'step'; approach: 'steady' | 'press' } | { kind: 'delegate' };
+
+export function useTrialAction(slug: string, matterId: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (a: TrialAction): Promise<Trial> => {
+      const path = { slug, matter_id: matterId };
+      if (a.kind === 'step') {
+        return unwrap(
+          await api.POST('/api/saves/{slug}/trials/{matter_id}/step', {
+            params: { path },
+            body: { approach: a.approach },
+          }),
+        );
+      }
+      return unwrap(
+        await api.POST('/api/saves/{slug}/trials/{matter_id}/delegate', { params: { path } }),
+      );
+    },
+    onSuccess: (trial) => {
+      client.setQueryData(['trials', slug, matterId], trial);
+      for (const key of ['trials', 'matters', 'clients', 'game', 'inbox', 'finance']) {
+        void client.invalidateQueries({ queryKey: [key, slug] });
+      }
+    },
+  });
+}

@@ -152,6 +152,8 @@ class Case:
     return_bp: int
     advances_cents: int = 0
     closed_turn: int | None = None
+    # PT-M30a: whether the case recovered anything (won, or settled for more than nothing)
+    recovered: bool | None = None
 
 
 @dataclass(slots=True)
@@ -237,6 +239,13 @@ def funded_run(script: str, seed: int, until: int = UNTIL) -> FundedRun:
             c.advances_cents = max(c.advances_cents, e.advances_cents)
             if e.closed and c.closed_turn is None:
                 c.closed_turn = e.closed_turn if e.closed_turn is not None else g.state.turn - 1
+                mt = g.state.market.matter(e.matter_id)
+                if mt is not None:
+                    c.recovered = mt.outcome == "won" or (
+                        mt.outcome == "settled"
+                        and mt.settlement is not None
+                        and mt.settlement.fraction_bp > 0
+                    )
         f = g.state.finance.facility_of(g.state.player.id)
         if f is not None:
             run.advance_bp = f.receivables_bp
@@ -284,6 +293,10 @@ class Reading:
 def _gap(x: float, band: tuple[float, float]) -> float:
     """How far `x` lies outside `band` (0 inside; nan stays nan)."""
     return max(band[0] - x, x - band[1], 0.0)
+
+
+def _share(n: int, d: int) -> float:
+    return n / d if d else float("nan")
 
 
 def _med(xs: Sequence[float]) -> float:
@@ -412,6 +425,16 @@ def _t24(runs: Sequence[FundedRun], single_band: tuple[int, int]) -> list[Readin
             _gap(_med(years), DURATION_BAND) if years else None,
         )
     )
+    known = [c.recovered for c in cases if c.closed_turn is not None and c.recovered is not None]
+    out.append(
+        Reading(
+            "T24.recovered",
+            f"{_share(sum(known), len(known)):.0%} of {len(known)} concluded funded cases won or "
+            "settled for something (PT-M30a; PT-M30b tunes)",
+            "printed (89-94%, dossier A s2.4)",
+            None,
+        )
+    )
     rates = [r.advance_bp / BP for r in runs if r.advance_bp is not None]
     out.append(
         Reading(
@@ -496,6 +519,7 @@ MEASURES: Final = {
     "T24.advance": "advance rate 70-85% of billed receivables",
     "T24.rate": "lending rate prime +1.00 to +7.25",
     "T24.funded_share": "funded share of commercial litigation (printed)",
+    "T24.recovered": "funded cases that recover (printed; PT-M30a)",
 }
 
 

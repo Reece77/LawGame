@@ -19,6 +19,10 @@ concurrency:
 permissions:
   contents: read
 
+# PT-M27a: pytest's output reaches the log as it is written, not when the job ends.
+env:
+  PYTHONUNBUFFERED: "1"
+
 jobs:
   tests:
     name: tests (shard ${{ matrix.shard }})

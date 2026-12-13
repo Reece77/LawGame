@@ -37,6 +37,7 @@ def main(argv: list[str]) -> int:
         return 2
     if argv[2:3] == ["--run"]:
         cmd = ["uv", "run", "pytest", "-q", "-n", "auto", "-m", "not timing and not nightly"]
+        cmd += ["--test-timeout", "900"]  # PT-M27a: a hang fails one test (tests/timeouts.py)
         return subprocess.call([*cmd, *shard(n, k)], cwd=BACKEND)
     print(" ".join(shard(n, k)))
     return 0

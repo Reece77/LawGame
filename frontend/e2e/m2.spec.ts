@@ -46,8 +46,16 @@ test('create a practice group, set a leader, open a plan', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByTestId('date')).toHaveText('Feb 2005');
   await expect(plans).toContainText(name);
+  // Two people can share a name (a new game's seed is random), so take the leader's profile
+  // link from the group's own card, then follow that exact link from the People list.
+  const group = units
+    .getByTestId(/^unit-\d+$/)
+    .filter({ has: page.getByRole('heading', { name: 'Commercial litigation', exact: true }) });
+  const profile = await group.getByRole('link', { name, exact: true }).getAttribute('href');
+  expect(profile).toMatch(/\/people\/\d+$/);
   await page.getByRole('link', { name: 'People' }).click();
-  await page.getByRole('link', { name, exact: true }).click();
+  await expect(page).toHaveURL(/\/people$/);
+  await page.locator(`a[href="${profile}"]`).click();
   const panel = page.getByTestId('person-org');
   await expect(panel).toContainText('Commercial litigation');
   await expect(panel).toContainText('Hiring plans run');

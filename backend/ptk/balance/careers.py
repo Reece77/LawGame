@@ -25,6 +25,7 @@ from ptk.balance.game import Game, start_game
 from ptk.sim.careers.config import CareersData
 from ptk.sim.careers.models import DESTINATIONS
 from ptk.sim.data_models import Balance, GameData
+from ptk.sim.state import GameState
 
 OFF_FILE: Final = (
     Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "pt_m30_off_hashes.json"
@@ -118,6 +119,25 @@ def _pairs(g: Game) -> set[tuple[int, str]]:
     }
 
 
+CAREER_END_REASONS = frozenset({"government", "bench", "client"})  # tunable-exempt: PT-M30's
+
+
+def real_events(state: GameState) -> tuple[int, ...]:
+    """People flagged `real` who got a career event from PT-M30 (ADR PT-0013: never any): in any
+    careers record, or an employment ended for a government post, the bench or a client."""
+    real = {p.id for p in state.people if p.real}
+    cs = state.careers
+    moved = (
+        {a.person_id for a in cs.alumni}
+        | {p.person_id for p in cs.posts}
+        | {a.person_id for a in cs.appointments}
+        | {s.person_id for s in cs.secondments}
+        | {o.person_id for o in cs.offers}
+        | {e.person_id for e in state.employments if e.end_reason in CAREER_END_REASONS}
+    )
+    return tuple(sorted(moved & real))
+
+
 def readings(strategy: str, seed: int, turns: int = TURNS) -> Reading:
     from ptk.balance import state_cache as m30
     from ptk.balance.report import SCENARIO
@@ -141,14 +161,6 @@ def readings(strategy: str, seed: int, turns: int = TURNS) -> Reading:
     cs = g.state.careers
     alumni_work = sum(1 for r in cs.referrals if r.turn >= FROM_TURN)
     counts = Counter((a.group, a.destination) for a in cs.alumni)
-    real = {p.id for p in g.state.people if p.real}
-    moved = (
-        {a.person_id for a in cs.alumni}
-        | {p.person_id for p in cs.posts}
-        | {a.person_id for a in cs.appointments}
-        | {s.person_id for s in cs.secondments}
-        | {o.person_id for o in cs.offers}
-    )
     return Reading(
         strategy=strategy,
         seed=seed,
@@ -163,7 +175,7 @@ def readings(strategy: str, seed: int, turns: int = TURNS) -> Reading:
         returned=sum(1 for p in cs.posts if p.status == "returned"),
         appointed=len(cs.appointments),
         secondments=len(cs.secondments),
-        real_moved=tuple(sorted(moved & real)),
+        real_moved=real_events(g.state),
     )
 
 

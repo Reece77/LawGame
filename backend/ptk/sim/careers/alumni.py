@@ -354,6 +354,57 @@ def _refer(
     return state, Referral(state.turn, alum.person_id, client_id, practice, new)
 
 
+def _send(
+    state: GameState,
+    alum: Alum,
+    gen: np.random.Generator,
+    held: tuple[str, ...],
+    data: GameData,
+    balance: Balance,
+    c: CareersBalance,
+) -> tuple[GameState, Referral | None, LogItem | None]:
+    """One alum sends work this month (the draw to send is the caller's): their own company in
+    a legal team, else a company drawn by size; the inbox item that says so."""
+    client_id = alum.client_id if alum.destination == "in_house" else _company(state, gen)
+    if client_id is None:
+        return state, None, None
+    state, ref = _refer(state, alum, client_id, gen, held, data, balance, c)
+    if ref is None:
+        return state, None, None
+    item = inbox_item(
+        state.turn,
+        state.player.id,
+        "alumni_referral" if ref.new_client else "alumni_introduction",
+        link_kind="alumni",
+        link_id=alum.person_id,
+        name=_name(state.person(alum.person_id)),
+        client=state.market.client(client_id).name,
+        practice=data.practice(ref.practice).label,
+    )
+    return state, ref, item
+
+
+def refer_now(
+    state: GameState, person_id: int, rng: RngFactory, data: GameData, balance: Balance
+) -> Step:
+    """An alum sends work at once, as in `month` without the draw to send (the e2e suite's
+    test-only route; never called by the turn)."""
+    c = cfg(balance)
+    alum = state.careers.alum(person_id)
+    if c is None or alum is None:
+        return Step(state)
+    gen = rng.stream(state.turn, "alumni", person_id)
+    state, ref, item = _send(
+        state, alum, gen, held_practices(state, data, balance), data, balance, c
+    )
+    if ref is None or item is None:
+        return Step(state)
+    done = replace(alum, referrals=alum.referrals + 1, last_referral_turn=state.turn)
+    cs = with_alumni(state.careers, {person_id: done})
+    cs = replace(cs, referrals=(*cs.referrals, ref))
+    return Step(replace(state, careers=cs), (), (item,))
+
+
 def month(
     state: GameState,
     rng: RngFactory,
@@ -405,31 +456,16 @@ def month(
         p = base_bp / BP * alum.affinity / AFFINITY_MID * mult
         if float(gen.random()) >= p:
             continue
-        client_id = alum.client_id if alum.destination == "in_house" else _company(state, gen)
-        if client_id is None:
-            continue
         if held is None:
             held = held_practices(state, data, balance)
-        state, ref = _refer(state, alum, client_id, gen, held, data, balance, c)
-        if ref is None:
+        state, ref, item = _send(state, alum, gen, held, data, balance, c)
+        if ref is None or item is None:
             continue
         referrals.append(ref)
         changed[alum.person_id] = replace(
             alum, referrals=alum.referrals + 1, last_referral_turn=state.turn
         )
-        person = state.person(alum.person_id)
-        logs.append(
-            inbox_item(
-                state.turn,
-                pid,
-                "alumni_referral" if ref.new_client else "alumni_introduction",
-                link_kind="client",
-                link_id=client_id,
-                name=_name(person),
-                client=state.market.client(client_id).name,
-                practice=data.practice(ref.practice).label,
-            )
-        )
+        logs.append(item)
     cs = with_alumni(cs, changed)
     if referrals:
         cs = replace(cs, referrals=(*cs.referrals, *referrals))

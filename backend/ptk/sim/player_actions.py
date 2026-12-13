@@ -45,7 +45,7 @@ from ptk.sim.competitors.actions import (
     apply_competitor_action,
 )
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.errors import GameOverError
+from ptk.sim.errors import GameOverError, InvalidActionError
 from ptk.sim.finance.actions import (
     FINANCE_ACTION_TYPES,
     FinanceAction,
@@ -164,6 +164,8 @@ def _seat(c: _Ctx, action: Any) -> Outcome:  # PT-M8
 
 
 def _talk(c: _Ctx, action: Any) -> Outcome:  # PT-M28 (ADR PT-0029): a conversation
+    if action.delegated:  # only the Conversations area holds a delegated talk (sub-task 4)
+        raise InvalidActionError("the player holds their own conversations")
     held = hold(c.state, action, c.rng, c.balance, c.data)
     return Outcome(held.state, held.entries, held.log)
 

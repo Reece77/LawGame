@@ -1526,6 +1526,18 @@ automation: # PT-M9: automation everywhere (spec 9.4; TST formulas.md 40)
       seat: coo
       energy: 10
       does: "Answers routine events no other automated area answers; critical events always come to you."
+    conversations: # PT-M28 sub-task 4 (ADR PT-0029; note Part E): off by default (opt_in)
+      label: Conversations
+      rule: conversations
+      seat: executive_committee
+      opt_in: true # never given by "automate every area"; the player gives it by name
+      energy: 10
+      guardrails:
+        - { key: pitches, label: "Hold the pitch meeting for each pitched RFP (1 yes, 0 no)", default: 1, min: 0, max: 1 }
+        - { key: fee_move, label: "Offer a fee concession on a big matter (1 yes, 0 no)", default: 0, min: 0, max: 1 }
+        - { key: laterals, label: "Interview lateral candidates after diligence (1 yes, 0 no)", default: 1, min: 0, max: 1 }
+        - { key: pay_talks, label: "December pay talks at most (partners)", default: 5, min: 0, max: 30 }
+      does: "Holds the pitch meeting for each RFP the firm pitched, interviews lateral candidates after diligence and, in December, holds pay talks with the equity partners whose share of last year's allocation is below their share of this year's work; merger talks, client crises and rainmaker talks come to you."
 tech: # PT-M14: legal technology and AI (spec 13; ADR PT-0011; ptk/sim/tech/, data/legal_eras.yaml)
   exposed_min: 0.5 # a task is "exposed" (review, diligence, research, drafting) at this practices.yaml ai_exposure or more
   adoption: # ADR PT-0011 3: adoption 0-1 by era moves monthly toward a target set by coverage, training and buy-in

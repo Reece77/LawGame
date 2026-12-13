@@ -69,7 +69,17 @@ PT-M28 turns six moments into conversations the player takes part in. Tech Start
      - word a reply for a reaction the engine already decided. A reply with a number, an amount, a percentage, a claimed outcome, a word of blame, misconduct or a private matter, or too many words, is replaced by the template.
    - Every conversation works from templates without an LLM.
 
-6. **Real people** (PT-0013): no template, prompt or accepted reply attaches misconduct, blame, scandal, private life, health or death to anyone. Moves that push back (`deflect`, `call_bluff`, `press`) are named for the situation, never a person.
+6. **Delegation (sub-task 4).**
+   - A new automation area, "Conversations" (`automation.areas.conversations`, rule `conversations`), is owned by an executive committee member. It is the last area, so every other area keeps its `auto_quality` key.
+   - It is **off by default**: `AreaDef.opt_in`. `owners.default_area_keys` (what "every area" means to `ptk.balance.automated` and the tests' `automate_all`) leaves it out, so a firm that automates everything plays as before. The player gives it by name.
+   - When on, its owner holds, each month:
+     - the pitch meeting for each RFP the firm pitched, with track record and listen; with offer a fee concession in place of listen only on a big matter, and only under the `fee_move` guardrail (0 by default);
+     - an interview with each open lateral candidate after diligence, with sell the platform and listen;
+     - in December, pay talks with up to `pay_talks` (5) equity partners whose share of last December's allocation is below their share of this year's own work (`comp_last_cents` and `working_ytd_cents`, both shown), widest gap first, with recognise and explain the round.
+   - Each is a `HoldTalk` with `delegated=True`. The same moves are used at every prompt (`fixed_rounds`). The skill is the holder's, moved by stream `talk_delegate`'s draw (`delegate_noise`). A mistake holds the talk with the first move only.
+   - `HoldTalk(delegated=True)` is refused from the player, and for merger talks, client crises and rainmaker talks from anyone: those are one-offs and critical events, which PT-M9 never delegates.
+
+7. **Real people** (PT-0013): no template, prompt or accepted reply attaches misconduct, blame, scandal, private life, health or death to anyone. Moves that push back (`deflect`, `call_bluff`, `press`) are named for the situation, never a person.
 
 ## Consequences
 

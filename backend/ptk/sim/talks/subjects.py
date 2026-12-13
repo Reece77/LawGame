@@ -92,7 +92,7 @@ def _prompts(kind: str, words: dict[str, str]) -> tuple[Prompt, ...]:
     )
 
 
-def _speaker(state: GameState, person_id: int | None, balance: Balance) -> float:
+def speaker(state: GameState, person_id: int | None, balance: Balance) -> float:
     cfg = balance.talks
     if person_id is None:
         return 1.0
@@ -152,7 +152,7 @@ def opening(
             facts,
             _prompts(kind, {"client": client.name, "practices": practices}),
             flags,
-            skill=_speaker(state, rfp.pitch.team[0], balance),
+            skill=speaker(state, rfp.pitch.team[0], balance),
         )
     fp = state.partnership.of(firm)
     if fp is None:
@@ -174,7 +174,7 @@ def opening(
             ),
             _prompts(kind, {"name": who, "ask": _money(cand.ask_cents)}),
             ("diligence",) if cand.diligence else (),
-            skill=_speaker(state, _mp(state), balance),
+            skill=speaker(state, _mp(state), balance),
             traits=_traits(state, kind, subject_id, balance),
         )
     if kind == "pay_talk":
@@ -195,7 +195,7 @@ def opening(
             (f"Points: {p.points:g}", f"Last allocation: {_money(p.comp_last_cents)}"),
             _prompts(kind, {"name": who}),
             (),
-            skill=_speaker(state, _mp(state), balance),
+            skill=speaker(state, _mp(state), balance),
             traits=_traits(state, kind, subject_id, balance),
         )
     if kind == "rainmaker":
@@ -214,7 +214,7 @@ def opening(
                 kind, {"name": who, "suitor": a.suitor_name, "offer": _money(a.offer_comp_cents)}
             ),
             (),
-            skill=_speaker(state, _mp(state), balance),
+            skill=speaker(state, _mp(state), balance),
             traits=_traits(state, kind, a.person_id, balance),
         )
     # client_crisis
@@ -238,7 +238,7 @@ def opening(
         (f"Relationship score: {round(rel.score) if rel else 0}",),
         _prompts(kind, {"client": client.name}),
         (),
-        skill=_speaker(state, _mp(state), balance),
+        skill=speaker(state, _mp(state), balance),
     )
 
 

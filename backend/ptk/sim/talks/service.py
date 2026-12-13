@@ -30,10 +30,13 @@ from ptk.sim.streams import RngFactory
 from ptk.sim.talks.kinds import LABELS, kind_index
 from ptk.sim.talks.meeting import merger_opening
 from ptk.sim.talks.models import HeldTalk, TalksState
-from ptk.sim.talks.subjects import Opening
+from ptk.sim.talks.subjects import Opening, speaker
 from ptk.sim.talks.subjects import opening as subject_opening
 
 PER_TURN: Final = ("pay_talk", "merger")  # kinds held once a month on a subject; others once
+# Kinds the executive committee may hold for the player (sub-task 4; note Part E). Merger talks,
+# client crises and rainmaker talks are one-offs and critical events: always the player's.
+DELEGABLE: Final = ("pitch", "lateral", "pay_talk")
 GUARANTEE_MAX: Final = 3  # tunable-exempt: spec 5.7's guarantees of 0-3 years
 
 
@@ -73,14 +76,17 @@ def open_conversation(
     data: GameData,
     *,
     delegated: bool = False,
+    holder: int | None = None,
 ) -> tuple[Opening, Talk]:
+    if delegated and kind not in DELEGABLE:
+        raise InvalidActionError(f"a {LABELS.get(kind, kind)} is never delegated")
     o = subject_opening(state, kind, subject_id, balance, data)
     gen = rng.stream(state.turn, "talk_open", kind_index(kind), subject_id)
     skill = o.skill
-    if delegated:  # a delegate's own draw (sub-task 4), on its own stream
+    if delegated:  # the holder's skill with a delegate's own draw (sub-task 4), on its own stream
         skill = opening.delegate_skill(
             rng.stream(state.turn, "talk_delegate", kind_index(kind), subject_id),
-            skill,
+            o.skill if holder is None else speaker(state, holder, balance),
             balance.talks.engine,
         )
     talk = opening.open_talk(
@@ -160,7 +166,7 @@ def hold(
         moves = tuple(m.kind for a in done_m.answers for m in a.moves)
     else:
         o, talk = open_conversation(
-            state, kind, sid, rng, balance, data, delegated=action.delegated
+            state, kind, sid, rng, balance, data, delegated=action.delegated, holder=action.actor_id
         )
         done = engine.replay(talk, _rounds(action.rounds, len(talk.prompts)), cfg.engine)
         assert done.outcome is not None

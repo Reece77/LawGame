@@ -63,7 +63,7 @@ def automate(g: Game) -> None:
         "hiring": (("class_size", min(30, _class_size(g))),),
         "development": (("lawyers_per_equity", PER_EQUITY),),
     }
-    for area in owners.area_keys(b):
+    for area in owners.default_area_keys(b):
         for slot in owners.area_slots(state, firm, area, b):
             o = g.state.automation.owner(firm, area, slot)
             want = rails.get(area, ())

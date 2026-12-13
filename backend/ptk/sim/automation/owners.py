@@ -38,6 +38,12 @@ def area_keys(b: Balance) -> tuple[str, ...]:
     return tuple(b.automation.areas)
 
 
+def default_area_keys(b: Balance) -> tuple[str, ...]:
+    """The areas "every area" means (PT-M28): all but the opt-in ones (Conversations), which
+    the player gives by name, so a firm that automates everything plays as before PT-M28."""
+    return tuple(k for k, a in b.automation.areas.items() if not a.opt_in)
+
+
 def area_def(b: Balance, area: str) -> AreaDef:
     return b.automation.areas[area]
 

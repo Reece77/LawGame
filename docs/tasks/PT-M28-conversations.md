@@ -55,6 +55,12 @@
 
    Each is set below the system's existing lever of the same kind.
 
+7. **Sub-task 4 (2026-12-13): delegation as decision 4 and ADR PT-0029 decision 6.**
+   - "Off by default" is a new `AreaDef.opt_in` flag. `default_area_keys` replaces `area_keys` in the two "every area" loops (`ptk/balance/automated.py`, `tests/automation_support.py`), and PT-M9's area test reads it. With the area off, `steady_automated` and every PT-M9 test play as before.
+   - Part E's pay-talk test ("shown comp below their shown book's share") is read as each partner's share of last December's allocation against their share of this year's own work (both shown on the partnership screen).
+   - Its guardrails, with their defaults: `pitches` 1, `fee_move` 0, `laterals` 1, `pay_talks` 5.
+   - A mistake (the area's quality draw) holds the talk with its first move only.
+
 ## Follow-ups
 
 - A panel review's fee concession, through a per-client price term in the rate cards (PT-M7c's `ClientCards`).

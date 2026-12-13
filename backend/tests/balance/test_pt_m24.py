@@ -15,6 +15,8 @@ Here the readings are checked on made-up runs, so a gate's arithmetic is tested 
 
 from __future__ import annotations
 
+import pytest
+
 from ptk.balance.capital import CapitalRun, Listing, capital_rows, readings
 
 
@@ -42,6 +44,11 @@ def test_the_trade_and_t22_rows() -> None:
     # history 6 of 10 below; game 5 of 5 below: 11 of 15 = 73%, above the band
     assert rows["T22.five_year"].ok is False
     assert all(r.gate for r in capital_rows(runs) if r.ok is not None)
+    # PT-M30: known misses' scores (higher is worse): passing rows score below 0
+    assert rows["PT-M24.growth"].score == pytest.approx(-0.5)
+    assert rows["PT-M24.leavers"].score is not None and rows["PT-M24.leavers"].score < 0
+    assert rows["T22.five_year"].score == pytest.approx(11 / 15 - 0.70)
+    assert {r.target: r.score for r in capital_rows(runs)}["PT-M24.growth"] == pytest.approx(-0.5)
 
 
 def test_the_trade_reads_only_seeds_where_capital_converted() -> None:

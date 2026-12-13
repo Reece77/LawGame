@@ -44,6 +44,7 @@ def test_the_trade_and_t24_rows() -> None:
         runs += [_run("mass-torts", seed, 200, 20, 100), _funded(seed, 120 if seed <= 3 else 80)]
     rows = {r.label: r for r in readings(runs)}
     assert rows["PT-M26.cash"].ok and rows["PT-M26.cases"].ok and rows["PT-M26.share"].ok
+    assert rows["PT-M26.cases"].score == -10  # PT-M30: mass-torts' 20 cases less funded's 30
     assert rows["PT-M26.best"].ok  # 3 of 5 <= 60%
     for label in ("single", "portfolio", "return", "loss", "duration", "advance", "rate"):
         assert rows[f"T24.{label}"].ok, label

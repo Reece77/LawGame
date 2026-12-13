@@ -11,7 +11,10 @@ holds, through December 2025. A new region's rivals are excluded by key (their o
 new rows), and from 2026 rivals' free play legitimately moves every firm once they exist
 (cross-region mergers and the collapse hazard; PT-M22's brief, decision 10). Currency
 correctness after 2025 stays covered by PT-M19's property tests; PT-M23 brought cross-region
-rival mergers."""
+rival mergers.
+
+PT-M30 (the product manager's decision, Reece, 2026-12-13): played with PT-M30's careers off
+(`ptk.balance.us_only.record`): careers move a US firm's results on purpose."""
 
 from __future__ import annotations
 

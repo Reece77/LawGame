@@ -37,14 +37,18 @@ def off(data: GameData, balance: Balance) -> tuple[GameData, Balance]:
 
 
 def off_hashes(job: tuple[str, int], turns: int | None = None) -> list[str]:
-    """As `state_cache.run_hashes`, with PT-M25 off."""
+    """As `state_cache.run_hashes`, with PT-M25 off. PT-M30 (2026-12-13) is off too: its
+    careers change every seed's results, and with both off the game is `main`'s before PT-M25
+    exactly, so the fixture is never re-recorded (as the US-only guard, the product manager's
+    decision for PT-M30)."""
     from ptk.balance import state_cache as m30
+    from ptk.balance.careers import off as careers_off
     from ptk.balance.report import SCENARIO
     from ptk.balance.seats import fill_seats
 
     name, seed = job
     turns = m30.TURNS if turns is None else turns
-    data, balance = off(*m30.loaded())
+    data, balance = off(*careers_off(*m30.loaded()))
     game = start_game(data, balance, seed, SCENARIO)
     script = m30.strategy(name)
     digester = m30.Digester()

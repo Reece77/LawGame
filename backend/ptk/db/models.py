@@ -309,6 +309,9 @@ class JudgeRow(Base):
     real: Mapped[bool]
     from_turn: Mapped[int] = mapped_column(Integer, default=0)  # PT-M5: on the bench from
     until_turn: Mapped[int | None] = mapped_column(Integer, nullable=True)  # PT-M5: off it from
+    # PT-M30 (schema v25): an appointed judge's firm and person (null for every other judge)
+    firm_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    person_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class RelationshipRow(Base):
@@ -677,6 +680,14 @@ class CompetitorsRow(Base):
     (ptk.db.competitors_io)."""
 
     __tablename__ = "competitors"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
+    data_json: Mapped[str] = mapped_column(Text)
+
+
+class CareersRow(Base):
+    """PT-M30 (schema v25): careers after the firm as JSON (`ptk.db.careers_io`)."""
+
+    __tablename__ = "careers"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)  # always 1
     data_json: Mapped[str] = mapped_column(Text)
 

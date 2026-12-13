@@ -541,3 +541,28 @@ templates:
   talk_held:
     title: "{title}: the reaction was {reaction}"
     body: "The conversation is over. What it changed shows where it always does: the award, the offer, the partner's year, the client's file or the other partnership's answer."
+  # PT-M30: careers after the firm (ADR PT-0031)
+  alumni_referral:
+    title: "{name} sends work from {client}"
+    body: "{name}, who left the firm, has introduced it to {client} for {practice} work."
+  alumni_introduction:
+    title: "{name} opens {practice} at {client}"
+    body: "{name}, now at {client}, has brought the firm in on the company's {practice} work."
+  government_post:
+    title: "{name} leaves for {agency}"
+    body: "{name} has accepted a senior post at {agency} and gives notice. Their clients pass to colleagues and their capital is repaid over three years."
+  government_return:
+    title: "{name} returns from {agency}"
+    body: "{name} is back at the firm after their years at {agency}, with a raised profile and {clients} new client relationships from their contacts."
+  bench_appointment:
+    title: "{name} is appointed to the {court}"
+    body: "{name} has been appointed a judge of the {court} and gives notice. As a judge they will never sit on the firm's cases."
+  secondee_back:
+    title: "{name} returns from secondment at {client}"
+    body: "{name} is back from secondment in {client}'s legal team. The client thinks the better of the firm for it."
+  secondee_joined:
+    title: "{name} joins {client}"
+    body: "{name}, on secondment at {client}, has accepted a post in its legal team and gives notice. They join the firm's alumni there."
+  bench_offer:
+    title: "You are offered a seat on the {court}"
+    body: "You have been offered appointment as a judge of the {court}. Accepting hands the firm to your named successor and ends your career at the firm, with a lasting legacy. The offer stands for {months} months (the Alumni screen)."

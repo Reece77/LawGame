@@ -7044,6 +7044,526 @@
         }
       }
     },
+    "/api/saves/{slug}/careers": {
+      "get": {
+        "summary": "Get Careers",
+        "operationId": "getCareers",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/careers/programme": {
+      "post": {
+        "summary": "Start Programme",
+        "operationId": "startAlumniProgramme",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/careers/programme/stop": {
+      "post": {
+        "summary": "Stop Programme",
+        "operationId": "stopAlumniProgramme",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/careers/secondments": {
+      "post": {
+        "summary": "Second",
+        "operationId": "secondAssociate",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecondIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/careers/secondments/{secondment_id}/recall": {
+      "post": {
+        "summary": "Recall",
+        "operationId": "recallSecondee",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "secondment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Secondment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/careers/bench-offers/{offer_id}/accept": {
+      "post": {
+        "summary": "Accept",
+        "operationId": "acceptBenchOffer",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/careers/bench-offers/{offer_id}/decline": {
+      "post": {
+        "summary": "Decline",
+        "operationId": "declineBenchOffer",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "offer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Offer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareersOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/partnership": {
       "get": {
         "summary": "Get Partnership",
@@ -14010,6 +14530,64 @@
         ],
         "title": "AgeIn"
       },
+      "AlumOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "left_label": {
+            "type": "string",
+            "title": "Left Label"
+          },
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "destination_label": {
+            "type": "string",
+            "title": "Destination Label"
+          },
+          "where": {
+            "type": "string",
+            "title": "Where"
+          },
+          "at_client": {
+            "type": "boolean",
+            "title": "At Client"
+          },
+          "affinity": {
+            "type": "integer",
+            "title": "Affinity"
+          },
+          "referrals": {
+            "type": "integer",
+            "title": "Referrals"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "level",
+          "left_label",
+          "destination",
+          "destination_label",
+          "where",
+          "at_client",
+          "affinity",
+          "referrals"
+        ],
+        "title": "AlumOut"
+      },
       "AnnuityIn": {
         "properties": {
           "share_bp": {
@@ -14097,6 +14675,39 @@
           "seat"
         ],
         "title": "AppointIn"
+      },
+      "AppointmentOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "court": {
+            "type": "string",
+            "title": "Court"
+          },
+          "sits_label": {
+            "type": "string",
+            "title": "Sits Label"
+          },
+          "founder": {
+            "type": "boolean",
+            "title": "Founder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "court",
+          "sits_label",
+          "founder"
+        ],
+        "title": "AppointmentOut"
       },
       "ApproachOut": {
         "properties": {
@@ -14845,6 +15456,46 @@
           "hi"
         ],
         "title": "BandOut"
+      },
+      "BenchOfferOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "court": {
+            "type": "string",
+            "title": "Court"
+          },
+          "expires_label": {
+            "type": "string",
+            "title": "Expires Label"
+          },
+          "successor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Successor"
+          },
+          "can_accept": {
+            "type": "boolean",
+            "title": "Can Accept"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "court",
+          "expires_label",
+          "successor",
+          "can_accept"
+        ],
+        "title": "BenchOfferOut"
       },
       "BillOut": {
         "properties": {
@@ -15830,6 +16481,148 @@
           "news"
         ],
         "title": "CapitalScreenOut"
+      },
+      "CareersOptionOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "CareersOptionOut"
+      },
+      "CareersOut": {
+        "properties": {
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          },
+          "alumni": {
+            "items": {
+              "$ref": "#/components/schemas/AlumOut"
+            },
+            "type": "array",
+            "title": "Alumni"
+          },
+          "destinations": {
+            "items": {
+              "$ref": "#/components/schemas/DestinationCountOut"
+            },
+            "type": "array",
+            "title": "Destinations"
+          },
+          "referrals": {
+            "items": {
+              "$ref": "#/components/schemas/ReferralOut"
+            },
+            "type": "array",
+            "title": "Referrals"
+          },
+          "referral_total": {
+            "type": "integer",
+            "title": "Referral Total"
+          },
+          "programme": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgrammeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "posts": {
+            "items": {
+              "$ref": "#/components/schemas/PostOut"
+            },
+            "type": "array",
+            "title": "Posts"
+          },
+          "appointments": {
+            "items": {
+              "$ref": "#/components/schemas/AppointmentOut"
+            },
+            "type": "array",
+            "title": "Appointments"
+          },
+          "bench_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BenchOfferOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "secondments": {
+            "items": {
+              "$ref": "#/components/schemas/SecondmentOut"
+            },
+            "type": "array",
+            "title": "Secondments"
+          },
+          "secondable": {
+            "items": {
+              "$ref": "#/components/schemas/CareersOptionOut"
+            },
+            "type": "array",
+            "title": "Secondable"
+          },
+          "clients": {
+            "items": {
+              "$ref": "#/components/schemas/CareersOptionOut"
+            },
+            "type": "array",
+            "title": "Clients"
+          },
+          "min_months": {
+            "type": "integer",
+            "title": "Min Months"
+          },
+          "max_months": {
+            "type": "integer",
+            "title": "Max Months"
+          },
+          "secondment_cap": {
+            "type": "integer",
+            "title": "Secondment Cap"
+          },
+          "seconded_now": {
+            "type": "integer",
+            "title": "Seconded Now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "on",
+          "alumni",
+          "destinations",
+          "referrals",
+          "referral_total",
+          "programme",
+          "posts",
+          "appointments",
+          "bench_offer",
+          "secondments",
+          "secondable",
+          "clients",
+          "min_months",
+          "max_months",
+          "secondment_cap",
+          "seconded_now"
+        ],
+        "title": "CareersOut"
       },
       "CaseOut": {
         "properties": {
@@ -16962,6 +17755,29 @@
           "clients_following"
         ],
         "title": "DepartureOut"
+      },
+      "DestinationCountOut": {
+        "properties": {
+          "destination": {
+            "type": "string",
+            "title": "Destination"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "destination",
+          "label",
+          "count"
+        ],
+        "title": "DestinationCountOut"
       },
       "DifficultyOut": {
         "properties": {
@@ -20169,6 +20985,11 @@
           "bar": {
             "type": "integer",
             "title": "Bar"
+          },
+          "bench": {
+            "type": "integer",
+            "title": "Bench",
+            "default": 0
           }
         },
         "type": "object",
@@ -25379,6 +26200,51 @@
         ],
         "title": "PortfolioOut"
       },
+      "PostOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "agency": {
+            "type": "string",
+            "title": "Agency"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "start_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Label"
+          },
+          "end_label": {
+            "type": "string",
+            "title": "End Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "agency",
+          "status",
+          "start_label",
+          "end_label"
+        ],
+        "title": "PostOut"
+      },
       "PracticeBandsOut": {
         "properties": {
           "practice": {
@@ -26062,6 +26928,36 @@
         ],
         "title": "ProductOut"
       },
+      "ProgrammeOut": {
+        "properties": {
+          "running": {
+            "type": "boolean",
+            "title": "Running"
+          },
+          "since_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Label"
+          },
+          "cost_cents_year": {
+            "type": "integer",
+            "title": "Cost Cents Year"
+          }
+        },
+        "type": "object",
+        "required": [
+          "running",
+          "since_label",
+          "cost_cents_year"
+        ],
+        "title": "ProgrammeOut"
+      },
       "PromiseIn": {
         "properties": {
           "person_id": {
@@ -26600,6 +27496,44 @@
           "name"
         ],
         "title": "RefOut"
+      },
+      "ReferralOut": {
+        "properties": {
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "alum": {
+            "type": "string",
+            "title": "Alum"
+          },
+          "client_id": {
+            "type": "integer",
+            "title": "Client Id"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "practice": {
+            "type": "string",
+            "title": "Practice"
+          },
+          "new_client": {
+            "type": "boolean",
+            "title": "New Client"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_label",
+          "alum",
+          "client_id",
+          "client",
+          "practice",
+          "new_client"
+        ],
+        "title": "ReferralOut"
       },
       "RenameUnitIn": {
         "properties": {
@@ -27966,6 +28900,77 @@
           "decisions"
         ],
         "title": "SeatSlotOut"
+      },
+      "SecondIn": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "client_id": {
+            "type": "integer",
+            "title": "Client Id"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "client_id",
+          "months"
+        ],
+        "title": "SecondIn"
+      },
+      "SecondmentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "client_id": {
+            "type": "integer",
+            "title": "Client Id"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "start_label": {
+            "type": "string",
+            "title": "Start Label"
+          },
+          "end_label": {
+            "type": "string",
+            "title": "End Label"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "person_id",
+          "name",
+          "client_id",
+          "client",
+          "start_label",
+          "end_label",
+          "status"
+        ],
+        "title": "SecondmentOut"
       },
       "SeekPortfolioIn": {
         "properties": {

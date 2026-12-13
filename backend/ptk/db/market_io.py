@@ -120,22 +120,7 @@ def insert_market(session: Session, market: MarketState) -> None:
         ],
     )
     if market.judges:
-        session.execute(
-            insert(JudgeRow),
-            [
-                {
-                    "id": j.id,
-                    "court": j.court,
-                    "first_name": j.first_name,
-                    "last_name": j.last_name,
-                    "traits_json": json.dumps(_items(j.traits)),
-                    "real": j.real,
-                    "from_turn": j.from_turn,  # PT-M5
-                    "until_turn": j.until_turn,
-                }
-                for j in market.judges
-            ],
-        )
+        session.execute(insert(JudgeRow), [_judge_row(j) for j in market.judges])
     write_market(session, market, append_hours=False)
 
 
@@ -246,6 +231,30 @@ def _matter(row: MatterRow) -> Matter:
     )
 
 
+def _judge_row(j: Judge) -> dict[str, Any]:
+    return {
+        "id": j.id,
+        "court": j.court,
+        "first_name": j.first_name,
+        "last_name": j.last_name,
+        "traits_json": json.dumps(_items(j.traits)),
+        "real": j.real,
+        "from_turn": j.from_turn,  # PT-M5
+        "until_turn": j.until_turn,
+        "firm_id": j.firm_id,  # PT-M30: an appointed judge's firm and person
+        "person_id": j.person_id,
+    }
+
+
+def write_new_judges(session: Session, market: MarketState) -> None:
+    """PT-M30: judges appointed during play (ids above every judge made at creation) join the
+    written-once judge table."""
+    stored = session.scalar(select(func.max(JudgeRow.id))) or 0
+    new = [j for j in market.judges if j.id > stored]
+    if new:
+        session.execute(insert(JudgeRow), [_judge_row(j) for j in new])
+
+
 def write_new_clients(session: Session, market: MarketState) -> None:
     """PT-M11: clients made after game creation (a city's local clients, made when a firm
     first opens an office there) join the written-once client table."""
@@ -270,6 +279,7 @@ def write_new_clients(session: Session, market: MarketState) -> None:
 def write_market(session: Session, market: MarketState, *, append_hours: bool = True) -> None:
     """Rewrite the current-state tables; append the month's hours to the log."""
     write_new_clients(session, market)  # PT-M11
+    write_new_judges(session, market)  # PT-M30
     for table in (RelationshipRow, MatterRow, AppearanceRow, OriginationRow, MarketDemandRow):
         session.execute(delete(table))
     if market.relationships:
@@ -397,6 +407,8 @@ def load_market(session: Session, current_turn: int) -> MarketState:
                 real=j.real,
                 from_turn=j.from_turn,
                 until_turn=j.until_turn,
+                firm_id=j.firm_id,  # PT-M30
+                person_id=j.person_id,
             )
             for j in session.scalars(select(JudgeRow).order_by(JudgeRow.id))
         ),

@@ -113,7 +113,9 @@ DEFAULT_OMITTED: Final[Mapping[str, tuple[str, ...]]] = {
     "ptk.sim.matters.models.Matter": ("law", "advocate", "provider"),
     # PT-M24: hashed once a firm converts; PT-M25 (ADR PT-0027 1); PT-M26: once used
     # PT-M28 (ADR PT-0029): hashed once a conversation is held
-    "ptk.sim.state.GameState": ("capital", "competitors", "finance", "talks"),
+    # PT-M30 (ADR PT-0031 1): careers, and a judge's origin, hashed once used
+    "ptk.sim.state.GameState": ("capital", "competitors", "finance", "talks", "careers"),
+    "ptk.sim.matters.models.Judge": ("firm_id", "person_id"),
     "ptk.sim.billing.models.Engagement": ("portfolio_id",),  # PT-M26: hashed once in a deal
     # PT-M27 (work item 2): hashed once a rival takes outside capital (from 2026)
     "ptk.sim.rivals.models.RivalFirm": ("ownership", "capital_turn"),

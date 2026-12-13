@@ -21,6 +21,12 @@ cross-region rival mergers are a follow-up for PT-M23.
 Its rival economics (home-currency costs, path-linked costs, the growth equity factor) and its
 history fixes (Hogan Lovells' and A&O Shearman's double counts) change US rivals from 2005, so
 the check guards PT-M23's results from here on. It is not re-recorded otherwise.
+
+**PT-M30 (the product manager's decision, Reece, 2026-12-13):** the check plays with PT-M30's
+careers switched off (`ptk.balance.careers.off`). Careers move a US firm's own results on
+purpose (alumni's referrals, partners leaving for government and the bench, secondments), and
+the check guards the world framework; with careers off every month equals `main`'s before PT-M30
+(`tests/unit/test_pt_m30_off.py`), so the fixture is not re-recorded.
 """
 
 from __future__ import annotations
@@ -62,7 +68,9 @@ def usd_balances(game: Game) -> dict[str, int]:
 
 def record(seed: int, last_ym: tuple[int, int] | None = LAST_YM) -> list[MonthValues]:
     """Each month's values to `last_ym` (None: the whole campaign, as the fixture is written)."""
-    data, balance = loaded()
+    from ptk.balance.careers import off
+
+    data, balance = off(*loaded())  # PT-M30: careers off (the module docstring)
     game = start_game(data, balance, seed)
     script = strategy(STRATEGY)
     months: list[MonthValues] = []

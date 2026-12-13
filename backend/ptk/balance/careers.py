@@ -106,6 +106,7 @@ class Reading:
     secondments: int = 0
     real_moved: tuple[int, ...] = field(default=())  # never anything: ADR PT-0013
     from_turn: int = FROM_TURN  # new work and referrals counted from this turn
+    ended: bool = False  # the firm ended before `turns` (dissolved or sold)
 
     @property
     def share(self) -> float:
@@ -189,6 +190,7 @@ def reading_of(g: Game, strategy: str, seed: int, work: NewWork) -> Reading:
         secondments=len(cs.secondments),
         real_moved=real_events(g.state),
         from_turn=work.from_turn,
+        ended=g.state.ended,
     )
 
 

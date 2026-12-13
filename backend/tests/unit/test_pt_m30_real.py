@@ -111,5 +111,5 @@ def test_the_property_runs_every_kind_of_event() -> None:
 @pytest.mark.parametrize(("name", "seed"), m30.jobs(), ids=lambda v: str(v))
 def test_thirty_years_move_no_real_person(name: str, seed: int) -> None:
     reading = pc.readings(name, seed)
-    assert reading.turns == pc.TURNS
+    assert reading.turns == pc.TURNS or reading.ended  # pyramid 3 dissolves in 2014, as on main
     assert reading.real_moved == ()

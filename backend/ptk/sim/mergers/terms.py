@@ -35,6 +35,7 @@ from ptk.sim.mergers.talks import bias, put_mergers, size_gap
 from ptk.sim.rivals.models import RivalFirm
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
+from ptk.sim.talks.models import talk_value
 
 MAX_VOTERS = 60  # tunable-exempt: the other partnership's count is sampled at most this wide
 SHARE_MIN, SHARE_MAX = 500, 9500  # tunable-exempt: a share between 5% and 95%
@@ -177,6 +178,8 @@ def their_answer(
         )
     if mean is None:
         return Answer(0, False, None)
+    # PT-M28 (ADR PT-0029): the goodwill merger talks earned, within talks.goodwill_step
+    mean += talk_value(state.talks, state.player.id, "merger", deal.id, "goodwill")
     n = max(1, min(MAX_VOTERS, theirs.equity))
     yes = sum(1 for _ in range(n) if mean + float(gen.normal(0.0, cfg.noise_sd)) > 0)
     yes_bp = yes * BP_DENOMINATOR // n

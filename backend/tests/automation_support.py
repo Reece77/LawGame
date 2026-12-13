@@ -50,7 +50,7 @@ def give(
 def automate_all(state: GameState, data: GameData, balance: Balance, **kw: object) -> GameState:
     """Every area that can be automated, to its first eligible owner."""
     firm = state.player.id
-    for area in owners.area_keys(balance):
+    for area in owners.default_area_keys(balance):
         for slot in owners.area_slots(state, firm, area, balance):
             people = owners.eligible_people(state, firm, area, slot, balance, data)
             if people:

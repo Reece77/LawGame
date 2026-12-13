@@ -35,6 +35,7 @@ from ptk.sim.partnership.models import EMPTY_PARTNERSHIP, PartnershipState
 from ptk.sim.reputation.models import EMPTY_STANDING, StandingState
 from ptk.sim.risk.models import EMPTY_RISK, RiskState
 from ptk.sim.rivals.models import EMPTY_RIVALS, RIVAL_PERSON_BASE, RivalsState
+from ptk.sim.talks.models import EMPTY_TALKS, TalksState
 from ptk.sim.tech.models import EMPTY_TECH, TechState
 
 # ADR PT-0007 section 4: a game ends when the campaign completes or the firm dissolves.
@@ -149,6 +150,7 @@ class GameState(RootState):
     # PT-M25 (ADR PT-0027): audits, competitors' seats, outsourcing, own centres
     competitors: CompetitorsState = EMPTY_COMPETITORS
     finance: FinanceState = EMPTY_FINANCE  # portfolios, facilities, an owned arm (PT-M26)
+    talks: TalksState = EMPTY_TALKS  # held conversations (PT-M28; ADR PT-0029)
 
     @property
     def ended(self) -> bool:
@@ -306,6 +308,7 @@ SUB_STATES: Final = SubStateRegistry(
         SubStateSpec("capital", CapitalState, EMPTY_CAPITAL),
         SubStateSpec("competitors", CompetitorsState, EMPTY_COMPETITORS),
         SubStateSpec("finance", FinanceState, EMPTY_FINANCE),
+        SubStateSpec("talks", TalksState, EMPTY_TALKS),
     )
 ).freeze()
 GameState.__substates__ = SUB_STATES

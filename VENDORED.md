@@ -57,6 +57,10 @@ From PT-M23a Partner Track pins **`v0.6.0`** (`4399669`), from `v0.4.0`; 0.4.1 a
 
 From PT-M24 Partner Track pins **`v0.7.0`** (`d40ebd4`), from `v0.6.0`. 0.7.0 adds `simcore.markets` (SC-0021), TST's share market lifted for both games. PT's outside capital (`ptk/sim/capital/`) uses its register, quote, offering and formulas, with PT's balance in `capital.listing`. Nothing else moves: 0.7.0 changes no existing module, so golden snapshots and the state cache are unchanged. `ui/` and its `MANIFEST.json` are unchanged (`tools/check_vendored.py` names the tag). `simcore.markets` was lifted from TST, not PT, so PT's no-copy guard (`LIFTED`) is unchanged. No file is copied.
 
+## sim-core 1.1 (PT-M28)
+
+From PT-M28 Partner Track pins **`v1.1.0`** (`3b290c2`), from `v0.7.0`; 1.0.0 is passed over. 1.0.0 freezes the interfaces (SC-0022) and moves no consumer's results. 1.1.0 adds `simcore.talks` (SC-0023), TST's conversation engine, lifted by this lane and experimental under the freeze. PT's conversations (`ptk/sim/talks/`) use its config, engine, opening, bounds and meetings, with PT's balance in `talks:`. TST's reply checks are ported into `ptk/conversations.py` (with a header naming their source); no file is copied. Nothing else moves: golden snapshots and the state cache are unchanged. `ui/` and its `MANIFEST.json` are unchanged (`tools/check_vendored.py` names the tag). The no-copy guard reads 1.0's and 1.1's `LIFTED` entries; two pre-existing PT names that 1.1's lifted modules shadow (`press.claims.check`, `whatnext.Item`) are recorded as homonyms.
+
 ## Tech Startup Tycoon
 
 | Local | Upstream | Mark | SHA-256 after rename |

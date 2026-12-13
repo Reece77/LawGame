@@ -29,6 +29,7 @@ type AreaRule = Literal[
     "risk",
     "pro_bono",
     "events",
+    "conversations",
 ]
 type OwnerWho = Literal["seat", "partner"]
 
@@ -46,6 +47,7 @@ class AreaDef(_Strict):
     seat: str | None = None  # seats.yaml key whose holder owns the area
     seat_rule: bool = False  # the area runs the seat's PT-M8 authority rule (TST 40.12)
     available: bool = True  # False: the area exists but its system is a later milestone's
+    opt_in: bool = False  # PT-M28: off by default; "every area" helpers and scripts leave it
     unavailable_reason: str = ""
     energy: int = Field(ge=0)  # workload a month (TST 40.3)
     weights: dict[str, float] = Field(default_factory=dict)  # s for a seatless owner
@@ -119,6 +121,7 @@ AREA_RULES: Final[tuple[str, ...]] = (
     "risk",
     "pro_bono",
     "events",
+    "conversations",  # PT-M28 sub-task 4
 )
 
 # Spec 9.4's one-offs and the action kinds that carry them. A one-off is always a proposal,

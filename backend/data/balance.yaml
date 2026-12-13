@@ -1990,9 +1990,9 @@ careers: # PT-M30 (ADR PT-0031; ptk/sim/careers/, data/careers.yaml; numbers fro
     affinity_other: 50 # 0-100: any other end reason [A]
     affinity_floor: 30 # 0-100: regard drifts down to this without a programme [A]
     affinity_decay: 0.2 # points a month toward the floor [A]
-    referral_bp: { in_house: 40, firm: 6, rival: 6 } # bp a month an active alum at affinity 50 sends work (scaled by affinity / 50), by destination [A; T25 to tune, after the product manager's approval]
+    referral_bp: { in_house: 11, firm: 2, rival: 2 } # bp a month an active alum at affinity 50 sends work (scaled by affinity / 50), by destination [A] tuned to T25's share (8-17% of new work; approved 2026-12-13): 40/6/6 read 33.6% on seeds 1-40
     referral_score: [20, 40] # a referred new client's relationship score, uniform (as the verein's introductions) [A]
-    client_share: 0.42 # of in-house moves, the share to one of the firm's clients: 10 of 24 points (A s1.1, s2.3) [D]
+    client_share: 0.30 # of in-house moves, the share to one of the firm's clients [D] A s1.1, s2.3; tuned to T25.to_client (8-12% of associates' departures): 0.42 read 14.7% on seeds 1-40
     rival_share: 0.5 # of moves to another firm, the share to a rival on the books (the rest go to firms off the books) [A]
     in_house_drift: 0.004 # share of departures a year that move from "another firm" to in-house after 2005 (A bands (a): +0.4 points a year) [D]
     rfp_points: 0.2 # RFP player-score points (logit) per alum in the client's legal team, times affinity / 100 (A bands (d): x1.2-1.6 propensity) [A]

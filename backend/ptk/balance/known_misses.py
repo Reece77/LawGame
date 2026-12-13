@@ -177,6 +177,31 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "over seeds 1-40; advances smooth WIP but the capped advance leaves most of it carried, "
         "so cash moves with the wins as before",
     ),
+    KnownMiss(
+        target="T25.partner.firm",  # partners leaving to another firm 55-75%
+        owner="PT-M30b",
+        # score: the share above the band; read 78.9% over seeds 1-40 (steady, 30 years)
+        worse_than=0.789,
+        reason="PT-M30 (the product manager, 2026-12-13: the partner rows print as other "
+        "systems' outcomes): partners leave for rivals through PT-M4's flight and PT-M5's "
+        "approaches, which PT-M30 does not tune (CLAUDE.md s12 rule 6)",
+    ),
+    KnownMiss(
+        target="T25.partner.retired",  # partners retiring 15-30%
+        owner="PT-M30b",
+        # score: minus the share below the band; read 7.6% over seeds 1-40 (at least 7.6%)
+        worse_than=-0.076,
+        reason="PT-M30 (the product manager, 2026-12-13): the partnership's retirement ages "
+        "(PT-M4) retire few partners within a 30-year firm founded by a young cohort",
+    ),
+    KnownMiss(
+        target="T25.partner.out",  # partners leaving law 3-8%
+        owner="PT-M30b",
+        # score: minus the share below the band; read 2.6% over seeds 1-40 (at least 2.6%)
+        worse_than=-0.026,
+        reason="PT-M30 (the product manager, 2026-12-13): partners leaving law come from "
+        "PT-M4's flight, whose destinations are firms; the column follows T25.partner.firm",
+    ),
 )
 
 Verdict = Literal["ok", "printed", "known", "fail"]

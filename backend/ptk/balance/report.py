@@ -25,7 +25,7 @@ from ptk.balance.ai_era import AI_ERA, AiEraReading, read_seed
 from ptk.balance.capital import SCRIPTS as CAPITAL_SCRIPTS
 from ptk.balance.capital import CapitalRun, capital_rows, capital_run
 from ptk.balance.careers import LONG_RUN as CAREERS_LONG_RUN
-from ptk.balance.careers import PROGRAMME_FROM_TURN, NewWork, t25_rows
+from ptk.balance.careers import PROGRAMME_FROM_TURN, NewWork, t25_gated, t25_rows, t25_score
 from ptk.balance.careers import PROGRAMME_RUN as CAREERS_PROGRAMME_RUN
 from ptk.balance.careers import Reading as CareerReading
 from ptk.balance.careers import reading_of as careers_reading
@@ -650,7 +650,9 @@ def evaluate(results: Sequence[RunResult]) -> list[Row]:
 
 def _careers_rows(results: Sequence[RunResult]) -> list[Row]:
     """T25 (PT-M30): steady's 30-year runs; steady's 132-month runs against the programme's
-    pseudo-runs. Printed for the product manager's approval (docs/balance-targets.md)."""
+    pseudo-runs (docs/balance-targets.md T25, approved 2026-12-13): the share, the programme,
+    the associate rows, the to-client row and real people are gates; the partner rows print,
+    judged against their bands, as other systems' outcomes (known misses owned by PT-M30b)."""
 
     def of(pred: Callable[[RunResult], bool]) -> list[CareerReading]:
         return [r.careers for r in results if r.careers is not None and pred(r)]
@@ -663,7 +665,17 @@ def _careers_rows(results: Sequence[RunResult]) -> list[Row]:
         shown = "-" if value is None else (str(value) if target == "T25.real" else _pct(value))
         if target in ("T25.revolving", "T25.bench") and value is not None:
             shown = f"{value:.2f}"
-        rows.append(Row(target, measure, shown, band, ok, score=value))
+        rows.append(
+            Row(
+                target,
+                measure,
+                shown,
+                band,
+                ok,
+                gate=t25_gated(target),
+                score=t25_score(value, band),
+            )
+        )
     return rows
 
 

@@ -85,3 +85,22 @@ def test_the_report_reads_careers_from_steady_and_the_pseudo_run() -> None:
     ]
     # with no long run there is no T25 row, and the pseudo-run reaches no other row
     assert rp._careers_rows(results) == []
+
+
+def test_t25_gates_and_the_partner_rows_known_misses() -> None:
+    from ptk.balance.known_misses import known_miss, verdict
+
+    for target in ("T25.share", "T25.programme", "T25.to_client", "T25.associate.out", "T25.real"):
+        assert pc.t25_gated(target), target
+    for target in ("T25.partner.firm", "T25.partner.retired", "T25.revolving", "T25.bench"):
+        assert not pc.t25_gated(target), target
+    assert pc.t25_score(0.80, "55-75%") == pytest.approx(0.80)
+    assert pc.t25_score(0.07, "15-30%") == pytest.approx(-0.07)
+    assert pc.t25_score(0.20, "15-30%") is None and pc.t25_score(0.0, "0") is None
+    for target in ("T25.partner.firm", "T25.partner.retired", "T25.partner.out"):
+        miss = known_miss(target)
+        assert miss is not None and miss.owner == "PT-M30b"
+    # within the bound a known miss; past it a failure (printed rows never fail the runner)
+    row = rp.Row("T25.partner.firm", "m", "78%", "55-75%", False, score=0.78)
+    assert verdict(row) == "known"
+    assert verdict(rp.Row("T25.partner.firm", "m", "90%", "55-75%", False, score=0.90)) == "fail"

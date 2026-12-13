@@ -287,6 +287,28 @@ PARTNER_BANDS: Final = {
 MERGED: Final = {"rival": "firm", "bench": "government"}  # the dossier's columns
 
 
+def t25_gated(target: str) -> bool:
+    """T25's gates (the product manager, 2026-12-13): every row but the partner rows (other
+    systems' outcomes: PT-M4's flight, PT-M5's approaches, the partnership's retirement) and
+    the printed counts."""
+    if target in ("T25.revolving", "T25.bench") or target.startswith("T25.partner."):
+        return False
+    return target.startswith("T25.")
+
+
+def t25_score(value: float | None, band: str) -> float | None:
+    """A known miss's score: the value above its band, minus the value below it (a larger
+    score is worse either way); None inside it or without a band."""
+    if value is None or "-" not in band or not band.endswith("%"):
+        return None
+    low, high = (float(x.rstrip("%")) / 100 for x in band.split("-", 1))
+    if value > high:
+        return value
+    if value < low:
+        return -value
+    return None
+
+
 def _grouped(group: str, rows: Sequence[Reading]) -> dict[str, float]:
     """Destinations' shares in the dossier's columns (a rival is another firm; for partners,
     the bench is with government; associates have no bench column)."""

@@ -291,6 +291,9 @@ class Reading:
     value: str
     band: str
     ok: bool | None  # None: printed only
+    # a known miss's bound reads this (higher is worse; known_misses.py; PT-M30): how far the
+    # reading falls short of its gate
+    score: float | None = None
 
 
 def _med(xs: Sequence[float]) -> float:
@@ -327,6 +330,7 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
                 f"converted; all {len(seeds)}: {_med(cg_all):+.0%} vs {_med(bg_all):+.0%})",
                 "capital faster",
                 bool(cg) and bool(bg) and _med(cg) > _med(bg),
+                _med(bg) - _med(cg) if cg and bg else None,
             ),
             Reading(
                 "PT-M24.leavers",
@@ -335,6 +339,7 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
                 f"{len(conv)} seeds where capital converted)",
                 "capital more",
                 cl is not None and bl is not None and cl > bl,
+                bl - cl if cl is not None and bl is not None else None,
             ),
             Reading(
                 "PT-M24.best",
@@ -377,6 +382,7 @@ def readings(runs: Sequence[CapitalRun]) -> list[Reading]:
             f"{hist_below}/{hist_judged}, game {below - hist_below}/{len(fives)})",
             f"{FIVE_YEAR_BAND[0]:.0%}-{FIVE_YEAR_BAND[1]:.0%}",
             bool(judged) and FIVE_YEAR_BAND[0] <= share <= FIVE_YEAR_BAND[1],
+            max(FIVE_YEAR_BAND[0] - share, share - FIVE_YEAR_BAND[1], 0.0) if judged else None,
         )
     )
     pe = by.get("capital-pe", {})
@@ -452,7 +458,13 @@ def capital_rows(runs: Sequence[CapitalRun]) -> list[Any]:
         return []
     return [
         rp.Row(
-            r.label, MEASURES.get(r.label, r.label), r.value, r.band, r.ok, gate=r.ok is not None
+            r.label,
+            MEASURES.get(r.label, r.label),
+            r.value,
+            r.band,
+            r.ok,
+            gate=r.ok is not None,
+            score=r.score,
         )
         for r in readings(runs)
     ]

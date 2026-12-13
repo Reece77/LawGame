@@ -344,13 +344,22 @@ def t25_rows(
         sum(r.alumni_work for r in long_rows) / work if work else None,
         SHARE_BAND,
     )
+    # the product manager (2026-12-13): pooled over the seeds both runs read, as T25.share (a
+    # median seed's gain reads 0 when most seeds' alumni send nothing in 2013-2015)
     by_seed = {r.seed: r for r in steady}
-    gains = [p.share - by_seed[p.seed].share for p in programme if p.seed in by_seed]
-    gains.sort()
+    paired = [(p, by_seed[p.seed]) for p in programme if p.seed in by_seed]
+    with_work = sum(p.new_work for p, _ in paired)
+    without_work = sum(s.new_work for _, s in paired)
+    gain = (
+        sum(p.alumni_work for p, _ in paired) / with_work
+        - sum(s.alumni_work for _, s in paired) / without_work
+        if with_work and without_work
+        else None
+    )
     band(
         "T25.programme",
-        f"a programme's extra share, 2013-2015, median seed (n={len(gains)})",
-        gains[len(gains) // 2] if gains else None,
+        f"a programme's extra share, 2013-2015, seeds pooled (n={len(paired)})",
+        gain,
         PROGRAMME_BAND,
     )
     assoc = sum(n for r in long_rows for g, _, n in r.destinations if g == "associate")

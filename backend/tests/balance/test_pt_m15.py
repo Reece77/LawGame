@@ -90,6 +90,13 @@ def _cowboy_counts() -> tuple[int, int]:
 
 @pytest.mark.nightly
 @pytest.mark.xdist_group("pt_m15_risk")  # one worker: T14 and this share `_runs()`
+@pytest.mark.xfail(
+    strict=False,
+    reason="PT-M30b (the product manager, 2026-12-13: non-strict): with PT-M30's careers the "
+    "cowboy's PEP is below steady's on 23 of seeds 1-40 (needs 24; passes on main; the nightly "
+    "on 460b2e6): alumni work reshuffles both firms' paths. PT-M30b rebalances growth with "
+    "alumni work in place",
+)
 def test_cowboy_pays_for_its_corners() -> None:
     more, lower = _cowboy_counts()
     assert more >= at_least(COWBOY_SHARE, len(SEEDS))

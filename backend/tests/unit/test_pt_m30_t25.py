@@ -104,3 +104,39 @@ def test_t25_gates_and_the_partner_rows_known_misses() -> None:
     row = rp.Row("T25.partner.firm", "m", "78%", "55-75%", False, score=0.78)
     assert verdict(row) == "known"
     assert verdict(rp.Row("T25.partner.firm", "m", "90%", "55-75%", False, score=0.90)) == "fail"
+
+
+def test_the_programme_row_pools_seeds() -> None:
+    # two seeds with no referred work either way and one with 6 of 50 against 1 of 50: a median
+    # seed reads 0, pooled reads 5 of 150 (the product manager, 2026-12-13)
+    long_rows = [_reading(1, 100, 10, {("associate", "firm"): 1})]
+    steady = [Reading("steady", s, 132, 50, a, from_turn=96) for s, a in ((1, 0), (2, 0), (3, 1))]
+    programme = [
+        Reading(pc.PROGRAMME_RUN, s, 132, 50, a, from_turn=96) for s, a in ((1, 0), (2, 0), (3, 6))
+    ]
+    rows = {r[0]: r for r in pc.t25_rows(long_rows, steady, programme)}
+    assert rows["T25.programme"][2] == pytest.approx(5 / 150)
+    assert rows["T25.programme"][4] is True  # 3.3%: in its band (a median seed: 0, out)
+
+
+@pytest.mark.parametrize(
+    ("target", "at", "past"),
+    [
+        ("T17", 25 / 40, 26 / 40),
+        ("T4.steady", 1.33, 1.34),
+        ("PT-M24.growth", 5.04 - 4.22, 0.84),
+        ("PT-M24.leavers", 0.670 - 0.576, 0.096),
+        ("PT-M26.cases", 0.0, 0.5),
+        ("T22.five_year", 17 / 24 - 0.70, 18 / 24 - 0.70),
+    ],
+)
+def test_the_rows_careers_move_are_known_misses_at_their_readings(
+    target: str, at: float, past: float
+) -> None:
+    # the product manager (2026-12-13): PT-M30b's, bounded at the nightly on 460b2e6
+    from ptk.balance.known_misses import known_miss, verdict
+
+    miss = known_miss(target)
+    assert miss is not None and miss.owner == "PT-M30b"
+    assert verdict(rp.Row(target, "m", "-", "-", False, score=at)) == "known"
+    assert verdict(rp.Row(target, "m", "-", "-", False, score=past)) == "fail"

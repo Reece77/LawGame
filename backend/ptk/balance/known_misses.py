@@ -65,10 +65,13 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T4.steady",  # steady PEP $0.5-1.2M in 2015
         owner="PT-M30b",
-        # score: median PEP in $M; PT-M23 (CLAUDE.md 12.5): bounded at the 40-seed reading,
-        # $1.24M (1.24198 on the merge head's nightly, 47520914660)
-        worse_than=1.242,
-        reason="PT-M23: $1.24M on seeds 1-40 with the crisis discount at 1300 (main $1.32M; "
+        # score: median PEP in $M; PT-M30 (the product manager, 2026-12-13): bounded at the
+        # 40-seed reading $1.33M on 460b2e6's nightly (49084542386), at its printed precision;
+        # earlier PT-M23 (CLAUDE.md 12.5): $1.24M (1.24198 on the merge head's nightly, 47520914660)
+        worse_than=1.335,
+        reason="PT-M30 (the product manager, 2026-12-13): $1.33M with careers on (main $1.24M); "
+        "alumni work moves seeds' paths, a mean +2.5% on seeds 1-12 by 2015; PT-M30b rebalances. "
+        "PT-M23: $1.24M on seeds 1-40 with the crisis discount at 1300 (main $1.32M; "
         "1.24198 on the merge head). "
         "PT-M18 (the product manager's decision, 2026-11-27: carried to v3"
         "; T14 keeps its claim rate): seeds 1-40 $1.65M at baseline, "
@@ -180,8 +183,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T25.partner.firm",  # partners leaving to another firm 55-75%
         owner="PT-M30b",
-        # score: the share above the band; read 78.9% over seeds 1-40 (steady, 30 years)
-        worse_than=0.789,
+        # score: the share above the band; read 79.8% over seeds 1-40 (steady, 30 years; the
+        # nightly on 460b2e6, at its printed precision)
+        worse_than=0.7985,
         reason="PT-M30 (the product manager, 2026-12-13: the partner rows print as other "
         "systems' outcomes): partners leave for rivals through PT-M4's flight and PT-M5's "
         "approaches, which PT-M30 does not tune (CLAUDE.md s12 rule 6)",
@@ -189,18 +193,69 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T25.partner.retired",  # partners retiring 15-30%
         owner="PT-M30b",
-        # score: minus the share below the band; read 7.6% over seeds 1-40 (at least 7.6%)
-        worse_than=-0.076,
+        # score: minus the share below the band; read 7.9% over seeds 1-40 (at least 7.85%, at
+        # the printed precision; the nightly on 460b2e6)
+        worse_than=-0.0785,
         reason="PT-M30 (the product manager, 2026-12-13): the partnership's retirement ages "
         "(PT-M4) retire few partners within a 30-year firm founded by a young cohort",
     ),
     KnownMiss(
         target="T25.partner.out",  # partners leaving law 3-8%
         owner="PT-M30b",
-        # score: minus the share below the band; read 2.6% over seeds 1-40 (at least 2.6%)
-        worse_than=-0.026,
+        # score: minus the share below the band; read 2.2% over seeds 1-40 (at least 2.15%, at
+        # the printed precision; the nightly on 460b2e6)
+        worse_than=-0.0215,
         reason="PT-M30 (the product manager, 2026-12-13): partners leaving law come from "
         "PT-M4's flight, whose destinations are firms; the column follows T25.partner.firm",
+    ),
+    KnownMiss(
+        target="T17",  # no strategy best on more than 24 of 40 seeds at year 30
+        owner="PT-M30b",
+        # score: the most wins over seeds; read steady 25 of 40 (0.625) on 460b2e6's nightly
+        worse_than=0.625,
+        reason="PT-M30 (the product manager, 2026-12-13): with careers on, steady best on 25 of "
+        "seeds 1-40 at year 30 (main 23): alumni work compounds over three decades (steady's "
+        "30-year firm 215 lawyers and $347M against main's 154 and $221M); PT-M30b rebalances "
+        "growth with alumni work in place",
+    ),
+    KnownMiss(
+        target="PT-M24.growth",  # capital grows faster than london-lift, 2013-2025
+        owner="PT-M30b",
+        # score: london-lift's median growth less capital's; read +504% against +422% on
+        # 460b2e6's nightly (at most 0.83 at the printed precision)
+        worse_than=0.83,
+        reason="PT-M30 (the product manager, 2026-12-13): with careers on, london-lift grows "
+        "+504% against main's +199% (capital +422%, main +332%), on the 27 seeds where capital "
+        "converted; alumni work compounds for the office strategy most",
+    ),
+    KnownMiss(
+        target="PT-M24.leavers",  # capital loses more equity partners than london-lift
+        owner="PT-M30b",
+        # score: london-lift's leaving rate less capital's; read 67.0% against 57.6% a year on
+        # 460b2e6's nightly (at most 0.095 at the printed precision)
+        worse_than=0.095,
+        reason="PT-M30 (the product manager, 2026-12-13): with careers on, london-lift's partners "
+        "leave at 67.0% a year against capital's 57.6% (main 60.5% and 63.1%); its larger firm "
+        "loses more partners to rivals and posts",
+    ),
+    KnownMiss(
+        target="PT-M26.cases",  # funded opens more contingency cases than mass-torts
+        owner="PT-M30b",
+        # score: mass-torts' median cases less funded's; read 7 against 7 on 460b2e6's nightly
+        worse_than=0.0,
+        reason="PT-M30 (the product manager, 2026-12-13): with careers on, funded and mass-torts "
+        "each open a median 7 contingency cases 2014-2025 (main 6 and 4): alumni send both "
+        "firms work",
+    ),
+    KnownMiss(
+        target="T22.five_year",  # 30-70% below offer or gone five years after listing
+        owner="PT-M30b",
+        # score: how far the share lies outside its band; read 17 of 24 (70.8%) on 460b2e6's
+        # nightly
+        worse_than=0.0084,
+        reason="PT-M30 (the product manager, 2026-12-13): with careers on, 17 of 24 listings are "
+        "below their offer or gone five years on (main 16 of 25): the game's listings move with "
+        "the firms' paths",
     ),
 )
 

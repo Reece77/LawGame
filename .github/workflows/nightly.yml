@@ -1,7 +1,8 @@
 # Ported from .github/workflows/nightly.yml @ 121d318a (Tech Startup Tycoon); changed: sharded jobs.
 # The long balance runs (PT-M7; TST's nightly, ported). PT-M18 sub-task 2: in parallel jobs, as
 # `check` is sharded, so the nightly finishes within its limit at 40 seeds:
-# - `balance` (BALANCE_SHARDS jobs): each plays a contiguous seed range (`make balance-shard`)
+# - `balance` (BALANCE_SHARDS jobs): each plays its share of the seeds (`make balance-shard`; dealt
+#   by recorded cost from PT-M27a, tests/balance_shards.py)
 #   and uploads its runs; `balance-summary` reads them all and prints every target over every
 #   seed and runs test_pt_m7's gates on them (`make balance-summary`), failing on a gate (T1,
 #   T2, T11, T12);
@@ -111,6 +112,12 @@ jobs:
           path: backend/balance-results/
       - name: make balance-summary (every target over every seed)
         run: make balance-summary
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-seed-costs  # refreshes backend/tests/balance_seed_costs.json
+          path: backend/balance-seed-costs.json
+          if-no-files-found: ignore
 
   nightly-tests:
     needs: changed

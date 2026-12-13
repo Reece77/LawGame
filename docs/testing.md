@@ -13,6 +13,8 @@ How Partner Track's tests run on CI, and the rules that keep a lane's CI red onl
 
 **Time limits keep headroom (PT-M27a sub-task 3).** Every job must finish within 75% of its limit. When a job nears that, add a shard or make the tests faster. Never raise a limit.
 
+**Shards are dealt by recorded cost.** The nightly's tests are dealt by `tests/nightly_durations.json` (`tests/nightly_shards.py`), and its balance seeds by `tests/balance_seed_costs.json` (`tests/balance_shards.py`). Each deal goes longest first, to the least loaded shard. A seed's 26 runs cost from about 500 to 9,000 seconds, depending on how large the firms grow on it. Contiguous seed ranges therefore left the twelve balance shards between 21 and 79 minutes of expected work; dealt, they carry 42 to 46. The two files are refreshed from the nightly's `nightly-durations` and `balance-seed-costs` artifacts when the shards drift. Runner speed still varies by up to 1.6 times between jobs of one run, so the dealt shards keep room for it.
+
 ## Per-test timeouts (sub-task 1)
 
 `tests/timeouts.py` gives every test a limit, which covers setup, call and teardown. When a test runs past its limit, it fails by name and the rest of the run goes on:

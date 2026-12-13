@@ -70,3 +70,47 @@ def test_every_target_and_guard_reads_seeds_1_to_40() -> None:
         4,
     )
     assert (at_least(0.9, 10), at_most(0.6, 10)) == (9, 6)  # the old counts, as shares
+
+
+@given(
+    st.lists(st.integers(1, 80), min_size=1, max_size=50, unique=True),
+    st.dictionaries(st.integers(1, 80), st.floats(1, 10_000), max_size=50),
+    st.integers(1, 12),
+)
+def test_seed_shards_play_every_seed_once(
+    seeds: list[int], costs: dict[int, float], n: int
+) -> None:
+    """PT-M27a: the balance seeds dealt by cost (tests/balance_shards.py), each in one shard,
+    the same deal in every job; a seed without a recorded cost still lands somewhere."""
+    from tests.balance_shards import seed_shard
+
+    shards = [seed_shard(seeds, k, n, costs) for k in range(n)]
+    assert sorted(s for shard in shards for s in shard) == sorted(seeds)
+    assert [seed_shard(seeds, k, n, costs) for k in range(n)] == shards
+
+
+def test_recorded_seed_costs_balance_the_nightly() -> None:
+    """PT-M27a sub-task 3: every balance seed has a recorded cost, and the nightly's twelve
+    shards dealt on it carry within 10% of the mean (contiguous ranges were 0.5x to 1.8x)."""
+    from ptk.balance.seeds import SEEDS
+    from tests.balance_shards import load_seed_costs, seed_shard
+
+    costs = load_seed_costs()
+    assert sorted(costs) == list(SEEDS)
+    loads = [sum(costs[s] for s in seed_shard(list(SEEDS), k, 12, costs)) for k in range(12)]
+    mean = sum(loads) / len(loads)
+    assert max(loads) <= 1.1 * mean
+
+
+def test_seed_costs_sum_each_seeds_runs(tmp_path: object) -> None:
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from tests.balance_shards import load_seed_costs, seed_costs, write_seed_costs
+
+    runs = [SimpleNamespace(seed=2, seconds=10.4), SimpleNamespace(seed=1, seconds=3.0),
+            SimpleNamespace(seed=2, seconds=5.0)]  # fmt: skip
+    assert seed_costs(runs) == {1: 3.0, 2: 15.4}
+    path = Path(str(tmp_path)) / "costs.json"
+    write_seed_costs(path, seed_costs(runs))
+    assert load_seed_costs(path) == {1: 3.0, 2: 15.0}

@@ -58,6 +58,7 @@
 6. **Headroom (sub-task 3); no limit raised.** The readings before this milestone are in `docs/testing.md`. The changes:
     - **e2e** (17.1 of 20 min): three shards by spec file (Playwright's `--shard`), behind a summary job still named `e2e`, plus `workflow_dispatch` so a branch can read its timings;
     - **the nightly:** test shards go from six to eight (110.8 of 120 min), and balance shards from eight to twelve (90.2 of 120 min; with ten, shard 0 still read 86.8 minutes on the first run, 72%, and seeds 1-5 had read 54-90 minutes across runs on eight). Pools now start from the fork server, and PT-M15's runs are no longer played twice;
+    - **the balance seeds are dealt by recorded cost**, not by contiguous range (`tests/balance_shards.py`, `tests/balance_seed_costs.json`, from the mean of runs 49018135570 and 49039970346). A seed's runs cost from about 500 to 9,000 seconds, and seeds 1-4 cost 74-87 minutes as a shard while seeds 9-12 cost 24. On the recorded costs, the twelve dealt shards carry 42-46 minutes of expected work, against 21-79 for ranges. The summary job writes each seed's cost (`--costs-out`) as an artifact for the next refresh;
     - **`check` and `determinism`** were already within 75% (50% and 61%) and are unchanged, apart from `PYTHONUNBUFFERED`;
     - **one nightly per branch at a time:** a concurrency group lets a newer nightly on a branch cancel the older one, as sessions did by hand.
 
@@ -71,3 +72,9 @@
     - its one failure was the golden timeout in decision 2.
 
     `check` on 6b19460 failed `test_under_dev_a_branch_example_turns_main_red`. On a runner, the `CI` variable makes Hypothesis load its built-in `ci` profile at import, and the `dev` profile inherited it, so `dev` had no database. Each profile now names Hypothesis's `default` as its parent, and a test checks this.
+10. **The second nightly** (run 49039970346, on 761751a, after the fixes) passed with every job inside 75%:
+    - test shards 28-75 minutes (63% at most);
+    - balance shards 24-74 minutes (62%), still by contiguous range;
+    - `properties` 5.5 minutes; `balance-summary` 0.7.
+
+    On the same commit, the `check` test shards took 5.3-11.1 minutes (37%), `static` 8.9 (30%), the e2e shards 2.9-8.7 (44%) and the determinism passes 5.2-7.3 (49%). `main` then moved (PT-M27, #61) and was merged in, so the three consecutive nightlies were counted again from the merge's head, with the balance seeds dealt by cost (decision 6).

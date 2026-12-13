@@ -43,7 +43,8 @@ def main() -> int:
         "--shard",
         default=None,
         metavar="K/N",
-        help="play only the K-th of N contiguous seed ranges (0-based) and save the results",
+        help="play only the K-th of N shards of the seeds (0-based; PT-M27a: dealt by recorded "
+        "cost, tests/balance_shards.py)",
     )
     parser.add_argument(
         "--save", default=None, metavar="PATH", help="write the runs' results to PATH (pickle)"
@@ -53,6 +54,12 @@ def main() -> int:
         default=None,
         metavar="DIR",
         help="play nothing: read every shard's saved results in DIR and print every target",
+    )
+    parser.add_argument(  # PT-M27a: the record tests/balance_seed_costs.json is refreshed from
+        "--costs-out",
+        default=None,
+        metavar="PATH",
+        help="write each seed's cost (its runs' seconds, summed) to PATH as JSON",
     )
     args = parser.parse_args()
 
@@ -66,13 +73,12 @@ def main() -> int:
         run_all,
         runs_table,
         save_results,
-        seed_range,
         shock_table,
         table,
     )
-    from ptk.balance.strategies import STRATEGIES
-
     from ptk.balance.seeds import SEEDS
+    from ptk.balance.strategies import STRATEGIES
+    from tests.balance_shards import load_seed_costs, seed_costs, seed_shard, write_seed_costs
 
     if args.seeds is None:
         args.seeds = list(SEEDS)
@@ -87,8 +93,10 @@ def main() -> int:
         seeds = args.seeds
         if args.shard is not None:
             k, n = (int(x) for x in args.shard.split("/"))
-            seeds = seed_range(seeds, k, n)
-            print(f"shard {k} of {n}: seeds {seeds}")
+            costs = load_seed_costs()
+            seeds = seed_shard(seeds, k, n, costs)
+            expected = sum(costs.get(s, 0.0) for s in seeds)
+            print(f"shard {k} of {n}: seeds {seeds} (recorded cost {expected:.0f} s)")
         results = run_all(
             seeds=seeds,
             turns=args.turns,
@@ -100,6 +108,8 @@ def main() -> int:
         )
         if args.save is not None:
             save_results(Path(args.save), results)
+    if args.costs_out is not None:
+        write_seed_costs(Path(args.costs_out), seed_costs(results))
     rows = evaluate(results)
     print(f"seeds: {sorted({r.seed for r in results})}")
     if args.runs:

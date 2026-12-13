@@ -56,13 +56,15 @@ nightly:
 # the nightly tests dealt by recorded duration (tests/nightly_shards.py).
 # PT-M27a sub-task 3: twelve balance shards and eight test shards (from eight and six), so each job
 # finishes within 75% of its 120-minute limit (docs/testing.md).
+# The balance seeds are dealt by recorded cost (tests/balance_shards.py), not by range; the
+# summary writes each seed's cost for the next refresh of tests/balance_seed_costs.json.
 BALANCE_SHARDS = 12
 BALANCE_SHARD = 0
 balance-shard:
 	uv run --project backend python tools/balance_runner.py --runs --long --shard $(BALANCE_SHARD)/$(BALANCE_SHARDS) --save balance-results/shard-$(BALANCE_SHARD).pkl
 
 balance-summary:
-	uv run --project backend python tools/balance_runner.py --runs --long --summary balance-results
+	uv run --project backend python tools/balance_runner.py --runs --long --summary balance-results --costs-out balance-seed-costs.json
 	cd backend && PTK_BALANCE_RESULTS=balance-results uv run pytest -q -n 0 -s -m balance_run $(TEST_TIMEOUT)
 
 NIGHTLY_SHARDS = 8

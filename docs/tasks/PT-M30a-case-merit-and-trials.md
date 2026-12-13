@@ -44,6 +44,39 @@
    - **`pt-cases` practice save** (the e2e): June 2016 (as pt-funding). Two commercial cases are opened through intake's own calls and a month is played. Then, through the cases engine's own calls with the timing forced, the other side offers to settle the first and the second is listed for trial. The e2e settles one and plays the other to a verdict.
    - **Merit ships on** (`cases.enabled: true`). With it off, the state cache equals `main` before PT-M30a (`tests/fixtures/pt_m30a_off_hashes.json`, recorded at 7a5fa1f). Golden snapshots were unchanged by the hooks alone (commit 06abda7, merit off: golden and state cache green).
 
+3. **T26 approved and tuned (the product manager, 2026-12-13).** The dossier's bands are T26 (funded 75-94% by count). The rows are printed, as this brief's criterion says, and PT-M30b judges them. PT-M30a tuned its own keys (`cases.offers`) toward them on the steady script to December 2015:
+
+   | Key | Before | After |
+   |---|---|---|
+   | `stage_bp.trial` | 6000 | 10000 |
+   | `arbitration_mult` | 0.6 | 0.25 |
+   | `client_margin_bp` | 1000 | 3000 |
+
+   | Reading (seeds 1-40) | Band | Before | After |
+   |---|---|---|---|
+   | T26.trial | 2-6% | 31.9% | **5.4%** (1492 court cases) |
+   | T26.award | 40-60% | 47.8% | **42.1%** (406 arbitrations) |
+   | T26.settled | 60-80% | 62.3% | 91.4% |
+   | T26.dispositive | 5-20% | 5.8% | 3.1% |
+   | T26.sj | 3-8% | 5.8% | **3.1%** |
+   | T26.win | 50-70% | 51.1% | 48.2% (251 trials) |
+   | T26.time | 20-36 months | 21 | **22** |
+   | T26.length | 3-10 days | 7 | **7** (96% within ten) |
+   | T26.offer_error | 50-70% | 46.1% | 39.2% (51 trials) |
+   | T26.funded | 75-94% | - | - (no funded case in steady; see T24.recovered) |
+   | T26.accept | 2-10% | 34.6% | 26.7% (15 screened) |
+
+   Rejected variants (seeds 1-10): month_bp 1500 with stage up (trial 23.6%); margin 2000 with arbitration 0.3 (trial 14.3%); halving evidence's narrowing (trial 29.7%); `other_sd` 1.2 on top of the chosen keys (win 47.6% but sj 1.3%). The game has no dismissals, so T26.settled and T26.dispositive cannot reach their bands while T26.trial stays at 2-6%; with trials in band the misses are settled, dispositive, win, offer_error and accept, for PT-M30b (a follow-up below).
+
+4. **T24 with merit** (`python -m ptk.balance.funded --seeds 1-40`, the nightly's own computation). Funders screen merit, so the cases they fund recover: **T24.recovered 99% of 119** concluded funded cases (printed; dossier 89-94%; about 40% before merit, PT-M27's "lose about 60% of the time"). T24.return 83% (was -28%) and PT-M26.cash 0.73 against 0.75 (was 0.77 against 0.74) pass, and their known-miss rows go. T24.loss reads 0% (below its 10-20%) and T24.duration 1.0 years (was 1.6), because funded cases now settle early. Following the brief ("T24's rows move to PT-M30b with the new readings"), both stay PT-M30b's known misses, bounded at these readings at their printed precision (loss gap 0.10, duration gap 1.05). Duration's bound is wider than PT-M27's 0.45: it is the brief's named move, not a retune of PT-M26's keys, and it is flagged for the product manager in the final report.
+
+5. **PT-M19's US-only fixture re-recorded once** (the product manager, 2026-12-13), with the reason in CHANGELOG.md and `ptk/balance/us_only.py`. With merit off every value is as before (`tests/unit/test_pt_m30a_off.py`).
+
+6. **Funders' estimate reads merit only.** A funder's screen is `sigmoid(merit + its error)`, without the firm's craft in the first month (which read about 6 against an opposing mean of 12 and left no case fundable). Where craft weighs nothing, `craft_now` falls back to the opposing mean, a neutral reading. PT-M12's funding property (`tests/property/test_pt_m12_funding.py`) runs with merit off (`cases: None`), since it tests PT-M12's world, where funders take every case; `funding_demo` keeps only cases the funders accept when merit is on.
+
 ## Follow-ups
 
-(The session records follow-ups here.)
+- **Dismissals (PT-M30b).** A motion to dismiss at pleadings would let T26.settled fall to 60-80% and T26.dispositive rise to 5-20% while T26.trial stays at 2-6%.
+- **Funders' screen (PT-M30b).** Funders accept too many of the cases put to them (T26.accept 26.7% against 2-10%), and nearly all they fund recover (T24.recovered 99% against 89-94%). A noisier estimate with a higher `min_p_bp` would move both toward their bands, and T24.loss and T24.duration with them.
+- **Rivals' case files.** Rivals keep PT-M3a's settlement model (decision 2).
+- **T26 in the nightly's 30-year runs** reads every long strategy's case files; PT-M30b may prefer the steady script to 2015, as here.

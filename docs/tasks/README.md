@@ -132,3 +132,12 @@ Lanes: PT-M24 A (the only phase 2 writer of sim-core), PT-M25 B, PT-M26 C. Each 
 | [PT-M30a-case-merit-and-trials.md](PT-M30a-case-merit-and-trials.md) | Case merit, settlement, funders' screening, trial weeks | D | PT-M27 for building |
 
 Each lane's research and frame check may start at once. RNG ids: 340-349 (A), 350-359 (B), 360-369 (C), 370-379 (D). ADRs: PT-0029 (A), PT-0030 (B), PT-0031 (C), PT-0032 (D). PT-M30b (phase 3 balance) follows all five and runs alone; it owns PT-M27's carried rows.
+
+## v3, phase 3b (2026-12-13)
+
+| Brief | Milestone | Lane | Depends on |
+| --- | --- | --- | --- |
+| [PT-M30b-phase-3-balance.md](PT-M30b-phase-3-balance.md) | Phase 3 balance: switch on merit, keep-back and conversations; a verdict for each of 17 rows | alone in the simulation | PT-M30a |
+| [PT-M30c-screens-and-help.md](PT-M30c-screens-and-help.md) | Screens, help and the first hour (no simulation changes) | F | PT-M30a |
+
+PT-M31 (dynasty) follows PT-M30b and runs alone.

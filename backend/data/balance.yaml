@@ -2130,7 +2130,7 @@ careers: # PT-M30 (ADR PT-0031; ptk/sim/careers/, data/careers.yaml; numbers fro
     join_bp: 800 # bp a returning secondee joins the client instead (B bands g5: 5-15% within 2 years) [A]
     max_share_bp: 500 # the most of the firm's associates out at once (B bands g3: 1-5%) [A]
 cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; T26 approved by the product manager (2026-12-13) and tuned with the keys marked "T26 tuning"
-  enabled: false # PT-M30a ships off (the product manager, 2026-12-13: merit on moved seven earlier guards; PT-M30b turns it on and retunes them together). Off: merit, offers by stage, the funders' screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py). PTK_CASE_MERIT=1 turns it on (the e2e and merit's own tests)
+  enabled: true # PT-M30b turns merit on (PT-M30a shipped it off, the product manager, 2026-12-13). Off: merit, offers by stage, the funders' screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py)
   energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
   evidence:
     first_half: 1.2 # logit points: a range's half-width when discovery first opens one (as assessment.half_width at skill 10) [A]

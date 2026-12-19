@@ -5,6 +5,29 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/glossary": {
+      "get": {
+        "summary": "Get Glossary",
+        "description": "PT-M30c sub-task 2: every glossary term, in the file's order (read-only help).",
+        "operationId": "getGlossary",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GlossaryTermOut"
+                  },
+                  "type": "array",
+                  "title": "Response Getglossary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/meta": {
       "get": {
         "summary": "Get Meta",
@@ -4871,6 +4894,75 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TrialOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/needs": {
+      "get": {
+        "summary": "Get Needs",
+        "operationId": "getNeeds",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeedsOut"
                 }
               }
             }
@@ -20752,6 +20844,38 @@
         ],
         "title": "GiveIn"
       },
+      "GlossaryTermOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "match": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Match"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "term",
+          "text",
+          "match"
+        ],
+        "title": "GlossaryTermOut",
+        "description": "PT-M30c: one glossary entry (help text only; no game value)."
+      },
       "GuardrailIn": {
         "properties": {
           "key": {
@@ -21219,6 +21343,11 @@
             "type": "boolean",
             "title": "In Digest",
             "default": false
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen",
+            "default": ""
           }
         },
         "type": "object",
@@ -24265,6 +24394,55 @@
           "parent_id"
         ],
         "title": "MoveUnitIn"
+      },
+      "NeedOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "urgency": {
+            "type": "integer",
+            "title": "Urgency"
+          },
+          "urgency_label": {
+            "type": "string",
+            "title": "Urgency Label"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "screen": {
+            "type": "string",
+            "title": "Screen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "urgency",
+          "urgency_label",
+          "text",
+          "screen"
+        ],
+        "title": "NeedOut"
+      },
+      "NeedsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NeedOut"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "NeedsOut"
       },
       "NewGameIn": {
         "properties": {

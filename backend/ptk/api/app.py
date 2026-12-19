@@ -26,6 +26,7 @@ from ptk.api.market import make_market_router
 from ptk.api.matters import make_matters_router
 from ptk.api.mergers import make_mergers_router
 from ptk.api.modes import make_modes_router
+from ptk.api.needs import make_needs_router
 from ptk.api.offices import make_offices_router
 from ptk.api.org import make_org_router
 from ptk.api.partnership import make_partnership_router
@@ -150,6 +151,15 @@ class MetaOut(BaseModel):
     backgrounds: list[BackgroundOut]  # the founding partner's (spec 2.1)
 
 
+class GlossaryTermOut(BaseModel):
+    """PT-M30c: one glossary entry (help text only; no game value)."""
+
+    id: str
+    term: str
+    text: str
+    match: list[str]  # the patterns by which a screen's text names the term
+
+
 class SaveOut(BaseModel):
     slug: str
     name: str
@@ -242,6 +252,16 @@ def create_app() -> FastAPI:
         404: {"model": ErrorBody},
         409: {"model": ErrorBody},
     }
+
+    @app.get("/api/glossary", response_model=list[GlossaryTermOut], operation_id="getGlossary")
+    def get_glossary() -> list[GlossaryTermOut]:
+        """PT-M30c sub-task 2: every glossary term, in the file's order (read-only help)."""
+        from ptk.glossary import glossary
+
+        return [
+            GlossaryTermOut(id=k, term=t.term, text=t.text, match=list(t.match))
+            for k, t in glossary().items()
+        ]
 
     @app.get("/api/meta", response_model=MetaOut, operation_id="getMeta")
     def get_meta() -> MetaOut:
@@ -373,6 +393,7 @@ def create_app() -> FastAPI:
     app.include_router(make_org_router(errors))
     app.include_router(make_matters_router(errors))
     app.include_router(make_cases_router(errors))  # PT-M30a
+    app.include_router(make_needs_router(errors))  # PT-M30c: Needs you now
     app.include_router(make_events_router(errors))
     app.include_router(make_screens_router(errors))
     app.include_router(make_finance_router(errors))

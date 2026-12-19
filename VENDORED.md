@@ -120,6 +120,7 @@ From PT-M28 Partner Track pins **`v1.1.0`** (`3b290c2`), from `v0.7.0`; 1.0.0 is
 | `frontend/src/components/ViewsMenu.tsx` | `frontend/src/components/ViewsMenu.tsx` | ported | — |
 | `frontend/src/hooks/useTableViews.ts` | `frontend/src/hooks/useTableViews.ts` | ported | — |
 | `frontend/src/components/Explain.tsx` | `frontend/src/components/Explain.tsx` | ported | — |
+| `frontend/src/components/Term.tsx` | `frontend/src/components/Term.tsx` | ported | — |
 | `frontend/src/lib/explain.ts` | `frontend/src/lib/explain.ts` | ported | — |
 | `backend/ptk/sim/rivals/formulas.py` | `backend/tst/sim/rivals/formulas.py` | ported | — |
 | `backend/ptk/sim/rivals/models.py` | `backend/tst/sim/rivals/models.py` | ported | — |
@@ -200,7 +201,8 @@ Changes in ported files:
 - `backend/ptk/events/context.py` (PT-M6): legal state (people as revealed words, public matter facts, clients by relationship score, GCs by name only); the real-person rule in the system prompt; spec 15's text asks.
 - `backend/ptk/events/service.py` (PT-M6): KPIs and text kinds for law; the real-person rule; no lender, public or press cases; `write_pending_events` for in-memory runs.
 - `backend/ptk/sim/recruitment/phases.py` (PT-M6): event modifiers multiply a person's morale target.
-- `frontend/src/components/DataTable.tsx` (PT-M3c): no glossary `Term` on headers (Partner Track has no glossary yet).
+- `frontend/src/components/DataTable.tsx` (PT-M3c): no glossary `Term` on headers. PT-M30c: a string header is shown through `<Glossed>`, so a glossary term in it carries its help.
+- `frontend/src/components/Term.tsx` (PT-M30c): ported from TST at `9b677ec` (later than the table's commit, which predates TST's glossary): the glossary's entries carry their own match patterns and `<Glossed>` finds them in any label or sentence; no breakdown tips (Partner Track's Explain button does that).
 - `frontend/src/components/ViewsMenu.tsx` (PT-M3c): unchanged but for its header; ported only because the vendoring rename would turn its `tst-` class names into `ptk-` ones.
 - `frontend/src/hooks/useTableViews.ts` (PT-M3c): views in the browser's `localStorage` (`ptk.tableViews`), not `saves/ui_settings.json` through an API; the hook's interface is TST's.
 - `frontend/src/components/Explain.tsx` (PT-M3c): the breakdown, a band and the note only (no 12-month trend or Ask why); Partner Track's `useExplain`.

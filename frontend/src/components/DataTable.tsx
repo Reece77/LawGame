@@ -1,9 +1,10 @@
-// Ported from TST frontend/src/components/DataTable.tsx @ 02fba2aa; changed: no glossary
-// Term on headers (Partner Track has no glossary yet).
+// Ported from TST frontend/src/components/DataTable.tsx @ 02fba2aa; changed: a header names its
+// glossary terms through <Glossed> (PT-M30c: the glossary's own patterns, not a column id).
 import type { ReactTable, RowData } from '@tanstack/react-table';
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type UIEvent } from 'react';
 import { ROW_PX, VIEW_PX, rowWindow, WINDOW_FROM, type GameTableFeatures } from '../lib/table';
 import type { TableViewsApi } from '../hooks/useTableViews';
+import { Glossed } from './Term';
 import { ViewsMenu } from './ViewsMenu';
 
 const ARROWS = { asc: ' ▲', desc: ' ▼' } as const;
@@ -76,9 +77,15 @@ export function DataTable<T extends RowData>({
                   >
                     {header.column.getCanSort() && toggle ? (
                       <button type="button" onClick={toggle}>
-                        <table.FlexRender header={header} />
+                        {typeof header.column.columnDef.header === 'string' ? (
+                          <Glossed text={header.column.columnDef.header} />
+                        ) : (
+                          <table.FlexRender header={header} />
+                        )}
                         {sorted ? ARROWS[sorted] : ''}
                       </button>
+                    ) : typeof header.column.columnDef.header === 'string' ? (
+                      <Glossed text={header.column.columnDef.header} />
                     ) : (
                       <table.FlexRender header={header} />
                     )}

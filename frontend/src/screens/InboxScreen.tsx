@@ -1,6 +1,8 @@
 import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
 import { Link, useParams } from 'react-router';
 import { EventCard } from '../components/EventCard';
+import { Glossed } from '../components/Term';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { PitchCard } from '../components/PitchCard';
 import { useEvents, useInbox, useMarkInboxRead, type GameEvent, type InboxItem } from '../lib/api';
 import { useLeadership, type SeatPitch } from '../lib/leadership';
@@ -8,27 +10,10 @@ import { useLeadership, type SeatPitch } from '../lib/leadership';
 // The inbox (spec 16; TST's inbox): offers, the summer programme, resignations, bonuses,
 // written texts (briefings, letters, memos, seat reports) and events (PT-M6), whose cards are
 // answered here; seat holders' pitches (PT-M8) are answered here too.
-// Newest first.
-function linkTo(slug: string, item: InboxItem): string | null {
-  if (item.link_kind === 'person' && item.link_id !== null)
-    return `/game/${slug}/people/${item.link_id}`;
-  if (item.link_kind === 'candidate' || item.link_kind === 'search')
-    return `/game/${slug}/recruitment`;
-  if (item.link_kind === 'org') return `/game/${slug}/org`;
-  if (item.link_kind === 'rankings') return `/game/${slug}/rankings`; // PT-M16
-  if (item.link_kind === 'press') return `/game/${slug}/press`;
-  if (item.link_kind === 'tech') return `/game/${slug}/technology`; // PT-M14
-  if (item.link_kind === 'risk') return `/game/${slug}/risk`; // PT-M15
-  if (item.link_kind === 'alumni') return `/game/${slug}/alumni`; // PT-M30
-  if (item.link_kind === 'trial' && item.link_id !== null)
-    return `/game/${slug}/trials/${item.link_id}`; // PT-M30a
-  if (item.link_kind === 'matter' && item.link_id !== null)
-    return `/game/${slug}/matters/${item.link_id}`; // PT-M30a: offers and counters
-  if (item.link_kind === 'automation')
-    return item.template === 'automation_digest' && item.link_id !== null
-      ? `/game/${slug}/automation?month=${item.link_id}`
-      : `/game/${slug}/automation`;
-  return null;
+// Newest first. PT-M30c: every item links to the screen that resolves it (the API's `screen`),
+// and its terms carry their glossary help.
+function linkTo(slug: string, item: InboxItem): string {
+  return item.screen ? `/game/${slug}/${item.screen}` : `/game/${slug}`;
 }
 
 export function InboxScreen() {
@@ -55,7 +40,12 @@ export function InboxScreen() {
           Mark all read
         </Button>
       </Group>
-      {items.length === 0 && <Text c="dimmed">Nothing yet.</Text>}
+      {inbox.isPending && <Loading />}
+      {inbox.isError && <LoadError title="The inbox could not be loaded" error={inbox.error} />}
+      {inbox.isSuccess && items.length === 0 && <Text c="dimmed">Nothing yet.</Text>}
+      {markRead.error && (
+        <LoadError title="The items could not be marked read" error={markRead.error} />
+      )}
       {items.map((item) => {
         const event =
           item.link_kind === 'event' && item.link_id !== null ? byId.get(item.link_id) : undefined;
@@ -73,7 +63,9 @@ export function InboxScreen() {
           <Card withBorder key={item.id} data-testid="inbox-item">
             <Group justify="space-between">
               <Text fw={item.read ? 400 : 600}>
-                {to ? <Link to={to}>{item.title}</Link> : item.title}
+                <Link to={to} data-testid="inbox-link">
+                  {item.title}
+                </Link>
               </Text>
               <Group gap={6}>
                 {!item.read && (
@@ -87,7 +79,7 @@ export function InboxScreen() {
               </Group>
             </Group>
             <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
-              {item.body}
+              <Glossed text={item.body} prose />
             </Text>
           </Card>
         );

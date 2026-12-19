@@ -19,6 +19,7 @@ from simcore.hiring.rules import offer_preview
 from simcore.kernel.calendar import MONTH_ABBR, format_turn, turn_to_ym
 
 from ptk import loader
+from ptk.api.inbox_links import item_screen
 from ptk.api.people import RangeOut, _row_fields
 from ptk.config import get_settings
 from ptk.db import inbox, saves
@@ -201,6 +202,8 @@ class InboxItemOut(BaseModel):
     link_id: int | None
     read: bool
     in_digest: bool = False  # PT-M9: from an automated area (listed in the month's digest)
+    # PT-M30c: the route (under /game/{slug}/) of the screen that resolves it ("" the Overview)
+    screen: str = ""
 
 
 class CostLineOut(BaseModel):
@@ -562,6 +565,7 @@ def make_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                 link_id=i.link_id,
                 read=i.read,
                 in_digest=i.in_digest,
+                screen=item_screen(i.link_kind, i.link_id, i.template),
             )
             for i in items
             if everything or not i.in_digest

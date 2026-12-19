@@ -1,0 +1,260 @@
+// PT-M30d: shared helpers for the automated playtest harness.
+//
+// The harness plays Partner Track through its real screens with Playwright, as a new player
+// would. It uses the UI for every decision and the API only to load saves (and, for the
+// founding save, the CLI's `ptk new-game --seed 42`, because New Game has no seed field).
+//
+// It is not part of CI: nothing under docs/ is collected by `make check` or `make e2e`.
+// Playwright is resolved from frontend/node_modules (run `pnpm install` there first).
+
+import { createRequire } from 'node:module';
+import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const REPO = resolve(HERE, '..', '..', '..');
+const require = createRequire(join(REPO, 'frontend', 'package.json'));
+const { chromium } = require('@playwright/test');
+
+export const WEB = process.env.PT_WEB ?? 'http://localhost:5173';
+export const SHOTS = process.env.PT_SHOTS ?? resolve(HERE, '..', 'screens');
+
+export async function launch() {
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH;
+  const browser = await chromium.launch({
+    headless: process.env.PT_HEADED ? false : true,
+    ...(executablePath ? { executablePath } : {}),
+  });
+  const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  return { browser, page };
+}
+
+// What the screen says, as a player reads it: the main area's text, blank lines squeezed.
+export async function read(page, selector = 'main') {
+  const loc = page.locator(selector).first();
+  const text = (await loc.count()) ? await loc.innerText() : await page.locator('body').innerText();
+  return text.replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// Wait until the screen has settled: no Mantine loader, and the network idle.
+export async function settle(page) {
+  await page.waitForTimeout(1000);
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page
+    .locator('.mantine-Loader-root')
+    .first()
+    .waitFor({ state: 'detached', timeout: 15_000 })
+    .catch(() => {});
+}
+
+export async function go(page, path) {
+  await page.goto(WEB + path);
+  await settle(page);
+}
+
+// A screenshot at a decision: docs/playtest/screens/<session>/<nn>-<name>.jpg (JPEG keeps the
+// repository small; full page so nothing below the fold is lost).
+export async function shot(page, session, name) {
+  const dir = join(SHOTS, session);
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${name}.jpg`);
+  await page.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 70 });
+  return file;
+}
+
+// The session's journal: what each screen said before a decision, and what happened after.
+export function journal(session) {
+  const dir = join(SHOTS, session);
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, 'journal.md');
+  writeFileSync(file, `# Session ${session}: harness journal\n\n`);
+  return {
+    note(heading, body = '') {
+      appendFileSync(file, `## ${heading}\n\n${body}\n\n`);
+    },
+    screen(heading, text) {
+      const clipped = text.length > 4000 ? text.slice(0, 4000) + '\n[...]' : text;
+      appendFileSync(file, `### ${heading}\n\n\`\`\`text\n${clipped}\n\`\`\`\n\n`);
+    },
+  };
+}
+
+// Answer any blocking critical event the way the player decided (default: its first choice),
+// then press Continue and wait for the turn to finish. Returns the advance's duration in ms.
+export async function continueMonth(page, choose = 'Choose A') {
+  const cont = page.getByRole('button', { name: 'Continue' });
+  for (let k = 0; k < 10 && (await cont.isDisabled()); k += 1) {
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: choose }).first().click();
+    await settle(page);
+  }
+  const t0 = Date.now();
+  const advanced = page.waitForResponse(
+    (r) => r.request().method() === 'POST' && /\/advance(\?|$)/.test(r.url()),
+    { timeout: 600_000 },
+  );
+  await cont.click();
+  const res = await advanced;
+  await settle(page);
+  return { ok: res.ok(), ms: Date.now() - t0, status: res.status() };
+}
+
+// The game's current month as the header shows it (for replay references).
+export async function month(page) {
+  const header = await page.locator('header').first().innerText().catch(() => '');
+  const m = header.match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}/);
+  return m ? m[0] : '?';
+}
+
+// A Mantine Select, as a player uses it: open it by its label and read or pick an option.
+export async function options(page, label) {
+  await page.getByRole('combobox', { name: label }).first().click();
+  await page.waitForTimeout(250);
+  const opts = await page.getByRole('option').allInnerTexts();
+  await page.keyboard.press('Escape');
+  return opts;
+}
+
+export async function pick(page, label, option) {
+  await page.getByRole('combobox', { name: label }).first().click();
+  await page.getByRole('option', { name: option }).first().click();
+  await page.waitForTimeout(250);
+}
+
+// Pitch an RFP or panel review on Market: the team (lead first) and the claims, as the form asks.
+export async function pitch(page, client, team, claims) {
+  const card = page
+    .getByTestId('rfp-row')
+    .filter({ has: page.getByRole('link', { name: client, exact: true }) })
+    .first();
+  const box = card.getByTestId('pitch-team');
+  for (const name of team) {
+    await box.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.getByRole('option', { name: new RegExp('^' + name) }).first().click();
+  }
+  await page.keyboard.press('Escape');
+  for (const c of claims) await card.getByLabel(c, { exact: true }).check();
+  await card.getByTestId('pitch-button').click();
+  await page.waitForTimeout(800);
+}
+
+// Holiday: play some months (or until a month) with the header's Holiday button. Returns the
+// result line ("3 months, Jun 2005 to Sep 2005. Stopped because ...") and the time it took.
+export async function holiday(page, opts) {
+  await page.getByTestId('holiday-open').click();
+  if (opts.months) {
+    await page.getByTestId('holiday-months').fill(String(opts.months));
+  } else {
+    await page.getByText('Continue until').click();
+    await page.getByTestId('holiday-year').fill(String(opts.year));
+    await page.getByTestId('holiday-month').fill(String(opts.month));
+  }
+  const t0 = Date.now();
+  await page.getByTestId('holiday-go').click();
+  const result = page.getByTestId('holiday-result').or(page.getByRole('dialog').getByRole('alert'));
+  await result.first().waitFor({ timeout: 3_600_000 });
+  const text = await result.first().innerText();
+  const ms = Date.now() - t0;
+  await page.keyboard.press('Escape');
+  await settle(page);
+  return { text, ms };
+}
+
+// Answer an Inbox choice event by its title (A, B, ...), as the player decided.
+export async function answer(page, title, choice) {
+  const card = page.locator('div').filter({ hasText: title }).filter({ has: page.getByRole('button', { name: `Choose ${choice}` }) }).last();
+  await card.getByRole('button', { name: `Choose ${choice}` }).first().click();
+  await page.waitForTimeout(600);
+}
+
+// Staff a matter from its staffing board: add each person at the board's "Hours a month", or
+// set the hours of someone already on the team. Returns any refusal the screen showed.
+export async function staff(page, people) {
+  const refusals = [];
+  for (const [name, hours] of people) {
+    const add = page.getByRole('button', { name: 'Add ' + name });
+    if (await add.count()) {
+      await page.getByRole('textbox', { name: 'Hours a month', exact: true }).fill(String(hours));
+      await add.click();
+    } else {
+      const inp = page.getByRole('textbox', { name: 'Hours a month for ' + name });
+      await inp.fill(String(hours));
+      await inp
+        .locator('xpath=ancestor::div[contains(@class,"mantine-Group-root")][1]')
+        .getByRole('button', { name: 'Set' })
+        .click();
+    }
+    await page.waitForTimeout(1500);
+    const alerts = await page.locator('[role=alert]').allInnerTexts();
+    if (alerts.length) refusals.push(`${name}: ${alerts.join(' / ').replace(/\n/g, ' ')}`);
+  }
+  await settle(page);
+  return refusals;
+}
+
+// Interview a candidate on Recruitment (optionally check references), by name.
+export async function interview(page, name, { references = false } = {}) {
+  const row = page.getByRole('row').filter({ hasText: name }).first();
+  await row.getByRole('button', { name: /^Interview/ }).click();
+  await page.waitForTimeout(1000);
+  if (references) {
+    await row.getByRole('button', { name: 'References' }).click();
+    await page.waitForTimeout(1000);
+  }
+  return (await row.innerText()).replace(/\s+/g, ' ');
+}
+
+// Make an offer from Recruitment's offer dialog; returns what the dialog said (the hint).
+export async function offer(page, name, salary) {
+  const row = page.getByRole('row').filter({ hasText: name }).first();
+  await row.getByRole('button', { name: 'Make offer' }).click();
+  const d = page.getByRole('dialog');
+  await d.waitFor();
+  if (salary) await d.getByRole('textbox').first().fill(String(salary));
+  await page.waitForTimeout(1000);
+  const said = (await d.innerText()).replace(/\n+/g, ' ');
+  await d.getByRole('button', { name: 'Send offer' }).click();
+  await page.waitForTimeout(1000);
+  return said;
+}
+
+// Open a search on Recruitment with the form's role, channel and (for laterals) level.
+export async function openSearch(page, { role, channel, level }) {
+  if (role) await pick(page, 'Role', role);
+  if (channel) await pick(page, 'Channel', channel);
+  if (level) await pick(page, 'Level', level);
+  await page.getByRole('button', { name: 'Open search' }).click();
+  await page.waitForTimeout(1000);
+}
+
+// A session: one browser, one journal, and a step function that records what the screen said
+// before each decision, the decision, and what the screen said after it.
+export async function session(id, save, body) {
+  const { browser, page } = await launch();
+  const j = journal(id);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  let n = 0;
+  const step = async (title, { path, sel = 'main', before, act, after, shot: doShot = true }) => {
+    n += 1;
+    const tag = String(n).padStart(2, '0');
+    if (path) await go(page, `/game/${save}${path}`);
+    const m = await month(page);
+    j.note(`${tag}. ${m}: ${title}`, before ? `**Before:** ${before}` : '');
+    j.screen(`What the screen said (${path ?? 'current'})`, await read(page, sel));
+    if (doShot) await shot(page, id, `${tag}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`);
+    let out;
+    if (act) out = await act(page);
+    if (out !== undefined) j.note(`${tag}. result`, '```text\n' + JSON.stringify(out, null, 1) + '\n```');
+    if (after) j.note(`${tag}. after`, `**After:** ${after}`);
+    return out;
+  };
+  try {
+    await body({ page, step, j });
+  } finally {
+    if (errors.length) j.note('Console errors', errors.join('\n'));
+    await browser.close();
+  }
+}

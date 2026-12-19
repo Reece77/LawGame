@@ -11,6 +11,11 @@ Urgency (lower first):
    trial listed, a December vote, the bank's warning);
 2. this month's choice: open until a later month (pitches, proposals, approaches, RFPs);
 3. advice: no deadline (capacity, rights ending within the year, unread news).
+
+PT-M30d's playtest (issue 70, A-1) found What next listing RFPs while cash read $0 with the
+revolver drawn, a critical deal was on the brink and matters were starved of hours; those come
+first here: cash and the revolver (from the books), major events by name, and open matters past
+their due month or behind the planned pace (the Matters screen's own risk notes).
 """
 
 from __future__ import annotations
@@ -29,11 +34,15 @@ from ptk.config import get_settings
 from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.models import InboxItemRow, TurnSnapshotRow
+from ptk.sim.firmevents.describe import dollars
+from ptk.sim.ledger import CASH, REVOLVER, LedgerBalances, reported
+from ptk.sim.matters.models import PRO_BONO_CLIENT_ID
 from ptk.sim.state import GameState
 from ptk.sim.whatnext import Item, what_next
 
 BLOCKING, DUE, CHOICE, ADVICE = 0, 1, 2, 3
 DECEMBER: Final = 12
+MATTERS_NAMED: Final = 3  # the matters named in one need before "and N more"
 # What next's keys: (urgency, the screen that resolves it, or None for its own link)
 _WHAT_NEXT: Final[dict[str, tuple[int, str | None]]] = {
     "critical": (BLOCKING, "inbox"),
@@ -79,11 +88,20 @@ def _plural(n: int, one: str, many: str) -> str:
     return f"{n} {one if n == 1 else many}"
 
 
+def _names(names: list[str], total: int) -> str:
+    """Up to MATTERS_NAMED distinct names of `total` matters, and how many more."""
+    shown = names[:MATTERS_NAMED]
+    more = total - len(shown)
+    text = ", ".join(shown)
+    return f"{text} and {more} more" if more > 0 else text
+
+
 def needs(
     state: GameState,
     recent: tuple[str, ...],
     utilisation_bp: int | None,
     unread: int,
+    balances: LedgerBalances | None = None,
 ) -> list[NeedOut]:
     """Every item, the most urgent first (then What next's own order, then the rest)."""
     data, balance = loader.game_data(), loader.balance()
@@ -94,6 +112,61 @@ def needs(
     def add(urgency: int, key: str, text: str, screen: str) -> None:
         out.append((urgency, len(out), key, text, screen))
 
+    if balances is not None:
+        cash = reported(balances, firm, CASH)
+        drawn = -reported(balances, firm, REVOLVER)
+        if cash <= 0:
+            owed = f"; the revolver is drawn to {dollars(drawn)}" if drawn > 0 else ""
+            sign = "-" if cash < 0 else ""
+            add(
+                DUE,
+                "cash",
+                f"Cash is at {sign}{dollars(cash)}{owed}. "
+                "Bill and collect, call capital or cut costs.",
+                "finance",
+            )
+        elif drawn > 0:
+            add(
+                CHOICE,
+                "revolver",
+                f"The revolver is drawn to {dollars(drawn)}, at interest, with covenants to keep.",
+                "partnership",
+            )
+
+    for e in state.events.events:
+        if e.entity_id == firm and e.status == "open" and e.severity == "major":
+            add(DUE, f"event-{e.id}", f"{e.title or 'A major event'}: answer it.", "inbox")
+
+    # critical matters first, then the longest overdue; pro bono work has no client deadline
+    late: list[tuple[bool, int, str]] = []
+    slow: list[tuple[bool, int, str]] = []
+    for m in state.market.open_matters(firm):
+        if m.client_id == PRO_BONO_CLIENT_ID:
+            continue
+        due = m.opened_turn + m.planned_months
+        if turn > due or not m.team:
+            late.append((not m.critical, due, m.name))
+        elif m.under_months:
+            slow.append((not m.critical, -m.under_months, m.name))
+    overdue = list(dict.fromkeys(n for *_, n in sorted(late)))
+    behind = list(dict.fromkeys(n for *_, n in sorted(slow)))
+    if overdue:
+        add(
+            DUE,
+            "overdue",
+            f"{_plural(len(late), 'matter is', 'matters are')} past due or unstaffed: "
+            f"{_names(overdue, len(late))}. Staff them.",
+            "matters",
+        )
+    if behind:
+        add(
+            CHOICE,
+            "behind",
+            f"{_plural(len(slow), 'matter is', 'matters are')} behind the planned pace: "
+            f"{_names(behind, len(slow))}.",
+            "matters",
+        )
+
     for item in what_next(state, recent, utilisation_bp, data, balance):
         urgency = _WHAT_NEXT.get(item.key, (ADVICE, None))[0]
         if item.key == "vote" and turn_to_ym(turn, state.save_meta.start_ym)[1] != DECEMBER:
@@ -103,7 +176,7 @@ def needs(
     events = [
         e
         for e in state.events.events
-        if e.entity_id == firm and e.status == "open" and e.severity != "critical"
+        if e.entity_id == firm and e.status == "open" and e.severity == "minor"
     ]
     if events:
         add(CHOICE, "events", f"{_plural(len(events), 'event', 'events')} to answer.", "inbox")
@@ -184,6 +257,15 @@ def needs(
             "mergers",
         )
 
+    if turn == 0 and not any(r[0] < ADVICE for r in out):
+        add(
+            ADVICE,
+            "first-month",
+            "Your first requests for proposals arrive next month. Until then: hire, set your "
+            "rates and follow Getting started, then Continue.",
+            "",
+        )
+
     if unread:
         add(
             ADVICE,
@@ -213,7 +295,7 @@ def make_needs_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
     )
     def get_needs(slug: str) -> NeedsOut:
         path = _path(slug)
-        state = saves.read_state(path)[0]
+        state, balances = saves.read_state(path)
         with make_sessionmaker(shared_engine(path))() as session:
             last = session.scalars(
                 select(TurnSnapshotRow)
@@ -238,6 +320,6 @@ def make_needs_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                 )
                 or 0
             )
-        return NeedsOut(items=needs(state, recent, util, unread))
+        return NeedsOut(items=needs(state, recent, util, unread, balances))
 
     return router

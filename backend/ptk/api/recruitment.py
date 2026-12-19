@@ -12,11 +12,12 @@ from typing import Any, Literal
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
-from simcore.hiring.formulas import policy_pay_cents
+from simcore.hiring.formulas import monthly_salary_cents, policy_pay_cents
 from simcore.hiring.models import Candidate
 from simcore.hiring.phases import bonus_cents, monthly_cost_lines
 from simcore.hiring.rules import offer_preview
 from simcore.kernel.calendar import MONTH_ABBR, format_turn, turn_to_ym
+from simcore.kernel.money import pct_of
 
 from ptk import loader
 from ptk.api.inbox_links import item_screen
@@ -26,6 +27,7 @@ from ptk.db import inbox, saves
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.sim.data_models import LATERAL_CHANNELS, SCALE_LEVELS, Balance, GameData
 from ptk.sim.errors import NotFoundError
+from ptk.sim.geo.regions import city_region
 from ptk.sim.interfaces import HiringChannel
 from ptk.sim.macro_seed import world_data
 from ptk.sim.player_actions import Action
@@ -40,7 +42,7 @@ from ptk.sim.recruitment.actions import (
     WithdrawOffer,
 )
 from ptk.sim.recruitment.channels import CHANNELS
-from ptk.sim.recruitment.pay import market_scale_cents
+from ptk.sim.recruitment.pay import firm_scale_cents, market_scale_cents
 from ptk.sim.recruitment.phases import LATERAL_PARTNER_LEVELS, PTRecruiting
 from ptk.sim.recruitment.rules import (
     campus_offers_open,
@@ -89,6 +91,10 @@ class CampusOut(BaseModel):
     offers_open: bool
     registered_roles: list[str]  # open campus searches' role labels
     summer_associates: int  # open campus candidates
+    # PT-M30c (playtest A-2): what one campus search brings and costs, before it is opened
+    per_search: int  # summer associates one search brings from the home office's schools
+    summer_pay_cents: int  # each summer associate's pay a summer month, at the firm's policy
+    summer_months: int  # months of summer pay
     signed: list[SignedOut]  # accepted, starting next September
 
 
@@ -299,6 +305,7 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
                     start_label=_label(o.start_turn, state),
                 )
             )
+    schools = city_region(data, firm.home_city).school_region
     campus = CampusOut(
         registration_open=campus_registration_open(state, balance),
         registration_label=_months(campus_cfg.register_months.lo, campus_cfg.register_months.hi),
@@ -313,6 +320,16 @@ def recruitment_view(state: GameState, data: GameData, balance: Balance) -> Recr
             if s.entity_id == firm.id and s.channel == "campus" and s.status == "open"
         ],
         summer_associates=sum(1 for c in open_cands if c.channel == "campus"),
+        per_search=sum(
+            campus_cfg.per_tier.get(t.key, 0)
+            for t in data.school_tiers
+            if t.available_in == "v1" and t.region == schools
+        ),
+        summer_pay_cents=pct_of(
+            monthly_salary_cents(firm_scale_cents(data, ym, campus_cfg.level, firm.pay_policy)),
+            campus_cfg.summer_pay_bp,
+        ),
+        summer_months=campus_cfg.summer_months.hi - campus_cfg.summer_months.lo + 1,
         signed=signed,
     )
     searches = [

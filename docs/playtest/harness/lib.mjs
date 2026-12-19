@@ -59,7 +59,10 @@ export async function shot(page, session, name) {
   const dir = join(SHOTS, session);
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${name}.jpg`);
-  await page.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 70 });
+  // The top 2,400 pixels of the page: the journal keeps the full text, so long lists are cut here.
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  const clip = { x: 0, y: 0, width: 1400, height: Math.min(height, 2400) };
+  await page.screenshot({ path: file, fullPage: true, clip, type: 'jpeg', quality: 60 });
   return file;
 }
 
@@ -336,10 +339,12 @@ export async function openOffice(page, o) {
 // Org: fill every vacant seat with the best-fit candidate who is free to take it.
 export async function appointAll(page) {
   const done = [];
+  const skip = new Set();
   for (let round = 0; round < 12; round++) {
     const boxes = page.getByTestId('seat-candidates');
     let did = false;
     for (let i = 0; i < (await boxes.count()) && !did; i++) {
+      if (skip.has(i)) continue;
       const box = boxes.nth(i);
       if ((await box.getAttribute('placeholder')) === 'Nobody eligible' || (await box.inputValue())) continue;
       for (let k = 0; k < 5 && !did; k++) {
@@ -355,13 +360,14 @@ export async function appointAll(page) {
         await page.getByTestId('seat-appoint').nth(i).click();
         await settle(page);
         const alert = (await page.locator('[role=alert]').allInnerTexts()).join(' / ');
-        if (!/at most one seat|refused|cannot/i.test(alert)) {
+        if (!/at most one seat|refused|cannot|elected/i.test(alert)) {
           done.push(name);
           did = true;
         }
       }
+      if (!did) skip.add(i);
     }
-    if (!did) break;
+    if (!did && skip.size >= (await boxes.count())) break;
   }
   return done;
 }

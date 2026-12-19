@@ -5,6 +5,9 @@ from __future__ import annotations
 import json
 import re
 import secrets
+import sqlite3
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -135,10 +138,66 @@ def open_save(save_dir: Path, slug: str) -> Path:
     return path
 
 
+# PT-M30c sub-task 5: a December 2034 save loads its state in about 4 s (some 10,000 people and
+# their reveal records), and every screen's requests read it. Read-only callers share the last
+# state read, for as long as nothing has been committed to the save since: SQLite's
+# `PRAGMA data_version`, asked on a connection that never writes, changes whenever any other
+# connection (in this process or another) commits, and the file's identity and size and time
+# cover a file replaced from outside SQLite (a restored backup). The state is immutable; the
+# balances are copied. Writers (turns, actions) still load inside their own transaction.
+_CACHE_SIZE = 4  # saves whose last state is kept (a few open games in one API process)
+_cache_lock = threading.Lock()
+_watchers: dict[Path, tuple[tuple[int, int], sqlite3.Connection]] = {}
+_cached: OrderedDict[Path, tuple[tuple[int, ...], GameState, dict[BalanceKey, int]]] = OrderedDict()
+
+
+def _stamp(path: Path) -> tuple[int, ...]:
+    """What changes whenever the save's contents may have (called under the lock)."""
+    stat = path.stat()
+    ident = (stat.st_dev, stat.st_ino)
+    watcher = _watchers.get(path)
+    if watcher is None or watcher[0] != ident:
+        if watcher is not None:
+            watcher[1].close()
+        conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
+        watcher = (ident, conn)
+        _watchers[path] = watcher
+    version = int(watcher[1].execute("PRAGMA data_version").fetchone()[0])
+    return (*ident, stat.st_size, stat.st_mtime_ns, version)
+
+
+def forget_cached(path: Path | None = None) -> None:
+    """Drop the shared state (all saves when `path` is None): tests that rewrite a file."""
+    with _cache_lock:
+        for key in [path] if path is not None else list(_watchers):
+            _cached.pop(key, None)
+            watcher = _watchers.pop(key, None)
+            if watcher is not None:
+                watcher[1].close()
+
+
 def read_state(path: Path) -> tuple[GameState, dict[BalanceKey, int]]:
+    key = path.resolve()
+    with _cache_lock:
+        stamp = _stamp(key)
+        hit = _cached.get(key)
+        if hit is not None and hit[0] == stamp:
+            _cached.move_to_end(key)
+            return hit[1], dict(hit[2])
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session:
-        return load_state(session), ledger_balances(session)
+        state, balances = load_state(session), ledger_balances(session)
+    with _cache_lock:
+        # kept only if nothing was committed while it loaded (else the next read loads again)
+        if _stamp(key) == stamp:
+            _cached[key] = (stamp, state, dict(balances))
+            _cached.move_to_end(key)
+            while len(_cached) > _CACHE_SIZE:
+                old, _ = _cached.popitem(last=False)
+                old_watcher = _watchers.pop(old, None)
+                if old_watcher is not None:
+                    old_watcher[1].close()
+    return state, balances
 
 
 def run_turn(

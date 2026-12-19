@@ -43,7 +43,7 @@ from ptk.sim.turn import advance_turn
 
 LONG_KEY: Final = "pt-2034"
 LONG_LABEL: Final = "December 2034: a firm played for thirty years (the steady strategy)"
-LONG_SEED: Final = 1  # tunable-exempt: a seed whose steady firm reaches about 160 lawyers
+LONG_SEED: Final = 2  # tunable-exempt: a seed whose steady firm keeps about 120 lawyers
 LONG_UNTIL: Final = (2034, 12)  # the campaign's last month, still to play
 
 

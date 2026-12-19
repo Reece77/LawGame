@@ -310,3 +310,117 @@ export async function lateral(page, practice, name) {
   await row('Offer the ask').getByRole('button', { name: 'Offer the ask' }).first().click();
   await settle(page);
 }
+
+// Offices → Open an office. Selects that a city does not show (one jurisdiction, one presence)
+// are skipped. Returns the new office's row.
+export async function openOffice(page, o) {
+  for (const [label, v] of [
+    ['City', o.city],
+    ['Jurisdiction', o.jurisdiction],
+    ['Presence', o.presence],
+    ['How', o.how],
+    ['Practice', o.practice],
+    ['From', o.from],
+  ]) {
+    if (v === undefined) continue;
+    await pick(page, label, v);
+    await page.waitForTimeout(300);
+  }
+  await page.getByTestId('open-submit').click();
+  await settle(page);
+  const err = await page.getByTestId('open-error').allInnerTexts();
+  const rows = (await page.getByTestId('offices-table').innerText()).split('\n');
+  return { err, row: rows.find((l) => l.startsWith(o.city)) ?? '' };
+}
+
+// Org: fill every vacant seat with the best-fit candidate who is free to take it.
+export async function appointAll(page) {
+  const done = [];
+  for (let round = 0; round < 12; round++) {
+    const boxes = page.getByTestId('seat-candidates');
+    let did = false;
+    for (let i = 0; i < (await boxes.count()) && !did; i++) {
+      const box = boxes.nth(i);
+      if ((await box.getAttribute('placeholder')) === 'Nobody eligible' || (await box.inputValue())) continue;
+      for (let k = 0; k < 5 && !did; k++) {
+        await box.click();
+        await page.waitForTimeout(300);
+        const opts = page.getByRole('option');
+        if (k >= (await opts.count())) {
+          await page.keyboard.press('Escape');
+          break;
+        }
+        const name = await opts.nth(k).innerText();
+        await opts.nth(k).click();
+        await page.getByTestId('seat-appoint').nth(i).click();
+        await settle(page);
+        const alert = (await page.locator('[role=alert]').allInnerTexts()).join(' / ');
+        if (!/at most one seat|refused|cannot/i.test(alert)) {
+          done.push(name);
+          did = true;
+        }
+      }
+    }
+    if (!did) break;
+  }
+  return done;
+}
+
+// Automation: give every area that can be automated to the first owner its select offers.
+export async function giveAll(page) {
+  const done = [];
+  const keys = await page.locator('[data-testid^=give-]').evaluateAll((es) => es.map((e) => e.getAttribute('data-testid').slice(5)));
+  for (const key of keys) {
+    try {
+      await page.getByTestId(`owner-pick-${key}`).click({ timeout: 4000 });
+      await page.waitForTimeout(300);
+      const o = page.getByRole('option').first();
+      const name = await o.innerText({ timeout: 3000 });
+      await o.click();
+      await page.getByTestId(`give-${key}`).click({ timeout: 4000 });
+      await settle(page);
+      done.push(`${key}: ${name}`);
+    } catch {
+      done.push(`${key}: no owner offered`);
+      await page.keyboard.press('Escape');
+    }
+  }
+  return done;
+}
+
+// Holiday `step` months at a time until `until` ("Dec 2017"), as the playtest did once it chose
+// to delegate the routine: answer a blocking critical event with A, counter every open approach
+// on Partnership, and log each stop's reason. Stops early for nothing else.
+const ym = (t) => {
+  const [mo, y] = t.split(' ');
+  return Number(y) * 12 + 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(mo) / 3;
+};
+export async function holidayUntil(page, slug, until, step = 3) {
+  const log = [];
+  for (let i = 0; i < 80; i++) {
+    await go(page, `/game/${slug}`);
+    const m = await month(page);
+    if (ym(m) >= ym(until)) break;
+    if (await page.getByRole('button', { name: 'Continue' }).isDisabled()) {
+      const d = page.getByRole('dialog');
+      log.push(`critical, answered A: ${(await d.innerText()).split('\n').slice(0, 6).join(' / ')}`);
+      await d.getByRole('button', { name: 'Choose A' }).first().click();
+      await settle(page);
+      continue;
+    }
+    const r = await holiday(page, { months: Math.min(step, ym(until) - ym(m)) });
+    log.push(`${m}: ${r.text.replace(/\n/g, ' ')} (${r.ms} ms)`);
+    if (/approach/i.test(r.text)) {
+      for (let k = 0; k < 6; k++) {
+        await go(page, `/game/${slug}/partnership`);
+        const rows = page.getByTestId('approaches').locator('div').filter({ hasText: /open, / }).filter({ has: page.getByRole('button', { name: 'Counter' }) });
+        if (!(await rows.count())) break;
+        const row = rows.last();
+        log.push(`  countered: ${(await row.innerText()).split('\n')[0]}`);
+        await row.getByRole('button', { name: 'Counter' }).first().click();
+        await settle(page);
+      }
+    }
+  }
+  return log;
+}

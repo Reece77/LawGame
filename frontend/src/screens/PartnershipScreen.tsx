@@ -572,7 +572,7 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
       )}
       <Stack gap="xs">
         {p.approaches.map((a: ApproachRow) => (
-          <Group key={a.approach_id} data-testid={`approach-${a.approach_id}`}>
+          <Group key={a.approach_id} align="end" data-testid={`approach-${a.approach_id}`}>
             <Text size="sm">
               {a.suitor} offers {a.name} {money(a.offer_comp_cents)} a year ({a.guarantee_years}{' '}
               years guaranteed); answer by {a.respond_by_label}. {a.status}, {a.stay_label}.
@@ -581,7 +581,8 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
               <>
                 <NumberInput
                   size="xs"
-                  w={140}
+                  w={170}
+                  label="Counter: $ a year more, 1 year guaranteed"
                   aria-label={`Counter for ${a.name} ($ a year more)`}
                   value={comp[a.approach_id] ?? 100000}
                   onChange={(v) => setComp({ ...comp, [a.approach_id]: v })}
@@ -604,6 +605,11 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
             )}
           </Group>
         ))}
+        {act.error && act.variables?.kind === 'counter' && (
+          <Alert color="red" title="The counter was refused" data-testid="counter-error">
+            {act.error.message}
+          </Alert>
+        )}
         {p.departures.map((d) => (
           <Text key={`${d.person_id}-${d.label}`} size="sm" data-testid="departure">
             {d.label}: {d.name} ({practice(d.practice)}) left for {d.destination ?? 'outside'} (

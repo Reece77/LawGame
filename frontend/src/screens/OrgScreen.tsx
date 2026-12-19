@@ -5,7 +5,9 @@ import {
   Button,
   Group,
   NumberInput,
+  NativeSelect,
   Select,
+  Switch,
   SimpleGrid,
   Stack,
   Table,
@@ -242,6 +244,8 @@ function UnitCard({ unit, org, slug, act }: { unit: OrgUnit; org: Org; slug: str
   );
 }
 
+const MEMBERS_SHOWN = 12; // display only: groups larger than this list their members on request
+
 function MemberTable({
   members,
   org,
@@ -253,7 +257,15 @@ function MemberTable({
   slug: string;
   act: Act;
 }) {
+  // PT-M30c: a large group's members show on request (the 2034 save's groups hold 30 or more)
+  const [open, setOpen] = useState(members.length <= MEMBERS_SHOWN);
   if (members.length === 0) return <Text c="dimmed">Nobody here yet.</Text>;
+  if (!open)
+    return (
+      <Button size="xs" variant="subtle" onClick={() => setOpen(true)} data-testid="show-members">
+        Show the {members.length} members
+      </Button>
+    );
   const names = new Map<number, string>();
   for (const m of [...org.root_members, ...org.units.flatMap((u) => u.members)])
     names.set(m.id, m.name);
@@ -284,15 +296,21 @@ function MemberTable({
             </Table.Td>
             <Table.Td>{m.supervisor_id != null ? names.get(m.supervisor_id) : '—'}</Table.Td>
             <Table.Td>
-              <Select
+              {/* a native select: a Mantine combobox per row cost about a second to mount
+                  with the 2034 save's hundred-odd members (PT-M30c) */}
+              <NativeSelect
                 aria-label={`Move ${m.name}`}
                 size="xs"
-                data={unitOptions(org)}
-                value={null}
-                placeholder="Move…"
+                data={[{ value: '', label: 'Move…' }, ...unitOptions(org)]}
+                value=""
                 disabled={m.leads_unit_id != null}
-                onChange={(v) =>
-                  v !== null && act({ kind: 'move_person', personId: m.id, unitId: toUnit(v) })
+                onChange={(e) =>
+                  e.currentTarget.value !== '' &&
+                  act({
+                    kind: 'move_person',
+                    personId: m.id,
+                    unitId: toUnit(e.currentTarget.value),
+                  })
                 }
               />
             </Table.Td>
@@ -353,7 +371,14 @@ function planColumns(act: Act) {
 
 function Plans({ org, act, busy }: { org: Org; act: Act; busy: boolean }) {
   const columns = useMemo(() => planColumns(act), [act]);
-  const table = useTable({ features, columns, data: org.plans });
+  // PT-M30c: filled plans are history (112 of 207 in the 2034 save); they show on request
+  const [showFilled, setShowFilled] = useState(false);
+  const filled = org.plans.filter((p) => p.status === 'filled').length;
+  const shown = useMemo(
+    () => (showFilled ? org.plans : org.plans.filter((p) => p.status !== 'filled')),
+    [org.plans, showFilled],
+  );
+  const table = useTable({ features, columns, data: shown });
   const [owner, setOwner] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
   const [channel, setChannel] = useState<string | null>('job_post');
@@ -407,8 +432,22 @@ function Plans({ org, act, busy }: { org: Org; act: Act; busy: boolean }) {
           Open plan
         </Button>
       </Group>
-      {org.plans.length === 0 ? (
-        <Text c="dimmed">No hiring plans.</Text>
+      {filled > 0 && (
+        <Switch
+          my="xs"
+          size="xs"
+          label={`Show filled plans (${filled})`}
+          checked={showFilled}
+          onChange={(e) => setShowFilled(e.currentTarget.checked)}
+          data-testid="plans-show-filled"
+        />
+      )}
+      {shown.length === 0 ? (
+        <Text c="dimmed">
+          {org.plans.length === 0
+            ? 'No hiring plans.'
+            : 'No open hiring plans; every plan is filled.'}
+        </Text>
       ) : (
         <div className="tst-table-wrap">
           <Table striped data-testid="plans-table">

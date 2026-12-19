@@ -205,7 +205,12 @@ function OwnerCell({ slug, area, act }: { slug: string; area: Area; act: Act }) 
       </Group>
     );
   }
-  if (area.eligible.length === 0) return <Text size="xs">You</Text>;
+  if (area.eligible.length === 0)
+    return (
+      <Text size="xs" data-testid={`no-owner-${rowKey(area)}`}>
+        You (nobody at the firm can own this area yet)
+      </Text>
+    );
   return (
     <Group gap={6} wrap="nowrap">
       <Select
@@ -232,6 +237,11 @@ function OwnerCell({ slug, area, act }: { slug: string; area: Area; act: Act }) 
       >
         Give
       </Button>
+      {pick === null && (
+        <Text size="xs" c="dimmed">
+          Pick an owner, then Give
+        </Text>
+      )}
     </Group>
   );
 }

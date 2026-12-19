@@ -188,6 +188,7 @@ function SlotCard({
           <Select
             size="xs"
             label="Candidates (best fit first)"
+            description="Pick one, then Appoint. A person holds at most one seat besides the committee."
             placeholder={slot.candidates.length ? 'Choose' : 'Nobody eligible'}
             data={slot.candidates.map((c) => ({
               value: String(c.person_id),

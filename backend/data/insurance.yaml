@@ -6,7 +6,10 @@
 #     worst experience modifier the insurer will renew.
 #   limits / deductibles: the options a firm may buy, each with its factor on the premium.
 #   rates: the market's premium as bp of a year's fees, by date (hard and soft markets),
-#     linear between points, held after the last (no seeded cycle after 2025).
+#     linear between points, held after the last (no seeded cycle after 2025). PT-M30b scaled
+#     every point x0.88: with case merit on, steady's fees a lawyer rose ~15% and its December 2015
+#     premium a lawyer read $10,476 (band $5k-$10k) at 1.36% of fees; x0.88 reads ~1.2%, the
+#     dossier's derived US share (s4 note 3).
 #   practice_rating: a practice's rating (1.0 when not listed): securities, real estate and IP
 #     claims are larger; litigation's are frequent but defended.
 src: "[A] dossier s4: US premiums about 1.2% of revenue (0.8-2.2%); $5k-$10k a lawyer"
@@ -27,12 +30,12 @@ deductibles: # per claim, defence costs within it
   - { cents: 50000000, factor: 0.80 } # $500k
   - { cents: 100000000, factor: 0.75 } # $1M
 rates:
-  - { ym: [2005, 1], rate_bp: 175, src: "[A] dossier s4: the hard market of 2002-2004 easing" }
-  - { ym: [2008, 1], rate_bp: 155, src: "[A] soft market" }
-  - { ym: [2011, 1], rate_bp: 170, src: "[A] dossier s4: firming after the crash's claims" }
-  - { ym: [2018, 1], rate_bp: 155, src: "[A] soft market" }
-  - { ym: [2022, 1], rate_bp: 195, src: "[S/A] dossier s4: +5-15% a year 2019-2022" }
-  - { ym: [2025, 1], rate_bp: 190, src: "[A] flattening" }
+  - { ym: [2005, 1], rate_bp: 155, src: "[A] dossier s4: the hard market of 2002-2004 easing (PT-M30b: all points x0.88, 175 -> 155)" }
+  - { ym: [2008, 1], rate_bp: 135, src: "[A] soft market (PT-M30b: 155 -> 135)" }
+  - { ym: [2011, 1], rate_bp: 150, src: "[A] dossier s4: firming after the crash's claims (PT-M30b: 170 -> 150)" }
+  - { ym: [2018, 1], rate_bp: 135, src: "[A] soft market (PT-M30b: 155 -> 135)" }
+  - { ym: [2022, 1], rate_bp: 170, src: "[S/A] dossier s4: +5-15% a year 2019-2022 (PT-M30b: 195 -> 170)" }
+  - { ym: [2025, 1], rate_bp: 165, src: "[A] flattening (PT-M30b: 190 -> 165)" }
 practice_rating:
   corporate_ma: 1.05
   private_equity: 1.05

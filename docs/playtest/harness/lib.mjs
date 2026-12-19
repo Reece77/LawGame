@@ -246,7 +246,13 @@ export async function session(id, save, body) {
     j.screen(`What the screen said (${path ?? 'current'})`, await read(page, sel));
     if (doShot) await shot(page, id, `${tag}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`);
     let out;
-    if (act) out = await act(page);
+    if (act) {
+      try {
+        out = await act(page);
+      } catch (e) {
+        out = { failed: String(e.message ?? e).split('\n')[0] };
+      }
+    }
     if (out !== undefined) j.note(`${tag}. result`, '```text\n' + JSON.stringify(out, null, 1) + '\n```');
     if (after) j.note(`${tag}. after`, `**After:** ${after}`);
     return out;
@@ -257,4 +263,50 @@ export async function session(id, save, body) {
     if (errors.length) j.note('Console errors', errors.join('\n'));
     await browser.close();
   }
+}
+
+// Answer several Inbox events; a title not found is reported, not fatal (events differ by run).
+export async function answers(page, list) {
+  const done = [];
+  for (const [title, choice] of list) {
+    try {
+      await answer(page, title, choice);
+      done.push(`${title}: ${choice}`);
+    } catch {
+      done.push(`${title}: not found`);
+    }
+  }
+  await settle(page);
+  return done;
+}
+
+// Counter a rival's approach on Partnership (partners) or Market (associates), by name, at the
+// screen's default counter. Returns the row's text afterwards.
+export async function counter(page, name, where = 'partnership') {
+  const scope = page.getByTestId('approaches');
+  const row = scope.locator(where === 'market' ? 'tr' : 'div').filter({ hasText: name }).filter({ has: page.getByRole('button', { name: 'Counter' }) }).last();
+  await row.getByRole('button', { name: 'Counter' }).first().click();
+  await settle(page);
+  return (await scope.innerText()).split('\n').find((l) => l.includes(name)) ?? '';
+}
+
+// Set December proposals on Partnership: [[name, 'Equity' | 'Counsel' | 'Not this year']].
+export async function vote(page, list) {
+  for (const [name, track] of list) {
+    const row = page.getByTestId('candidates').getByRole('row').filter({ hasText: name });
+    await row.getByRole('button', { name: track, exact: true }).click();
+    await settle(page);
+  }
+}
+
+// Engage a lateral recruiter for a practice, run diligence on the named candidate, offer the ask.
+export async function lateral(page, practice, name) {
+  await pick(page, 'Practice', practice);
+  await page.getByRole('button', { name: 'Engage a recruiter' }).click();
+  await settle(page);
+  const row = (b) => (name ? page.locator('tr, div').filter({ hasText: name }).filter({ has: page.getByRole('button', { name: b }) }).last() : page);
+  await row('Diligence').getByRole('button', { name: 'Diligence' }).first().click();
+  await settle(page);
+  await row('Offer the ask').getByRole('button', { name: 'Offer the ask' }).first().click();
+  await settle(page);
 }

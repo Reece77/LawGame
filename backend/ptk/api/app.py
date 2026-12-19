@@ -315,8 +315,14 @@ def create_app() -> FastAPI:
         """PT-M7: create a practice save (pt-2008: a 60-lawyer firm in June 2008); 404 for an
         unknown key, 409 if a save of that name exists. PT-M13: `slug` names the copy (the
         key by default), so tests can play their own."""
+        from ptk.long_save import LONG_KEY, create_long_save
         from ptk.practice import PRACTICE_SAVES, create_practice_save
 
+        if key == LONG_KEY:  # PT-M30c: thirty years played (about three minutes to build)
+            create_long_save(
+                get_settings().resolved_save_dir(), loader.game_data(), loader.balance(), slug
+            )
+            return _game(slug or key)
         if key not in PRACTICE_SAVES:
             raise NotFoundError(f"no practice save {key!r}")
         create_practice_save(

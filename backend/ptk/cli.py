@@ -423,11 +423,17 @@ def practice_save_cmd(
 ) -> None:
     """Create a practice save (PT-M7): pt-2008 is a 60-lawyer firm in June 2008; pt-2022
     (PT-M14) a 120-lawyer firm in December 2022."""
+    from ptk.long_save import LONG_KEY, LONG_LABEL, create_long_save
     from ptk.practice import PRACTICE_SAVES, create_practice_save
 
     if year is not None:
         key = f"pt-{year}"
-
+    if key == LONG_KEY:  # PT-M30c: thirty years played by the steady strategy
+        made = create_long_save(
+            get_settings().resolved_save_dir(), loader.game_data(), loader.balance(), name
+        )
+        typer.echo(f"Created {made.name}: {LONG_LABEL}")
+        return
     if key not in PRACTICE_SAVES:
         raise typer.BadParameter(f"choose from {sorted(PRACTICE_SAVES)}")
     path = create_practice_save(

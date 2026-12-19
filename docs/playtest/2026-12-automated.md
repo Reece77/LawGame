@@ -226,7 +226,30 @@ Severity: Blocker (can't continue), Major (breaks a system or badly misleads), M
 
 Each Major's screen at the month given. Screenshots come from the harness runs (`screens/<session>/`), named by step.
 
-SHOTS-TABLE
+| ID | What it shows | Screenshots |
+|---|---|---|
+| A-1 | What next silent at cash $0.00 and a critical matter on the brink | [A/25-overview-cash-zero.jpg](screens/A/25-overview-cash-zero.jpg), [A/66-overview-may-2007.jpg](screens/A/66-overview-may-2007.jpg) |
+| A-2 | Summer class never counted; recruiting fees $1.03M | [A/47-summer-associates.jpg](screens/A/47-summer-associates.jpg), [A/59-finance-dec-2006.jpg](screens/A/59-finance-dec-2006.jpg) |
+| B-1 | Counter: unlabeled amount, still "likely to go" | [B/33-partnership-mar-2009.jpg](screens/B/33-partnership-mar-2009.jpg) |
+| B-2 | "You lost the election" while still MP | [B/38-december-2009-election.jpg](screens/B/38-december-2009-election.jpg) |
+| B-3 | Settlement offers with no link | [B/43-inbox-jun-2010.jpg](screens/B/43-inbox-jun-2010.jpg) |
+| B-4 | Allocation −$3.95M after a +$4.21M year | [B/22-partnership-jan-2009.jpg](screens/B/22-partnership-jan-2009.jpg), [B/25-finance-jan-2009.jpg](screens/B/25-finance-jan-2009.jpg) |
+| C-1 | Automation: "can't automate yet", stage 3 | [C/14-automation-jan-2014.jpg](screens/C/14-automation-jan-2014.jpg) |
+| C-2 | Open an office: no preview, one click | [C/03-open-london.jpg](screens/C/03-open-london.jpg) |
+| C-3 | The firm at 8 people with no warning | [C/24-overview-dec-2017.jpg](screens/C/24-overview-dec-2017.jpg) |
+| D-1 | The end: "Campaign over" | [D/57-the-ending.jpg](screens/D/57-the-ending.jpg) |
+| D-2 | Mergers: "merger or verein" vs "it does not merge" | [D/07-mergers-approach.jpg](screens/D/07-mergers-approach.jpg) |
+| D-3 | Automation before Give (result in the journal) | [D/20-automation-give.jpg](screens/D/20-automation-give.jpg) |
+| P-1 | Partners leave after counters | [A/75-counter-for-caleb.jpg](screens/A/75-counter-for-caleb.jpg), [B/33-partnership-mar-2009.jpg](screens/B/33-partnership-mar-2009.jpg) |
+| P-2 | The firm withers under delegation | [C/22-judge-offices-dec-2017.jpg](screens/C/22-judge-offices-dec-2017.jpg), [D/58-history-at-the-end.jpg](screens/D/58-history-at-the-end.jpg) |
+| P-3 | One Hong Kong lawyer, $40.2M; realisation 264% | [C/22-judge-offices-dec-2017.jpg](screens/C/22-judge-offices-dec-2017.jpg), [C/23-partnership-dec-2017.jpg](screens/C/23-partnership-dec-2017.jpg) |
+| P-4 | pt-2008: 2007 fees $3.28M for 60 lawyers | [B/03-jun-2008-finance.jpg](screens/B/03-jun-2008-finance.jpg), [B/04-jun-2008-partnership.jpg](screens/B/04-jun-2008-partnership.jpg) |
+| P-5 | 2009 the best year | [B/41-finance-jan-2010.jpg](screens/B/41-finance-jan-2010.jpg) |
+| P-6 | Default staffing strips the critical deal | [A/67-default-staffing-on-the-deal.jpg](screens/A/67-default-staffing-on-the-deal.jpg), [A/68-restaff-the-deal.jpg](screens/A/68-restaff-the-deal.jpg) |
+| P-7 | Luis Martinez accepts and resigns | [A/23-inbox-may-2005.jpg](screens/A/23-inbox-may-2005.jpg), [A/24-luis-person-screen.jpg](screens/A/24-luis-person-screen.jpg) |
+| N-1 | No capacity lever at 53% utilisation | [B/13-overview-nov-2008.jpg](screens/B/13-overview-nov-2008.jpg) |
+| N-2 | The Lehman month: "nothing is on fire" | [B/09-inbox-sep-2008.jpg](screens/B/09-inbox-sep-2008.jpg) |
+| N-3 | Stage 3 out of reach | [C/14-automation-jan-2014.jpg](screens/C/14-automation-jan-2014.jpg) |
 
 ## Fix lists by owner
 
@@ -351,4 +374,15 @@ To replay (from the repository root):
 
 In a cloud session, add `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`. The scripts answer events by their title and journal any that don't come up, so a run that drifts still reaches its stopping point. The engine is deterministic: the same clicks give the same game, as the restarted Session C showed. Nothing here runs in CI.
 
-HARNESS-RUN
+### The committed run
+
+`screens/A` to `screens/D` hold one run of the four scripts on a fresh API and save folder (19.5 MB of screenshots, cut to the top 2,400 pixels of each page and 1,000 pixels wide, plus each session's `journal.md` with the full text of every screen):
+
+| Session | Steps | Matches the played game? |
+|---|---|---|
+| A | 94 | Exactly: Jun 2008 cash $1,922,909.86, as played. |
+| B | 48 | Close: Dec 2010 with 39 people (played: 38). Three counter clicks timed out (steps 23, 29 and 33, journaled), and the loop countered the May 2009 approaches I had let lapse. |
+| C | 22 | Close: Hong Kong in Dec 2017 with 1 lawyer and $40.3M in fees (played: $40.2M); New York 4 lawyers. |
+| D | 59 | Close: 2023 revenue $126,275,111 as played; the verein failed 4–14; 2034 ranked 173 of 176; January turns 2.4–4.4 s. Inbox "answer all" steps timed out on a disabled choice (steps 5, 11, 13 and 15, journaled); those events were answered at Continue. |
+
+Events the scripts answer by title are journaled "not found" when the Inbox doesn't offer them as a choice at that step (several in Session B, where Continue from Overview had already settled them). The decisions that matter, from the lateral to the votes, all ran.

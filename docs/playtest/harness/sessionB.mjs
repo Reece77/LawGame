@@ -135,13 +135,10 @@ await h.session('B', SAVE, async ({ page, step }) => {
     act: async (p) => [await h.counter(p, 'Carlos Thompson'), await h.counter(p, 'Tyler Garcia')],
   });
 
-  // April 2009 to December 2010: three months at a time
-  const quarter = async (title, extra) => {
-    await step(title, { act: (p) => h.holiday(p, { months: 3 }) });
-    if (extra) await extra();
-  };
-  await quarter('holiday from apr 2009');
-  await quarter('holiday to aug 2009');
+  // April 2009 to December 2010: three months at a time. Between decisions the loop counters every
+  // partner's approach (my standing choice from January 2009) and stops at the month named.
+  const until = (label) => (p) => h.holidayUntil(p, SAVE, label, 3);
+  await step('to sep 2009', { act: until('Sep 2009'), after: 'Every countered partner still "likely to go".' });
   await step('inbox sep 2009', {
     path: '/inbox',
     act: ans([
@@ -154,7 +151,7 @@ await h.session('B', SAVE, async ({ page, step }) => {
     path: '/market',
     act: (p) => h.pitch(p, 'Chrysler', ['Nicole Lewis', 'James Taylor'], ['References', 'Track record']),
   });
-  await quarter('holiday to dec 2009');
+  await step('to dec 2009', { act: until('Dec 2009') });
   await step('december 2009 election', {
     path: '/partnership',
     before: '"You lost the election" while still MP; the winner has resigned.',
@@ -165,7 +162,8 @@ await h.session('B', SAVE, async ({ page, step }) => {
         ['Jessica Miller', 'Equity'],
         ['James Taylor', 'Equity'],
       ]);
-      await p.getByRole('button', { name: 'Stay as a partner' }).click();
+      const stay = p.getByRole('button', { name: 'Stay as a partner' });
+      if (await stay.count()) await stay.click();
       await h.settle(p);
     },
   });
@@ -179,10 +177,9 @@ await h.session('B', SAVE, async ({ page, step }) => {
     ]),
   });
   await step('finance jan 2010', { path: '/finance', after: '2009: fees $26.85M, profit $4.44M: the best year.' });
-  await quarter('holiday to jun 2010');
-  await step('inbox jun 2010', { path: '/inbox', act: ans([['has resigned', 'A']]) });
-  await quarter('holiday to dec 2010');
-  await quarter('holiday dec 2010');
+  await step('to jun 2010', { act: until('Jun 2010') });
+  await step('inbox jun 2010', { path: '/inbox', act: ans([['has resigned', 'A']]), after: 'Settlement offers listed, with no link.' });
+  await step('to dec 2010', { act: until('Dec 2010') });
   await step('december 2010 vote', {
     path: '/partnership',
     act: (p) =>

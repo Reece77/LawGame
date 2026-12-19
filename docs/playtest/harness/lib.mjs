@@ -86,6 +86,9 @@ export function journal(session) {
 // Answer any blocking critical event the way the player decided (default: its first choice),
 // then press Continue and wait for the turn to finish. Returns the advance's duration in ms.
 export async function continueMonth(page, choose = 'Choose A') {
+  // Continue from Overview, where a waiting critical decision opens as a dialog.
+  const slug = page.url().split('/game/')[1]?.split('/')[0];
+  if (slug) await go(page, `/game/${slug}`);
   const cont = page.getByRole('button', { name: 'Continue' });
   for (let k = 0; k < 10 && (await cont.isDisabled()); k += 1) {
     const dialog = page.getByRole('dialog');
@@ -243,10 +246,10 @@ export async function session(id, save, body) {
   const step = async (title, { path, sel = 'main', before, act, after, shot: doShot = true }) => {
     n += 1;
     const tag = String(n).padStart(2, '0');
-    if (path) await go(page, `/game/${save}${path}`);
+    if (path !== undefined) await go(page, `/game/${save}${path}`);
     const m = await month(page);
     j.note(`${tag}. ${m}: ${title}`, before ? `**Before:** ${before}` : '');
-    j.screen(`What the screen said (${path ?? 'current'})`, await read(page, sel));
+    j.screen(`What the screen said (${path === '' ? '/ (Overview)' : (path ?? 'current page')})`, await read(page, sel));
     if (doShot) await shot(page, id, `${tag}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}`);
     let out;
     if (act) {

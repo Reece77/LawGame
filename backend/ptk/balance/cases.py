@@ -71,6 +71,7 @@ class CaseRow:
     contingency: bool
     settled_bp: int | None
     screened_ok: bool | None  # a funder's screen of a contingency case (None: not one)
+    dismissed: bool = False  # PT-M30b: ended on a motion to dismiss as pleadings ended
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,6 +136,7 @@ def read_cases(
                 if m.outcome == "settled" and m.settlement is not None
                 else None,
                 screened_ok=funders.accepts(state, m.id, balance) if contingency else None,
+                dismissed=f.dismissed,
             )
         )
         judge = state.market.judge(m.judge_id) if m.judge_id is not None else None
@@ -244,7 +246,8 @@ def readings(runs: Sequence[CasesRun], recovery_bp: int = 6000) -> list[Reading]
     closed = [r for r in rows if r.outcome != "open"]
     court = [r for r in closed if r.forum == "court" and r.outcome != "disqualified"]
     arb = [r for r in closed if r.forum == "arbitration" and r.outcome != "disqualified"]
-    sj = [r for r in court if r.outcome in ("won", "lost") and not r.trial]
+    ruled = [r for r in court if r.outcome in ("won", "lost") and not r.trial]
+    sj = [r for r in ruled if not r.dismissed]
     tried = [r for r in closed if r.trial]
     claimant_wins = [
         (r.outcome == "won") == (r.side == "claimant")
@@ -274,7 +277,11 @@ def readings(runs: Sequence[CasesRun], recovery_bp: int = 6000) -> list[Reading]
             "T26.award", _share(sum(r.trial for r in arb), len(arb)), f"{len(arb)} arbitrations"
         ),
         Reading("T26.settled", _share(sum(r.outcome == "settled" for r in court), n), ""),
-        Reading("T26.dispositive", _share(len(sj), n), "summary judgment only"),
+        Reading(
+            "T26.dispositive",
+            _share(len(ruled), n),
+            f"summary judgment {len(sj)}, dismissed {len(ruled) - len(sj)}",
+        ),
         Reading("T26.sj", _share(len(sj), n), ""),
         Reading(
             "T26.win",

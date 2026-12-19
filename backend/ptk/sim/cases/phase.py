@@ -28,7 +28,14 @@ from simcore.people.models import Person
 
 from ptk.sim.cases.config import CASE_STAGES, TRIAL_STEPS, CaseKind, CasesBalance
 from ptk.sim.cases.hooks import court_case
-from ptk.sim.cases.merit import case_kind, cases_cfg, evidence_step, open_file
+from ptk.sim.cases.merit import (
+    case_kind,
+    cases_cfg,
+    evidence_step,
+    open_file,
+    p_of,
+    true_logit,
+)
 from ptk.sim.cases.models import CaseFile, CasesState, with_file
 from ptk.sim.cases.settlement import floor_bp, lapse, make_offer, offer_chance, settle_case
 from ptk.sim.cases.trial import STEP_DRAWS, lead_approach, list_trial, play_step, quality
@@ -42,8 +49,10 @@ from ptk.sim.streams import RngFactory
 
 DISBURSEMENTS = "1300_disbursements"  # tunable-exempt: accounts.yaml
 ABSORBED = "6600_professional_fees"  # tunable-exempt: accounts.yaml
-OFFER_DRAWS = 6  # tunable-exempt: numbers a matter-month of offers draws, used or not
+OFFER_DRAWS = 6  # tunable-exempt: numbers a matter-month of offers draws, used or not (the
+# sixth decides a motion to dismiss as pleadings end, PT-M30b)
 MONTHLY_STAGES = frozenset({"discovery", "motions"})
+BP = 10_000  # tunable-exempt: basis points
 
 
 def before_work(state: GameState, rng: RngFactory, data: GameData, balance: Balance) -> GameState:
@@ -141,6 +150,10 @@ def _month(mo: _Month, f: CaseFile) -> None:
             m, f = evidence_step(m, f, key, u_ev, mo.turn, mo.cfg)
     f = replace(f, seen_phase=m.phase_index)
     u = [float(x) for x in mo.rng.stream(mo.turn, "case_offer", m.id).random(OFFER_DRAWS)]
+    # 2a. PT-M30b: a motion to dismiss as pleadings end (court cases; no judge and no side)
+    if "pleadings" in done and not arbitration and u[5] < dismissal_chance(m, f, mo.balance):
+        _dismiss(mo, m, f)
+        return
     # 3. an offer past its window: the client decides alone
     stage = _stage(m, f, kind_def)
     if (
@@ -184,6 +197,29 @@ def _month(mo: _Month, f: CaseFile) -> None:
         _play_out(mo, m, f)
         return
     mo.put(m, f)
+
+
+def dismissal_chance(m: Matter, f: CaseFile, b: Balance) -> float:
+    """PT-M30b (ADR PT-0032 13): `dismissal.bp` at an even claim, x 2 (1 - the claimant's true
+    chance at trial), at most 1: weak claims are dismissed, strong ones almost never."""
+    cfg = b.cases
+    assert cfg is not None
+    ours = p_of(true_logit(m, b))
+    claimant = ours if f.side == "claimant" else 1.0 - ours
+    return min(1.0, cfg.dismissal.bp / BP * 2.0 * (1.0 - claimant))
+
+
+def _dismiss(mo: _Month, m: Matter, f: CaseFile) -> None:
+    """The case ends on the defendant's motion: the claimant loses, with no trial."""
+    from ptk.sim.matters.progress import close_matter
+
+    if f.open_offer is not None:
+        m, f = lapse(m, f, "lapsed", None)
+    outcome: Outcome = "won" if f.side == "defendant" else "lost"
+    q = m.craft_hours / m.craft_weight if m.craft_weight > 0 else mo.balance.outcomes.opposing_mean
+    mo.market, item = close_matter(with_matter(mo.market, m), m, outcome, q, mo.turn, mo.balance)
+    mo.cases = with_file(mo.cases, replace(f, closed_turn=mo.turn, dismissed=True))
+    mo.logs.append(item)
 
 
 def _stage(m: Matter, f: CaseFile, kind_def: KindDef) -> str:

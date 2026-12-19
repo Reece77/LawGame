@@ -36,9 +36,11 @@ PROGRAMME_YM: Final = (2010, 1)  # the `alumni` strategy funds a programme from 
 
 
 def off(data: GameData, balance: Balance) -> tuple[GameData, Balance]:
+    """PT-M30 off. PT-M30b: case merit (PT-M30a, after PT-M30) is off too, so the game is
+    `main`'s before PT-M30 exactly, as the fixtures that use this were recorded."""
     return (
         data.model_copy(update={"careers": CareersData()}),
-        balance.model_copy(update={"careers": None}),
+        balance.model_copy(update={"careers": None, "cases": None}),
     )
 
 

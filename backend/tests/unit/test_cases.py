@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import replace
 
 import numpy as np
@@ -354,3 +355,67 @@ def test_ptk_case_merit_refuses_anything_else(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("PTK_CASE_MERIT", "maybe")
     with pytest.raises(InvalidDataError):
         case_merit_env()
+
+
+def test_a_dismissal_falls_on_weak_claims_and_reads_no_judge(
+    game: GameState, data: GameData, balance: Balance, cfg: CasesBalance
+) -> None:
+    """PT-M30b (ADR PT-0032 13): `dismissal.bp` at an even claim, x 2 (1 - the claimant's true
+    chance), at most 1; the same for either side's client and every judge."""
+    from ptk.sim.cases.merit import p_of, true_logit
+    from ptk.sim.cases.phase import dismissal_chance
+
+    assert cfg.dismissal.bp > 0, "PT-M30b turns dismissals on"
+    m, f = _case(game, data)
+    chances = []
+    for merit in (-3.0, -1.0, 0.0, 1.0, 3.0):
+        for side in ("claimant", "defendant"):
+            mm, ff = replace(m, merits=merit), replace(f, side=side)
+            ours = p_of(true_logit(mm, balance))
+            claimant = ours if side == "claimant" else 1.0 - ours
+            want = min(1.0, cfg.dismissal.bp / 10_000 * 2.0 * (1.0 - claimant))
+            assert dismissal_chance(mm, ff, balance) == pytest.approx(want)
+            # no judge: the chance is the same whoever sits
+            for j in game.market.judges[:5]:
+                assert dismissal_chance(replace(mm, judge_id=j.id), ff, balance) == pytest.approx(
+                    want
+                )
+            chances.append((claimant, dismissal_chance(mm, ff, balance)))
+    chances.sort()
+    assert all(a[1] >= b[1] for a, b in itertools.pairwise(chances))
+    off = balance.model_copy(
+        update={
+            "cases": cfg.model_copy(
+                update={"dismissal": cfg.dismissal.model_copy(update={"bp": 0})}
+            )
+        }
+    )
+    assert dismissal_chance(m, f, off) == 0.0
+
+
+def test_dismissed_cases_close_without_a_trial(data: GameData, balance: Balance) -> None:
+    """Over a steady firm's four years some court cases end on a motion to dismiss: closed won or
+    lost as pleadings end, no trial, no settlement, and only in a court (never an arbitration)."""
+    from ptk.balance import state_cache as m30
+    from ptk.balance.game import start_game
+    from ptk.balance.report import SCENARIO
+    from ptk.balance.seats import fill_seats
+
+    seen = 0
+    for seed in (2, 3):
+        g = start_game(data, balance, seed, SCENARIO)
+        script = m30.strategy("steady")
+        while g.state.turn < 48:
+            fill_seats(g)
+            script(g)
+            g.turn()
+        for f in g.state.cases.files:
+            if not f.dismissed:
+                continue
+            seen += 1
+            m = g.state.market.matter(f.matter_id)
+            assert m is not None and m.outcome in ("won", "lost") and f.trial is None
+            assert (m.outcome == "lost") == (f.side == "claimant")
+            assert m.court is not None and data.courts.court(m.court).kind != "arbitration"
+            assert not any(o.result == "accepted" for o in f.offers)
+    assert seen > 0

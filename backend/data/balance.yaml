@@ -2141,7 +2141,7 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     client_sd: 1.0 # logit points: a client's own error before the firm has a range [A] D s2
     funder_sd: 0.5 # logit points: a funder's diligence error (less than a client's, more than discovery's) [A] C s2
   offers:
-    stage_bp: { pleadings: 4000, discovery: 5500, motions: 6000, trial: 10000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps; PT-M30a's T26 tuning, 2026-12-13: 6000 to 10000, every listed case gets one) [A] D s4 (settlements cluster after rulings), B s2-s3
+    stage_bp: { pleadings: 800, discovery: 3000, motions: 6000, trial: 10000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps; PT-M30a's T26 tuning, 2026-12-13: 6000 to 10000, every listed case gets one) [A] D s4 (settlements cluster after rulings), B s2-s3; PT-M30b: pleadings 4000 -> 800, discovery 5500 -> 3000 (cases settled a median 9 months in, half of them by the end of discovery's first offer; T26.sj and .dispositive below band)
     month_bp: 300 # chance a month in discovery or motions, besides the stage's [A] (PT-M3a's settlement.base_bp was 400 with no stage offers)
     arbitration_mult: 0.25 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5; T26 tuning: 0.6 to 0.25 keeps T26.award at 40-60% once clients settle more
     discount: 0.05 # the other side opens this far below its own view of the client's chance (PT-M3a: 0.85 x the view) [A]
@@ -2166,6 +2166,8 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     min_p_bp: 6000 # a funder takes a case only at this estimated chance of a win or better [S] C s2 (funders look for 60%+ merits)
     full_p_bp: 8500 # its best price and budget from this chance [A]
     budget_floor_bp: 5000 # its budget at min_p, bp of the full budget [A]
+  dismissal: # PT-M30b (ADR PT-0032 13): a motion to dismiss as pleadings end, court cases only; no judge and no side
+    bp: 900 # chance at an even claim (the claimant's true chance 50%), x 2 (1 - that chance): weak claims go [A]; PT-M30b: tuned to T26.settled 60-80% and .dispositive 5-20% (seeds 1-40: 79.6%, 14.5%)
 challenges: # PT-M29 (ptk.sim.modes): challenges' scores (docs/research/scenarios.md Part C)
   score:
     base: 1000 # points for a met goal [A]

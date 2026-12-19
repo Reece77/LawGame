@@ -119,6 +119,13 @@ class FundersBalance(_Strict):
         return self
 
 
+class DismissalBalance(_Strict):
+    """PT-M30b: a motion to dismiss as pleadings end (court cases only; ADR PT-0032 13). Like
+    every ruling it takes no judge and no side: weaker claims are dismissed more often."""
+
+    bp: int = Field(ge=0, le=5_000)  # chance of a dismissal at an even claim (claimant's 50%)
+
+
 class CasesBalance(_Strict):
     enabled: bool
     energy: dict[str, int]  # the player's energy each case action spends (counter, expert, trial)
@@ -128,6 +135,7 @@ class CasesBalance(_Strict):
     expert: ExpertBalance
     trial: TrialBalance
     funders: FundersBalance
+    dismissal: DismissalBalance = DismissalBalance(bp=0)  # PT-M30b; 0: none (PT-M30a)
 
     @model_validator(mode="after")
     def _check(self) -> CasesBalance:

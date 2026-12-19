@@ -141,3 +141,4 @@ Each lane's research and frame check may start at once. RNG ids: 340-349 (A), 35
 | [PT-M30c-screens-and-help.md](PT-M30c-screens-and-help.md) | Screens, help and the first hour (no simulation changes) | F | PT-M30a |
 
 PT-M31 (dynasty) follows PT-M30b and runs alone.
+| [PT-M30d-automated-playtest.md](PT-M30d-automated-playtest.md) | Automated playtest of the four sessions; report and fix lists (docs only) | G | PT-M30a |

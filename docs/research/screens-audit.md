@@ -7,13 +7,13 @@
 - It keeps every month's inbox items, turn log, snapshot and books, so the save holds thirty years of history as a played save does.
 - It plays the same rules as any game and changes no rule or result.
 - It takes about 3 minutes to build. `uv run ptk practice-save pt-2034`, or `POST /api/practice/pt-2034`.
-- With case merit off (the shipped default), seed 1 ends with about 160 lawyers and 10,053 people in the world. The e2e runs with case merit on, and the seed is chosen to stay large either way (decision 2 in the brief).
+- It plays seed 2, which ends with about 120 lawyers with case merit off (the shipped default) and with it on (as the e2e runs); seed 1 ends with 157 lawyers with merit off but 19 with it on (decision 2 in the brief). The world holds about 10,000 people.
 
 **The reference machine.** This audit used a 4-core cloud container (Linux, Chromium 1243, Vite dev server, uvicorn). CI's `ubuntu-latest` runners are about the same.
 
 **How load time is measured.** It is the time from clicking the screen's navigation link to the screen being loaded. Loaded means no API request is in flight, no loading text is left in the main panel, and the heading has rendered. This is what `frontend/e2e/m30c.spec.ts` measures.
 
-**Playtest findings.** PT-M30d's issue "Playtest findings for PT-M30c" did not exist when the audit was written. Its findings are folded in under "Playtest findings" below, as listed at merge time.
+**Playtest findings.** PT-M30d's issue "Playtest findings for PT-M30c" (#70) opened after the first draft of this audit. Its session A findings are folded into the ten worst problems below (marked A-n) and listed under "Playtest findings" with what became of each.
 
 ## The ten worst problems
 
@@ -22,7 +22,7 @@ These are in order of harm to a player. Each is fixed in this milestone; the fix
 1. **Every request re-reads the whole save: 3.8-4.5 s on a December 2034 save.**
    - What happens: every endpoint calls `saves.read_state`, which loads the entire game state. The 2034 save has 10,053 people with their reveal records, and loading them is 75% of the time.
    - Effect: every screen of a long save takes at least 4 s, and most take several times that, because each screen sends 2-6 requests.
-   - Fix → read-only callers share the last state read until anything is committed to the save. This is checked with SQLite's `data_version` and the file's identity (`ptk/db/saves.py`). Every screen now loads in about 40-600 ms; see the table.
+   - Fix → read-only callers share the last state read until anything is committed to the save. This is checked with SQLite's `data_version` and the file's identity (`ptk/db/saves.py`). Every screen now loads in under 1 s; see the table.
 2. **Errors look like loading or like empty lists.**
    - These eight screens show "Loading…" forever when a request fails: Overview, Recruitment, Finance, Mergers, Partnership, Founder, Family, and the firm policies panel.
    - These nine show a misleading empty state instead: People, Matters, Clients, Practices, History, Inbox, Saves, Settings, and the new-game options.
@@ -32,21 +32,24 @@ These are in order of harm to a player. Each is fixed in this milestone; the fix
 3. **No term is explained.**
    - About sixty specialist terms appear with no definition. Examples: PEP, RPL, WIP, realisation, utilisation, lockup, leverage, lockstep, points, true-up, draws, revolver, covenant, verein, ABS, MSO, ALSP, DIFC, panel, wallet, waiver, contingency, earn-out.
    - The only help is four Explain buttons (matter margin, realisation, outlook, utilisation) and Finance's formula notes. `DataTable.tsx` notes "Partner Track has no glossary yet".
-   - Fix → `backend/data/glossary.yaml` (60 terms) served read-only at `/api/glossary`. A `<Term>` shows each term's definition on hover or keyboard focus wherever it appears. There is a Glossary screen. The e2e fails if a glossary term on any screen lacks its help.
+   - The playtest adds energy (A-5), the ability, morale and strain scales (A-6), the pitch claims (A-10) and the two profits (A-13).
+   - Fix → `backend/data/glossary.yaml` (70 terms) served read-only at `/api/glossary`. A `<Term>` shows each term's definition on hover or keyboard focus wherever it appears. There is a Glossary screen. The e2e fails if a glossary term on any screen lacks its help.
 4. **Inbox items link nowhere.** Items with link kinds `finance`, `client`, `mergers`, `offices`, `partnership`, `rfp` and `rival` have no route in `InboxScreen.tsx` `linkTo`. Neither do items with no link (family news, elections, lateral candidates, bar office). Together that is 39 of the 111 call sites with a literal link kind in the engine (plus capital's and finance's `FINANCE` constants), and the 16 with none.
    - Fix → the API adds a read-only `screen` field to every inbox item: the route of the screen that resolves it. It is derived from the link kind and, for unlinked items, from the template. Every item links. A backend test fails on any template or link kind without a screen.
 5. **The Overview does not answer "what needs me now".**
    - "What next" covers nine sources: critical events, the bank, settlement offers, risk, offices, the partnership, RFPs and utilisation.
    - It omits these: press moments awaiting an answer, automation proposals, seat holders' pitches, trial weeks to play, the bench offer, capital and funding offers, merger approaches and candidates' offers.
    - It does not order by urgency. The critical event links to the Inbox, not to the decision.
-   - Fix → a read-only "Needs you now" list on the Overview (`/api/saves/{slug}/needs`). It merges What next with those sources and orders them by urgency: blocking, then due this month, then this month's choices, then advice. Each item links to the screen that resolves it.
+   - The playtest (A-1) saw it list only "N RFPs to pitch for" while cash read $0.00 with the revolver drawn, while a critical deal was overdue and "on the brink", and while two matters were starved of hours. In the first month it says "Nothing needs you this month" though the tutorial lists six tasks (A-4).
+   - Fix → a read-only "Needs you now" list on the Overview (`/api/saves/{slug}/needs`). It merges What next with those sources and orders them by urgency: blocking, then due this month, then this month's choices, then advice. Cash at or below zero (with the revolver's balance), major events by name, and matters past due, unstaffed or behind the planned pace (critical first) come ahead of RFPs; the first month says when work arrives. Each item links to the screen that resolves it.
 6. **Screens stay a month stale after Continue.** `useAdvance` invalidates 20 query keys. These screens keep showing last month's data until reloaded: market, offices, mergers, capital, risk, technology, careers (Alumni), automation, leadership, talks (Conversations), trials, competitors, funding and run-by.
    - Fix → Continue and Holiday invalidate every save-scoped query.
 7. **The largest tables cannot be sorted.**
    - People, the biggest table in the game at 155 rows in 2034, is a raw Mantine table with no sorting and no row windowing.
    - Partnership's partners and Finance's open bills are also raw tables. Finance silently shows only the first 50 bills under a title that counts them all.
    - There are 40 raw tables in total (see "Tables").
-   - Fix → People, Partnership's partners, Finance's open bills and Recruitment's candidates use the shared `DataTable`: sortable headers, saved column views where the screen has them, and windowing past 200 rows. The 50-bill truncation is gone. One table behaviour applies (decision 5).
+   - Recruitment's candidates have no role or practice column: 22 summer associates from two practices in one list (A-16).
+   - Fix → People, Partnership's partners, Finance's open bills and Recruitment's candidates (with role and practice) use the shared `DataTable`: sortable headers, saved column views where the screen has them, and windowing past 200 rows. The 50-bill truncation is gone. One table behaviour applies (decision 5).
 8. **Hours are wrong by a factor of ten.** `components/Competitors.tsx:65,135` passes integer tenths of an hour (`capacity_tenths`, `used_tenths`, `tenths`) to `formatHours`, which expects hours. The "Our own centre" and Big Four lines show ten times the real hours.
    - Fix → `formatTenths` (`src/lib/units.ts`) for every tenths field.
 9. **Money, percentages, ranges and multiples each have several formats.**
@@ -55,6 +58,7 @@ These are in order of harm to a player. Each is fixed in this milestone; the fix
    - Multiples: "1.5×", "1.50×" and "1.50x" all occur.
    - Percentages: built by hand in about thirty places (`${v}%`, `(bp / 100).toFixed(…)`), with 0, 1 or 2 decimals.
    - Founder shows "-$0" for a zero loan.
+   - Raw keys reach the screen (A-15): "corporate_ma", "modified_lockstep", "false", "Admission bp 5001".
    - Fix → one pattern (decision 4) in `src/lib/units.ts`, used on every screen. The rule is enforced by a unit test that scans the sources.
 10. **Information only on hover, and no way to the main panel by keyboard.**
     - The reason a button is disabled sits only in `title` on the disabled button, which browsers do not show (Continue during a critical event, Recruitment's offer, Press's tones).
@@ -66,37 +70,37 @@ These are in order of harm to a player. Each is fixed in this milestone; the fix
 
 The cells read as follows:
 - **Before:** `main`. Every request includes `read_state` (3.8-4.5 s), so no screen loads in under about 4 s. The figure is the screen's slowest request with a cold cache, run alone.
-- **After:** this branch, from the e2e's log on the reference machine (one run).
+- **After:** this branch, from `m30c.spec.ts`'s log in the final full `make e2e` run on the reference machine (a fresh server, other specs running beside it).
 - The limit is 1,000 ms.
 
 | Screen | Requests | Before (main) | After |
 | --- | --- | --- | --- |
-| Overview | game, guidance, needs, payroll, texts, mergers, mode, tutorial, inbox | ≥ 4.4 s | see below |
-| Inbox | inbox, events, leadership | ≥ 4.4 s | 104 ms |
-| People | people | ≥ 4.4 s | 233 ms |
-| Alumni | careers | ≥ 4.4 s | 193 ms |
-| Matters | matters, finance/matters, practices | ≥ 4.4 s | 37 ms |
-| Trials | trials | ≥ 4.4 s | 402 ms |
-| Clients | clients, practices | ≥ 4.4 s | 37 ms |
-| Practices | practices/screen, people | ≥ 4.4 s | 89 ms |
-| Recruitment | recruitment, offices | ≥ 4.4 s | 392 ms |
-| Org | org, leadership, policies, automation | ≥ 4.4 s | 587 ms |
-| Automation | automation | ≥ 4.4 s | 73 ms |
-| Technology | tech | ≥ 4.4 s | 56 ms |
-| Finance | finance, finance/bills, partnership, funding, automation | ≥ 4.4 s | 183 ms |
-| Market | market, competitors, automation | ≥ 4.4 s | 447 ms |
-| Rankings | rankings, mode, challenge rankings | ≥ 4.4 s | 74 ms |
-| Offices | offices, practices | ≥ 4.4 s | 51 ms |
-| Risk | risk | ≥ 4.4 s | 46 ms |
-| Capital | capital | ≥ 4.4 s | 64 ms |
-| Mergers | mergers | ≥ 4.4 s | 71 ms |
-| Conversations | talks | ≥ 4.4 s | 82 ms |
-| Press | press, practices/screen, practices | ≥ 4.4 s | 22 ms |
-| Partnership | partnership | ≥ 4.4 s | 38 ms |
-| History | history | ≥ 4.4 s | 55 ms |
-| Founder | founder | ≥ 4.4 s; never (404 shown as Loading) once the founder has left | fixed (problem 2) |
+| Overview | game, guidance, needs, payroll, texts, mergers, mode, tutorial, inbox | ≥ 4.4 s | 118 ms |
+| Inbox | inbox, events, leadership | ≥ 4.4 s | 165 ms |
+| People | people | ≥ 4.4 s | 601 ms |
+| Alumni | careers | ≥ 4.4 s | 383 ms |
+| Matters | matters, finance/matters, practices | ≥ 4.4 s | 117 ms |
+| Trials | trials | ≥ 4.4 s | 178 ms |
+| Clients | clients, practices | ≥ 4.4 s | 120 ms |
+| Practices | practices/screen, people | ≥ 4.4 s | 97 ms |
+| Recruitment | recruitment, offices | ≥ 4.4 s | 407 ms |
+| Org | org, leadership, policies, automation | ≥ 4.4 s | 650 ms |
+| Automation | automation | ≥ 4.4 s | 170 ms |
+| Technology | tech | ≥ 4.4 s | 138 ms |
+| Finance | finance, finance/bills, partnership, funding, automation | ≥ 4.4 s | 383 ms |
+| Market | market, competitors, automation | ≥ 4.4 s | 163 ms |
+| Rankings | rankings, mode, challenge rankings | ≥ 4.4 s | 403 ms |
+| Offices | offices, practices | ≥ 4.4 s | 167 ms |
+| Risk | risk | ≥ 4.4 s | 639 ms |
+| Capital | capital | ≥ 4.4 s | 195 ms |
+| Mergers | mergers | ≥ 4.4 s | 201 ms |
+| Conversations | talks | ≥ 4.4 s | 137 ms |
+| Press | press, practices/screen, practices | ≥ 4.4 s | 127 ms |
+| Partnership | partnership | ≥ 4.4 s | 146 ms |
+| History | history | ≥ 4.4 s | 188 ms |
+| Founder | founder | ≥ 4.4 s; never (404 shown as Loading) once the founder has left | 280 ms (the founder has left: said so, problem 2) |
 
-The final run's figures for every screen, the detail screens (Person, Matter, Client, Rival) and the Glossary included, are in the brief's "Decisions made" (decision 8).
+Also in that run: Family 114 ms, Glossary 121 ms, and the detail screens Person 327 ms, Matter 547 ms, Client 171 ms and Rival 356 ms. The slowest, Org (650 ms), lists its large groups' members and its filled hiring plans on request (decision 15 in the brief).
 
 **Endpoint times, after the fix, with a warm cache:** every endpoint is under 100 ms except three:
 - `clients` (240-320 ms);
@@ -322,7 +326,52 @@ None is over the time limit in 2034 once the state is cached. The 1.2 MB of Matt
 
 ## Playtest findings
 
-PT-M30d's issue "Playtest findings for PT-M30c" had not been opened when this audit was written. The brief's "Decisions made" records whether it was open at merge time and what was folded in from it.
+PT-M30d's issue #70, "Playtest findings for PT-M30c": session A (founding, January 2005 to June 2008) in the issue, sessions B (pt-2008 to December 2010) and C (abroad, to December 2017) in its comments, as read before this milestone merged. Comments that arrive after the merge are for the next screens milestone.
+
+| Finding | What became of it |
+| --- | --- |
+| A-1 What next ranks RFPs above cash at $0, a critical deal on the brink and starved matters | Fixed with problem 5: cash and the revolver, major events, matters past due, unstaffed or behind pace come first, each linked |
+| A-2 A campus search's size and cost are not shown | Fixed: the search form says how many summer associates one search brings and their summer pay (decision 12) |
+| A-3 No firm summary row on the Overview | Follow-up 10 |
+| A-4 Month 1 is empty | Fixed with problem 5: the first month says when the first RFPs arrive |
+| A-5 Energy unexplained; buttons don't show their cost | Glossary entry (problem 3); costs on buttons: follow-up 11 |
+| A-6 Ability, morale and strain have no scale | Glossary entries with their scales (problem 3) |
+| A-7 The Person screen lacks morale, pay, matters and hours | Follow-up 12 |
+| A-8 Matter header "WIP" is work done, not unbilled WIP | Fixed: the header reads "Work done", with its glossary entry |
+| A-9 Staffing refusals name ids and "the engine" | Follow-up 13 (the words are the engine's; this lane changes nothing in `ptk/sim`) |
+| A-10 Pitch claims unexplained; lost RFPs give no reason | Claims: glossary entry (problem 3); the reason for a loss: follow-up 14 |
+| A-11 Partnership's Counter acts at once | Follow-up 15 |
+| A-12 Call capital gives no feedback about the vote | Follow-up 15 |
+| A-13 Two profits disagree without a word | Glossary entries for allocated and undistributed profit (problem 3) |
+| A-14 The covenant forecast doesn't say what the covenant is | Covenant glossary entry; linking the forecast to the capital table: follow-up 16 |
+| A-15 Raw keys reach the screen | Fixed with problem 9 |
+| A-16 Candidates have no role or practice column | Fixed with problem 7 |
+| A-17 Saves can't be told apart | Fixed: the Saves list shows each save's name |
+| A-18 New Game has no seed field | Follow-up 17 |
+| A-19 Introduce's select is unlabelled; its cost unstated | Follow-up 17 |
+| A-20 The tutorial panel covers content | Follow-up 18 |
+| A-21 Holiday answers major events | Not a screen: for PT-M30b or a design decision (follow-up 19) |
+| A-22 Inbox items stay NEW; no filter | Follow-up 6 |
+| A-23 Grammar in templates ("1 lawyers") | Follow-up 20 (template text is engine output; changing it would move golden snapshots) |
+| A-24 Org's "3.00% a year" reads as a promise | Follow-up 20 |
+| B-1 Counter offers are opaque; a refused counter says nothing | Fixed: the field is labelled ($ a year more, 1 year guaranteed) and a refusal shows beside it; odds before and after: follow-up 15 |
+| B-2 The managing-partner election comes without warning | Follow-up 21 |
+| B-3 Settlement offers don't say where to answer | Fixed with problems 4 and 5: the inbox item links to the matter, and open offers are in Needs you now; the Holiday stop's link: follow-up 22 |
+| B-4 Two profits disagree; a negative allocation after a profitable year | The glossary names allocated and undistributed profit (problem 3); reconciling the figures on screen: follow-up 10; the negative allocation is engine behaviour, for PT-M30b |
+| B-5 Associates' and partners' approaches on two screens | Follow-up 23 |
+| B-6 Risk's money formats; an insurance renewal at +643% without warning | Formats fixed with problem 9; the renewal warning: follow-up 23 |
+| B-7 "Practice need 0.00%"; a tally with more votes than partners | Follow-up 23 (engine figures) |
+| B-8 Practices' badge clipped; the table cut at the right | Follow-up 23 |
+| B-9 Finance labels last year "to date" in January | Follow-up 23 |
+| B-10, B-11, B-12, B-13 text (year-end letter, crisis month, jury at Chancery, plurals) | Follow-up 20 (template text); the Clients table's raw key is fixed with problem 9 |
+| C-1 Delegating is a maze; pick-then-Give and pick-then-Appoint unexplained | The steps and the one-seat rule are shown as text, and an area nobody can own says so; the route to each stage: follow-up 24 |
+| C-2 Opening an office is one unconfirmed click | Follow-up 25 |
+| C-3 Nothing warns that the firm is shrinking | Follow-up 26 (the snapshots hold no headcount yet) |
+| C-4 PRC-law refusals are hidden | Follow-up 25 |
+| C-5 The Inbox keeps 200 items | Follow-up 6 |
+| C-6 Seat help shows milestone ids | Fixed: stripped where the API serves the text (a test checks every seat) |
+| C-7 Titles repeat the client's name | Follow-up 20 |
+| C-8 Offices' MP column and seat candidates' offices | Follow-up 25 |
 
 ## Follow-ups (not fixed here)
 
@@ -335,3 +384,20 @@ PT-M30d's issue "Playtest findings for PT-M30c" had not been opened when this au
 7. **A shared Tile component** for the KPI tiles that Overview, Finance and Partnership each build.
 8. **Practices fetches the full people list** to fill one select; a slim endpoint would do.
 9. **History's timeline and Matters' All filter are unbounded.** Page them if a 60-year mode ever arrives.
+10. **A firm summary row on the Overview** (playtest A-3): lawyers, revenue, PEP, the revolver and lockup together.
+11. **Energy costs on every button** (A-5), from the balance's costs.
+12. **The Person screen's working picture** (A-7): morale, pay, current matters and hours.
+13. **Staffing refusals in the player's words** (A-9): names, and each person's hours left on the card before the player tries.
+14. **Why an RFP was lost** (A-10): one line from what the client saw.
+15. **Confirm Partnership's Counter and Call capital** (A-11, A-12) with their terms and the vote to come.
+16. **Link the covenant forecast to the capital table** (A-14).
+17. **New Game's seed field and Client's Introduce form** (A-18, A-19).
+18. **The tutorial panel's placement** (A-20).
+19. **Holiday and major events** (A-21): which events Holiday answers, a design decision.
+20. **Template grammar** (A-23, A-24): plurals and the Org's rate wording, with a golden regeneration.
+21. **The managing-partner election in Needs you now** a month ahead, with the whip and the motion (B-2).
+22. **The Holiday's stop links to the screen that resolves it** (B-3), as inbox items now do.
+23. **Smaller screen fixes from session B** (B-5 to B-9): one screen for approaches, an insurance renewal warning, the vote's practice need and tally, Practices' clipped badge, Finance's January label.
+24. **The route to each organisation stage** on Org and Automation (C-1).
+25. **Offices: a preview and confirmation before signing a lease**, the chosen presence and licence time, refused instructions per office, the office of each seat candidate (C-2, C-4, C-8).
+26. **A falling-headcount warning** (C-3): add lawyers to the monthly snapshot, then compare with a year ago.

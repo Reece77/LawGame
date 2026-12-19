@@ -8,6 +8,8 @@ import secrets
 import sqlite3
 import threading
 from collections import OrderedDict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -200,7 +202,40 @@ def read_state(path: Path) -> tuple[GameState, dict[BalanceKey, int]]:
     return state, balances
 
 
+# PT-M30c: one writer at a time per save, process-wide. A turn and an action, or two actions,
+# each read the whole state inside their own transaction; run together, the second one's
+# upgrade to a write met SQLite's "database is locked" (a stale snapshot is not waited for).
+# With read_state cached, a second request reached its write soon enough to meet the first
+# (m24's e2e posts lobbies while the previous answer is still writing). The second writer
+# now waits for the first and then reads what it wrote.
+_writer_guard = threading.Lock()
+_writers: dict[Path, threading.Lock] = {}
+
+
+@contextmanager
+def writing(path: Path) -> Iterator[None]:
+    """Hold the save's write lock for a turn or an action (blocking)."""
+    key = path.resolve()
+    with _writer_guard:
+        lock = _writers.setdefault(key, threading.Lock())
+    with lock:
+        yield
+
+
 def run_turn(
+    path: Path,
+    balance: Balance,
+    data: GameData,
+    *,
+    answer_critical: bool = False,
+    adapter: LLMAdapter | None = None,
+) -> TurnResult:
+    """Play one month (`_run_turn`) holding the save's write lock."""
+    with writing(path):
+        return _run_turn(path, balance, data, answer_critical=answer_critical, adapter=adapter)
+
+
+def _run_turn(
     path: Path,
     balance: Balance,
     data: GameData,
@@ -276,6 +311,12 @@ def _record_challenge(path: Path, before: GameState, after: GameState, balance: 
 
 
 def run_action(path: Path, action: Action, balance: Balance, data: GameData) -> Outcome:
+    """Apply one player action (`_run_action`) holding the save's write lock."""
+    with writing(path):
+        return _run_action(path, action, balance, data)
+
+
+def _run_action(path: Path, action: Action, balance: Balance, data: GameData) -> Outcome:
     """Apply one player action in its own short transaction (ADR-0014): load, apply, persist,
     append a decision_log row with the next seq of the turn. A domain error writes nothing."""
     sessions = make_sessionmaker(shared_engine(path))

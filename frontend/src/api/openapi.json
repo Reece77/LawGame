@@ -16620,6 +16620,18 @@
             "type": "integer",
             "title": "Summer Associates"
           },
+          "per_search": {
+            "type": "integer",
+            "title": "Per Search"
+          },
+          "summer_pay_cents": {
+            "type": "integer",
+            "title": "Summer Pay Cents"
+          },
+          "summer_months": {
+            "type": "integer",
+            "title": "Summer Months"
+          },
           "signed": {
             "items": {
               "$ref": "#/components/schemas/SignedOut"
@@ -16639,6 +16651,9 @@
           "offers_open",
           "registered_roles",
           "summer_associates",
+          "per_search",
+          "summer_pay_cents",
+          "summer_months",
           "signed"
         ],
         "title": "CampusOut"

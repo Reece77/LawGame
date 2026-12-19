@@ -12,6 +12,8 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { formatBpPercent, formatMoneyWhole } from '../core/lib/format';
+import { formatBpMultiple } from '../lib/units';
+import { LoadError } from '../core/components/ScreenState';
 import {
   useAnswerPortfolio,
   useCloseArm,
@@ -23,14 +25,11 @@ import {
   useSeekPortfolio,
   type Funding,
 } from '../lib/fundingApi';
+import { Glossed } from '../components/Term';
 
 // PT-M26 (ADR PT-0028): the Finance screen's funding panel: what the rules allow where the
 // firm practises, funders' portfolio offers and deals, the monetisation facility and the owned
 // arm, with the exposure in total. Every number arrives from the API; this panel only formats.
-
-function multiple(bp: number): string {
-  return `${(bp / 10000).toFixed(2)}x`;
-}
 
 function ErrorText({ error }: { error: Error | null }) {
   return error ? (
@@ -45,10 +44,14 @@ function Rules({ f }: { f: Funding }) {
     <Table data-testid="funding-rules">
       <Table.Thead>
         <Table.Tr>
-          <Table.Th>Jurisdiction</Table.Th>
+          <Table.Th>
+            <Glossed text="Jurisdiction" />
+          </Table.Th>
           <Table.Th>Single cases</Table.Th>
           <Table.Th>Portfolios</Table.Th>
-          <Table.Th>Contingency fees</Table.Th>
+          <Table.Th>
+            <Glossed text="Contingency fees" />
+          </Table.Th>
           <Table.Th>Share of damages</Table.Th>
         </Table.Tr>
       </Table.Thead>
@@ -103,7 +106,7 @@ function Portfolios({ slug, f }: { slug: string; f: Funding }) {
         <Group key={o.id} justify="space-between" data-testid="portfolio-offer">
           <Text size="sm">
             {o.funder} offers to fund {o.cases} cases: {formatBpPercent(o.funded_bp)} of WIP for{' '}
-            {multiple(o.return_bp)}
+            {formatBpMultiple(o.return_bp)}
             {o.share_bp > 0 ? ` or ${formatBpPercent(o.share_bp)} of recoveries` : ''}; open until{' '}
             {o.expires}
           </Text>
@@ -130,7 +133,9 @@ function Portfolios({ slug, f }: { slug: string; f: Funding }) {
         <Table data-testid="portfolio-deals">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Funder</Table.Th>
+              <Table.Th>
+                <Glossed text="Funder" />
+              </Table.Th>
               <Table.Th>Terms</Table.Th>
               <Table.Th>Window</Table.Th>
               <Table.Th ta="right">Cases</Table.Th>
@@ -147,7 +152,7 @@ function Portfolios({ slug, f }: { slug: string; f: Funding }) {
                   {p.renegotiated && <Badge size="xs">renegotiated</Badge>}
                 </Table.Td>
                 <Table.Td>
-                  {formatBpPercent(p.funded_bp)} for {multiple(p.return_bp)}
+                  {formatBpPercent(p.funded_bp)} for {formatBpMultiple(p.return_bp)}
                   {p.share_bp > 0 ? ` or ${formatBpPercent(p.share_bp)}` : ''}
                 </Table.Td>
                 <Table.Td>
@@ -183,18 +188,25 @@ function FacilityCard({ slug, f }: { slug: string; f: Funding }) {
   return (
     <Card withBorder data-testid="facility">
       <Title order={4} mb="xs">
-        Advances against receivables and WIP
+        <Glossed text="Advances against receivables and WIP" />
       </Title>
       <ErrorText error={open.error ?? draw.error ?? repay.error} />
       {fac === null ? (
-        <Button
-          size="xs"
-          disabled={!f.can_open_facility}
-          loading={open.isPending}
-          onClick={() => open.mutate()}
-        >
-          Open a facility
-        </Button>
+        <Group gap="xs">
+          <Button
+            size="xs"
+            disabled={!f.can_open_facility}
+            loading={open.isPending}
+            onClick={() => open.mutate()}
+          >
+            Open a facility
+          </Button>
+          {!f.can_open_facility && (
+            <Text size="xs" c="dimmed" data-testid="facility-reason">
+              A facility needs fees billed in the last twelve months.
+            </Text>
+          )}
+        </Group>
       ) : (
         <Stack gap="xs">
           <Text size="sm" data-testid="facility-terms">
@@ -270,7 +282,7 @@ function ArmCard({ slug, f }: { slug: string; f: Funding }) {
         </Stack>
       ) : f.arm_entity_id === null ? (
         <Text size="sm" c="dimmed">
-          An arm needs an active ABS or company in a bar that allows one.
+          <Glossed prose text="An arm needs an active ABS or company in a bar that allows one." />
         </Text>
       ) : (
         <Group gap="xs">
@@ -296,12 +308,16 @@ function ArmCard({ slug, f }: { slug: string; f: Funding }) {
 
 export function FundingPanel({ slug }: { slug: string }) {
   const funding = useFunding(slug);
+  if (funding.isError)
+    return <LoadError title="Litigation funding could not be read" error={funding.error} />;
   if (!funding.data) return null;
   const f = funding.data;
   return (
     <Card withBorder data-testid="funding-panel">
       <Group justify="space-between" mb="xs">
-        <Title order={3}>Litigation funding</Title>
+        <Title order={3}>
+          <Glossed text="Litigation funding" />
+        </Title>
         <Text size="sm" data-testid="funding-exposure">
           Exposure {formatMoneyWhole(f.exposure_cents)}
         </Text>

@@ -15,12 +15,18 @@ import {
   TextInput,
   Title,
 } from '@mantine/core';
-import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
+import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
+import { DataTable } from '../components/DataTable';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { useTableViews } from '../hooks/useTableViews';
+import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatDecimal, formatRange, formatYesNo } from '../lib/units';
 import {
   usePartnership,
   usePartnershipAction,
+  usePracticeLabels,
   type ApproachRow,
   type CandidateRow,
   type LateralRow,
@@ -29,7 +35,15 @@ import {
   type Track,
   type VoteRow,
 } from '../lib/api';
-import { formatBpPercent, formatMoneyWhole, formatRatio, humanize } from '../core/lib/format';
+import {
+  formatBpPercent,
+  formatBpShort,
+  formatMonths,
+  formatMoneyWhole,
+  formatRatio,
+  humanize,
+} from '../core/lib/format';
+import { Glossed } from '../components/Term';
 
 // The Partnership screen (spec 16; PT-M4): partners (points, comp, contribution, capital,
 // a market band and a confidence label), the agreement and its votes, the December round
@@ -38,26 +52,60 @@ import { formatBpPercent, formatMoneyWhole, formatRatio, humanize } from '../cor
 // it and sends one action per button.
 
 type Act = ReturnType<typeof usePartnershipAction>;
-const features = tableFeatures({});
-const helper = createColumnHelper<typeof features, PartnerRow>();
+type Label = (key: string) => string;
+const helper = createColumnHelper<GameTableFeatures, PartnerRow>();
 const pct = (bp: number | null | undefined) =>
   bp === null || bp === undefined ? '—' : formatBpPercent(bp);
 const money = (c: number | null | undefined) =>
   c === null || c === undefined ? '—' : formatMoneyWhole(c);
 const dollars = (v: string | number) => Math.round(Number(v) * 100);
 
+// PT-M30c (playtest A-15): the agreement's terms in words, not their keys. Display only: the
+// engine owns every rule; the keys and their meanings are balance.yaml's `agreement` section.
+const TERM_LABEL: Record<string, string> = {
+  comp_system: 'Compensation system',
+  two_tier: 'Two tiers (income partners)',
+  voting: 'Voting',
+  admission_bp: 'Votes cast to admit a partner',
+  equity_lockstep_bp: 'Votes cast for equity at a lockstep firm',
+  terms_bp: 'Votes cast to change the agreement',
+  capital_call_bp: 'Votes cast for a capital call',
+  deequity_bp: 'Votes cast to de-equitise a partner',
+  track_years: 'Partnership track (class year)',
+  mp_term_years: "Managing partner's term",
+  retirement_age: 'Retirement age',
+  notice_months: "A departing partner's notice",
+  capital_share_bp: 'Capital kept, of target comp',
+  draw_share_bp: 'Drawn across the year, of the budgeted share',
+  retain_bp: "Held back as a reserve, of the year's profit",
+};
+const VALUE_LABEL: Record<string, string> = {
+  per_capita: 'One partner, one vote',
+  points: 'Weighted by points',
+};
+const termLabel = (term: string) => TERM_LABEL[term] ?? humanize(term);
+
+function termValue(term: string, value: string | number | boolean): string {
+  if (typeof value === 'boolean') return formatYesNo(value);
+  if (typeof value === 'string') return VALUE_LABEL[value] ?? humanize(value);
+  if (term.endsWith('_bp')) return formatBpPercent(value);
+  if (term.endsWith('_months')) return formatMonths(value);
+  if (term.endsWith('_years')) return `${value} years`;
+  return String(value);
+}
+
 function Tile(props: { label: string; value: string; note?: string; testId?: string }) {
   return (
     <Card withBorder>
       <Text c="dimmed" size="sm">
-        {props.label}
+        <Glossed text={props.label} />
       </Text>
       <Text size="xl" fw={600} data-testid={props.testId}>
         {props.value}
       </Text>
       {props.note && (
         <Text size="xs" c="dimmed">
-          {props.note}
+          <Glossed text={props.note} prose />
         </Text>
       )}
     </Card>
@@ -66,7 +114,7 @@ function Tile(props: { label: string; value: string; note?: string; testId?: str
 
 function Header({ p }: { p: Partnership }) {
   const w = p.whip;
-  const band = (r: { lo: number; hi: number }) => (r.lo === r.hi ? `${r.lo}` : `${r.lo}–${r.hi}`);
+  const band = (r: { lo: number; hi: number }) => formatRange(r.lo, r.hi);
   return (
     <SimpleGrid cols={{ base: 2, md: 6 }}>
       <Tile label="PEP (last year)" value={money(p.last_pep_cents)} testId="kpi-pep" />
@@ -115,13 +163,13 @@ function ElectionChoice({ p, act }: { p: Partnership; act: Act }) {
   );
 }
 
-function partnerColumns(p: Partnership, act: Act) {
+function partnerColumns(p: Partnership, act: Act, practice: Label) {
   const modified = p.comp_system === 'modified_lockstep';
   const committee = p.comp_system === 'committee';
-  return [
-    helper.display({
-      id: 'name',
+  return helper.columns([
+    helper.accessor('name', {
       header: 'Partner',
+      sortFn: 'alphanumeric',
       cell: ({ row }) => (
         <>
           {row.original.name}
@@ -138,56 +186,76 @@ function partnerColumns(p: Partnership, act: Act) {
         </>
       ),
     }),
-    helper.display({
+    helper.accessor((r) => practice(r.practice), {
       id: 'practice',
       header: 'Practice',
-      cell: (c) => humanize(c.row.original.practice),
+      sortFn: 'alphanumeric',
     }),
-    helper.display({ id: 'class', header: 'Class', cell: (c) => c.row.original.klass }),
-    helper.display({ id: 'points', header: 'Points', cell: (c) => c.row.original.points }),
-    helper.display({
+    helper.accessor('klass', { id: 'class', header: 'Class', sortFn: 'alphanumeric' }),
+    helper.accessor('points', {
+      header: 'Points',
+      sortFn: 'basic',
+      cell: (c) => <span className="tst-num">{c.getValue()}</span>,
+    }),
+    helper.accessor((r) => r.comp_last_cents ?? -1, {
       id: 'comp',
       header: 'Comp (last)',
+      sortFn: 'basic',
       cell: (c) => <span className="tst-num">{money(c.row.original.comp_last_cents)}</span>,
     }),
-    helper.display({
+    helper.accessor((r) => r.projected_comp_cents ?? -1, {
       id: 'projected',
       header: 'Projected',
+      sortFn: 'basic',
       cell: (c) => <span className="tst-num">{money(c.row.original.projected_comp_cents)}</span>,
     }),
-    helper.display({
+    helper.accessor((r) => r.drawn_ytd_cents ?? -1, {
       id: 'drawn',
       header: 'Drawn',
+      sortFn: 'basic',
       cell: (c) => <span className="tst-num">{money(c.row.original.drawn_ytd_cents)}</span>,
     }),
-    helper.display({
+    helper.accessor((r) => r.contribution_bp ?? -1, {
       id: 'contribution',
       header: 'Contribution',
-      cell: (c) => pct(c.row.original.contribution_bp),
+      sortFn: 'basic',
+      cell: (c) => <span className="tst-num">{pct(c.row.original.contribution_bp)}</span>,
     }),
-    helper.display({
+    helper.accessor((r) => r.capital_cents ?? -1, {
       id: 'capital',
-      header: 'Capital',
-      cell: (c) =>
-        `${money(c.row.original.capital_cents)} / ${money(c.row.original.capital_required_cents)}`,
+      header: 'Capital / required',
+      sortFn: 'basic',
+      cell: (c) => (
+        <span className="tst-num">
+          {money(c.row.original.capital_cents)} / {money(c.row.original.capital_required_cents)}
+        </span>
+      ),
     }),
-    helper.display({
+    helper.accessor((r) => r.market_band.hi, {
       id: 'market',
       header: 'Market band',
-      cell: (c) =>
-        `${money(c.row.original.market_band.lo)}–${money(c.row.original.market_band.hi)}`,
+      sortFn: 'basic',
+      cell: (c) => (
+        <span className="tst-num">
+          {formatRange(money(c.row.original.market_band.lo), money(c.row.original.market_band.hi))}
+        </span>
+      ),
     }),
-    helper.display({
+    helper.accessor('confidence_label', {
       id: 'confidence',
       header: 'Confidence',
+      sortFn: 'alphanumeric',
       cell: (c) => {
         const r = c.row.original;
         return r.is_mp ? (
           '—'
         ) : (
-          <span title={`about ${r.confidence_range.lo}–${r.confidence_range.hi}`}>
-            {r.confidence_label}
-          </span>
+          <>
+            {r.confidence_label}{' '}
+            <span className="tst-muted">
+              (about {formatRange(r.confidence_range.lo, r.confidence_range.hi)})
+            </span>
+          </>
         );
       },
     }),
@@ -226,7 +294,7 @@ function partnerColumns(p: Partnership, act: Act) {
                     ? ['-1', '0', '1', '2'].map((v) => ({ value: v, label: `${v} steps` }))
                     : ['-3000', '-1500', '0', '1500', '3000'].map((v) => ({
                         value: v,
-                        label: `${Number(v) / 100}%`,
+                        label: formatBpShort(Number(v)),
                       }))
                 }
                 onChange={(v) =>
@@ -244,43 +312,36 @@ function partnerColumns(p: Partnership, act: Act) {
         );
       },
     }),
-  ];
+  ]);
 }
 
-function Partners({ p, act }: { p: Partnership; act: Act }) {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const columns = useMemo(() => partnerColumns(p, act), [p.comp_system, p.december, act.isPending]);
-  const table = useTable({ features, columns, data: p.partners });
+function Partners({ p, act, practice }: { p: Partnership; act: Act; practice: Label }) {
+  const columns = useMemo(
+    () => partnerColumns(p, act, practice),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [p.comp_system, p.december, act.isPending, practice],
+  );
+  const views = useTableViews('partners');
+  const table = useTable({
+    features: gameTableFeatures,
+    columns,
+    data: p.partners,
+    getRowId: (r) => String(r.person_id),
+    ...views.tableProps,
+  });
   return (
     <Card withBorder>
       <Title order={4} mb="xs">
         Partners
       </Title>
-      <div className="tst-table-wrap">
-        <Table striped highlightOnHover data-testid="partners-table">
-          <Table.Thead>
-            {table.getHeaderGroups().map((group) => (
-              <Table.Tr key={group.id}>
-                {group.headers.map((header) => (
-                  <Table.Th key={header.id}>
-                    {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-                  </Table.Th>
-                ))}
-              </Table.Tr>
-            ))}
-          </Table.Thead>
-          <Table.Tbody>
-            {table.getRowModel().rows.map((row) => (
-              <Table.Tr key={row.id}>
-                {row.getAllCells().map((cell) => (
-                  <Table.Td key={cell.id}>
-                    <table.FlexRender cell={cell} />
-                  </Table.Td>
-                ))}
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+      <div data-testid="partners-table">
+        <DataTable
+          views={views}
+          table={table}
+          label="Partners"
+          rowTestId="partner-row"
+          empty="The firm has no partners."
+        />
       </div>
     </Card>
   );
@@ -291,17 +352,19 @@ function Explain({ p }: { p: Partnership }) {
   return (
     <Card withBorder data-testid="explain">
       <Title order={4} mb="xs">
-        Explain: PEP = RPL × margin × leverage
+        <Glossed text="Explain: PEP = RPL × margin × leverage" />
       </Title>
       <Text size="sm">
-        PEP {money(e.pep_cents)} = RPL {money(e.rpl_cents)} × margin {pct(e.margin_bp)} × leverage{' '}
-        {e.leverage === null ? '—' : formatRatio(e.leverage)}
+        <Glossed
+          prose
+          text={`PEP ${money(e.pep_cents)} = RPL ${money(e.rpl_cents)} × margin ${pct(e.margin_bp)} × leverage ${e.leverage === null ? '—' : formatRatio(e.leverage)}`}
+        />
       </Text>
       <Text size="sm" c="dimmed">
-        RPL = {e.hours_per_lawyer === null ? '—' : Math.round(e.hours_per_lawyer)} hours per lawyer
-        × {money(e.average_rate_cents)} an hour × realisation {pct(e.realisation_bp)} × collection{' '}
-        {pct(e.collection_bp)} (trailing twelve months; {e.lawyers.toFixed(1)} lawyers,{' '}
-        {e.equity_partners.toFixed(1)} equity partners)
+        <Glossed
+          prose
+          text={`RPL = ${e.hours_per_lawyer === null ? '—' : Math.round(e.hours_per_lawyer)} hours per lawyer × ${money(e.average_rate_cents)} an hour × realisation ${pct(e.realisation_bp)} × collection ${pct(e.collection_bp)} (trailing twelve months; ${formatDecimal(e.lawyers)} lawyers, ${formatDecimal(e.equity_partners)} equity partners)`}
+        />
       </Text>
     </Card>
   );
@@ -331,10 +394,10 @@ function Votes({ p, act }: { p: Partnership; act: Act }) {
               <Table.Td>{v.status}</Table.Td>
               <Table.Td>
                 {v.predicted_yes
-                  ? `${v.predicted_yes.lo}–${v.predicted_yes.hi} of ${v.total_weight}`
+                  ? `${formatRange(v.predicted_yes.lo, v.predicted_yes.hi)} of ${v.total_weight}`
                   : `${v.yes_weight} for, ${v.no_weight} against`}
               </Table.Td>
-              <Table.Td>{v.status === 'open' ? v.needed_weight.toFixed(1) : ''}</Table.Td>
+              <Table.Td>{v.status === 'open' ? formatDecimal(v.needed_weight) : ''}</Table.Td>
               <Table.Td>
                 {v.status === 'open' && (
                   <Button
@@ -376,8 +439,12 @@ function Agreement({ p, act }: { p: Partnership; act: Act }) {
         <Table.Tbody>
           {p.agreement.map((t) => (
             <Table.Tr key={t.term}>
-              <Table.Td>{humanize(t.term)}</Table.Td>
-              <Table.Td>{String(t.value)}</Table.Td>
+              <Table.Td>
+                <Glossed text={termLabel(t.term)} />
+              </Table.Td>
+              <Table.Td>
+                <Glossed text={termValue(t.term, t.value)} prose />
+              </Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>
@@ -386,7 +453,7 @@ function Agreement({ p, act }: { p: Partnership; act: Act }) {
         <Select
           label="Change a term"
           size="xs"
-          data={p.agreement.map((t) => ({ value: t.term, label: humanize(t.term) }))}
+          data={p.agreement.map((t) => ({ value: t.term, label: termLabel(t.term) }))}
           value={term}
           onChange={setTerm}
         />
@@ -452,11 +519,13 @@ function Candidates({ p, act }: { p: Partnership; act: Act }) {
                   </Text>
                 )}
               </Table.Td>
-              <Table.Td>{humanize(c.level)}</Table.Td>
+              <Table.Td>
+                <Glossed text={humanize(c.level)} prose />
+              </Table.Td>
               <Table.Td>{c.sponsor_name ?? '—'}</Table.Td>
               <Table.Td>{c.rating}</Table.Td>
               <Table.Td>
-                {c.business_development.lo}–{c.business_development.hi}
+                {formatRange(c.business_development.lo, c.business_development.hi)}
               </Table.Td>
               <Table.Td>{pct(c.practice_need_bp)}</Table.Td>
               <Table.Td>
@@ -489,7 +558,7 @@ function Candidates({ p, act }: { p: Partnership; act: Act }) {
   );
 }
 
-function Approaches({ p, act }: { p: Partnership; act: Act }) {
+function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: Label }) {
   const [comp, setComp] = useState<Record<number, string | number>>({});
   return (
     <Card withBorder data-testid="approaches">
@@ -537,7 +606,7 @@ function Approaches({ p, act }: { p: Partnership; act: Act }) {
         ))}
         {p.departures.map((d) => (
           <Text key={`${d.person_id}-${d.label}`} size="sm" data-testid="departure">
-            {d.label}: {d.name} ({humanize(d.practice)}) left for {d.destination ?? 'outside'} (
+            {d.label}: {d.name} ({practice(d.practice)}) left for {d.destination ?? 'outside'} (
             {humanize(d.reason)}); leaves {d.leave_label}; {d.clients_following} clients following.
           </Text>
         ))}
@@ -546,12 +615,12 @@ function Approaches({ p, act }: { p: Partnership; act: Act }) {
   );
 }
 
-function Laterals({ p, act }: { p: Partnership; act: Act }) {
+function Laterals({ p, act, practice: label }: { p: Partnership; act: Act; practice: Label }) {
   const [practice, setPractice] = useState<string | null>(null);
   return (
     <Card withBorder data-testid="laterals">
       <Title order={4} mb="xs">
-        Lateral partners
+        <Glossed text="Lateral partners" />
       </Title>
       <Group align="end" mb="sm">
         <Select
@@ -574,10 +643,10 @@ function Laterals({ p, act }: { p: Partnership; act: Act }) {
           {p.laterals.map((c: LateralRow) => (
             <Table.Tr key={c.person_id}>
               <Table.Td>
-                {c.name} ({humanize(c.practice)})
+                {c.name} ({label(c.practice)})
               </Table.Td>
               <Table.Td>
-                book {money(c.book.lo)}–{money(c.book.hi)}
+                book {formatRange(money(c.book.lo), money(c.book.hi))}
                 {c.diligence && ` · ${c.clients.length} clients, ${c.conflicts} conflicts`}
               </Table.Td>
               <Table.Td>
@@ -626,7 +695,7 @@ export function RevolverCard({ p, act }: { p: Partnership; act?: Act }) {
   return (
     <Card withBorder data-testid="revolver">
       <Title order={4} mb="xs">
-        Revolver {r.called && <Badge color="red">called</Badge>}
+        <Glossed text="Revolver" /> {r.called && <Badge color="red">called</Badge>}
       </Title>
       <Text size="sm">
         Drawn {money(r.drawn_cents)} of a {money(r.facility_cents)} facility; headroom{' '}
@@ -635,8 +704,8 @@ export function RevolverCard({ p, act }: { p: Partnership; act?: Act }) {
       </Text>
       {r.covenants.map((c) => (
         <Text key={c.name} size="sm" c={c.holds ? (c.near ? 'yellow' : undefined) : 'red'}>
-          {humanize(c.name)}: {money(c.value_cents)} {c.floor ? 'at least' : 'at most'}{' '}
-          {money(c.limit_cents)}
+          <Glossed text={humanize(c.name)} prose />: {money(c.value_cents)}{' '}
+          {c.floor ? 'at least' : 'at most'} {money(c.limit_cents)}
         </Text>
       ))}
       {r.forecast && (
@@ -668,14 +737,17 @@ export function PartnershipScreen() {
   const { slug = '' } = useParams();
   const query = usePartnership(slug);
   const act = usePartnershipAction(slug);
+  const practice = usePracticeLabels(slug);
   const p = query.data;
   return (
     <Stack>
       <Title order={2}>Partnership</Title>
       <RunBy slug={slug} areas={['laterals', 'development']} />
       {act.error && <Alert color="red">{act.error.message}</Alert>}
-      {!p ? (
-        <Text c="dimmed">Loading…</Text>
+      {query.isError ? (
+        <LoadError title="The partnership could not be read" error={query.error} />
+      ) : !p ? (
+        <Loading />
       ) : (
         <>
           <Header p={p} />
@@ -686,15 +758,15 @@ export function PartnershipScreen() {
               decisions are not.
             </Alert>
           )}
-          <Partners p={p} act={act} />
+          <Partners p={p} act={act} practice={practice} />
           <Explain p={p} />
           <Votes p={p} act={act} />
           <Candidates p={p} act={act} />
           <SimpleGrid cols={{ base: 1, md: 2 }}>
-            <Approaches p={p} act={act} />
+            <Approaches p={p} act={act} practice={practice} />
             <RevolverCard p={p} act={act} />
           </SimpleGrid>
-          <Laterals p={p} act={act} />
+          <Laterals p={p} act={act} practice={practice} />
           <Agreement p={p} act={act} />
         </>
       )}

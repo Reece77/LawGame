@@ -64,7 +64,7 @@ export function InboxScreen() {
             <Group justify="space-between">
               <Text fw={item.read ? 400 : 600}>
                 <Link to={to} data-testid="inbox-link">
-                  {item.title}
+                  <Glossed text={item.title} prose />
                 </Link>
               </Text>
               <Group gap={6}>

@@ -1,12 +1,15 @@
-import { Badge, Text, Title } from '@mantine/core';
+import { Badge, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { useTableViews } from '../hooks/useTableViews';
-import { useClients, usePracticeLabels, type ClientRow } from '../lib/api';
-import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../core/lib/format';
+import { useClients, type ClientRow } from '../lib/api';
+import { usePracticeLabelsReady } from '../lib/practiceLabels';
+import { formatBpShort, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatRange } from '../lib/units';
+import { Loading, LoadError } from '../core/components/ScreenState';
 
 // Clients (spec 16): wallet estimate (a range), our share (a range), relationship, the
 // relationship partner, practices used, panel status. Every number is the API's.
@@ -17,7 +20,7 @@ const PANEL_COLOR = { key: 'yellow', active: 'teal', dormant: 'gray' } as const;
 export function ClientsScreen() {
   const { slug = '' } = useParams();
   const clients = useClients(slug);
-  const practice = usePracticeLabels(slug);
+  const { practice, ready } = usePracticeLabelsReady(slug);
   const columns = useMemo(
     () =>
       helper.columns([
@@ -37,8 +40,10 @@ export function ClientsScreen() {
           sortFn: 'basic',
           cell: ({ row }) => (
             <span className="tst-num">
-              {formatMoneyShort(row.original.wallet_estimate.lo)}–
-              {formatMoneyShort(row.original.wallet_estimate.hi)}
+              {formatRange(
+                formatMoneyWhole(row.original.wallet_estimate.lo),
+                formatMoneyWhole(row.original.wallet_estimate.hi),
+              )}
             </span>
           ),
         }),
@@ -53,8 +58,10 @@ export function ClientsScreen() {
           sortFn: 'basic',
           cell: ({ row }) => (
             <span className="tst-num">
-              {formatBpShort(row.original.share_estimate.lo)}–
-              {formatBpShort(row.original.share_estimate.hi)}
+              {formatRange(
+                formatBpShort(row.original.share_estimate.lo),
+                formatBpShort(row.original.share_estimate.hi),
+              )}
             </span>
           ),
         }),
@@ -108,15 +115,17 @@ export function ClientsScreen() {
       <Title order={2} mb="md">
         Clients
       </Title>
-      {clients.isLoading ? (
-        <Text c="dimmed">Loading…</Text>
+      {clients.isError ? (
+        <LoadError title="The clients could not be read" error={clients.error} />
+      ) : !clients.data || !ready ? (
+        <Loading />
       ) : (
         <DataTable
           views={views}
           table={table}
           label="Clients"
           rowTestId="client-row"
-          empty="The firm has no clients yet."
+          empty="The firm has no client relationships yet."
         />
       )}
     </>

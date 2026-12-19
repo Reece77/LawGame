@@ -3811,6 +3811,12 @@ export interface components {
             registered_roles: string[];
             /** Summer Associates */
             summer_associates: number;
+            /** Per Search */
+            per_search: number;
+            /** Summer Pay Cents */
+            summer_pay_cents: number;
+            /** Summer Months */
+            summer_months: number;
             /** Signed */
             signed: components["schemas"]["SignedOut"][];
         };

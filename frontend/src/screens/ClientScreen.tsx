@@ -11,8 +11,11 @@ import {
   type ClientDetail,
   type MatterRow,
 } from '../lib/api';
-import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatBpShort, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatRange } from '../lib/units';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { Glossed } from '../components/Term';
 
 // A client (spec 16): relationship, relationship partner, practices used, panel, the GC (as
 // revealed), its matters and the cross-sell map with Introduce.
@@ -24,10 +27,9 @@ export function ClientScreen() {
   const id = Number(clientId);
   const client = useClient(slug, id);
   const practice = usePracticeLabels(slug);
-  if (client.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (client.error || !client.data) {
-    return <Alert color="red">Could not load the client: {client.error?.message}</Alert>;
-  }
+  if (client.isError)
+    return <LoadError title="The client could not be read" error={client.error} />;
+  if (!client.data) return <Loading />;
   const c = client.data;
   return (
     <Stack gap="lg">
@@ -41,10 +43,17 @@ export function ClientScreen() {
               Key client
             </Badge>
           )}
-          {c.advance_waiver && <Badge variant="light">Advance waiver</Badge>}
+          {c.advance_waiver && (
+            <Badge variant="light">
+              <Glossed text="Advance waiver" />
+            </Badge>
+          )}
         </Group>
         <Text c="dimmed" size="sm">
-          {c.sector} · {humanize(c.size_class)} company · panel status {c.panel_status}
+          <Glossed
+            prose
+            text={`${c.sector} · ${humanize(c.size_class)} company · panel status ${humanize(c.panel_status).toLowerCase()}`}
+          />
         </Text>
       </div>
       <div className="tst-panel">
@@ -54,10 +63,13 @@ export function ClientScreen() {
           </Field>
           <Field label="Relationship partner">{c.partner?.name ?? '—'}</Field>
           <Field label="Wallet (estimate, a year)">
-            {formatMoneyShort(c.wallet_estimate.lo)}–{formatMoneyShort(c.wallet_estimate.hi)}
+            {formatRange(
+              formatMoneyWhole(c.wallet_estimate.lo),
+              formatMoneyWhole(c.wallet_estimate.hi),
+            )}
           </Field>
           <Field label="Our share">
-            {formatBpShort(c.share_estimate.lo)}–{formatBpShort(c.share_estimate.hi)}
+            {formatRange(formatBpShort(c.share_estimate.lo), formatBpShort(c.share_estimate.hi))}
           </Field>
           <Field label="Fees (12 months)">{formatMoneyWhole(c.fees_12m_cents)}</Field>
           <Field label="Practices used">{c.practices.map(practice).join(', ') || '—'}</Field>
@@ -77,7 +89,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return (
     <div>
       <Text size="xs" c="dimmed">
-        {label}
+        <Glossed text={label} />
       </Text>
       <div style={{ whiteSpace: 'normal' }}>{children}</div>
     </div>
@@ -118,9 +130,13 @@ function ClientMatters({ slug, matters }: { slug: string; matters: MatterRow[] }
   return (
     <div>
       <Title order={4} mb="xs">
-        Matters
+        <Glossed text="Matters" />
       </Title>
-      <DataTable table={table} label="Client matters" empty="No named matters for this client." />
+      <DataTable
+        table={table}
+        label="Client matters"
+        empty="The firm has not opened a named matter for this client yet."
+      />
     </div>
   );
 }
@@ -130,7 +146,9 @@ function CrossSell({ slug, c }: { slug: string; c: ClientDetail }) {
   const [chosen, setChosen] = useState<Record<string, string | null>>({});
   return (
     <div className="tst-panel" data-testid="cross-sell">
-      <h3 className="tst-ptitle">Cross-sell map</h3>
+      <h3 className="tst-ptitle">
+        <Glossed text="Cross-sell map" />
+      </h3>
       {introduce.error && (
         <Alert color="red" mb="sm" withCloseButton onClose={() => introduce.reset()}>
           {introduce.error.message}

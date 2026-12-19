@@ -28,8 +28,10 @@ import {
   type Automation,
   type Proposal,
 } from '../lib/automation';
-import { formatMoney, formatMoneyWhole, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Glossed } from '../components/Term';
 
 const helper = createColumnHelper<GameTableFeatures, Area>();
 const CENTS = 100;
@@ -46,8 +48,8 @@ function rowKey(a: Area): string {
 export function AutomationScreen() {
   const { slug = '' } = useParams();
   const auto = useAutomation(slug);
-  if (auto.error) return <Text c="red">{auto.error.message}</Text>;
-  if (!auto.data) return <Text c="dimmed">Loading…</Text>;
+  if (auto.isError) return <LoadError title="Automation could not be read" error={auto.error} />;
+  if (!auto.data) return <Loading />;
   return <Body slug={slug} a={auto.data} />;
 }
 
@@ -57,7 +59,11 @@ function Body({ slug, a }: { slug: string; a: Automation }) {
   const [params] = useSearchParams();
   const month = params.get('month');
   const columns = helper.columns([
-    helper.accessor('label', { header: 'Area', sortFn: 'alphanumeric' }),
+    helper.accessor('label', {
+      header: 'Area',
+      sortFn: 'alphanumeric',
+      cell: ({ getValue }) => <Glossed text={getValue()} />,
+    }),
     helper.display({
       id: 'status',
       header: 'Status',
@@ -70,7 +76,7 @@ function Body({ slug, a }: { slug: string; a: Automation }) {
             </Badge>
             {row.original.reason && (
               <Text size="xs" c="dimmed">
-                {row.original.reason}
+                <Glossed text={row.original.reason} prose />
               </Text>
             )}
           </Stack>
@@ -108,7 +114,7 @@ function Body({ slug, a }: { slug: string; a: Automation }) {
           <Stack gap={0}>
             {row.original.last_month.slice(0, 3).map((l, i) => (
               <Text key={i} size="xs">
-                {l.text}
+                <Glossed text={l.text} prose />
               </Text>
             ))}
           </Stack>
@@ -234,13 +240,15 @@ function Proposals({ slug, proposals, act }: { slug: string; proposals: Proposal
   return (
     <div className="tst-panel" data-testid="proposals">
       <h3 className="tst-ptitle">Proposals waiting ({proposals.length})</h3>
-      {proposals.length === 0 && <Text c="dimmed">Nothing waits for you.</Text>}
+      {proposals.length === 0 && (
+        <Text c="dimmed">No owner has a proposal waiting for your answer this month.</Text>
+      )}
       <Stack gap="xs">
         {proposals.map((p) => (
           <div key={p.id} data-testid="proposal">
             <Group justify="space-between" wrap="nowrap">
               <Text fw={600} size="sm">
-                {p.title}
+                <Glossed text={p.title} prose />
               </Text>
               <Group gap={6}>
                 <Button
@@ -261,9 +269,11 @@ function Proposals({ slug, proposals, act }: { slug: string; proposals: Proposal
             </Group>
             <Text size="xs" c="dimmed">
               <Link to={`/game/${slug}/people/${p.person_id}`}>{p.name}</Link> · {p.area_label} ·{' '}
-              {p.why} · commits {formatMoney(p.commitment_cents)} · expires {p.expires_label}
+              {p.why} · commits {formatMoneyWhole(p.commitment_cents)} · expires {p.expires_label}
             </Text>
-            <Text size="sm">{p.recommendation}</Text>
+            <Text size="sm">
+              <Glossed text={p.recommendation} prose />
+            </Text>
           </div>
         ))}
       </Stack>
@@ -284,7 +294,7 @@ function DigestPanel({ slug, turn }: { slug: string; turn: number }) {
             <Text fw={600} size="sm">
               {area.label} · {area.owner}
               {area.committed_cents > 0 &&
-                ` · ${formatMoney(area.committed_cents)} of ${formatMoney(area.monthly_cents)} committed`}
+                ` · ${formatMoneyWhole(area.committed_cents)} of ${formatMoneyWhole(area.monthly_cents)} committed`}
               {area.near_limit > 0 && (
                 <Badge ml={6} size="xs" color="orange">
                   near a limit

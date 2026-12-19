@@ -14,6 +14,7 @@ import {
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useMeta, useNewGame } from '../lib/api';
+import { LoadError } from '../core/components/ScreenState';
 import { useChallenges } from '../lib/modesApi';
 
 function slugify(name: string): string {
@@ -75,6 +76,15 @@ export function NewGameScreen() {
   return (
     <Stack maw={480} mx="auto" mt={80} gap="md">
       <Title order={2}>New game</Title>
+      {meta.isError && (
+        <LoadError
+          title="The game's options could not be read: the firm starts on the defaults"
+          error={meta.error}
+        />
+      )}
+      {challenges.isError && (
+        <LoadError title="The challenges could not be read" error={challenges.error} />
+      )}
       <TextInput
         label="Firm name"
         value={firmName}

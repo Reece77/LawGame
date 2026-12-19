@@ -203,7 +203,7 @@ terms:
   band:
     term: Band
     text: "A directory's ranking tier for a practice (Band 1 is the top). Clients read the directories when choosing firms."
-    match: ['\b[Bb]ands?\b']
+    match: ['^Bands?$', '\b[Bb]and \d', '\b[Dd]irectory bands?\b', '\b(by|[Oo]ur) bands?\b']
   alsp:
     term: ALSP
     text: "Alternative legal service provider: a company that does routine legal work (review, contracts, compliance) cheaper than a law firm, often with technology."
@@ -270,3 +270,32 @@ terms:
     term: Indemnity insurance
     text: "Professional insurance against malpractice claims, which most bars require firms to carry."
     match: ['\b[Ii]ndemnity\b']
+  # --- PT-M30d's playtest (issue 70: A-5, A-6, A-8, A-10, A-13) ----------------------------
+  energy:
+    term: Energy points
+    text: "The managing partner's time: 60 points a month, none carried over. Interviews, reference checks, searches, pitches and conversations each spend some at once."
+    match: ['^Energy \d', '\b[Ee]nergy points?\b']
+  ability:
+    term: Ability
+    text: "A person's current ability on a 10-200 scale, built from their role's skills (each skill is 1-20). Shown as the range the firm has seen; it narrows as the firm works with them."
+    match: ['^Ability$']
+  morale:
+    term: Morale
+    text: "How content a person is, 0-100. Low morale makes people listen to rivals' offers and leave; pay, workload and the people around them move it."
+    match: ['^Morale$']
+  work_done:
+    term: Work done
+    text: "The value at standard rates of every hour worked on a matter so far, billed or not. Unbilled WIP is the part not yet billed."
+    match: ['^Work done$']
+  pitch_claim:
+    term: Pitch claims
+    text: "Promises made in a pitch. Each claim the firm can back up helps it win; one it cannot back up counts against it. References: a closed matter for a client in the same sector. Track record: three closed matters in the RFP's practices. Continuity: the client's relationship partner leads the team. AI efficiency: the firm's AI at or above the market's."
+    match: ['\b[Pp]itch claims?\b', '^Track record$', '^Continuity$', '^A[Ii] efficiency$']
+  allocated_profit:
+    term: Allocated profit
+    text: "The profit the partnership divides among its partners at the December allocation. Finance's profit is the accounts' figure for the year; the two can differ by what the agreement keeps back and by timing."
+    match: ['\b[Pp]rofit allocated\b', '\b[Aa]llocated profit\b', '^Profit \(last year\)$']
+  undistributed:
+    term: Undistributed profit
+    text: "Profit the firm has earned but not yet paid out to its partners: it stays in the firm until the allocation or a distribution."
+    match: ['\b[Uu]ndistributed profit\b']

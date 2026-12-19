@@ -202,10 +202,10 @@ Changes in ported files:
 - `backend/ptk/events/service.py` (PT-M6): KPIs and text kinds for law; the real-person rule; no lender, public or press cases; `write_pending_events` for in-memory runs.
 - `backend/ptk/sim/recruitment/phases.py` (PT-M6): event modifiers multiply a person's morale target.
 - `frontend/src/components/DataTable.tsx` (PT-M3c): no glossary `Term` on headers. PT-M30c: a string header is shown through `<Glossed>`, so a glossary term in it carries its help.
-- `frontend/src/components/Term.tsx` (PT-M30c): ported from TST at `9b677ec` (later than the table's commit, which predates TST's glossary): the glossary's entries carry their own match patterns and `<Glossed>` finds them in any label or sentence; no breakdown tips (Partner Track's Explain button does that).
+- `frontend/src/components/Term.tsx` (PT-M30c): ported from TST at `9b677ec` (later than the table's commit, which predates TST's glossary): the glossary's entries carry their own match patterns and `<Glossed>` finds them in any label or sentence; no breakdown tips (Partner Track's Explain button does that). One shared tooltip for the app follows the term under the pointer or focus, instead of a Mantine Tooltip per term.
 - `frontend/src/components/ViewsMenu.tsx` (PT-M3c): unchanged but for its header; ported only because the vendoring rename would turn its `tst-` class names into `ptk-` ones.
 - `frontend/src/hooks/useTableViews.ts` (PT-M3c): views in the browser's `localStorage` (`ptk.tableViews`), not `saves/ui_settings.json` through an API; the hook's interface is TST's.
-- `frontend/src/components/Explain.tsx` (PT-M3c): the breakdown, a band and the note only (no 12-month trend or Ask why); Partner Track's `useExplain`.
+- `frontend/src/components/Explain.tsx` (PT-M3c): the breakdown, a band and the note only (no 12-month trend or Ask why); Partner Track's `useExplain`. PT-M30c: the shell's `Loading` and `LoadError` states.
 - `frontend/src/lib/explain.ts` (PT-M3c): Partner Track's units (hours, ratio, a revealed range, text); `itemText`.
 - `backend/ptk/sim/rivals/formulas.py` (PT-M5, from TST @ 121d3180): `utility`, `poach_score`, `poach_probability`, `poach_band` and `rounded_headcount` as TST's; law's needs (a gap over a span); the money label reads margin and the PEP trend, not months of cash; TST's unvested-options term dropped.
 - `backend/ptk/sim/rivals/models.py` (PT-M5, from TST @ 121d3180): `RivalMove`, `Approach` (TST's `PoachApproach`), `FreeAgent` and `stream_key` keep TST's shape; a rival is a `RivalFirm` with practice pools, key people are `Member`s generated on demand.
@@ -267,7 +267,7 @@ PT-M9 (automation everywhere, lane B) ported `tst/sim/automation/` (not `chain.p
 - `backend/ptk/sim/automation/events.py`: Partner Track's event categories and effects; stream `auto_events` (61) keyed (event id,).
 - `backend/ptk/sim/automation/digest.py` (with `kpis.py`): one inbox item at month end, Partner Track's KPIs, a templated opening.
 - `backend/ptk/sim/automation/actions.py`: give, take over, settings and answer a proposal, as the managing partner.
-- `frontend/src/screens/AutomationScreen.tsx`, `components/RunBy.tsx`, `components/OwnerRecord.tsx`, `lib/automation.ts` (TST's `hooks/automation.ts`): one firm, Partner Track's endpoints, Take over and Hand back, proposals and the digest on the screen.
+- `frontend/src/screens/AutomationScreen.tsx`, `components/RunBy.tsx`, `components/OwnerRecord.tsx`, `lib/automation.ts` (TST's `hooks/automation.ts`): one firm, Partner Track's endpoints, Take over and Hand back, proposals and the digest on the screen. PT-M30c: the shell's loading and error states, whole-dollar money, an empty state for proposals, and glossary help on the area labels (RunBy).
 
 
 PT-M11 (offices, cities and London, lane B) ported TST's geography (`tst/sim/geo/`, formulas.md 19) from upstream commit **`718997f0b761e0054f58984229a74ddbb2455907`** (2026-11-23, TST at M43r), not the commit above: each file's header names it and what changed. TST's `geo/markets.py` (regional product markets, sizes and prices) and `geo/marketing.py` (marketing splits by region) were read, not copied: a law firm's city market is its clients (`Client.city`, `ptk/sim/geo/markets.py` is Partner Track's own), and there is no marketing budget.

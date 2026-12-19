@@ -1,4 +1,4 @@
-import { Alert, Badge, Button, Group, NumberInput, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Group, NumberInput, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 import { useParams } from 'react-router';
@@ -7,7 +7,7 @@ import { Sparkline } from '../components/Sparkline';
 import {
   formatBpPercent,
   formatMoney,
-  formatMoneyShort,
+  formatMoneyWhole,
   formatRatio,
   humanize,
 } from '../core/lib/format';
@@ -26,7 +26,11 @@ import {
   type CapitalOption,
   type ListedFirm,
 } from '../lib/capitalApi';
+import { minorUnits } from '../lib/currency';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatDecimal } from '../lib/units';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { Glossed } from '../components/Term';
 
 // Capital (PT-M24; ADR PT-0026): converting to an ABS, a company or an MSO where the dated rules
 // allow; each entity's cap table, salaries, dividends and share price; investors and their
@@ -39,8 +43,10 @@ const ROUTE_LABEL: Record<string, string> = {
   mso: 'MSO (management services company)',
 };
 
+/** An amount in a currency's own minor units, e.g. 12345 GBP -> "123.45 GBP" (yen: none). */
 function minor(amount: number, currency: string): string {
-  return `${(amount / 100).toFixed(2)} ${currency}`;
+  const digits = minorUnits(currency);
+  return `${formatDecimal(amount / 10 ** digits, digits)} ${currency}`;
 }
 
 const optionHelper = createColumnHelper<GameTableFeatures, CapitalOption>();
@@ -50,7 +56,7 @@ function optionColumns(propose: ReturnType<typeof useProposeConversion>) {
     optionHelper.accessor('route', {
       header: 'Route',
       sortFn: 'alphanumeric',
-      cell: ({ getValue }) => ROUTE_LABEL[getValue()] ?? humanize(getValue()),
+      cell: ({ getValue }) => <Glossed text={ROUTE_LABEL[getValue()] ?? humanize(getValue())} />,
     }),
     optionHelper.display({
       id: 'allowed',
@@ -118,7 +124,7 @@ function EntityPanel({ slug, e }: { slug: string; e: CapitalEntity }) {
     <div className="tst-panel" data-testid={`entity-${e.id}`}>
       <Group justify="space-between">
         <h3 className="tst-ptitle">
-          {ROUTE_LABEL[e.route] ?? e.route} · {e.bar_label}
+          <Glossed text={ROUTE_LABEL[e.route] ?? e.route} /> · {e.bar_label}
         </h3>
         <Badge data-testid={`entity-status-${e.id}`} variant="light">
           {humanize(e.status)}
@@ -127,7 +133,7 @@ function EntityPanel({ slug, e }: { slug: string; e: CapitalEntity }) {
       <Text size="sm" c="dimmed">
         Proposed {e.proposed_label} · licensed from {e.effective_label} · outside holders{' '}
         <span data-testid={`entity-outside-${e.id}`}>{formatBpPercent(e.outside_bp)}</span> ·
-        outside dividends paid {formatMoneyShort(e.outside_dividends_cents)}
+        outside dividends paid {formatMoneyWhole(e.outside_dividends_cents)}
         {e.lock_until_label && <> · partners locked in until {e.lock_until_label}</>}
       </Text>
       {e.listed && e.price_cents !== null && e.price_cents !== undefined && (
@@ -135,7 +141,7 @@ function EntityPanel({ slug, e }: { slug: string; e: CapitalEntity }) {
           <Text size="sm">
             Share price <b data-testid={`entity-price-${e.id}`}>{formatMoney(e.price_cents)}</b>{' '}
             (listed {e.listed_label} at {formatMoney(e.listing_price_cents ?? 0)}) · market value{' '}
-            {formatMoneyShort(e.market_cap_cents ?? 0)}
+            {formatMoneyWhole(e.market_cap_cents ?? 0)}
           </Text>
           <Sparkline values={e.prices} label="Share price" />
         </Group>
@@ -149,7 +155,7 @@ function EntityPanel({ slug, e }: { slug: string; e: CapitalEntity }) {
       {e.salaries.length > 0 && (
         <Text size="xs" c="dimmed" mt="xs">
           Shareholder-employees' salaries:{' '}
-          {e.salaries.map((s) => `${s.name} ${formatMoneyShort(s.cents)}/month`).join(' · ')}
+          {e.salaries.map((s) => `${s.name} ${formatMoneyWhole(s.cents)}/month`).join(' · ')}
         </Text>
       )}
       {e.may_list && (
@@ -270,7 +276,7 @@ const investorColumns = investorHelper.columns([
   investorHelper.accessor('paid_cents', {
     header: 'Paid',
     sortFn: 'basic',
-    cell: ({ getValue }) => formatMoneyShort(getValue()),
+    cell: ({ getValue }) => formatMoneyWhole(getValue()),
   }),
   investorHelper.accessor('seats', { header: 'Seats', sortFn: 'basic' }),
   investorHelper.accessor('veto', {
@@ -297,18 +303,18 @@ const earnColumns = earnHelper.columns([
   earnHelper.accessor('total_cents', {
     header: 'Earn-out',
     sortFn: 'basic',
-    cell: ({ getValue }) => formatMoneyShort(getValue()),
+    cell: ({ getValue }) => formatMoneyWhole(getValue()),
   }),
   earnHelper.accessor('vested_cents', {
     header: 'Vested',
     sortFn: 'basic',
-    cell: ({ getValue }) => formatMoneyShort(getValue()),
+    cell: ({ getValue }) => formatMoneyWhole(getValue()),
   }),
   earnHelper.accessor('unvested_cents', {
     header: 'Unvested',
     sortFn: 'basic',
     cell: ({ row }) =>
-      row.original.forfeited ? 'Forfeited' : formatMoneyShort(row.original.unvested_cents),
+      row.original.forfeited ? 'Forfeited' : formatMoneyWhole(row.original.unvested_cents),
   }),
 ]);
 
@@ -412,9 +418,8 @@ export function CapitalScreen() {
     data: data?.news ?? [],
     getRowId: (n) => `${n.label}-${n.key}-${n.text.slice(0, 24)}`,
   });
-  if (q.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (q.error || !data)
-    return <Alert color="red">Could not load capital: {q.error?.message}</Alert>;
+  if (q.isError) return <LoadError title="Capital could not be read" error={q.error} />;
+  if (!data) return <Loading />;
   return (
     <Stack gap="lg">
       <Title order={2}>Capital</Title>
@@ -450,7 +455,9 @@ export function CapitalScreen() {
       </div>
       {data.earn_outs.length > 0 && (
         <div className="tst-panel">
-          <h3 className="tst-ptitle">Partners' earn-outs</h3>
+          <h3 className="tst-ptitle">
+            <Glossed text="Partners' earn-outs" />
+          </h3>
           <DataTable table={earnOuts} label="Earn-outs" rowTestId="earn-out-row" />
         </div>
       )}

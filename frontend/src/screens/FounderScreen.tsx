@@ -19,7 +19,12 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useFounder, useFounderAction, type Founder, type SuccessorCandidate } from '../lib/api';
+import { FounderGone } from '../components/FounderGone';
+import { isFounderGone } from '../lib/founderGone';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatDecimal, formatRange } from '../lib/units';
+import { Glossed } from '../components/Term';
 
 // The Founder screen (spec 2.3-2.5, 16; PT-M17): the persona and its causes, the personal
 // account, the foundation, bar politics, the legacy score, retirement and annuities, and the
@@ -34,14 +39,14 @@ function Tile(props: { label: string; value: string; note?: string; testId?: str
   return (
     <Card withBorder>
       <Text c="dimmed" size="sm">
-        {props.label}
+        <Glossed text={props.label} />
       </Text>
       <Text size="xl" fw={600} data-testid={props.testId}>
         {props.value}
       </Text>
       {props.note && (
         <Text size="xs" c="dimmed">
-          {props.note}
+          <Glossed text={props.note} prose />
         </Text>
       )}
     </Card>
@@ -53,7 +58,7 @@ function Persona({ f }: { f: Founder }) {
     <Card withBorder data-testid="persona">
       <Title order={4}>Persona</Title>
       <Text size="sm" c="dimmed" mb="xs">
-        The profession sees you as {f.public_words}.
+        <Glossed text={`The profession sees you as ${f.public_words}.`} prose />
       </Text>
       {f.persona_traits.map((t) => (
         <Group key={t.key} gap="xs" wrap="nowrap">
@@ -80,7 +85,9 @@ function Persona({ f }: { f: Founder }) {
                   {c.change > 0 ? '+' : ''}
                   {c.change}
                 </Table.Td>
-                <Table.Td>{c.why}</Table.Td>
+                <Table.Td>
+                  <Glossed text={c.why} prose />
+                </Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -119,7 +126,7 @@ function Personal({ f, act }: { f: Founder; act: Act }) {
           </Table.Tr>
           <Table.Tr>
             <Table.Td>Capital loan</Table.Td>
-            <Table.Td className="tst-num">-{money(p.loan_cents)}</Table.Td>
+            <Table.Td className="tst-num">{money(-p.loan_cents)}</Table.Td>
           </Table.Tr>
           <Table.Tr>
             <Table.Td fw={600}>Net worth</Table.Td>
@@ -133,8 +140,10 @@ function Personal({ f, act }: { f: Founder; act: Act }) {
         The last 12 months
       </Text>
       <Text size="sm" data-testid="income-year">
-        Draws {money(p.year.draws_cents)} + true-up {money(p.year.true_up_cents)} - tax{' '}
-        {money(p.year.tax_cents)} = after tax {money(p.year.after_tax_cents)}
+        <Glossed
+          prose
+          text={`Draws ${money(p.year.draws_cents)} + true-up ${money(p.year.true_up_cents)} − tax ${money(p.year.tax_cents)} = after tax ${money(p.year.after_tax_cents)}`}
+        />
         {p.year.annuity_cents > 0 && `; annuity ${money(p.year.annuity_cents)}`}
       </Text>
       <Group mt="sm" align="end">
@@ -172,6 +181,11 @@ function Personal({ f, act }: { f: Founder; act: Act }) {
         >
           {p.mandate ? 'Add' : 'Form'}
         </Button>
+        {!p.mandate && p.net_worth_cents < p.family_office_min_cents && (
+          <Text size="xs" c="dimmed" data-testid="family-office-reason">
+            A family office needs a net worth of {money(p.family_office_min_cents)}.
+          </Text>
+        )}
       </Group>
       {p.recent.length > 0 && (
         <Table mt="sm" fz="xs" data-testid="personal-entries">
@@ -179,7 +193,9 @@ function Personal({ f, act }: { f: Founder; act: Act }) {
             {p.recent.slice(0, 8).map((e, i) => (
               <Table.Tr key={i}>
                 <Table.Td>{e.when}</Table.Td>
-                <Table.Td>{e.memo}</Table.Td>
+                <Table.Td>
+                  <Glossed text={e.memo} prose />
+                </Table.Td>
                 <Table.Td className="tst-num">{e.cash_cents ? money(e.cash_cents) : ''}</Table.Td>
               </Table.Tr>
             ))}
@@ -294,6 +310,13 @@ function Bar({ f, act }: { f: Founder; act: Act }) {
         >
           {i.standing ? 'Standing for office' : 'Stand for bar office'}
         </Button>
+        {!i.standing && (i.in_office || !i.can_stand) && (
+          <Text size="xs" c="dimmed" data-testid="stand-reason">
+            {i.in_office
+              ? 'You already hold bar office.'
+              : 'Your influence at the bar is not yet high enough to stand.'}
+          </Text>
+        )}
       </Group>
     </Card>
   );
@@ -399,11 +422,11 @@ function SuccessionFlow({ f, act }: { f: Founder; act: Act }) {
       )}
       <Select
         mt="xs"
-        label="Successor (an equity partner)"
+        label={<Glossed text="Successor (an equity partner)" />}
         placeholder="Choose a partner"
         data={f.candidates.map((c) => ({
           value: String(c.person_id),
-          label: `${c.name} (${c.practice}, ${c.age})${c.is_child ? ' - your child' : ''}`,
+          label: `${c.name} (${c.practice}, ${c.age})${c.is_child ? ', your child' : ''}`,
         }))}
         value={pick}
         onChange={setPick}
@@ -411,9 +434,9 @@ function SuccessionFlow({ f, act }: { f: Founder; act: Act }) {
       />
       {chosen && (
         <Text size="sm" mt="xs" data-testid="predicted-vote">
-          Rated {chosen.rating.lo}-{chosen.rating.hi}. Predicted vote for {chosen.name}:{' '}
-          {chosen.predicted_yes.lo}-{chosen.predicted_yes.hi} of {chosen.total_weight} (needs{' '}
-          {chosen.needed_weight.toFixed(1)})
+          Rated {formatRange(chosen.rating.lo, chosen.rating.hi)}. Predicted vote for {chosen.name}:{' '}
+          {formatRange(chosen.predicted_yes.lo, chosen.predicted_yes.hi)} of {chosen.total_weight}{' '}
+          (needs {formatDecimal(chosen.needed_weight)})
           {chosen.rival_name ? `; ${chosen.rival_name} would stand against them` : '; unopposed'}.
         </Text>
       )}
@@ -464,11 +487,10 @@ function SuccessionFlow({ f, act }: { f: Founder; act: Act }) {
             {f.played.map((x) => (
               <Table.Tr key={x.person_id}>
                 <Table.Td>{x.name}</Table.Td>
-                <Table.Td>{humanize(x.status)}</Table.Td>
                 <Table.Td>
-                  {x.since}
-                  {x.until ? ` - ${x.until}` : ''}
+                  <Glossed text={humanize(x.status)} prose />
                 </Table.Td>
+                <Table.Td>{x.until ? formatRange(x.since, x.until) : `since ${x.since}`}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -492,7 +514,15 @@ export function FounderScreen() {
   const q = useFounder(slug);
   const act = useFounderAction(slug);
   const f = q.data;
-  if (!f) return <Text>Loading...</Text>;
+  if (isFounderGone(q.error))
+    return (
+      <FounderGone
+        title="Founder"
+        shows="This screen shows the founding partner's own life: persona, personal accounts, foundation, bar politics, legacy, retirement and succession."
+      />
+    );
+  if (q.isError) return <LoadError title="The founder could not be read" error={q.error} />;
+  if (!f) return <Loading />;
   return (
     <Stack>
       <Title order={2}>Founder</Title>

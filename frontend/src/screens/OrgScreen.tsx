@@ -18,6 +18,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { FirmPolicies } from '../components/FirmPolicies';
 import { LeadershipPanel } from '../components/LeadershipPanel';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { humanize } from '../core/lib/format';
 import {
   supervisorColor,
@@ -29,6 +30,7 @@ import {
   type Plan,
   type PlanBody,
 } from '../lib/org';
+import { Glossed } from '../components/Term';
 
 // The Org screen (PT-M2; TST formulas.md 13): practice groups and teams, who sits where,
 // each supervising partner's load, and delegated hiring plans. Every rule is the engine's.
@@ -38,7 +40,9 @@ const CHANNELS = ['job_post', 'recruiter', 'referral', 'campus', 'any'];
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="tst-panel">
-      <h3 className="tst-ptitle">{title}</h3>
+      <h3 className="tst-ptitle">
+        <Glossed text={title} />
+      </h3>
       {children}
     </div>
   );
@@ -58,8 +62,9 @@ export function OrgScreen() {
   const { slug = '' } = useParams();
   const org = useOrg(slug);
   const action = useOrgAction(slug);
-  if (org.error) return <Text c="red">{org.error.message}</Text>;
-  if (!org.data) return <Text c="dimmed">Loading…</Text>;
+  if (org.isError)
+    return <LoadError title="The organisation could not be read" error={org.error} />;
+  if (!org.data) return <Loading />;
   const o = org.data;
   const groups = o.units.filter((u) => u.kind === 'practice_group');
   const teams = o.units.filter((u) => u.kind === 'team');
@@ -116,7 +121,7 @@ function NewUnits({ org, act, busy }: { org: Org; act: Act; busy: boolean }) {
       </Text>
       <Group align="flex-end" mb="sm">
         <Select
-          label="Practice"
+          label={<Glossed text="Practice" />}
           placeholder="Choose a practice"
           data={org.open_practices.map((p) => ({ value: p.key, label: p.label }))}
           value={practice}
@@ -274,7 +279,9 @@ function MemberTable({
                 </Badge>
               )}
             </Table.Td>
-            <Table.Td>{humanize(m.level)}</Table.Td>
+            <Table.Td>
+              <Glossed text={humanize(m.level)} prose />
+            </Table.Td>
             <Table.Td>{m.supervisor_id != null ? names.get(m.supervisor_id) : '—'}</Table.Td>
             <Table.Td>
               <Select

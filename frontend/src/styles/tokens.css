@@ -465,3 +465,18 @@ a {
 .ptk-skip:focus {
   top: 8px;
 }
+
+/* PT-M30c: the glossary's one tooltip (components/Term.tsx) */
+.ptk-term-tip {
+  position: fixed;
+  z-index: 400;
+  padding: 8px 10px;
+  border: 1px solid var(--ptk-border);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  pointer-events: none;
+}

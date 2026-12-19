@@ -21,6 +21,7 @@ import { OutsourcePanel } from '../components/Competitors';
 import {
   useMatter,
   useMatterAction,
+  useMatterMoney,
   useMatterMoneyById,
   useRecentBills,
   useWriteDown,
@@ -32,7 +33,10 @@ import {
   type MatterDetail,
   type StaffingBoard,
 } from '../lib/api';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatBpShort, formatHours, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatBpMultiple, formatPct, formatPctRange } from '../lib/units';
+import { Glossed } from '../components/Term';
 
 // A matter (spec 16): the staffing board (drag people onto the matter, hours a month, strain
 // warnings), phase timeline, bills, events and settlement offers. The engine decides every
@@ -45,7 +49,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
   return (
     <div>
       <Text size="xs" c="dimmed">
-        {label}
+        <Glossed text={label} />
       </Text>
       <div className="tst-num">{children}</div>
     </div>
@@ -58,10 +62,9 @@ export function MatterScreen() {
   const matter = useMatter(slug, id);
   const board = useStaffingBoard(slug, id);
   const action = useMatterAction(slug, id);
-  if (matter.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (matter.error || !matter.data) {
-    return <Alert color="red">Could not load the matter: {matter.error?.message}</Alert>;
-  }
+  if (matter.isError)
+    return <LoadError title="The matter could not be read" error={matter.error} />;
+  if (!matter.data) return <Loading />;
   const m = matter.data;
   const run = (a: MatterAction) => action.mutate(a);
   return (
@@ -69,7 +72,7 @@ export function MatterScreen() {
       <div>
         <Group gap="xs">
           <Title order={2} data-testid="matter-name">
-            {m.name}
+            <Glossed text={m.name} />
           </Title>
           <Badge variant="light" data-testid="matter-status">
             {humanize(m.outcome ?? m.status)}
@@ -81,7 +84,7 @@ export function MatterScreen() {
           )}
           {m.pro_bono && (
             <Badge color="teal" variant="light" data-testid="pro-bono-badge">
-              Pro bono
+              <Glossed text="Pro bono" />
             </Badge>
           )}
         </Group>
@@ -174,10 +177,10 @@ export function MatterScreen() {
       )}
       <Text size="sm" c="dimmed" data-testid="matter-ai">
         {/* PT-M14 (spec 13): AI on this matter, all the API's numbers */}
-        AI: this phase takes <span className="tst-num">{m.ai_hours_pct}%</span> of its base hours ·{' '}
-        <span className="tst-num">{m.ai_exposed_pct}%</span> of the work is AI-exposed · clients cut{' '}
-        <span className="tst-num">{((m.ai_client_cut_bp ?? 0) / 100).toFixed(1)}%</span> of hourly
-        bills
+        AI: this phase takes <span className="tst-num">{formatPct(m.ai_hours_pct ?? 0)}</span> of
+        its base hours · <span className="tst-num">{formatPct(m.ai_exposed_pct ?? 0)}</span> of the
+        work is AI-exposed · clients cut{' '}
+        <span className="tst-num">{formatBpShort(m.ai_client_cut_bp ?? 0)}</span> of hourly bills
         {m.ai_product && ' · priced by a fixed-fee product'}
       </Text>
       {m.status === 'open' && <OutsourcePanel slug={slug} matterId={m.id} />}
@@ -194,7 +197,11 @@ export function MatterScreen() {
       <BillsPanel m={m} slug={slug} />
       <div className="tst-panel">
         <h3 className="tst-ptitle">Events</h3>
-        {(board.data?.events ?? []).length === 0 ? (
+        {board.isError ? (
+          <LoadError title="The matter's events could not be read" error={board.error} />
+        ) : !board.data ? (
+          <Loading label="Loading the matter's events" />
+        ) : board.data.events.length === 0 ? (
           <Text size="sm" c="dimmed">
             Nothing has happened on this matter yet.
           </Text>
@@ -203,10 +210,10 @@ export function MatterScreen() {
             {board.data?.events.map((e) => (
               <div key={e.id}>
                 <Text size="sm" fw={600}>
-                  {e.date_label}: {e.title}
+                  {e.date_label}: <Glossed text={e.title} prose />
                 </Text>
                 <Text size="sm" c="dimmed">
-                  {e.body}
+                  <Glossed text={e.body} prose />
                 </Text>
               </div>
             ))}
@@ -225,12 +232,12 @@ function MatterStats({ m, slug }: { m: MatterDetail; slug: string }) {
         <Stat label="Practice">{practice(m.practice)}</Stat>
         <Stat label="Lead">{m.lead?.name ?? '—'}</Stat>
         <Stat label="Phase">{m.phase ? humanize(m.phase) : '—'}</Stat>
-        <Stat label="Progress">{m.progress_pct}%</Stat>
+        <Stat label="Progress">{formatPct(m.progress_pct)}</Stat>
         <Stat label="Hours / budget">
           {formatHours(m.worked_hours)} / {formatHours(m.budget_hours)}
         </Stat>
         <Stat label="Hours last month">{formatHours(m.hours_last_month)}</Stat>
-        <Stat label="WIP">{formatMoneyWhole(m.wip_cents)}</Stat>
+        <Stat label="Work done">{formatMoneyWhole(m.wip_cents)}</Stat>
         <Stat label="Expected fees">{formatMoneyWhole(m.expected_fees_cents)}</Stat>
         <Stat label="Opened / due">
           {m.opened_label} / {m.due_label}
@@ -358,7 +365,8 @@ function PersonCard({
         <div>
           <Link to={`/game/${slug}/people/${p.person.id}`}>{p.person.name}</Link>
           <Text size="xs" c="dimmed">
-            {humanize(p.level)} · {practice(p.home_practice)} · familiarity{' '}
+            <Glossed text={humanize(p.level)} prose /> · {practice(p.home_practice)} ·{' '}
+            <Glossed text="familiarity" prose />{' '}
             <AttributeRange range={p.familiarity} label="Familiarity" />
           </Text>
           <Text size="xs" c="dimmed" className="tst-num">
@@ -571,13 +579,18 @@ function RealisationValue({ slug, matterId }: { slug: string; matterId: number }
 
 function BillsPanel({ m, slug }: { m: MatterDetail; slug: string }) {
   const money = useMatterMoneyById(slug).get(m.id);
+  const moneyQuery = useMatterMoney(slug); // the same cached request: is it in yet?
   const bills = (useRecentBills(slug).data ?? []).filter((b) => b.matter_id === m.id);
   const writeDown = useWriteDown(slug);
   const [pct, setPct] = useState<string | number>(0);
   return (
     <div className="tst-panel" data-testid="bills">
       <h3 className="tst-ptitle">Bills</h3>
-      {!money ? (
+      {moneyQuery.isError ? (
+        <LoadError title="The matter's billing could not be read" error={moneyQuery.error} />
+      ) : !moneyQuery.data ? (
+        <Loading label="Loading the matter's billing" />
+      ) : !money ? (
         <Text size="sm" c="dimmed">
           No billing terms yet: work in progress stands at {formatMoneyWhole(m.wip_cents)} at
           standard rates.
@@ -686,7 +699,7 @@ function ContingencyPanel({
             <span className="tst-num">{formatBpShort(m.funded_bp ?? 0)}</span> of the work (
             <span className="tst-num">{formatMoneyWhole(m.funder_advances_cents ?? 0)}</span>{' '}
             advanced, non-recourse) and is paid first from the fee, up to{' '}
-            <span className="tst-num">{((m.funder_return_bp ?? 0) / 10000).toFixed(1)}×</span> its
+            <span className="tst-num">{formatBpMultiple(m.funder_return_bp ?? 0)}</span> its
             advances.
           </Text>
         ) : m.funding_offer_bp ? (
@@ -694,9 +707,7 @@ function ContingencyPanel({
             <Text size="sm" data-testid="funding-offer">
               A litigation funder offers to carry{' '}
               <span className="tst-num">{formatBpShort(m.funding_offer_bp)}</span> of the work for{' '}
-              <span className="tst-num">
-                {((m.funding_offer_return_bp ?? 0) / 10000).toFixed(1)}×
-              </span>{' '}
+              <span className="tst-num">{formatBpMultiple(m.funding_offer_return_bp ?? 0)}</span>{' '}
               its advances, paid first from the fee; a loss costs the firm only the rest.
             </Text>
             <Button
@@ -750,9 +761,7 @@ function CasePanel({
         {c.chance_lo_pct !== null && c.chance_hi_pct !== null ? (
           <>
             the firm puts its chance at trial at{' '}
-            <span className="tst-num">
-              {c.chance_lo_pct}-{c.chance_hi_pct}%
-            </span>
+            <span className="tst-num">{formatPctRange(c.chance_lo_pct, c.chance_hi_pct)}</span>
           </>
         ) : (
           'the merits are not yet known: discovery, an assessment or an expert will tell'
@@ -763,7 +772,9 @@ function CasePanel({
           <Table.Thead>
             <Table.Tr>
               <Table.Th>Month</Table.Th>
-              <Table.Th>Stage</Table.Th>
+              <Table.Th>
+                <Glossed text="Stage" />
+              </Table.Th>
               <Table.Th>By</Table.Th>
               <Table.Th>Amount</Table.Th>
               <Table.Th>Result</Table.Th>

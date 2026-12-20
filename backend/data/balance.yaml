@@ -888,7 +888,7 @@ partnership: # PT-M4: capital, draws, comp, PEP, votes, confidence, elections, l
     confidence_divisor: 25
     lockstep_star_mult: 1.3 # star poachability under pure lockstep (spec 8.5)
     star_book_mult: 2.0 # a star: a book above this many times the firm's median partner book
-    cap_bp: 1500 # the most p_leave reaches a month
+    cap_bp: 600 # the most p_leave reaches a month. PT-M30b: 1500 -> 600 (T13: a merger's partners sat at the cap, so base, contagion, stay and integration keys left it at 23-26% with merit on; 600 reads 18.3% on seeds 1-40, the worst seed 31% from 59%)
     market_multiple_bp: 4500 # V_mkt = book x this (the lateral market's multiple, constant until PT-M7)
     min_book_cents: 50000000 # a partner's book is at least this ($500,000) for V_mkt
     answer_months: 1 # months the firm has to counter an approach

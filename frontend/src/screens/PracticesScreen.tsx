@@ -16,13 +16,14 @@ import {
 import {
   formatBpShort,
   formatHours,
-  formatMoneyShort,
   formatMoneyWhole,
   formatRatio,
   humanize,
 } from '../core/lib/format';
 import { bandText, signedDelta } from '../lib/standing';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Glossed } from '../components/Term';
 
 // Practices (spec 16): demand trend, our revenue and share, capacity, utilisation, leverage
 // and rates against the rate card; PT-M16: reputation (and the market's top decile), the
@@ -53,7 +54,11 @@ const columns = helper.columns([
     id: 'driver',
     header: 'Driver',
     sortFn: 'alphanumeric',
-    cell: ({ getValue }) => <span className="tst-muted">{getValue()}</span>,
+    cell: ({ getValue }) => (
+      <span className="tst-muted">
+        <Glossed text={getValue()} prose />
+      </span>
+    ),
   }),
   helper.accessor((r) => r.cycle ?? '', {
     id: 'cycle',
@@ -80,7 +85,7 @@ const columns = helper.columns([
   helper.accessor('demand_cents', {
     header: 'Demand (month)',
     sortFn: 'basic',
-    cell: ({ getValue }) => <span className="tst-num">{formatMoneyShort(getValue())}</span>,
+    cell: ({ getValue }) => <span className="tst-num">{formatMoneyWhole(getValue())}</span>,
   }),
   helper.accessor('revenue_cents', {
     header: 'Our revenue',
@@ -229,11 +234,13 @@ export function PracticesScreen() {
   return (
     <Stack gap="lg">
       <Title order={2}>
-        Practices
+        <Glossed text="Practices" />
         <Explain metric="utilisation" entity="firm" label="the firm's utilisation" />
       </Title>
-      {practices.isLoading ? (
-        <Text c="dimmed">Loading…</Text>
+      {practices.isError ? (
+        <LoadError title="The practices could not be read" error={practices.error} />
+      ) : !practices.data ? (
+        <Loading />
       ) : (
         <>
           <Group>
@@ -263,7 +270,11 @@ export function PracticesScreen() {
             table={table}
             label="Practices"
             rowTestId="practice-row"
-            empty="No practices."
+            empty={
+              cycle || driver
+                ? 'No practice matches the cycle and driver chosen.'
+                : 'The game has no practices to show.'
+            }
           />
           <EnterPractice slug={slug} data={all} />
           <ReputationCauses data={data} />
@@ -312,7 +323,9 @@ function Rates({ data }: { data: PracticeScreenRow[] }) {
   const table = useTable({ features: gameTableFeatures, columns: rateColumns, data: rates });
   return (
     <div className="tst-panel">
-      <h3 className="tst-ptitle">Rates against the rate card</h3>
+      <h3 className="tst-ptitle">
+        <Glossed text="Rates against the rate card" />
+      </h3>
       <Select
         mb="sm"
         w={260}

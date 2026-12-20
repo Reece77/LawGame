@@ -5,7 +5,9 @@ import { PersonOrgPanel } from '../components/PersonOrgPanel';
 import { rangeText } from '../core/lib/attr';
 import { StrainBar } from '../components/StrainBar';
 import { usePerson, type PersonProfile } from '../lib/api';
-import { formatMoneyWhole, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatHours, formatMoneyWhole, humanize } from '../core/lib/format';
+import { Glossed, Term } from '../components/Term';
 
 // The Person profile (spec 16): skills and personality as revealed ranges, the practice
 // familiarity grid, potential as a phrase, and strain for the player's own people.
@@ -17,10 +19,10 @@ const GROUPS: { key: string; label: string }[] = [
   { key: 'business_services', label: 'Business services' },
 ];
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+function Panel({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="tst-panel">
-      <h3 className="tst-ptitle">{title}</h3>
+      <h3 className="tst-ptitle">{typeof title === 'string' ? <Glossed text={title} /> : title}</h3>
       {children}
     </div>
   );
@@ -42,8 +44,9 @@ function Rows({ items }: { items: PersonProfile['skills'] }) {
 export function PersonScreen() {
   const { slug = '', personId = '' } = useParams();
   const person = usePerson(slug, Number(personId));
-  if (person.error) return <Text c="red">{person.error.message}</Text>;
-  if (!person.data) return <Text c="dimmed">Loading…</Text>;
+  if (person.isError)
+    return <LoadError title="The person could not be read" error={person.error} />;
+  if (!person.data) return <Loading />;
   const p = person.data;
   return (
     <Stack gap="md">
@@ -56,7 +59,7 @@ export function PersonScreen() {
             {p.name}
           </Title>
           <Text c="dimmed">
-            {humanize(p.level)} · {p.role_label} · age {p.age}
+            <Glossed text={humanize(p.level)} prose /> · {p.role_label} · age {p.age}
             {p.school_tier ? ` · ${p.school_tier} law school` : ''}
           </Text>
         </div>
@@ -69,15 +72,21 @@ export function PersonScreen() {
       <SimpleGrid cols={{ base: 1, md: 3 }}>
         <Panel title="Summary">
           <div className="tst-row">
-            <span>Ability</span>
+            <span>
+              <Glossed text="Ability" />
+            </span>
             <span className="tst-num">{rangeText(p.ability)}</span>
           </div>
           <div className="tst-row">
-            <span>Potential</span>
+            <span>
+              <Glossed text="Potential" />
+            </span>
             <span data-testid="potential">{p.potential}</span>
           </div>
           <div className="tst-row">
-            <span>Bar admissions</span>
+            <span>
+              <Glossed text="Bar admissions" />
+            </span>
             <span>{p.bar_admissions.length ? p.bar_admissions.join(', ') : '—'}</span>
           </div>
           {p.office && (
@@ -103,19 +112,23 @@ export function PersonScreen() {
           )}
           {p.book_cents != null && (
             <div className="tst-row">
-              <span>Book of business</span>
+              <span>
+                <Glossed text="Book of business" />
+              </span>
               <span className="tst-num">{formatMoneyWhole(p.book_cents)} a year</span>
             </div>
           )}
           <div className="tst-row">
             <span>Capacity / target</span>
             <span className="tst-num">
-              {p.capacity_hours.toLocaleString()} / {p.billable_target_hours.toLocaleString()} h
+              {formatHours(p.capacity_hours)} / {formatHours(p.billable_target_hours)}
             </span>
           </div>
           {p.strain != null && (
             <div className="tst-row">
-              <span>Strain</span>
+              <span>
+                <Glossed text="Strain" />
+              </span>
               <StrainBar strain={p.strain} burntOut={p.burnt_out ?? false} />
             </div>
           )}
@@ -135,7 +148,7 @@ export function PersonScreen() {
           )}
         </Panel>
 
-        <Panel title="Practice familiarity">
+        <Panel title={<Term id="familiarity">Practice familiarity</Term>}>
           <Table data-testid="familiarity-grid">
             <Table.Tbody>
               {p.familiarity.map((f) => (

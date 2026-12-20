@@ -16,8 +16,14 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { useState } from 'react';
+import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
+import { DataTable } from '../components/DataTable';
+import { Term } from '../components/Term';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { useTableViews } from '../hooks/useTableViews';
+import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { rangeText } from '../core/lib/attr';
 import {
   useOffices,
@@ -29,7 +35,7 @@ import {
   type Recruitment,
   type RecruitmentAction,
 } from '../lib/api';
-import { formatMoney, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatMoneyWhole, formatRatio, humanize } from '../core/lib/format';
 
 // Recruitment (spec 16, 5.7): the campus season, searches, candidates as the firm sees them
 // (revealed ranges and the potential phrase; asks exactly), offers and the pay policy. Every
@@ -42,16 +48,18 @@ export function RecruitmentScreen() {
   const view = useRecruitment(slug);
   const act = useRecruitmentAction(slug);
   const [offerFor, setOfferFor] = useState<Candidate | null>(null);
-  if (!view.data) return <Text c="dimmed">Loading…</Text>;
+  const mutate = act.mutate;
+  const run = useCallback((a: RecruitmentAction) => mutate(a), [mutate]);
+  if (view.isError) return <LoadError title="Recruitment could not be read" error={view.error} />;
+  if (!view.data) return <Loading />;
   const r = view.data;
-  const run = (a: RecruitmentAction) => act.mutate(a);
   return (
     <Stack>
       <Group justify="space-between">
         <Title order={2}>Recruitment</Title>
         <RunBy slug={slug} areas={['hiring']} />
         <Badge size="lg" variant="light" data-testid="energy">
-          Energy {r.energy} / {r.energy_per_month}
+          <Term id="energy">Energy</Term> {r.energy} / {r.energy_per_month}
         </Badge>
       </Group>
       {act.error && (
@@ -111,6 +119,20 @@ function CampusPanel({ r }: { r: Recruitment }) {
         </>
       )}
     </Card>
+  );
+}
+
+/** The playtest (issue 70, A-2): what one campus search brings and costs, from the API's figures. */
+function CampusCost({ r }: { r: Recruitment }) {
+  const c = r.campus;
+  const total = c.per_search * c.summer_pay_cents * c.summer_months;
+  return (
+    <Text size="sm" data-testid="campus-cost">
+      One campus search brings about {c.per_search} summer associate
+      {c.per_search === 1 ? '' : 's'}, each paid {formatMoneyWhole(c.summer_pay_cents)} a month for{' '}
+      {c.summer_months} month{c.summer_months === 1 ? '' : 's'} (about {formatMoneyWhole(total)} in
+      all).
+    </Text>
   );
 }
 
@@ -182,6 +204,7 @@ function OpenSearchForm({
             data-testid="search-office"
           />
         )}
+        {channel === 'campus' && <CampusCost r={r} />}
         <Button
           loading={busy}
           disabled={!role || !channel}
@@ -272,6 +295,114 @@ function SearchesTable({ r, run }: { r: Recruitment; run: (a: RecruitmentAction)
   );
 }
 
+const OFFER_BLOCKED: Record<string, string> = {
+  campus_offer_month: 'Campus offers go out in the offer month',
+  interview_required: 'Interview first',
+};
+
+const candidateHelper = createColumnHelper<GameTableFeatures, Candidate>();
+
+function candidateColumns(
+  run: (a: RecruitmentAction) => void,
+  onOffer: (c: Candidate) => void,
+  busy: boolean,
+) {
+  return candidateHelper.columns([
+    candidateHelper.accessor('name', {
+      header: 'Name',
+      sortFn: 'alphanumeric',
+      cell: ({ row }) => (
+        <>
+          {row.original.name}
+          {row.original.channel === 'campus' && (
+            <Badge size="xs" ml={6} variant="light">
+              Summer
+            </Badge>
+          )}
+        </>
+      ),
+    }),
+    // PT-M30c (playtest A-16): the role names the practice, so two practices' summer
+    // associates no longer read as one list.
+    candidateHelper.accessor('role_label', { id: 'role', header: 'Role', sortFn: 'alphanumeric' }),
+    candidateHelper.accessor((c) => humanize(c.level), {
+      id: 'level',
+      header: 'Level',
+      sortFn: 'alphanumeric',
+    }),
+    candidateHelper.accessor('age', {
+      header: 'Age',
+      sortFn: 'basic',
+      cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+    }),
+    candidateHelper.accessor((c) => c.school_tier ?? '', {
+      id: 'school',
+      header: 'School',
+      sortFn: 'alphanumeric',
+      cell: ({ getValue }) => getValue() || '—',
+    }),
+    candidateHelper.accessor((c) => c.ability.lo + c.ability.hi, {
+      id: 'ability',
+      header: 'Ability',
+      sortFn: 'basic',
+      cell: ({ row }) => <span className="tst-num">{rangeText(row.original.ability)}</span>,
+    }),
+    candidateHelper.accessor('potential', { header: 'Potential', sortFn: 'alphanumeric' }),
+    candidateHelper.accessor('ask_cents', {
+      header: 'Ask',
+      sortFn: 'basic',
+      cell: ({ getValue }) => <span className="tst-num">{formatMoneyWhole(getValue())}</span>,
+    }),
+    candidateHelper.accessor('expires_label', { header: 'Until', enableSorting: false }),
+    candidateHelper.display({
+      id: 'actions',
+      header: '',
+      cell: ({ row }) => {
+        const c = row.original;
+        const blocked = c.offer_blocked_reason ? OFFER_BLOCKED[c.offer_blocked_reason] : undefined;
+        return (
+          <Group gap={4} wrap="nowrap">
+            <Button
+              size="compact-xs"
+              variant={c.interviewed ? 'subtle' : 'light'}
+              disabled={busy}
+              onClick={() => run({ kind: 'interview', candidateId: c.id })}
+            >
+              {c.interviewed ? 'Interview again' : 'Interview'}
+            </Button>
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              disabled={busy}
+              onClick={() => run({ kind: 'reference', candidateId: c.id })}
+            >
+              References
+            </Button>
+            {c.pending_offer_id === null ? (
+              <>
+                <Button
+                  size="compact-xs"
+                  disabled={!c.offer_allowed || busy}
+                  onClick={() => onOffer(c)}
+                >
+                  Make offer
+                </Button>
+                {!c.offer_allowed && blocked && (
+                  <Text size="xs" c="dimmed" data-testid="offer-blocked">
+                    {blocked}
+                  </Text>
+                )}
+              </>
+            ) : (
+              <Badge variant="outline">Offer pending</Badge>
+            )}
+          </Group>
+        );
+      },
+    }),
+  ]);
+}
+
 function CandidatesTable({
   r,
   run,
@@ -283,90 +414,50 @@ function CandidatesTable({
   onOffer: (c: Candidate) => void;
   busy: boolean;
 }) {
+  const [role, setRole] = useState<string | null>(null);
+  const roles = [...new Set(r.candidates.map((c) => c.role_label))].sort();
+  const rows = role ? r.candidates.filter((c) => c.role_label === role) : r.candidates;
+  const columns = useMemo(() => candidateColumns(run, onOffer, busy), [run, onOffer, busy]);
+  const views = useTableViews('candidates');
+  const table = useTable({
+    features: gameTableFeatures,
+    columns,
+    data: rows,
+    getRowId: (c) => String(c.id),
+    ...views.tableProps,
+  });
   return (
     <Card withBorder>
-      <Title order={4} mb="xs">
-        Candidates
-      </Title>
+      <Group justify="space-between" mb="xs">
+        <Title order={4}>Candidates ({r.candidates.length})</Title>
+        {roles.length > 1 && (
+          <Select
+            size="xs"
+            w={260}
+            clearable
+            placeholder="Every role"
+            aria-label="Filter candidates by role"
+            data={roles}
+            value={role}
+            onChange={setRole}
+            data-testid="candidate-role-filter"
+          />
+        )}
+      </Group>
       {r.candidates.length === 0 ? (
         <Text c="dimmed" size="sm">
           No candidates yet. Lateral searches bring candidates next month; campus searches bring
           summer associates in May.
         </Text>
       ) : (
-        <div className="tst-table-wrap">
-          <Table striped data-testid="candidates-table">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Name</Table.Th>
-                <Table.Th>Level</Table.Th>
-                <Table.Th>School</Table.Th>
-                <Table.Th>Ability</Table.Th>
-                <Table.Th>Potential</Table.Th>
-                <Table.Th>Ask</Table.Th>
-                <Table.Th>Until</Table.Th>
-                <Table.Th />
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {r.candidates.map((c) => (
-                <Table.Tr key={c.id} data-testid="candidate-row">
-                  <Table.Td>
-                    {c.name}
-                    {c.channel === 'campus' && (
-                      <Badge size="xs" ml={6} variant="light">
-                        Summer
-                      </Badge>
-                    )}
-                  </Table.Td>
-                  <Table.Td>{humanize(c.level)}</Table.Td>
-                  <Table.Td>{c.school_tier ?? '—'}</Table.Td>
-                  <Table.Td className="tst-num">{rangeText(c.ability)}</Table.Td>
-                  <Table.Td>{c.potential}</Table.Td>
-                  <Table.Td className="tst-num">{formatMoneyWhole(c.ask_cents)}</Table.Td>
-                  <Table.Td>{c.expires_label}</Table.Td>
-                  <Table.Td>
-                    <Group gap={4} wrap="nowrap">
-                      <Button
-                        size="compact-xs"
-                        variant={c.interviewed ? 'subtle' : 'light'}
-                        disabled={busy}
-                        onClick={() => run({ kind: 'interview', candidateId: c.id })}
-                      >
-                        {c.interviewed ? 'Interview again' : 'Interview'}
-                      </Button>
-                      <Button
-                        size="compact-xs"
-                        variant="subtle"
-                        disabled={busy}
-                        onClick={() => run({ kind: 'reference', candidateId: c.id })}
-                      >
-                        References
-                      </Button>
-                      {c.pending_offer_id === null ? (
-                        <Button
-                          size="compact-xs"
-                          disabled={!c.offer_allowed || busy}
-                          title={
-                            c.offer_blocked_reason === 'campus_offer_month'
-                              ? 'Campus offers go out in the offer month'
-                              : c.offer_blocked_reason === 'interview_required'
-                                ? 'Interview first'
-                                : undefined
-                          }
-                          onClick={() => onOffer(c)}
-                        >
-                          Make offer
-                        </Button>
-                      ) : (
-                        <Badge variant="outline">Offer pending</Badge>
-                      )}
-                    </Group>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+        <div data-testid="candidates-table">
+          <DataTable
+            views={views}
+            table={table}
+            label="Candidates"
+            rowTestId="candidate-row"
+            empty="No candidate for this role."
+          />
         </div>
       )}
     </Card>
@@ -385,7 +476,7 @@ function OffersTable({ r, run }: { r: Recruitment; run: (a: RecruitmentAction) =
           {r.offers.map((o) => (
             <Table.Tr key={o.id}>
               <Table.Td>{o.name}</Table.Td>
-              <Table.Td className="tst-num">{formatMoney(o.salary_cents)}</Table.Td>
+              <Table.Td className="tst-num">{formatMoneyWhole(o.salary_cents)}</Table.Td>
               <Table.Td>Made {o.made_label}; answered when the month is played</Table.Td>
               <Table.Td>
                 <Button
@@ -501,7 +592,7 @@ function OfferDialog({
                 {humanize(preview.data.hint)}
               </Badge>
               <Text size="sm" c="dimmed">
-                {preview.data.ratio.toFixed(2)}× the ask; below{' '}
+                {formatRatio(preview.data.ratio)} the ask; below{' '}
                 {formatMoneyWhole(preview.data.floor_cents)} is always declined
               </Text>
             </Group>

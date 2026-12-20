@@ -1,25 +1,37 @@
-import { Badge, Table, Text, Title } from '@mantine/core';
-import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import { Badge, Group, TextInput, Title } from '@mantine/core';
+import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { AttributeRange } from '../core/components/AttributeRange';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { rangeText } from '../core/lib/attr';
+import { DataTable } from '../components/DataTable';
+import { Glossed } from '../components/Term';
 import { StrainBar } from '../components/StrainBar';
+import { useTableViews } from '../hooks/useTableViews';
 import { usePeople, type PersonRow } from '../lib/api';
-import { formatWhole, humanize } from '../core/lib/format';
+import { usePracticeLabelsReady } from '../lib/practiceLabels';
+import { formatHours, formatWhole, humanize } from '../core/lib/format';
+import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // The squad (spec 16): level, practice, ability and potential as the firm sees them, the
 // familiarity grid, strain and morale (PT-M1b). Hours and utilisation arrive with matters
-// (PT-M3a).
-const features = tableFeatures({});
-const helper = createColumnHelper<typeof features, PersonRow>();
-const EMPTY: PersonRow[] = [];
+// (PT-M3a). PT-M30c: the shared DataTable (sortable headers, saved column views, windowing).
+const helper = createColumnHelper<GameTableFeatures, PersonRow>();
+
+// Sort keys only: a revealed range sorts by its midpoint, unknown values last.
+const mid = (r: { lo: number; hi: number }) => r.lo + r.hi;
 
 function familiarityColumns(sample: PersonRow | undefined) {
   return (sample?.familiarity ?? []).map((fam, index) =>
-    helper.display({
+    helper.accessor((r) => (r.familiarity[index] ? mid(r.familiarity[index]) : -1), {
       id: `fam_${fam.practice}`,
-      header: () => <span title={fam.label}>{fam.short_label}</span>,
+      header: () => (
+        <abbr title={fam.label} aria-label={fam.label}>
+          {fam.short_label}
+        </abbr>
+      ),
+      sortFn: 'basic',
       cell: ({ row }) => {
         const f = row.original.familiarity[index];
         return f ? <AttributeRange range={f} label={`${row.original.name}, ${f.label}`} /> : null;
@@ -28,121 +40,152 @@ function familiarityColumns(sample: PersonRow | undefined) {
   );
 }
 
-const baseColumns = [
-  helper.display({
-    id: 'name',
-    header: 'Name',
-    cell: ({ row }) => (
-      <>
-        <Link to={`${row.original.id}`}>{row.original.name}</Link>
-        {row.original.is_founder && (
-          <Badge size="xs" ml={6} variant="light">
-            You
-          </Badge>
-        )}
-      </>
-    ),
-  }),
-  helper.display({ id: 'level', header: 'Level', cell: ({ row }) => humanize(row.original.level) }),
-  helper.display({ id: 'role', header: 'Role', cell: ({ row }) => row.original.role_label }),
-  helper.display({
-    id: 'age',
-    header: 'Age',
-    cell: ({ row }) => <span className="tst-num">{row.original.age}</span>,
-  }),
-  helper.display({
-    id: 'ability',
-    header: 'Ability',
-    cell: ({ row }) => <span className="tst-num">{rangeText(row.original.ability)}</span>,
-  }),
-  helper.display({
-    id: 'potential',
-    header: 'Potential',
-    cell: ({ row }) => row.original.potential,
-  }),
-  helper.display({
-    id: 'strain',
-    header: 'Strain',
-    cell: ({ row }) =>
-      row.original.strain == null ? (
-        '—'
-      ) : (
-        <StrainBar
-          strain={row.original.strain}
-          burntOut={row.original.burnt_out ?? false}
-          compact
-        />
+function baseColumns(practice: (key: string) => string) {
+  return helper.columns([
+    helper.accessor('name', {
+      header: 'Name',
+      sortFn: 'alphanumeric',
+      cell: ({ row }) => (
+        <>
+          <Link to={`${row.original.id}`}>{row.original.name}</Link>
+          {row.original.is_founder && (
+            <Badge size="xs" ml={6} variant="light">
+              You
+            </Badge>
+          )}
+        </>
       ),
-  }),
-  helper.display({
-    id: 'morale',
-    header: 'Morale',
-    cell: ({ row }) => (
-      <span className="tst-num">
-        {row.original.morale == null ? '—' : formatWhole(row.original.morale)}
-      </span>
-    ),
-  }),
-  helper.display({
-    id: 'pro_bono',
-    header: 'Pro bono',
-    cell: ({ row }) => (
-      <span className="tst-num" title="Pro bono hours this year">
-        {row.original.pro_bono_hours == null ? '—' : formatWhole(row.original.pro_bono_hours)}
-      </span>
-    ),
-  }),
-];
+    }),
+    helper.accessor((r) => humanize(r.level), {
+      id: 'level',
+      header: 'Level',
+      sortFn: 'alphanumeric',
+      cell: ({ getValue }) => <Glossed text={getValue()} prose />,
+    }),
+    helper.accessor('role_label', { id: 'role', header: 'Role', sortFn: 'alphanumeric' }),
+    helper.accessor((r) => (r.practice ? practice(r.practice) : ''), {
+      id: 'practice',
+      header: 'Practice',
+      sortFn: 'alphanumeric',
+      cell: ({ getValue }) => getValue() || <span className="tst-muted">—</span>,
+    }),
+    helper.accessor('age', {
+      header: 'Age',
+      sortFn: 'basic',
+      cell: ({ getValue }) => <span className="tst-num">{getValue()}</span>,
+    }),
+    helper.accessor((r) => mid(r.ability), {
+      id: 'ability',
+      header: 'Ability',
+      sortFn: 'basic',
+      cell: ({ row }) => <span className="tst-num">{rangeText(row.original.ability)}</span>,
+    }),
+    helper.accessor('potential', { header: 'Potential', sortFn: 'alphanumeric' }),
+    helper.accessor((r) => r.strain ?? -1, {
+      id: 'strain',
+      header: 'Strain',
+      sortFn: 'basic',
+      cell: ({ row }) =>
+        row.original.strain == null ? (
+          '—'
+        ) : (
+          <StrainBar
+            strain={row.original.strain}
+            burntOut={row.original.burnt_out ?? false}
+            compact
+          />
+        ),
+    }),
+    helper.accessor((r) => r.morale ?? -1, {
+      id: 'morale',
+      header: 'Morale',
+      sortFn: 'basic',
+      cell: ({ row }) => (
+        <span className="tst-num">
+          {row.original.morale == null ? '—' : formatWhole(row.original.morale)}
+        </span>
+      ),
+    }),
+    helper.accessor((r) => r.pro_bono_hours ?? -1, {
+      id: 'pro_bono',
+      header: 'Pro bono this year',
+      sortFn: 'basic',
+      cell: ({ row }) => (
+        <span className="tst-num">
+          {row.original.pro_bono_hours == null ? '—' : formatHours(row.original.pro_bono_hours)}
+        </span>
+      ),
+    }),
+  ]);
+}
 
 export function PeopleScreen() {
   const { slug = '' } = useParams();
   const people = usePeople(slug);
-  const data = people.data ?? EMPTY;
-  return <PeopleTable data={data} loading={people.isLoading} />;
+  const { practice, ready } = usePracticeLabelsReady(slug);
+  if (people.isError)
+    return <LoadError title="The people could not be read" error={people.error} />;
+  if (!people.data || !ready) return <Loading />;
+  return <PeopleTable practice={practice} data={people.data} />;
 }
 
-function PeopleTable({ data, loading }: { data: PersonRow[]; loading: boolean }) {
+function PeopleTable({ practice, data }: { practice: (key: string) => string; data: PersonRow[] }) {
+  const [filter, setFilter] = useState('');
   const sample = data[0];
   const practices = (sample?.familiarity ?? []).map((f) => f.practice).join(',');
   // Columns stay stable while the practice list does (TanStack Table v9's rule).
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const columns = useMemo(() => [...baseColumns, ...familiarityColumns(sample)], [practices]);
-  const table = useTable({ features, columns, data });
+  const columns = useMemo(
+    () => helper.columns([...baseColumns(practice), ...familiarityColumns(sample)]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [practices, practice],
+  );
+  const needle = filter.trim().toLowerCase();
+  const rows = useMemo(
+    () =>
+      needle
+        ? data.filter((p) =>
+            [p.name, p.role_label, humanize(p.level), p.practice ? practice(p.practice) : '']
+              .join(' ')
+              .toLowerCase()
+              .includes(needle),
+          )
+        : data,
+    [data, needle, practice],
+  );
+  const views = useTableViews('people');
+  const table = useTable({
+    features: gameTableFeatures,
+    columns,
+    data: rows,
+    getRowId: (r) => String(r.id),
+    ...views.tableProps,
+  });
   return (
     <>
-      <Title order={2} mb="md">
-        People
-      </Title>
-      {loading ? (
-        <Text c="dimmed">Loading…</Text>
-      ) : (
-        <div className="tst-table-wrap">
-          <Table striped highlightOnHover data-testid="people-table">
-            <Table.Thead>
-              {table.getHeaderGroups().map((group) => (
-                <Table.Tr key={group.id}>
-                  {group.headers.map((header) => (
-                    <Table.Th key={header.id}>
-                      {header.isPlaceholder ? null : <table.FlexRender header={header} />}
-                    </Table.Th>
-                  ))}
-                </Table.Tr>
-              ))}
-            </Table.Thead>
-            <Table.Tbody>
-              {table.getRowModel().rows.map((row) => (
-                <Table.Tr key={row.id}>
-                  {row.getAllCells().map((cell) => (
-                    <Table.Td key={cell.id}>
-                      <table.FlexRender cell={cell} />
-                    </Table.Td>
-                  ))}
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </div>
-      )}
+      <Group justify="space-between" mb="md">
+        <Title order={2}>People</Title>
+        <TextInput
+          size="xs"
+          placeholder="Filter by name, level, role or practice"
+          aria-label="Filter people"
+          value={filter}
+          onChange={(e) => setFilter(e.currentTarget.value)}
+          w={280}
+        />
+      </Group>
+      <div data-testid="people-table">
+        <DataTable
+          views={views}
+          table={table}
+          label="People"
+          rowTestId="people-row"
+          empty={
+            needle
+              ? 'Nobody matches the filter.'
+              : 'Nobody works at the firm: hire from the Recruitment screen.'
+          }
+        />
+      </div>
     </>
   );
 }

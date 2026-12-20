@@ -11,6 +11,7 @@ import {
 } from '@mantine/core';
 import { Link } from 'react-router';
 import { useLlmMeter, useLlmSettings, useSetLlmSettings } from '../lib/api';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatMoney } from '../core/lib/format';
 
 // The story-text settings (ADR-0005 sections 6-7; PT-M6): offline mode writes every event and
@@ -25,6 +26,13 @@ export function SettingsScreen() {
   return (
     <Stack maw={560} mx="auto" mt={80} gap="md">
       <Title order={2}>Settings</Title>
+      {settings.isError && (
+        <LoadError title="The story-text settings could not be read" error={settings.error} />
+      )}
+      {meter.isError && (
+        <LoadError title="The budget meter could not be read" error={meter.error} />
+      )}
+      {(settings.isPending || meter.isPending) && <Loading />}
       {s && (
         <Card withBorder>
           <Title order={4} mb="xs">
@@ -63,6 +71,7 @@ export function SettingsScreen() {
           <Group justify="space-between">
             <Text fw={600}>This month ({m.month})</Text>
             <Text size="sm">
+              {/* cents kept: small sums, and e2e m6.spec asserts "$10.00" */}
               {formatMoney(m.spent_cents)} of {formatMoney(m.budget_cents)}
             </Text>
           </Group>

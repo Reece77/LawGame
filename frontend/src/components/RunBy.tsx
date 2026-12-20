@@ -4,6 +4,7 @@
 import { Button, Group, Text } from '@mantine/core';
 import { Link } from 'react-router';
 import { useAutomation, useAutomationAction, useRunBy } from '../lib/automation';
+import { Glossed } from '../components/Term';
 
 function One({ slug, area, slot }: { slug: string; area: string; slot: number }) {
   const runBy = useRunBy(slug, area, slot);
@@ -13,7 +14,7 @@ function One({ slug, area, slot }: { slug: string; area: string; slot: number })
   if (!r.owner) {
     return (
       <Text size="xs" c="dimmed" data-testid={`run-by-${area}`}>
-        {r.label}: you run it
+        <Glossed text={r.label} />: you run it
         {r.can_automate && (
           <>
             {' '}
@@ -26,7 +27,7 @@ function One({ slug, area, slot }: { slug: string; area: string; slot: number })
   return (
     <Group gap={4} data-testid={`run-by-${area}`}>
       <Text size="xs">
-        {r.label}: run by{' '}
+        <Glossed text={r.label} />: run by{' '}
         <Link to={`/game/${slug}/people/${r.owner.person_id}`}>{r.owner.name}</Link> ·
       </Text>
       <Button
@@ -66,7 +67,7 @@ export function StaffingRunBy({ slug }: { slug: string }) {
       {rows.map((a) => (
         <Group key={a.slot} gap={4}>
           <Text size="xs">
-            {a.label}: run by{' '}
+            <Glossed text={a.label} />: run by{' '}
             <Link to={`/game/${slug}/people/${a.owner?.person_id ?? 0}`}>{a.owner?.name}</Link> ·
           </Text>
           <Button

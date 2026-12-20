@@ -1,5 +1,5 @@
 import { RunBy } from '../components/RunBy';
-import { Group, SegmentedControl, Text, Title } from '@mantine/core';
+import { Group, SegmentedControl, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
@@ -9,23 +9,32 @@ import { useTableViews } from '../hooks/useTableViews';
 import {
   useMatterMoneyById,
   useMatters,
-  usePracticeLabels,
   type MatterRow,
   type MatterStatusFilter,
 } from '../lib/api';
 import { formatBpShort, formatHours, formatMoneyWhole, humanize } from '../core/lib/format';
+import { usePracticeLabelsReady } from '../lib/practiceLabels';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { Glossed } from '../components/Term';
 
 // Matters (spec 16): the firm's named matters. Every number is the API's, formatted here.
 const helper = createColumnHelper<GameTableFeatures, MatterRow>();
 const EMPTY: MatterRow[] = [];
 const RISK_ORDER = { low: 0, medium: 1, high: 2 } as const;
+const EMPTY_TEXT: Record<MatterStatusFilter, string> = {
+  open: 'No named matter is open right now.',
+  conflicted: 'No matter is waiting on a conflict.',
+  closed: 'No named matter has closed yet.',
+  declined: 'The firm has declined no matter.',
+  all: 'The firm has had no named matters yet.',
+};
 
 export function MattersScreen() {
   const { slug = '' } = useParams();
   const [status, setStatus] = useState<MatterStatusFilter>('open');
   const matters = useMatters(slug, status);
-  const practice = usePracticeLabels(slug);
+  const { practice, ready } = usePracticeLabelsReady(slug);
   const money = useMatterMoneyById(slug);
   const columns = useMemo(
     () =>
@@ -35,7 +44,7 @@ export function MattersScreen() {
           sortFn: 'alphanumeric',
           cell: ({ row }) => (
             <Link to={`/game/${slug}/matters/${row.original.id}`} data-testid="matter-link">
-              {row.original.name}
+              <Glossed text={row.original.name} prose />
             </Link>
           ),
         }),
@@ -129,29 +138,33 @@ export function MattersScreen() {
   return (
     <>
       <Group justify="space-between" mb="md">
-        <Title order={2}>Matters</Title>
+        <Title order={2}>
+          <Glossed text="Matters" />
+        </Title>
         <RunBy slug={slug} areas={['intake', 'risk']} />
         <SegmentedControl
           value={status}
           onChange={(v) => setStatus(v as MatterStatusFilter)}
           data={[
             { value: 'open', label: 'Open' },
-            { value: 'conflicted', label: 'Conflicted' },
+            { value: 'conflicted', label: <Glossed text="Conflicted" prose /> },
             { value: 'closed', label: 'Closed' },
             { value: 'all', label: 'All' },
           ]}
           aria-label="Matter status"
         />
       </Group>
-      {matters.isLoading ? (
-        <Text c="dimmed">Loading…</Text>
+      {matters.isError ? (
+        <LoadError title="The matters could not be read" error={matters.error} />
+      ) : !matters.data || !ready ? (
+        <Loading />
       ) : (
         <DataTable
           views={views}
           table={table}
           label="Matters"
           rowTestId="matter-row"
-          empty="No named matters in this view."
+          empty={EMPTY_TEXT[status]}
         />
       )}
     </>

@@ -1,7 +1,9 @@
 import { Alert, Button, Group, NumberInput, Stack, Switch, Text } from '@mantine/core';
 import { useState } from 'react';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatBpPercent, formatWhole } from '../core/lib/format';
 import { useFirmPolicies, usePolicyAction, type FirmPolicies as Policies } from '../lib/api';
+import { Glossed } from '../components/Term';
 
 // PT-M7a: the firm's policies on the Org screen: the pro bono credit (spec 7.8) and each
 // January's rate rise; PT-M7b: the hours policy (a firm-wide billable target the default
@@ -9,7 +11,9 @@ import { useFirmPolicies, usePolicyAction, type FirmPolicies as Policies } from 
 export function FirmPolicies({ slug }: { slug: string }) {
   const policies = useFirmPolicies(slug);
   const p = policies.data;
-  if (!p) return <Text c="dimmed">Loading…</Text>;
+  if (policies.isError)
+    return <LoadError title="The firm's policies could not be read" error={policies.error} />;
+  if (!p) return <Loading label="Loading the firm's policies" />;
   // the form restarts from the engine's values whenever they change
   const key = `${p.pro_bono_credit_hours}/${p.rate_rise_bp ?? 'market'}/${p.billable_target_hours ?? 'levels'}`;
   return <PolicyForm key={key} slug={slug} p={p} />;
@@ -37,7 +41,7 @@ function PolicyForm({ slug, p }: { slug: string; p: Policies }) {
       <Stack gap="sm">
         <Group align="end">
           <NumberInput
-            label="Pro bono hours credited a year"
+            label={<Glossed text="Pro bono hours credited a year" />}
             min={0}
             max={p.pro_bono_credit_max_hours}
             value={credit}
@@ -100,13 +104,13 @@ function PolicyForm({ slug, p }: { slug: string; p: Policies }) {
         </Text>
         <Group align="end">
           <Switch
-            label="Each level's own billable target"
+            label={<Glossed text="Each level's own billable target" prose />}
             checked={levels}
             onChange={(e) => setLevels(e.currentTarget.checked)}
             data-testid="hours-levels"
           />
           <NumberInput
-            label="Billable target, hours a year"
+            label={<Glossed text="Billable target, hours a year" />}
             min={p.billable_target_min_hours}
             max={p.billable_target_max_hours}
             step={50}

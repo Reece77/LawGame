@@ -1,4 +1,4 @@
-import { Alert, Badge, List, Stack, Text } from '@mantine/core';
+import { Badge, List, Stack, Text } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
@@ -9,6 +9,7 @@ import {
   type RankingRow,
 } from '../lib/modesApi';
 import { DataTable } from './DataTable';
+import { LoadError } from '../core/components/ScreenState';
 
 // PT-M29 sub-task 4: this save's challenge (goals, rules, deadline, verdict) and the save
 // directory's challenge rankings, each challenge's best games (rankings.json, beside the saves).
@@ -67,7 +68,8 @@ function ChallengeTable({ ranking, save }: { ranking: ChallengeRanking; save: st
 export function ChallengeRankings({ slug }: { slug: string }) {
   const mode = useMode(slug);
   const q = useChallengeRankings();
-  if (q.error) return <Alert color="red">Could not load the challenge rankings.</Alert>;
+  if (q.isError)
+    return <LoadError title="The challenge rankings could not be read" error={q.error} />;
   const c = mode.data?.challenge;
   return (
     <Stack gap="md" data-testid="challenge-rankings">

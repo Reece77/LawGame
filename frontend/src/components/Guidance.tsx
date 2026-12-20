@@ -1,31 +1,16 @@
-import { Button, Card, Checkbox, Group, List, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Card, Checkbox, Group, Stack, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { useGuidance } from '../lib/api';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { useGuidance, useNeeds } from '../lib/api';
+import { Glossed } from './Term';
 
-// The Overview's guidance (PT-M7; TST M29's 42.2 and 42.3): What next, and the guided first
-// year's Getting started checklist. Everything is the API's; dismissing the checklist is a
-// browser setting (localStorage), like a table's view.
-const ROUTES: Record<string, string> = {
-  event: 'inbox',
-  finance: 'finance',
-  matter: 'matters',
-  matters: 'matters',
-  partnership: 'partnership',
-  market: 'market',
-  recruitment: 'recruitment',
-  clients: 'clients',
-  org: 'org',
-  rankings: 'rankings', // PT-M16
-  press: 'press',
-  risk: 'risk', // PT-M15
-  offices: 'offices', // PT-M20: a right to practise abroad ends
-};
-
-function route(slug: string, kind: string, id?: number | null): string {
-  const base = `/game/${slug}/${ROUTES[kind] ?? ''}`;
-  return kind === 'matter' && id ? `${base}/${id}` : base;
-}
+// The Overview's guidance (PT-M7; TST M29's 42.2 and 42.3), and PT-M30c's Needs you now: what
+// needs the managing partner, the most urgent first (before Continue, this month, waiting, worth
+// a look), each linked to the screen that resolves it; and the guided first year's Getting
+// started checklist. Everything is the API's; dismissing the checklist is a browser setting
+// (localStorage), like a table's view.
+const URGENCY_COLOR = ['red', 'warn', 'accent', 'gray'] as const;
 
 function dismissKey(slug: string): string {
   return `ptk.gettingStarted.${slug}`;
@@ -41,8 +26,8 @@ function readDismissed(slug: string): boolean {
 
 export function Guidance({ slug }: { slug: string }) {
   const guidance = useGuidance(slug);
+  const needs = useNeeds(slug);
   const [dismissed, setDismissed] = useState(() => readDismissed(slug));
-  if (!guidance.data) return null;
   const g = guidance.data;
   const dismiss = () => {
     try {
@@ -54,25 +39,49 @@ export function Guidance({ slug }: { slug: string }) {
   };
   return (
     <Group align="flex-start" mt="md">
-      <Card withBorder maw={460} data-testid="what-next">
+      <Card withBorder maw={560} data-testid="what-next">
         <Title order={4} mb="xs">
-          What next
+          Needs you now
         </Title>
-        {g.what_next.length === 0 ? (
+        {needs.isPending ? (
+          <Loading label="Loading what needs you" />
+        ) : needs.isError ? (
+          <LoadError title="What needs you could not be loaded" error={needs.error} />
+        ) : needs.data.items.length === 0 ? (
           <Text size="sm" c="dimmed">
             Nothing needs you this month.
           </Text>
         ) : (
-          <List size="sm" spacing={4}>
-            {g.what_next.map((item) => (
-              <List.Item key={item.key} data-testid="what-next-item">
-                {item.text} <Link to={route(slug, item.link_kind, item.link_id)}>Open</Link>
-              </List.Item>
+          <Stack gap={6}>
+            {needs.data.items.map((item) => (
+              <Group
+                key={item.key}
+                gap="xs"
+                wrap="nowrap"
+                align="flex-start"
+                data-testid="need-item"
+              >
+                <Badge
+                  size="xs"
+                  variant="light"
+                  color={URGENCY_COLOR[item.urgency] ?? 'gray'}
+                  miw={104}
+                  data-testid="need-urgency"
+                >
+                  {item.urgency_label}
+                </Badge>
+                <Text size="sm" data-testid="what-next-item">
+                  <Glossed text={item.text} prose />{' '}
+                  <Link to={item.screen ? `/game/${slug}/${item.screen}` : `/game/${slug}`}>
+                    Open
+                  </Link>
+                </Text>
+              </Group>
             ))}
-          </List>
+          </Stack>
         )}
       </Card>
-      {g.first_year && !dismissed && (
+      {g && g.first_year && !dismissed && (
         <Card withBorder maw={460} data-testid="getting-started">
           <Group justify="space-between" mb="xs">
             <Title order={4}>Getting started</Title>

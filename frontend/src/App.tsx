@@ -7,6 +7,8 @@ import { FamilyScreen } from './screens/FamilyScreen';
 import { FinanceScreen } from './screens/FinanceScreen';
 import { FounderScreen } from './screens/FounderScreen';
 import { GameLayout } from './screens/GameLayout';
+import { GlossaryScreen } from './screens/GlossaryScreen';
+import { GlossaryProvider } from './components/Term';
 import { InboxScreen } from './screens/InboxScreen';
 import { MainMenu } from './screens/MainMenu';
 import { MarketScreen } from './screens/MarketScreen';
@@ -36,45 +38,48 @@ import { TrialScreen, TrialsScreen } from './screens/TrialScreen';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<MainMenu />} />
-        <Route path="/new" element={<NewGameScreen />} />
-        <Route path="/saves" element={<SavesScreen />} />
-        <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/game/:slug" element={<GameLayout />}>
-          <Route index element={<OverviewScreen />} />
-          <Route path="people" element={<PeopleScreen />} />
-          <Route path="people/:personId" element={<PersonScreen />} />
-          <Route path="recruitment" element={<RecruitmentScreen />} />
-          <Route path="inbox" element={<InboxScreen />} />
-          <Route path="org" element={<OrgScreen />} />
-          <Route path="automation" element={<AutomationScreen />} />
-          <Route path="matters" element={<MattersScreen />} />
-          <Route path="matters/:matterId" element={<MatterScreen />} />
-          <Route path="trials" element={<TrialsScreen />} />
-          <Route path="trials/:matterId" element={<TrialScreen />} />
-          <Route path="clients" element={<ClientsScreen />} />
-          <Route path="clients/:clientId" element={<ClientScreen />} />
-          <Route path="practices" element={<PracticesScreen />} />
-          <Route path="finance" element={<FinanceScreen />} />
-          <Route path="market" element={<MarketScreen />} />
-          <Route path="market/rivals/:firmId" element={<RivalScreen />} />
-          <Route path="rankings" element={<RankingsScreen />} />
-          <Route path="offices" element={<OfficesScreen />} />
-          <Route path="mergers" element={<MergersScreen />} />
-          <Route path="conversations" element={<ConversationScreen />} />
-          <Route path="press" element={<PressScreen />} />
-          <Route path="partnership" element={<PartnershipScreen />} />
-          <Route path="history" element={<HistoryScreen />} />
-          <Route path="founder" element={<FounderScreen />} />
-          <Route path="family" element={<FamilyScreen />} />
-          <Route path="technology" element={<TechScreen />} />
-          <Route path="risk" element={<RiskScreen />} />
-          <Route path="capital" element={<CapitalScreen />} />
-          <Route path="alumni" element={<AlumniScreen />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <GlossaryProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<MainMenu />} />
+          <Route path="/new" element={<NewGameScreen />} />
+          <Route path="/saves" element={<SavesScreen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/game/:slug" element={<GameLayout />}>
+            <Route index element={<OverviewScreen />} />
+            <Route path="people" element={<PeopleScreen />} />
+            <Route path="people/:personId" element={<PersonScreen />} />
+            <Route path="recruitment" element={<RecruitmentScreen />} />
+            <Route path="inbox" element={<InboxScreen />} />
+            <Route path="org" element={<OrgScreen />} />
+            <Route path="automation" element={<AutomationScreen />} />
+            <Route path="matters" element={<MattersScreen />} />
+            <Route path="matters/:matterId" element={<MatterScreen />} />
+            <Route path="trials" element={<TrialsScreen />} />
+            <Route path="trials/:matterId" element={<TrialScreen />} />
+            <Route path="clients" element={<ClientsScreen />} />
+            <Route path="clients/:clientId" element={<ClientScreen />} />
+            <Route path="practices" element={<PracticesScreen />} />
+            <Route path="finance" element={<FinanceScreen />} />
+            <Route path="market" element={<MarketScreen />} />
+            <Route path="market/rivals/:firmId" element={<RivalScreen />} />
+            <Route path="rankings" element={<RankingsScreen />} />
+            <Route path="offices" element={<OfficesScreen />} />
+            <Route path="mergers" element={<MergersScreen />} />
+            <Route path="conversations" element={<ConversationScreen />} />
+            <Route path="press" element={<PressScreen />} />
+            <Route path="partnership" element={<PartnershipScreen />} />
+            <Route path="history" element={<HistoryScreen />} />
+            <Route path="founder" element={<FounderScreen />} />
+            <Route path="family" element={<FamilyScreen />} />
+            <Route path="technology" element={<TechScreen />} />
+            <Route path="risk" element={<RiskScreen />} />
+            <Route path="capital" element={<CapitalScreen />} />
+            <Route path="alumni" element={<AlumniScreen />} />
+            <Route path="glossary" element={<GlossaryScreen />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </GlossaryProvider>
   );
 }

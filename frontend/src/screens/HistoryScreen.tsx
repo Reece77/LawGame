@@ -1,4 +1,4 @@
-import { Badge, Tabs, Text, Title } from '@mantine/core';
+import { Badge, Tabs, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
@@ -7,6 +7,8 @@ import { useTableViews } from '../hooks/useTableViews';
 import { useHistory, type HistoryData } from '../lib/api';
 import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { Glossed } from '../components/Term';
 
 // History (spec 16, PT-M7): the firm's years (revenue, PEP, revenue per lawyer, margin,
 // equity partners, its rank among the rivals by that year's revenue) and its timeline.
@@ -127,7 +129,11 @@ function TimelineTable({ rows }: { rows: TimelineRow[] }) {
             </Badge>
           ),
         }),
-        lines.accessor('title', { header: 'What happened', sortFn: 'alphanumeric' }),
+        lines.accessor('title', {
+          header: 'What happened',
+          sortFn: 'alphanumeric',
+          cell: ({ getValue }) => <Glossed text={getValue()} prose />,
+        }),
       ]),
     [],
   );
@@ -149,7 +155,7 @@ function TimelineTable({ rows }: { rows: TimelineRow[] }) {
       table={table}
       label="Timeline"
       rowTestId="history-line"
-      empty="Nothing on the record yet."
+      empty="Nothing on the record yet: milestones, rankings and rivals' news appear as months are played."
     />
   );
 }
@@ -162,8 +168,10 @@ export function HistoryScreen() {
       <Title order={2} mb="md">
         History
       </Title>
-      {history.isLoading ? (
-        <Text c="dimmed">Loading…</Text>
+      {history.isError ? (
+        <LoadError title="The history could not be read" error={history.error} />
+      ) : !history.data ? (
+        <Loading />
       ) : (
         <Tabs defaultValue="years">
           <Tabs.List mb="sm">

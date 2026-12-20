@@ -28,8 +28,10 @@ import {
   type Rfp,
   type RivalRow,
 } from '../lib/api';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatMoneyShort, formatMoneyWhole, formatWhole, humanize } from '../core/lib/format';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Glossed, Term } from '../components/Term';
 
 // Market (spec 10, 16): rival firms with their personality, money and stance labels and the
 // press's figures; the firm's RFPs with the pitch form; rivals' approaches to the firm's
@@ -54,10 +56,15 @@ export function MarketScreen() {
             </Link>
           ),
         }),
-        helper.accessor('personality', { header: 'Personality', sortFn: 'alphanumeric' }),
+        helper.accessor('personality', {
+          header: 'Personality',
+          sortFn: 'alphanumeric',
+          cell: ({ getValue }) => <Glossed text={getValue()} prose />,
+        }),
         helper.accessor('revenue_cents', {
           header: 'Revenue',
           sortFn: 'basic',
+          // PT-M30c: the short form stays in this table; e2e m5.spec asserts Skadden's "$1.6B".
           cell: ({ getValue }) => <span className="tst-num">{formatMoneyShort(getValue())}</span>,
         }),
         helper.accessor('lawyers', {
@@ -126,8 +133,8 @@ export function MarketScreen() {
     getRowId: (r) => String(r.id),
     ...views.tableProps,
   });
-  if (market.error)
-    return <Alert color="red">Could not load the market: {market.error.message}</Alert>;
+  if (market.isError)
+    return <LoadError title="The market could not be read" error={market.error} />;
   const m = market.data;
   return (
     <Stack gap="lg">
@@ -139,15 +146,15 @@ export function MarketScreen() {
         <Title order={4} mb="xs">
           Rival firms
         </Title>
-        {market.isLoading ? (
-          <Text c="dimmed">Loading…</Text>
+        {!m ? (
+          <Loading />
         ) : (
           <DataTable
             views={views}
             table={table}
             label="Rival firms"
             rowTestId="rival-row"
-            empty="No rivals."
+            empty="No rival firm is in this game's market."
           />
         )}
       </div>
@@ -206,7 +213,7 @@ function Rfps({ slug, rfps, claims }: { slug: string; rfps: Rfp[]; claims: strin
   return (
     <div className="tst-panel">
       <Title order={4} mb="xs">
-        RFPs and panel reviews
+        <Glossed text="RFPs and panel reviews" />
       </Title>
       <Stack gap="sm">
         {rfps.map((r) => (
@@ -265,10 +272,15 @@ function PitchForm({ slug, rfp, claims }: { slug: string; rfp: Rfp; claims: stri
         w={320}
         data-testid="pitch-team"
       />
-      <Checkbox.Group value={chosen} onChange={setChosen} label="Claims" size="xs">
+      <Checkbox.Group
+        value={chosen}
+        onChange={setChosen}
+        label={<Term id="pitch_claim">Claims</Term>}
+        size="xs"
+      >
         <Group gap="xs">
           {claims.map((c) => (
-            <Checkbox key={c} value={c} label={humanize(c)} />
+            <Checkbox key={c} value={c} label={<Glossed text={humanize(c)} prose />} />
           ))}
         </Group>
       </Checkbox.Group>
@@ -321,14 +333,16 @@ export function News({ news, slug }: { news: MarketNews[]; slug: string }) {
       </Title>
       {news.length === 0 ? (
         <Text c="dimmed" size="sm">
-          Nothing yet.
+          No market news yet: rivals&apos; hires, mergers and results appear here as months pass.
         </Text>
       ) : (
         <Stack gap={2} data-testid="market-news">
           {news.slice(0, 60).map((n, i) => (
             <Text size="sm" key={`${n.turn}-${i}`}>
               <span className="tst-muted">{n.date_label}</span>{' '}
-              <Link to={`/game/${slug}/market/rivals/${n.firm.id}`}>{n.text}</Link>
+              <Link to={`/game/${slug}/market/rivals/${n.firm.id}`}>
+                <Glossed text={n.text} prose />
+              </Link>
             </Text>
           ))}
         </Stack>

@@ -15,7 +15,11 @@ import {
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useFamily, useFamilyAction, type Family, type FamilyMember } from '../lib/api';
+import { FounderGone } from '../components/FounderGone';
+import { isFounderGone } from '../lib/founderGone';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatRange } from '../lib/units';
 
 // The Family screen (spec 2.4, 16; PT-M17; TST 45.1-45.3, 45.6): family time and the
 // relationship, each member's public facts and the player's view of them (ranges and a
@@ -34,7 +38,7 @@ function Member({ m, f, act }: { m: FamilyMember; f: Family; act: Act }) {
       <Table.Td className="tst-num">{m.age}</Table.Td>
       <Table.Td className="tst-num">{m.closeness ?? '—'}</Table.Td>
       <Table.Td>
-        {m.ability.lo}-{m.ability.hi} ({m.potential})
+        {formatRange(m.ability.lo, m.ability.hi)} ({m.potential})
       </Table.Td>
       <Table.Td>
         {[m.school && `${m.school} school`, m.law_school && `${m.law_school} law school`]
@@ -101,7 +105,15 @@ export function FamilyScreen() {
   const [time, setTime] = useState<number | null>(null);
   const [trust, setTrust] = useState<string | number>(100000);
   const f = q.data;
-  if (!f) return <Text>Loading...</Text>;
+  if (isFounderGone(q.error))
+    return (
+      <FounderGone
+        title="Family"
+        shows="This screen shows the founding partner's family: time together, each member's education and a place at the firm, and estate planning."
+      />
+    );
+  if (q.isError) return <LoadError title="The family could not be read" error={q.error} />;
+  if (!f) return <Loading />;
   if (f.setting === 'none')
     return (
       <Stack>
@@ -150,6 +162,13 @@ export function FamilyScreen() {
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
+          {f.members.length === 0 && (
+            <Table.Tr>
+              <Table.Td colSpan={7} c="dimmed">
+                No family members yet.
+              </Table.Td>
+            </Table.Tr>
+          )}
           {f.members.map((m) => (
             <Member key={m.person_id} m={m} f={f} act={act} />
           ))}

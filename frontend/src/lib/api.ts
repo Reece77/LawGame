@@ -74,30 +74,11 @@ export function useAdvance(slug: string) {
       unwrap(await api.POST('/api/saves/{slug}/advance', { params: { path: { slug } } })),
     onSuccess: (game) => {
       client.setQueryData(['game', slug], game);
-      for (const key of [
-        'people',
-        'recruitment',
-        'inbox',
-        'payroll',
-        'org',
-        'finance',
-        'matters',
-        'clients',
-        'practices',
-        'explain',
-        'events',
-        'texts',
-        'partnership',
-        'policies',
-        'history',
-        'guidance',
-        'founder', // PT-M17
-        'family',
-        'rankings', // PT-M16
-        'press',
-      ]) {
-        void client.invalidateQueries({ queryKey: [key, slug] });
-      }
+      // PT-M30c: every screen of the save is a month older (the market, offices, mergers,
+      // capital, risk and the rest too), as Holiday already refreshes
+      void client.invalidateQueries({
+        predicate: (q) => q.queryKey.includes(slug) && q.queryKey[0] !== 'game',
+      });
     },
   });
 }
@@ -1424,3 +1405,14 @@ export function useTrialAction(slug: string, matterId: number) {
     },
   });
 }
+
+// --- PT-M30c: Needs you now (the Overview) ------------------------------------------------------
+
+export type Need = Schemas['NeedOut'];
+
+export const useNeeds = (slug: string) =>
+  useQuery({
+    queryKey: ['needs', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/needs', { params: { path: { slug } } })),
+  });

@@ -14,10 +14,11 @@ import {
   Title,
 } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { formatMoney, formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
+import { Glossed, Term } from '../components/Term';
+import { formatMoneyWhole, formatWhole, humanize } from '../core/lib/format';
 import {
   useAnswerApproach,
   useApproachFirm,
@@ -31,6 +32,9 @@ import {
   type Mergers,
 } from '../lib/mergersApi';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatDecimal, formatPct, formatRange } from '../lib/units';
+import { usePracticeLabels } from '../lib/api';
+import { Loading, LoadError } from '../core/components/ScreenState';
 
 // Mergers and the verein (spec 8.8; PT-M13): the target list with its fit, talks and due
 // diligence, terms and the two partnerships' votes, conflicts clearance, integration's progress,
@@ -38,56 +42,65 @@ import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 const num = (v: number | string) => <span className="tst-num">{v}</span>;
 const range = (lo: number, hi: number, money = false) =>
-  money ? `${formatMoneyShort(lo)}–${formatMoneyShort(hi)}` : `${lo}–${hi}`;
+  money ? formatRange(formatMoneyWhole(lo), formatMoneyWhole(hi)) : formatRange(lo, hi);
 
 const targetHelper = createColumnHelper<GameTableFeatures, MergerTarget>();
-const targetColumns = targetHelper.columns([
-  targetHelper.accessor('name', { header: 'Firm', sortFn: 'alphanumeric' }),
-  targetHelper.accessor('city', { header: 'HQ' }),
-  targetHelper.accessor('lawyers', {
-    header: 'Lawyers',
-    sortFn: 'basic',
-    cell: (c) => num(formatWhole(c.getValue())),
-  }),
-  targetHelper.accessor('revenue_cents', {
-    header: 'Revenue',
-    sortFn: 'basic',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
-  }),
-  targetHelper.accessor('pep_cents', {
-    header: 'PEP',
-    sortFn: 'basic',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
-  }),
-  targetHelper.accessor((r) => r.practices.map(humanize).join(', '), {
-    id: 'practices',
-    header: 'Largest practices',
-  }),
-  targetHelper.accessor('complement_pct', {
-    header: 'Complement',
-    sortFn: 'basic',
-    cell: (c) => num(`${c.getValue()}%`),
-  }),
-  targetHelper.accessor('rate_pct', { header: 'Card', cell: (c) => num(`${c.getValue()}%`) }),
-  targetHelper.accessor('clash_pct', { header: 'Clash', cell: (c) => num(`${c.getValue()}%`) }),
-  targetHelper.accessor('fair_share_pct', {
-    header: 'Fair share',
-    sortFn: 'basic',
-    cell: (c) => num(`${c.getValue()}%`),
-  }),
-  targetHelper.accessor((r) => (r.integrable ? 'merger or verein' : 'verein'), {
-    id: 'form',
-    header: 'Possible',
-  }),
-]);
+const targetColumns = (practice: (key: string) => string) =>
+  targetHelper.columns([
+    targetHelper.accessor('name', { header: 'Firm', sortFn: 'alphanumeric' }),
+    targetHelper.accessor('city', { header: 'HQ' }),
+    targetHelper.accessor('lawyers', {
+      header: 'Lawyers',
+      sortFn: 'basic',
+      cell: (c) => num(formatWhole(c.getValue())),
+    }),
+    targetHelper.accessor('revenue_cents', {
+      header: 'Revenue',
+      sortFn: 'basic',
+      cell: (c) => num(formatMoneyWhole(c.getValue())),
+    }),
+    targetHelper.accessor('pep_cents', {
+      header: 'PEP',
+      sortFn: 'basic',
+      cell: (c) => num(formatMoneyWhole(c.getValue())),
+    }),
+    targetHelper.accessor((r) => r.practices.map(practice).join(', '), {
+      id: 'practices',
+      header: 'Largest practices',
+    }),
+    targetHelper.accessor('complement_pct', {
+      header: 'Complement',
+      sortFn: 'basic',
+      cell: (c) => num(formatPct(c.getValue())),
+    }),
+    targetHelper.accessor('rate_pct', {
+      header: 'Card',
+      cell: (c) => num(formatPct(c.getValue())),
+    }),
+    targetHelper.accessor('clash_pct', {
+      header: 'Clash',
+      cell: (c) => num(formatPct(c.getValue())),
+    }),
+    targetHelper.accessor('fair_share_pct', {
+      header: 'Fair share',
+      sortFn: 'basic',
+      cell: (c) => num(formatPct(c.getValue())),
+    }),
+    targetHelper.accessor((r) => (r.integrable ? 'merger or verein' : 'verein'), {
+      id: 'form',
+      header: 'Possible',
+    }),
+  ]);
 
 function TargetsPanel({ m, slug }: { m: Mergers; slug: string }) {
   const approach = useApproachFirm(slug);
   const [key, setKey] = useState<string | null>(null);
   const [form, setForm] = useState<'merger' | 'verein'>('merger');
+  const practice = usePracticeLabels(slug);
+  const columns = useMemo(() => targetColumns(practice), [practice]);
   const table = useTable({
     features: gameTableFeatures,
-    columns: targetColumns,
+    columns,
     data: m.targets,
     getRowId: (r) => r.key,
   });
@@ -97,9 +110,10 @@ function TargetsPanel({ m, slug }: { m: Mergers; slug: string }) {
     <div className="tst-panel" data-testid="targets">
       <h3 className="tst-ptitle">Targets</h3>
       <Text size="xs" c="dimmed" mb="xs">
-        Public figures. Complement: the share of a firm&apos;s lawyers in practices you lack. Fair
-        share: your partners&apos; share of the two profit pools. Firms of more than {m.max_lawyers}{' '}
-        lawyers, or outside the modelled cities, can only join a verein.
+        <Glossed
+          prose
+          text={`Public figures. Complement: the share of a firm's lawyers in practices you lack. Fair share: your partners' share of the two profit pools. Firms of more than ${m.max_lawyers} lawyers, or outside the modelled cities, can only join a verein.`}
+        />
       </Text>
       <Group align="end" mb="sm" wrap="wrap">
         <Select
@@ -163,7 +177,7 @@ function RevealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers })
         >
           {d.diligence_running
             ? 'Advisers at work'
-            : `Commission a level (${formatMoneyShort(r.next_fee_cents)}, ${m.costs.merger_diligence} energy)`}
+            : `Commission a level (${formatMoneyWhole(r.next_fee_cents)}, ${m.costs.merger_diligence} energy)`}
         </Button>
       </Group>
       <Table mt="xs">
@@ -171,20 +185,20 @@ function RevealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers })
           <Table.Tr>
             <Table.Td>Revenue / profit (a year)</Table.Td>
             <Table.Td className="tst-num">
-              {formatMoneyShort(r.revenue_cents)} / {formatMoneyShort(r.profit_cents)}
+              {formatMoneyWhole(r.revenue_cents)} / {formatMoneyWhole(r.profit_cents)}
             </Table.Td>
           </Table.Tr>
           <Table.Tr>
             <Table.Td>Lawyers / equity partners / PEP</Table.Td>
             <Table.Td className="tst-num">
-              {r.lawyers} / {r.equity_partners} / {formatMoneyShort(r.pep_cents)}
+              {r.lawyers} / {r.equity_partners} / {formatMoneyWhole(r.pep_cents)}
             </Table.Td>
           </Table.Tr>
           <Table.Tr>
             <Table.Td>WIP / receivables / cash / revolver</Table.Td>
             <Table.Td className="tst-num">
               {r.exact
-                ? `${formatMoneyShort(r.wip_cents ?? 0)} / ${formatMoneyShort(r.receivables_cents ?? 0)} / ${formatMoneyShort(r.cash_cents ?? 0)} / ${formatMoneyShort(r.revolver_cents ?? 0)}`
+                ? `${formatMoneyWhole(r.wip_cents ?? 0)} / ${formatMoneyWhole(r.receivables_cents ?? 0)} / ${formatMoneyWhole(r.cash_cents ?? 0)} / ${formatMoneyWhole(r.revolver_cents ?? 0)}`
                 : 'after a level of diligence'}
             </Table.Td>
           </Table.Tr>
@@ -286,7 +300,8 @@ function TermsForm({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) 
       {!verein && (share < m.absorbed_below_pct || (name === 'theirs' && mp === 'theirs')) && (
         <Text size="sm" c="orange" mt="xs" data-testid="absorption-warning">
           On these terms your firm is absorbed (their name and managing partner, or under{' '}
-          {m.absorbed_below_pct}% of the pool): if both partnerships pass it, the campaign ends.
+          {formatPct(m.absorbed_below_pct)} of the pool): if both partnerships pass it, the campaign
+          ends.
         </Text>
       )}
       <Button
@@ -309,6 +324,13 @@ function TermsForm({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) 
       >
         Put to both partnerships ({m.costs.merger_terms} energy)
       </Button>
+      {(!m.is_mp || d.diligence_running) && (
+        <Text size="xs" c="dimmed" mt={4} data-testid="put-terms-reason">
+          {!m.is_mp
+            ? 'Only the managing partner can put terms to the partnerships.'
+            : 'Due diligence is still running: terms wait until it reports.'}
+        </Text>
+      )}
       {put.error && (
         <Alert color="red" mt="xs">
           {String(put.error.message)}
@@ -336,26 +358,28 @@ function DealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) {
       </Group>
       <Text size="sm" c="dimmed">
         Opened {d.opened}
-        {d.diligence_fees_cents > 0 && ` · diligence fees ${formatMoney(d.diligence_fees_cents)}`}
+        {d.diligence_fees_cents > 0 &&
+          ` · diligence fees ${formatMoneyWhole(d.diligence_fees_cents)}`}
         {d.ended && ` · ended ${d.ended}: ${d.ended_reason}`}
       </Text>
       {d.terms && (
         <Text size="sm" mt="xs" data-testid="deal-terms">
-          Terms: your partners {d.terms.our_share_pct}% of the pool · name {d.terms.name} · MP{' '}
-          {d.terms.mp === 'ours' ? 'you' : 'theirs'} · {humanize(d.terms.comp_system)} · card{' '}
+          Terms: your partners {formatPct(d.terms.our_share_pct)} of the pool · name {d.terms.name}{' '}
+          · MP {d.terms.mp === 'ours' ? 'you' : 'theirs'} · {humanize(d.terms.comp_system)} · card{' '}
           {d.terms.rates}
-          {d.their_yes_pct !== null && ` · their partners ${d.their_yes_pct}% in favour`}
+          {d.their_yes_pct !== null && ` · their partners ${formatPct(d.their_yes_pct)} in favour`}
         </Text>
       )}
       {d.prediction && d.stage === 'terms' && (
         <Text size="sm" c="dimmed">
-          Your partners: {d.prediction.yes_lo}–{d.prediction.yes_hi} of {d.prediction.total} votes
-          likely yes; {d.prediction.needed.toFixed(1)} needed ({m.vote_pct}%).
+          Your partners: {formatRange(d.prediction.yes_lo, d.prediction.yes_hi)} of{' '}
+          {d.prediction.total} votes likely yes; {formatDecimal(d.prediction.needed)} needed (
+          {formatPct(m.vote_pct)}).
         </Text>
       )}
       {d.stage === 'countered' && (
         <Alert color="yellow" mt="xs" data-testid="counter">
-          They ask that your partners take {d.counter_share_pct}% of the merged pool.
+          They ask that your partners take {formatPct(d.counter_share_pct ?? 0)} of the merged pool.
         </Alert>
       )}
       {open && (
@@ -451,23 +475,23 @@ function IntegrationCard({ i }: { i: MergerIntegration }) {
           <Table.Tr>
             <Table.Td>Equity partners gone</Table.Td>
             <Table.Td className="tst-num" data-testid="partners-lost">
-              {i.partners_lost} of {i.partners_at_closing} ({i.partners_lost_pct}%)
+              {i.partners_lost} of {i.partners_at_closing} ({formatPct(i.partners_lost_pct)})
             </Table.Td>
           </Table.Tr>
           <Table.Tr>
             <Table.Td>Clients balked at the merged card</Table.Td>
             <Table.Td className="tst-num">
-              {i.clients_lost} (their card +{i.card_rise_pct}%)
+              {i.clients_lost} (their card +{formatPct(i.card_rise_pct)})
             </Table.Td>
           </Table.Tr>
           <Table.Tr>
             <Table.Td>Culture clash</Table.Td>
-            <Table.Td className="tst-num">{i.clash_pct}%</Table.Td>
+            <Table.Td className="tst-num">{formatPct(i.clash_pct)}</Table.Td>
           </Table.Tr>
           {i.surrender_cents > 0 && (
             <Table.Tr>
               <Table.Td>Lease surrendered</Table.Td>
-              <Table.Td className="tst-num">{formatMoney(i.surrender_cents)}</Table.Td>
+              <Table.Td className="tst-num">{formatMoneyWhole(i.surrender_cents)}</Table.Td>
             </Table.Tr>
           )}
         </Table.Tbody>
@@ -484,7 +508,7 @@ export function VereinCard({ m }: { m: Mergers }) {
       <Title order={5}>{v.name} (a verein)</Title>
       <Text size="sm" c="dimmed">
         Formed {v.formed}. Each member keeps its own books and profit pool; shared costs are split
-        by revenue (your share to date {formatMoney(v.costs_cents)}).
+        by revenue (your share to date {formatMoneyWhole(v.costs_cents)}).
       </Text>
       <Table mt="xs">
         <Table.Thead>
@@ -503,7 +527,7 @@ export function VereinCard({ m }: { m: Mergers }) {
               <Table.Td>{x.city}</Table.Td>
               <Table.Td>{x.joined}</Table.Td>
               <Table.Td className="tst-num">{x.lawyers}</Table.Td>
-              <Table.Td className="tst-num">{formatMoneyShort(x.revenue_cents)}</Table.Td>
+              <Table.Td className="tst-num">{formatMoneyWhole(x.revenue_cents)}</Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>
@@ -520,11 +544,11 @@ export function ExitCard({ m }: { m: Mergers }) {
       <Title order={4}>The exit</Title>
       <Text size="sm">
         In {e.turn} the firm joined {e.firm}, number {e.rank} by revenue (
-        {formatMoneyShort(e.revenue_cents)} a year). The campaign ends here.
+        {formatMoneyWhole(e.revenue_cents)} a year). The campaign ends here.
       </Text>
       <Text size="sm" mt="xs">
-        Your capital account: {formatMoney(e.capital_cents)} · your draws and true-ups to date:{' '}
-        {formatMoney(e.earnings_cents)}
+        Your capital account: {formatMoneyWhole(e.capital_cents)} · your draws and true-ups to date:{' '}
+        {formatMoneyWhole(e.earnings_cents)}
       </Text>
     </Card>
   );
@@ -533,7 +557,8 @@ export function ExitCard({ m }: { m: Mergers }) {
 export function MergersScreen() {
   const { slug = '' } = useParams();
   const q = useMergers(slug);
-  if (!q.data) return <Text c="dimmed">Loading…</Text>;
+  if (q.isError) return <LoadError title="Mergers could not be read" error={q.error} />;
+  if (!q.data) return <Loading />;
   const m = q.data;
   const open = m.deals.filter((d) => d.ended === null && d.stage !== 'closed');
   const past = m.deals.filter((d) => !(d.ended === null && d.stage !== 'closed'));
@@ -545,7 +570,8 @@ export function MergersScreen() {
         <Alert color="gray">Only the managing partner can make merger moves.</Alert>
       )}
       <Text size="sm" c="dimmed">
-        Energy {m.energy}. A merger needs {m.vote_pct}% of each partnership.
+        <Term id="energy">Energy</Term> {m.energy}. A merger needs {formatPct(m.vote_pct)} of each
+        partnership.
       </Text>
       {open.map((d) => (
         <DealCard key={d.id} d={d} slug={slug} m={m} />

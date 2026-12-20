@@ -16,6 +16,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import {
   useClassifyAnswer,
@@ -145,8 +146,9 @@ function Conversation({
   const hold = useHoldTalk(slug);
   const classify = useClassifyAnswer(slug);
   const view = preview.data;
-  if (preview.error) return <Alert color="red">{preview.error.message}</Alert>;
-  if (!view) return <Text>Loading…</Text>;
+  if (preview.isError)
+    return <LoadError title="The conversation could not be read" error={preview.error} />;
+  if (!view) return <Loading label="Loading the conversation" />;
   const next = view.prompts[view.answers.length];
   return (
     <Card withBorder data-testid="conversation">
@@ -240,6 +242,11 @@ function Conversation({
           <Button variant="default" onClick={onClose}>
             Leave it
           </Button>
+          {!view.complete && (
+            <Text size="xs" c="dimmed" data-testid="hold-reason">
+              Answer every question before you finish.
+            </Text>
+          )}
         </Group>
       </Stack>
     </Card>
@@ -256,15 +263,21 @@ export function ConversationScreen() {
     data: talks.data?.held ?? [],
     getRowId: (r) => String(r.id),
   });
-  if (talks.error) return <Alert color="red">{talks.error.message}</Alert>;
-  if (!talks.data) return <Text>Loading…</Text>;
+  if (talks.isError)
+    return <LoadError title="Conversations could not be read" error={talks.error} />;
+  if (!talks.data) return <Loading />;
   return (
     <Stack>
       <Title order={2}>Conversations</Title>
       <SimpleGrid cols={{ base: 1, lg: 2 }}>
         <Stack>
           <Available talks={talks.data.available} onOpen={setOpen} />
-          <DataTable table={table} label="Held" rowTestId="held-row" empty="None held yet." />
+          <DataTable
+            table={table}
+            label="Held"
+            rowTestId="held-row"
+            empty="You have not held a conversation yet."
+          />
         </Stack>
         {open ? (
           <Conversation

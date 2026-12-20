@@ -1,0 +1,301 @@
+# The in-game glossary (PT-M30c sub-task 2; TST's glossary.yaml, M7b, as the pattern): a short
+# definition behind each term a law-firm outsider would not know, shown where the term appears
+# (the front end's <Term>, a dotted underline that opens on hover or keyboard focus) and on the
+# Glossary screen. Help text, not game data: no rule reads it, and it changes no result.
+#
+# Each entry: `term`, the words as the screens show them; `text`, one or two plain sentences;
+# `match`, the patterns (regular expressions, matched against a screen's visible text) by which
+# the e2e (frontend/e2e/m30c.spec.ts) finds the term on a screen and checks that it carries its
+# help there. Never mention a hidden value (ADR-0007, CLAUDE.md section 10): these describe what
+# the player can see.
+terms:
+  # --- money and the firm's economics -------------------------------------------------------
+  pep:
+    term: PEP
+    text: "Profits per equity partner: the year's profit divided by the number of equity partners. The headline number by which law firms are compared."
+    match: ['\bPEP\b', '\b[Pp]rofits? per (equity )?partner\b']
+  rpl:
+    term: RPL
+    text: "Revenue per lawyer: the year's fees divided by the number of lawyers."
+    match: ['\bRPL\b', '\b[Rr]evenue per lawyer\b']
+  wip:
+    term: WIP
+    text: "Work in progress: hours worked for clients but not billed yet, at the firm's standard rates. Unbilled WIP is money the firm has earned but not asked for."
+    match: ['\bWIP\b']
+  realisation:
+    term: Realisation
+    text: "The share of the standard value of the hours worked that the firm actually bills (billed ÷ standard). Discounts and write-downs lower it."
+    match: ['\b[Rr]ealisation\b']
+  utilisation:
+    term: Utilisation
+    text: "The share of lawyers' available hours spent on billable client work (billable ÷ capacity). Too low and the firm is overstaffed; too high and people burn out."
+    match: ['\b[Uu]tilisation\b']
+  collection:
+    term: Collection
+    text: "The share of billed fees that clients have paid (collected ÷ billed)."
+    match: ['^Collection$', '\b[Cc]ollection rate\b']
+  lockup:
+    term: Lockup
+    text: "How many days of fees are tied up in unbilled work and unpaid bills: (WIP + receivables) ÷ a day's fees. Lower is better for cash."
+    match: ['\b[Ll]ock-?up\b']
+  receivables:
+    term: Receivables
+    text: "Bills sent to clients and not yet paid."
+    match: ['\b[Rr]eceivables\b']
+  leverage:
+    term: Leverage
+    text: "How many lawyers each partner supports. More leverage means more associates' hours behind each partner, which raises profits per partner until supervision gets thin."
+    match: ['\b[Ll]everage\b']
+  margin:
+    term: Margin
+    text: "Profit as a share of fees: what is left of each dollar billed after salaries, rent and other costs."
+    match: ['^Margin$']
+  accrual:
+    term: Accrual
+    text: "Accounts kept as work is billed and costs fall due, whatever the cash. The cash view counts only money in and out."
+    match: ['^Accrual$']
+  write_down:
+    term: Write-down
+    text: "Cutting the value of hours already worked before they are billed, usually to keep a client happy. It lowers realisation."
+    match: ['\b[Ww]rite-?downs?\b']
+  rate_card:
+    term: Rate card
+    text: "The firm's standard hourly rates by lawyer level. Bills start from the rate card; discounts and fixed fees move away from it."
+    match: ['\b[Rr]ate card\b']
+  billable:
+    term: Billable hours
+    text: "Hours a lawyer can charge to a client. The billable target is how many the firm expects each lawyer to bill in a year."
+    match: ['\b[Bb]illable\b']
+  flow_work:
+    term: Flow work
+    text: "Small, routine matters that arrive steadily from clients without a named team; the firm's hours on them are billed in bulk."
+    match: ['\b[Ff]low work\b']
+  revolver:
+    term: Revolver
+    text: "A revolving credit line from the bank: the firm can draw and repay it as cash needs change, within its limit and the bank's covenants."
+    match: ['\b[Rr]evolver\b']
+  covenant:
+    term: Covenant
+    text: "A condition of the bank's lending, such as a minimum cash level or a maximum borrowing against fees. Breaking one lets the bank cut the line."
+    match: ['\b[Cc]ovenants?\b']
+  client_account:
+    term: Client account
+    text: "Money the firm holds for clients (settlement funds, deposits). It is never the firm's cash, and any shortfall is a serious regulatory breach."
+    match: ['\b[Cc]lient account\b', '\b[Cc]lient money\b']
+  fx:
+    term: FX
+    text: "Foreign exchange: offices abroad earn and spend in their own currency, and the firm reports in dollars, so exchange-rate moves change the dollar figures."
+    match: ['\bFX\b']
+
+  # --- partnership -----------------------------------------------------------------------------
+  equity_partner:
+    term: Equity partner
+    text: "An owner of the firm: shares in its profit (and losses), puts in capital and votes. Profits per partner are counted over equity partners."
+    match: ['\b[Ee]quity partners?\b']
+  income_partner:
+    term: Income partner
+    text: "A partner by title who is paid a salary and bonus rather than a share of profit, and has no vote; often a step before equity."
+    match: ['\b[Ii]ncome partners?\b', '\b[Nn]on-equity\b']
+  lockstep:
+    term: Lockstep
+    text: "A way of splitting profit by seniority: each partner climbs a ladder of points with years of service, whatever they bill. Modified lockstep adds bonuses or gates for performance."
+    match: ['\b[Ll]ockstep\b']
+  points:
+    term: Points
+    text: "A partner's share of the profit pool: profit is divided in proportion to points. How points are set depends on the compensation system."
+    match: ['^Points$']
+  comp:
+    term: Comp
+    text: "Compensation: what a partner takes from the firm in a year, set at the December compensation round under the partnership agreement."
+    match: ['\bComp\b', '\b[Cc]omp (round|system)\b']
+  draws:
+    term: Draws
+    text: "Monthly payments to partners on account of their expected share of profit; the year-end true-up settles the difference."
+    match: ['\b[Dd]raws\b', '\b[Dd]rawn\b']
+  true_up:
+    term: True-up
+    text: "The year-end settlement between what partners drew during the year and the profit they were actually allocated."
+    match: ['\b[Tt]rue-?up\b']
+  partners_capital:
+    term: "Partners' capital"
+    text: "Money the equity partners have paid into the firm. It funds working capital and is repaid when a partner leaves."
+    match: ["\\b[Pp]artners' capital\\b", '\b[Cc]apital (accounts?|call)\b']
+  lateral:
+    term: Lateral
+    text: "A lawyer hired from another firm at a senior level, often a partner who brings clients (a book of business) with them."
+    match: ['\b[Ll]aterals?\b']
+  book:
+    term: Book of business
+    text: "The fees a partner's own clients bring in a year: what may follow them if they move firms."
+    match: ['\b[Bb]ook of business\b']
+  whip_count:
+    term: Whip count
+    text: "How the partners are expected to vote on a pending motion, counted before the vote."
+    match: ['\b[Ww]hip count\b']
+  managing_partner:
+    term: Managing partner
+    text: "The partner elected to run the firm day to day. Many decisions are theirs, or need their energy."
+    match: ['\b[Mm]anaging partner\b', '\bOffice MP\b']
+  stage:
+    term: Stage
+    text: "How large and formal the firm has become (by lawyers). Each stage opens new leadership seats and management needs."
+    match: ['\b[Ss]tage \d\b', '^Stage$']
+  exco:
+    term: Executive committee
+    text: "The partners who sit in the firm's leadership seats (finance, people, practices and so on) and run their areas for the managing partner."
+    match: ['\b[Ee]xecutive committee\b']
+
+  # --- clients and work ------------------------------------------------------------------------
+  matter:
+    term: Matter
+    text: "A piece of legal work for a client: a deal, a case or an advice job, with its own team, budget and bills."
+    match: ['^Matters?$']
+  panel:
+    term: Panel
+    text: "A client's list of approved outside law firms. Only firms on the panel are sent most of the client's work; panels are reviewed every few years."
+    match: ['\b[Pp]anels?\b']
+  wallet:
+    term: Wallet
+    text: "What a client spends on outside lawyers in a year, across every firm (an estimate)."
+    match: ['\b[Ww]allet\b']
+  share_of_wallet:
+    term: Our share
+    text: "The part of a client's legal spend that comes to this firm."
+    match: ['^Our share$']
+  cross_sell:
+    term: Cross-sell
+    text: "Introducing a client who uses one practice to the firm's other practices."
+    match: ['\b[Cc]ross-sell\b']
+  conflict:
+    term: Conflict of interest
+    text: "When acting for one client would be against another client's interests. The firm must refuse the work or get a waiver from the client."
+    match: ['\b[Cc]onflict(ed|s)?\b']
+  waiver:
+    term: Waiver
+    text: "A client's written consent to the firm acting despite a conflict of interest. An advance waiver covers future conflicts."
+    match: ['\b[Ww]aiver\b']
+  rfp:
+    term: RFP
+    text: "Request for proposals: a client invites several firms to pitch for a piece of work or a place on its panel."
+    match: ['\bRFPs?\b']
+  contingency:
+    term: Contingency fee
+    text: "A fee paid only if the case is won, as a share of what is recovered. The firm carries the risk of losing."
+    match: ['\b[Cc]ontingency\b']
+  litigation_funding:
+    term: Litigation funding
+    text: "A third party pays a case's costs in return for a share of any recovery; if the case is lost, the funder loses its money (non-recourse)."
+    match: ['\b[Ll]itigation funding\b', '\b[Ff]under\b', '\b[Nn]on-recourse\b']
+  practice:
+    term: Practice
+    text: "An area of law the firm works in (M&A, litigation, tax and so on), with its own lawyers, clients and market."
+    match: ['^Practices?$']
+  pro_bono:
+    term: Pro bono
+    text: "Free legal work for people or causes who cannot pay. It earns no fees but builds reputation and morale."
+    match: ['\b[Pp]ro bono\b']
+  secondment:
+    term: Secondment
+    text: "Lending a lawyer to work inside a client's legal team for some months; it deepens the relationship."
+    match: ['\b[Ss]econdments?\b']
+
+  # --- the market and outside capital ---------------------------------------------------------
+  band:
+    term: Band
+    text: "A directory's ranking tier for a practice (Band 1 is the top). Clients read the directories when choosing firms."
+    match: ['^Bands?$', '\b[Bb]and \d', '\b[Dd]irectory bands?\b', '\b(by|[Oo]ur) bands?\b']
+  alsp:
+    term: ALSP
+    text: "Alternative legal service provider: a company that does routine legal work (review, contracts, compliance) cheaper than a law firm, often with technology."
+    match: ['\bALSPs?\b']
+  big_four:
+    term: Big Four
+    text: "The four largest accounting firms (Deloitte, PwC, EY and KPMG), whose legal arms compete with law firms where the rules allow."
+    match: ['\bBig Four\b']
+  abs:
+    term: ABS
+    text: "Alternative business structure: a law firm that outside investors may own part of. England and Wales allow it from 2011; most US states do not."
+    match: ['\bABS\b']
+  mso:
+    term: MSO
+    text: "Management services organisation: a company owned by investors that runs a law firm's business side, where the rules forbid them to own the firm."
+    match: ['\bMSO\b']
+  verein:
+    term: Verein
+    text: "A Swiss association under which separate law firms share a brand and clients while keeping their own profits and liabilities."
+    match: ['\b[Vv]erein\b']
+  earn_out:
+    term: Earn-out
+    text: "Part of a sale price paid later, only if the business meets agreed targets."
+    match: ['\b[Ee]arn-outs?\b']
+  free_float:
+    term: Free float
+    text: "The share of a listed firm's shares that trade freely on the market."
+    match: ['\b[Ff]ree float\b']
+  difc:
+    term: DIFC
+    text: "Dubai International Financial Centre: a financial free zone with its own English-language common-law courts and rules for foreign law firms."
+    match: ['\bDIFC\b']
+  bar_admission:
+    term: Bar admission
+    text: "A lawyer's licence to practise in a jurisdiction. Working abroad needs a local admission or the rules for foreign lawyers."
+    match: ['\b[Bb]ar admissions?\b', '^Admissions$']
+  jurisdiction:
+    term: Jurisdiction
+    text: "A legal system with its own laws, courts and rules for lawyers: a country, or a state or zone within one."
+    match: ['\b[Jj]urisdictions?\b']
+
+  # --- people and risk ---------------------------------------------------------------------------
+  potential:
+    term: Potential
+    text: "How good a person may become, as far as the firm can tell: a range that narrows as the firm sees more of their work."
+    match: ['^Potential$']
+  familiarity:
+    term: Familiarity
+    text: "How well a lawyer knows a practice's work. It grows with hours in that practice and fades without them."
+    match: ['\b[Ff]amiliarity\b']
+  strain:
+    term: Strain
+    text: "How stretched a person is by hours and pressure. Sustained high strain leads to burnout and departures."
+    match: ['^Strain$']
+  malpractice:
+    term: Malpractice claim
+    text: "A client's claim that the firm's negligence cost them money. The firm's indemnity insurance pays above the deductible."
+    match: ['\b[Mm]alpractice\b']
+  deductible:
+    term: Deductible
+    text: "The part of each insured claim the firm pays itself before the insurer pays the rest."
+    match: ['\b[Dd]eductible\b']
+  indemnity:
+    term: Indemnity insurance
+    text: "Professional insurance against malpractice claims, which most bars require firms to carry."
+    match: ['\b[Ii]ndemnity\b']
+  # --- PT-M30d's playtest (issue 70: A-5, A-6, A-8, A-10, A-13) ----------------------------
+  energy:
+    term: Energy points
+    text: "The managing partner's time: 60 points a month, none carried over. Interviews, reference checks, searches, pitches and conversations each spend some at once."
+    match: ['^Energy \d', '\b[Ee]nergy points?\b']
+  ability:
+    term: Ability
+    text: "A person's current ability on a 10-200 scale, built from their role's skills (each skill is 1-20). Shown as the range the firm has seen; it narrows as the firm works with them."
+    match: ['^Ability$']
+  morale:
+    term: Morale
+    text: "How content a person is, 0-100. Low morale makes people listen to rivals' offers and leave; pay, workload and the people around them move it."
+    match: ['^Morale$']
+  work_done:
+    term: Work done
+    text: "The value at standard rates of every hour worked on a matter so far, billed or not. Unbilled WIP is the part not yet billed."
+    match: ['^Work done$']
+  pitch_claim:
+    term: Pitch claims
+    text: "Promises made in a pitch. Each claim the firm can back up helps it win; one it cannot back up counts against it. References: a closed matter for a client in the same sector. Track record: three closed matters in the RFP's practices. Continuity: the client's relationship partner leads the team. AI efficiency: the firm's AI at or above the market's."
+    match: ['\b[Pp]itch claims?\b', '^Track record$', '^Continuity$', '^A[Ii] efficiency$']
+  allocated_profit:
+    term: Allocated profit
+    text: "The profit the partnership divides among its partners at the December allocation. Finance's profit is the accounts' figure for the year; the two can differ by what the agreement keeps back and by timing."
+    match: ['\b[Pp]rofit allocated\b', '\b[Aa]llocated profit\b', '^Profit \(last year\)$']
+  undistributed:
+    term: Undistributed profit
+    text: "Profit the firm has earned but not yet paid out to its partners: it stays in the firm until the allocation or a distribution."
+    match: ['\b[Uu]ndistributed profit\b']

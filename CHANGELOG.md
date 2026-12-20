@@ -4,6 +4,20 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
 
 ## Unreleased
 
+- **PT-M30c, screens, help and the first hour** (brief `docs/tasks/PT-M30c-screens-and-help.md`, audit `docs/research/screens-audit.md`; lane F, with PT-M30d's playtest findings, issue #70). Presentation only: nothing in `ptk/sim`, no balance key, **golden snapshots and the state cache unchanged**; the new API fields are read-only and carry no hidden value.
+  - **A December 2034 save:** practice save `pt-2034` (`ptk/long_save.py`), the balance runner's steady strategy on seed 2 played to December 2034.
+  - **Speed:** `read_state` keeps the last state it loaded per save until the save changes (file stamp plus SQLite `data_version`): every screen's endpoints on the 2034 save drop from about 4 s to under 100 ms (clients about 300 ms).
+  - **Glossary:** `data/glossary.yaml` (70 terms), `GET /api/glossary`, `<Glossed>`/`<Term>` help where each term appears, and a Glossary screen.
+  - **Needs you now:** `GET /api/saves/{slug}/needs` orders what needs the player by urgency (cash and the revolver, critical and major events, overdue matters, trials, votes, offers, proposals, RFPs, advice), each linked to its screen; every inbox item carries the screen that resolves it (`InboxItemOut.screen`).
+  - **Consistency:** one pattern for money, hours, percentages, ranges and multiples (`src/lib/units.ts`, enforced by `units.test.ts`); People, Partnership's partners, Finance's bills and Recruitment's candidates on `DataTable`; loading, error and empty states on every screen (the Founder and Family screens say when the founder has left); disabled reasons as text; a skip link and `g`+letter shortcuts; Continue refreshes every screen.
+  - **Playtest:** a campus search shows its size and summer pay before it opens (`CampusOut.per_search`, `summer_pay_cents`, `summer_months`); labels instead of raw keys; the Matter header's "Work done"; save names on the Saves screen; the counter field labelled and its refusal shown; pick-then-act steps explained; seat help without milestone ids.
+  - **One writer at a time per save** (`saves.writing` around `run_turn` and `run_action`): overlapping actions waited for nothing and could fail with "database is locked"; the second now waits.
+  - **Org on a large firm:** native selects for moving members, large groups' members and filled hiring plans on request.
+  - **e2e** `m30c.spec.ts`: every screen with the 2034 save under 1 s, no console error, every glossary term with its help.
+  - **Fix after the merge (e2e red on `main`, same tree as the green branch run):**
+    - *Collector pauses.* The cached 2034 state's 1.7 million objects made every full garbage-collector pass take 0.4–0.6 s locally and 2.7 s on a CI runner, stalling Rankings. `read_state` now collects once and freezes after caching a new state; full passes drop to about 20 ms (test `test_pt_m30c_collector.py`).
+    - *`m4.spec.ts`.* The heading check now matches "Partnership" exactly. It could also match the screen's "The partnership agreement" heading once that section had loaded.
+
 - **PT-M30a, case merit, settlement and trial weeks** (brief `docs/tasks/PT-M30a-case-merit-and-trials.md`, dossier `docs/research/case-merit.md`, ADR PT-0032; lane D).
   - **The engine** (`ptk/sim/cases/`; migration `0026_cases`, schema v26). Each contested matter of the player's firm has a case file:
     - a hidden merit by kind and side (`data/cases.yaml`);

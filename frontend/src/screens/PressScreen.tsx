@@ -27,8 +27,11 @@ import {
   type PressStatement,
 } from '../lib/api';
 import { humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatRange } from '../lib/units';
 import { bandText, claimProblem, signedDelta, type ClaimDraft } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Glossed } from '../components/Term';
 
 // Press (spec 12.1-12.2, 16; PT-M16): the firm's credibility and its causes, press moments
 // (the ones answerable this month first, with a tone and an optional public claim), the
@@ -54,7 +57,7 @@ function Causes({ causes, testId }: { causes: PressCause[]; testId: string }) {
     <Stack gap={2} data-testid={testId}>
       {causes.slice(0, 8).map((c, i) => (
         <Text size="xs" key={i}>
-          <span className="tst-num">{signedDelta(c.delta)}</span> {c.cause}{' '}
+          <span className="tst-num">{signedDelta(c.delta)}</span> <Glossed text={c.cause} prose />{' '}
           <span className="tst-muted">({c.date_label})</span>
         </Text>
       ))}
@@ -95,12 +98,18 @@ function OpenMoment({ slug, m, p }: { slug: string; m: PressMoment; p: Press }) 
   return (
     <Card withBorder data-testid="moment-open">
       <Group justify="space-between">
-        <Text fw={600}>The press asks about {m.about}</Text>
+        <Text fw={600}>
+          <Glossed text={`The press asks about ${m.about}`} prose />
+        </Text>
         <Text size="sm" c="dimmed">
           {m.date_label}
         </Text>
       </Group>
-      {m.detail && <Text size="sm">{m.detail}</Text>}
+      {m.detail && (
+        <Text size="sm">
+          <Glossed text={m.detail} prose />
+        </Text>
+      )}
       {(m.person || m.practice || m.rival) && (
         <Text size="xs" c="dimmed" data-testid="moment-about">
           {[m.person, m.practice && practiceLabel(m.practice), m.rival].filter(Boolean).join(' · ')}
@@ -142,7 +151,7 @@ function OpenMoment({ slug, m, p }: { slug: string; m: PressMoment; p: Press }) 
             />
             <NumberInput
               w={120}
-              label={`Months (${p.claim_months[0]}-${p.claim_months[1]})`}
+              label={`Months (${formatRange(p.claim_months[0], p.claim_months[1])})`}
               min={p.claim_months[0]}
               max={p.claim_months[1]}
               value={draft.months ?? ''}
@@ -175,8 +184,13 @@ function OpenMoment({ slug, m, p }: { slug: string; m: PressMoment; p: Press }) 
         </Text>
       </Group>
       {draft.kind !== null && (
-        <Text size="xs" c="dimmed">
-          {claimProblem(draft, 'bold', ctx) ?? 'A bold or measured answer makes this claim.'}
+        <Text size="xs" c="dimmed" data-testid="tone-reasons">
+          {/* PT-M30c: why each greyed tone is greyed, in words beside the buttons */}
+          {p.tones
+            .map((tone) => [tone, claimProblem(draft, tone, ctx)] as const)
+            .filter(([, problem]) => problem !== null)
+            .map(([tone, problem]) => `${humanize(tone)}: ${problem}.`)
+            .join(' ') || 'A bold or measured answer makes this claim.'}
         </Text>
       )}
       {answer.error && (
@@ -193,13 +207,19 @@ function OpenMoment({ slug, m, p }: { slug: string; m: PressMoment; p: Press }) 
 const momentHelper = createColumnHelper<GameTableFeatures, PressMoment>();
 const momentColumns = momentHelper.columns([
   momentHelper.accessor('date_label', { header: 'When' }),
-  momentHelper.accessor('about', { header: 'About' }),
+  momentHelper.accessor('about', {
+    header: 'About',
+    cell: (c) => <Glossed text={c.getValue() ?? ''} prose />,
+  }),
   momentHelper.accessor((m) => m.person ?? '', {
     id: 'person',
     header: 'Who',
     cell: (c) => c.getValue() || <span className="tst-muted">—</span>,
   }),
-  momentHelper.accessor('detail', { header: 'Detail' }),
+  momentHelper.accessor('detail', {
+    header: 'Detail',
+    cell: (c) => <Glossed text={c.getValue() ?? ''} prose />,
+  }),
   momentHelper.accessor('status', {
     header: 'Status',
     sortFn: 'alphanumeric',
@@ -228,7 +248,10 @@ const momentColumns = momentHelper.columns([
 
 const claimHelper = createColumnHelper<GameTableFeatures, PressClaim>();
 const claimColumns = claimHelper.columns([
-  claimHelper.accessor('words', { header: 'Claim' }),
+  claimHelper.accessor('words', {
+    header: 'Claim',
+    cell: (c) => <Glossed text={c.getValue() ?? ''} prose />,
+  }),
   claimHelper.accessor('made_label', { header: 'Made' }),
   claimHelper.accessor('deadline_label', { header: 'Deadline' }),
   claimHelper.accessor('status', {
@@ -248,7 +271,10 @@ const statementColumns = statementHelper.columns([
   statementHelper.accessor('date_label', { header: 'When' }),
   statementHelper.accessor('rival', { header: 'Firm', sortFn: 'alphanumeric' }),
   statementHelper.accessor('kind', { header: 'Kind', cell: (c) => humanize(c.getValue()) }),
-  statementHelper.accessor('text', { header: 'Statement' }),
+  statementHelper.accessor('text', {
+    header: 'Statement',
+    cell: (c) => <Glossed text={c.getValue() ?? ''} prose />,
+  }),
 ]);
 
 const feudHelper = createColumnHelper<GameTableFeatures, PressFeud>();
@@ -317,9 +343,8 @@ export function PressScreen() {
     data: data?.feuds ?? [],
     getRowId: (f) => String(f.rival_id),
   });
-  if (q.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (q.error || !data)
-    return <Alert color="red">Could not load the press: {q.error?.message}</Alert>;
+  if (q.isError) return <LoadError title="The press could not be read" error={q.error} />;
+  if (!data) return <Loading />;
   return (
     <Stack gap="lg" data-testid="press-screen">
       <Title order={2}>Press</Title>

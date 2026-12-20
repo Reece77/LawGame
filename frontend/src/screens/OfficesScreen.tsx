@@ -27,9 +27,12 @@ import {
   type OfficeRow,
   type Offices,
 } from '../lib/api';
-import { formatMoney, formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatMoneyWhole, formatMonths, formatWhole, humanize } from '../core/lib/format';
+import { formatPct } from '../lib/units';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { formatLocalWhole } from '../lib/currency';
+import { Glossed } from '../components/Term';
 
 // Offices (spec 8.8, 11.1, 5.7; PT-M11): the firm's offices with their leases, headcount,
 // managing partner, local clients and P&L; the cities it may open in; each office's bar rules;
@@ -48,7 +51,7 @@ const officeColumns = officeHelper.columns([
   // PT-M22: the jurisdiction it chose (the DIFC or onshore UAE, say)
   officeHelper.accessor('jurisdiction_label', {
     header: 'Jurisdiction',
-    cell: (c) => c.getValue() || '—',
+    cell: (c) => (c.getValue() ? <Glossed text={c.getValue() ?? ''} prose /> : '—'),
   }),
   officeHelper.accessor('currency', { header: 'Currency' }),
   officeHelper.accessor('opened', { header: 'Since' }),
@@ -63,11 +66,11 @@ const officeColumns = officeHelper.columns([
   }),
   officeHelper.accessor('rent_cents', {
     header: 'Rent / month',
-    cell: (c) => num(c.getValue() === null ? 'per head' : formatMoneyShort(c.getValue() ?? 0)),
+    cell: (c) => num(c.getValue() === null ? 'per head' : formatMoneyWhole(c.getValue() ?? 0)),
   }),
   officeHelper.accessor('lease_months_left', {
     header: 'Lease left',
-    cell: (c) => num(c.getValue() === null ? '—' : `${c.getValue()} mo`),
+    cell: (c) => num(c.getValue() === null ? '—' : formatMonths(c.getValue() ?? 0)),
   }),
   officeHelper.accessor('managing_partner', {
     header: 'Office MP',
@@ -76,20 +79,20 @@ const officeColumns = officeHelper.columns([
   officeHelper.accessor('clients', { header: 'Clients', cell: (c) => num(c.getValue()) }),
   officeHelper.accessor((r) => r.pnl.year_fees_cents, {
     id: 'fees',
-    header: 'Fees (12 mo)',
+    header: 'Fees (12 months)',
     sortFn: 'basic',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
+    cell: (c) => num(formatMoneyWhole(c.getValue())),
   }),
   officeHelper.accessor((r) => r.pnl.year_profit_cents, {
     id: 'profit',
-    header: 'Profit (12 mo, $)',
+    header: 'Profit (12 months, $)',
     sortFn: 'basic',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
+    cell: (c) => num(formatMoneyWhole(c.getValue())),
   }),
   // PT-M19: an office abroad's profit in its own currency beside the dollar figure
   officeHelper.accessor((r) => r.local?.year_profit ?? null, {
     id: 'local_profit',
-    header: 'Profit (12 mo, local)',
+    header: 'Profit (12 months, local)',
     cell: ({ row }) =>
       num(
         row.original.local
@@ -101,7 +104,7 @@ const officeColumns = officeHelper.columns([
     id: 'month',
     header: 'Last month',
     sortFn: 'basic',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
+    cell: (c) => num(formatMoneyWhole(c.getValue())),
   }),
 ]);
 
@@ -127,7 +130,10 @@ const cityColumns = cityHelper.columns([
     ),
   }),
   cityHelper.accessor('market', { header: 'Jurisdiction' }),
-  cityHelper.accessor('jurisdiction_label', { header: 'Bar' }),
+  cityHelper.accessor('jurisdiction_label', {
+    header: 'Bar',
+    cell: (c) => <Glossed text={c.getValue() ?? ''} prose />,
+  }),
   cityHelper.accessor('currency', { header: 'Currency' }),
   cityHelper.accessor((r) => r.presence.map(humanize).join(', '), {
     id: 'presence',
@@ -135,18 +141,18 @@ const cityColumns = cityHelper.columns([
   }),
   cityHelper.accessor('fx_index_pct', {
     header: 'Prices in $ vs 2005',
-    cell: (c) => num(`${c.getValue()}%`),
+    cell: (c) => num(formatPct(c.getValue())),
   }),
   cityHelper.accessor('demand_pct', {
     header: 'Market',
     sortFn: 'basic',
-    cell: (c) => num(`${c.getValue()}%`),
+    cell: (c) => num(formatPct(c.getValue())),
   }),
-  cityHelper.accessor('rate_pct', { header: 'Rates', cell: (c) => num(`${c.getValue()}%`) }),
-  cityHelper.accessor('pay_pct', { header: 'Pay', cell: (c) => num(`${c.getValue()}%`) }),
+  cityHelper.accessor('rate_pct', { header: 'Rates', cell: (c) => num(formatPct(c.getValue())) }),
+  cityHelper.accessor('pay_pct', { header: 'Pay', cell: (c) => num(formatPct(c.getValue())) }),
   cityHelper.accessor('rent_per_seat_cents', {
     header: 'Rent / seat',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
+    cell: (c) => num(formatMoneyWhole(c.getValue())),
   }),
   cityHelper.accessor((r) => r.rivals.map((f) => f.name).join(', '), {
     id: 'rivals',
@@ -168,8 +174,8 @@ function OfficesTable({ o }: { o: Offices }) {
       <h3 className="tst-ptitle">Offices</h3>
       <DataTable table={table} label="Offices" rowTestId="office-row" />
       <Text size="xs" c="dimmed" mt="xs">
-        Lease liabilities {formatMoney(o.lease_liabilities_cents)} · leases run {o.lease_months}{' '}
-        months · fit-out {formatMoneyShort(o.fit_out_per_seat_cents)} a seat
+        Lease liabilities {formatMoneyWhole(o.lease_liabilities_cents)} · leases run{' '}
+        {o.lease_months} months · fit-out {formatMoneyWhole(o.fit_out_per_seat_cents)} a seat
       </Text>
     </div>
   );
@@ -203,7 +209,9 @@ function JurisdictionsPanel({ o }: { o: Offices }) {
   if (cities.length === 0) return null;
   return (
     <div className="tst-panel" data-testid="jurisdictions-panel">
-      <h3 className="tst-ptitle">Jurisdictions</h3>
+      <h3 className="tst-ptitle">
+        <Glossed text="Jurisdictions" />
+      </h3>
       <Stack gap="xs">
         {cities.map((c) => (
           <div key={c.key} data-testid={`choices-${c.key}`}>
@@ -212,7 +220,8 @@ function JurisdictionsPanel({ o }: { o: Offices }) {
             </Text>
             {(c.choices ?? []).map((j) => (
               <Text key={j.key} size="sm" data-testid={`choice-${j.key}`}>
-                {j.label}: {j.presence.map(humanize).join(', ') || 'no foreign firm now'}
+                <Glossed text={j.label} prose />:{' '}
+                {j.presence.map(humanize).join(', ') || 'no foreign firm now'}
                 {j.court ? ` · courts: ${j.court}` : ''}
                 {j.arbitration ? ` · arbitration: ${j.arbitration}` : ''}
                 {j.advocate ? ' · cases argued by a local advocate' : ''}
@@ -248,7 +257,7 @@ function PresenceLimits({ o }: { o: Offices }) {
                 {(c.jurisdictions ?? []).length > 1 && ` (${x.jurisdiction_label})`}
                 {x.limits.length > 0 ? `: ${x.limits.join('; ')}` : ': no limits'}
                 {x.licence_cost_cents !== null &&
-                  ` (licence ${formatMoneyShort(x.licence_cost_cents)})`}
+                  ` (licence ${formatMoneyWhole(x.licence_cost_cents)})`}
               </Text>
             ))}
           </div>
@@ -344,7 +353,7 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
         ) : (
           <>
             <Select
-              label="Practice"
+              label={<Glossed text="Practice" />}
               data={practices.map((p) => ({ value: p.key, label: p.label }))}
               value={practice}
               onChange={setPractice}
@@ -472,7 +481,10 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
   const officeName = new Map(o.offices.map((x) => [x.id, x.label]));
   const columns = lawyerHelper.columns([
     lawyerHelper.accessor('name', { header: 'Lawyer', sortFn: 'alphanumeric' }),
-    lawyerHelper.accessor('level', { header: 'Level' }),
+    lawyerHelper.accessor('level', {
+      header: 'Level',
+      cell: ({ getValue }) => <Glossed text={getValue()} prose />,
+    }),
     lawyerHelper.accessor((r) => officeName.get(r.office_id) ?? '', {
       id: 'office',
       header: 'Office',
@@ -593,11 +605,11 @@ function Rules({ o }: { o: Offices }) {
                   {humanize(x.type)}: {x.limits.join('; ')}
                 </Text>
               ))}
-            <Text size="sm">Tax on offices&apos; profit: {r.tax_pct}%</Text>
+            <Text size="sm">Tax on offices&apos; profit: {formatPct(r.tax_pct)}</Text>
             {r.insurance_min_cents !== null && (
               <Text size="sm">
-                Indemnity insurance compulsory: at least {formatMoneyShort(r.insurance_min_cents)} a
-                claim ({formatMoneyShort(r.insurance_llp_min_cents ?? 0)} for an LLP)
+                Indemnity insurance compulsory: at least {formatMoneyWhole(r.insurance_min_cents)} a
+                claim ({formatMoneyWhole(r.insurance_llp_min_cents ?? 0)} for an LLP)
               </Text>
             )}
             {r.client_money && <Text size="sm">Client money: {r.client_money}</Text>}
@@ -617,9 +629,9 @@ function Rules({ o }: { o: Offices }) {
 export function OfficesScreen() {
   const { slug = '' } = useParams();
   const offices = useOffices(slug);
-  if (offices.isLoading) return <Text>Loading…</Text>;
-  if (offices.error || !offices.data)
-    return <Alert color="red">{offices.error?.message ?? 'No offices'}</Alert>;
+  if (offices.isError)
+    return <LoadError title="The offices could not be read" error={offices.error} />;
+  if (!offices.data) return <Loading />;
   const o = offices.data;
   return (
     <Stack gap="md" data-testid="offices-screen">

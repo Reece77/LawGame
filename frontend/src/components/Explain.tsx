@@ -1,10 +1,12 @@
 // Ported from TST frontend/src/components/Explain.tsx @ 02fba2aa; changed: the breakdown, its
-// band and note only (no 12-month trend or Ask why yet); a slug route param.
+// band and note only (no 12-month trend or Ask why yet); a slug route param; PT-M30c: the shell's
+// Loading and LoadError states.
 import { Drawer, Text } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { useExplain, type ExplainData, type ExplainMetric } from '../lib/api';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatUnit, itemText } from '../lib/explain';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { DataTable } from './DataTable';
@@ -95,10 +97,10 @@ export function ExplainPanel({
       size="lg"
       title={e ? `${e.label}: ${e.subject}` : 'Explain'}
     >
-      {explain.isPending ? (
-        <Text c="dimmed">Loading…</Text>
-      ) : explain.error || !e ? (
-        <Text c="red">Could not explain this number: {explain.error?.message}</Text>
+      {explain.isError ? (
+        <LoadError title="Could not explain this number" error={explain.error} />
+      ) : !e ? (
+        <Loading label="Loading the explanation" />
       ) : (
         <div
           style={{ display: 'flex', flexDirection: 'column', gap: 16 }}

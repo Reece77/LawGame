@@ -1,5 +1,4 @@
 import {
-  Alert,
   Badge,
   Button,
   Group,
@@ -15,7 +14,9 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RunBy } from '../components/RunBy';
-import { formatBpShort, formatMoneyShort, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatBpShort, formatMoneyWhole, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatPct } from '../lib/units';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import {
   useInvestInEra,
@@ -29,6 +30,7 @@ import {
   type TechProduct,
   type TechTask,
 } from '../lib/techApi';
+import { Glossed } from '../components/Term';
 
 // Technology (spec 13, 16; PT-M14): the eras, the firm's adoption against the market's, what
 // each costs; efficiency by task and what clients cut from hourly bills; the training
@@ -101,19 +103,19 @@ function eraColumns(slug: string) {
     eraHelper.accessor('strength_pct', {
       header: 'Strength',
       sortFn: 'basic',
-      cell: (c) => <span className="tst-num">{c.getValue()}%</span>,
+      cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
     }),
     eraHelper.accessor('market_pct', {
       header: 'Market adoption',
       sortFn: 'basic',
-      cell: (c) => <span className="tst-num">{c.getValue()}%</span>,
+      cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
     }),
     eraHelper.accessor('adoption_pct', {
       header: 'Our adoption',
       sortFn: 'basic',
       cell: ({ row }) => (
         <span className="tst-num" data-testid={`adoption-${row.original.key}`}>
-          {row.original.adoption_pct}%{' '}
+          {formatPct(row.original.adoption_pct)}{' '}
           {row.original.rolled_out ? (
             <Badge size="xs" color="teal" variant="light">
               firm-wide
@@ -131,9 +133,9 @@ function eraColumns(slug: string) {
       sortFn: 'basic',
       cell: ({ row }) => (
         <span className="tst-num">
-          {formatMoneyShort(row.original.monthly_cents)}{' '}
+          {formatMoneyWhole(row.original.monthly_cents)}{' '}
           <span className="tst-muted">
-            (platform {formatMoneyShort(row.original.platform_cents)}
+            (platform {formatMoneyWhole(row.original.platform_cents)}
             {row.original.platform ? ', bought' : ''};{' '}
             {formatMoneyWhole(row.original.subscription_cents)} a lawyer)
           </span>
@@ -158,7 +160,7 @@ const taskColumns = taskHelper.columns([
   taskHelper.accessor('exposure_pct', {
     header: 'AI exposure',
     sortFn: 'basic',
-    cell: (c) => <span className="tst-num">{c.getValue()}%</span>,
+    cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
   }),
   taskHelper.accessor('efficiency_pct', {
     header: 'Our hours (per 100)',
@@ -195,8 +197,11 @@ function Training({ slug, t }: { slug: string; t: Tech['training'] }) {
       <Text size="sm">
         <span className="tst-num">{t.hours}</span> hours a lawyer a year (full coverage at{' '}
         {t.full_hours}) for <span className="tst-num">{t.trainees}</span> associates and counsel:{' '}
-        <span className="tst-num">{formatMoneyShort(t.monthly_cents)}</span> a month, non-billable.
-        Hours AI removes are juniors' learning hours; training buys it back.
+        <span className="tst-num">{formatMoneyWhole(t.monthly_cents)}</span>
+        <Glossed
+          prose
+          text=" a month, non-billable. Hours AI removes are juniors' learning hours; training buys it back."
+        />
       </Text>
       <Group mt="xs" align="end">
         <NumberInput
@@ -234,13 +239,14 @@ function Clients({ c }: { c: Tech['clients'] }) {
           <Text size="sm">
             Clients cut hourly bills for hours the market no longer needs: a case{' '}
             <span className="tst-num">{formatBpShort(c.case_cut_bp)}</span>, a deal{' '}
-            <span className="tst-num">{formatBpShort(c.deal_cut_bp)}</span>, flow work{' '}
+            <span className="tst-num">{formatBpShort(c.deal_cut_bp)}</span>,{' '}
+            <Glossed text="flow work" prose />{' '}
             <span className="tst-num">{formatBpShort(c.flow_cut_bp)}</span>.
           </Text>
           <Text size="sm">
             Cut from bills over the recent months:{' '}
             <span className="tst-num" data-testid="ai-cut-12m">
-              {formatMoneyShort(c.cut_12m_cents)}
+              {formatMoneyWhole(c.cut_12m_cents)}
             </span>
             .
           </Text>
@@ -251,9 +257,14 @@ function Clients({ c }: { c: Tech['clients'] }) {
         </Text>
       )}
       <Text size="sm" mt={4} data-testid="rfp-standing">
-        {c.rfp_asks
-          ? `RFPs ask for AI and efficiency: the firm is ${STANDING[c.rfp_standing ?? 'level'] ?? 'level with'} the market.`
-          : `RFPs ask for AI and efficiency from ${c.rfp_from_year}.`}
+        <Glossed
+          prose
+          text={
+            c.rfp_asks
+              ? `RFPs ask for AI and efficiency: the firm is ${STANDING[c.rfp_standing ?? 'level'] ?? 'level with'} the market.`
+              : `RFPs ask for AI and efficiency from ${c.rfp_from_year}.`
+          }
+        />
       </Text>
     </div>
   );
@@ -268,12 +279,12 @@ function productColumns(slug: string, retire: ReturnType<typeof useRetireProduct
     productHelper.accessor('price_pct_of_standard', {
       header: 'Price (of standard fees)',
       sortFn: 'basic',
-      cell: (c) => <span className="tst-num">{c.getValue()}%</span>,
+      cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
     }),
     productHelper.accessor('take_up_pct', {
       header: 'Clients taking it',
       sortFn: 'basic',
-      cell: (c) => <span className="tst-num">{c.getValue()}%</span>,
+      cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
     }),
     productHelper.accessor('matters', { header: 'Matters', sortFn: 'basic' }),
     productHelper.accessor('billed_cents', {
@@ -281,8 +292,8 @@ function productColumns(slug: string, retire: ReturnType<typeof useRetireProduct
       sortFn: 'basic',
       cell: ({ row }) => (
         <span className="tst-num">
-          {formatMoneyShort(row.original.billed_cents)}{' '}
-          <span className="tst-muted">({formatMoneyShort(row.original.standard_cents)})</span>
+          {formatMoneyWhole(row.original.billed_cents)}{' '}
+          <span className="tst-muted">({formatMoneyWhole(row.original.standard_cents)})</span>
         </span>
       ),
     }),
@@ -332,7 +343,7 @@ function Products({ slug, t }: { slug: string; t: Tech }) {
             searchable
             data={t.kinds.map((k) => ({
               value: k.kind_key,
-              label: `${k.label} (${k.exposed_pct}% AI-exposed)`,
+              label: `${k.label} (${formatPct(k.exposed_pct)} AI-exposed)`,
             }))}
             value={kind}
             onChange={setKind}
@@ -364,8 +375,8 @@ function Products({ slug, t }: { slug: string; t: Tech }) {
           </Button>
           {chosen && (
             <Text size="xs" c="dimmed">
-              The market expects this work at {chosen.market_cost_pct}% of standard fees; the firm
-              needs {chosen.hours_pct}% of its base hours.
+              The market expects this work at {formatPct(chosen.market_cost_pct)} of standard fees;
+              the firm needs {formatPct(chosen.hours_pct)} of its base hours.
             </Text>
           )}
         </Group>
@@ -399,9 +410,8 @@ export function TechScreen() {
     data: data?.tasks ?? [],
     getRowId: (r) => r.key,
   });
-  if (q.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (q.error || !data)
-    return <Alert color="red">Could not load technology: {q.error?.message}</Alert>;
+  if (q.isError) return <LoadError title="Technology could not be read" error={q.error} />;
+  if (!data) return <Loading />;
   return (
     <Stack gap="lg">
       <Title order={2}>Technology</Title>

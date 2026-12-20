@@ -588,7 +588,7 @@ judges: # spec 7.6a: path, timing and cost only, never the side (ADR PT-0013)
   settlement: 0.5 # settlement-offer chance x (1 + settlement x (pressure - 10) / 10 - trial x (appetite - 10) / 10)
   trial: 0.3
   settlement_floor: 0.2 # the multiplier never falls below this
-  summary_judgment_bp: 1500 # chance at the end of motions that the case is decided without trial, at appetite 10
+  summary_judgment_bp: 1800 # chance at the end of motions that the case is decided without trial, at appetite 10; PT-M30b: 1500 -> 1800 with merit on (T26.trial at 6.1% on the 30-year runs, band 2-6%)
   summary_judgment: 0.5 # per 10 points of appetite over 10
   sanctions: 0.5 # relationship cost of an escaped error in court x (1 + sanctions x (strictness - 10) / 10)
   procedure: 0.15 # output x (1 + procedure x (strictness - 10)/10 x (procedure skill - 10)/10) in discovery and motions
@@ -2146,7 +2146,7 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     arbitration_mult: 0.25 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5; T26 tuning: 0.6 to 0.25 keeps T26.award at 40-60% once clients settle more
     discount: 0.05 # the other side opens this far below its own view of the client's chance (PT-M3a: 0.85 x the view) [A]
     costs_bp: { pleadings: 1200, discovery: 800, motions: 500, trial: 300 } # each side's costs still to come, bp of the stakes [D] B s6 (Jackson's costs by stage)
-    client_margin_bp: 3000 # a client takes up to this much less than its view less its costs (risk aversion; the firm's advice to settle) [A]; T26 tuning: 1000 to 3000 brings T26.trial from 32% to about 4% (seeds 1-10)
+    client_margin_bp: 3300 # PT-M30b: 3000 -> 3300 (T26.trial at the band's top with merit on). a client takes up to this much less than its view less its costs (risk aversion; the firm's advice to settle) [A]; T26 tuning: 1000 to 3000 brings T26.trial from 32% to about 4% (seeds 1-10)
     window_turns: 1 # months an offer stands (as settlement.window_turns)
     counter_max: 2 # counter-offers the firm may make to one offer [A]
   expert:
@@ -2167,7 +2167,7 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     full_p_bp: 8500 # its best price and budget from this chance [A]
     budget_floor_bp: 5000 # its budget at min_p, bp of the full budget [A]
   dismissal: # PT-M30b (ADR PT-0032 13): a motion to dismiss as pleadings end, court cases only; no judge and no side
-    bp: 900 # chance at an even claim (the claimant's true chance 50%), x 2 (1 - that chance): weak claims go [A]; PT-M30b: tuned to T26.settled 60-80% and .dispositive 5-20% (seeds 1-40: 79.6%, 14.5%)
+    bp: 1100 # chance at an even claim (the claimant's true chance 50%), x 2 (1 - that chance): weak claims go [A]; PT-M30b: tuned with judges.summary_judgment_bp and offers.client_margin_bp to T26 (steady to 2015, seeds 1-40: trial 4.3%, settled 78.4%, dispositive 17.1%, sj 6.6%, win 51.0%)
 challenges: # PT-M29 (ptk.sim.modes): challenges' scores (docs/research/scenarios.md Part C)
   score:
     base: 1000 # points for a met goal [A]

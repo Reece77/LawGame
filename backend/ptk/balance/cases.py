@@ -7,8 +7,8 @@ Plays a script with merit on, on each seed, and reads every case file of the run
 - **court cases**: files of a court kind (pleadings to trial) heard in a court, closed;
   **arbitrations**: the same in an arbitral forum;
 - **T26.trial / T26.award**: the share ending in a trial's verdict (an award);
-- **T26.settled**: the share settled; **T26.sj**: ended at summary judgment (closed won or lost
-  with no trial; the game has no other dispositive ruling, so T26.dispositive reads the same);
+- **T26.settled**: the share settled; **T26.dispositive**: closed won or lost with no trial (summary
+  judgment, and from PT-M30b dismissals as pleadings end); **T26.sj**: the same less dismissals;
 - **T26.win**: the claimant's win rate at trial (the firm's client's when it claims, else one
   minus it);
 - **T26.time**: months from opening to the trial's listing (US courts), the median;

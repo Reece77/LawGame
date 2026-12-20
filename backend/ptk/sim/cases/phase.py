@@ -6,6 +6,9 @@
   1. a matter closed this month another way (summary judgment, a conflict) closes its file;
   2. evidence: each stage the matter finished this month narrows the views (stream
      `case_evidence`, 372, keyed (matter, step));
+  2a. PT-M30b (ADR PT-0032 13): a court case whose pleadings ended this month may be dismissed
+     on the motion to dismiss, at `dismissal.bp` x 2 (1 - the claimant's true chance): won for
+     the defendant's firm, lost for the claimant's (the sixth `case_offer` number);
   3. an offer past its window: the client decides alone (`settlement.floor_bp`);
   4. new offers: as a stage ends, or a month in discovery or motions (stream `case_offer`, 373);
   5. a court case at its trial is listed (stream `trial_week`, 374, keyed (matter, 0)); the lead

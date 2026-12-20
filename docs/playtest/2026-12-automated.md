@@ -1,6 +1,6 @@
 # Partner Track playtest 1, automated (PT-M30d)
 
-December 2026. Build: `main` at `b05c0f6` (PT-M30a and PT-M30b's brief merged; PT-M30c not yet). Text mode: templates (no API key). Case merit: off (the default), so Trials stayed empty.
+December 2026. Build played: `main` at `b05c0f6` (PT-M30a and PT-M30b's brief merged; PT-M30c not yet). PT-M30c (PR #71) merged while this report was in review. It worked from issue #70's Session A list, so some A- items may already be fixed on `main`; the findings below describe the build played. Text mode: templates (no API key). Case merit: off (the default), so Trials stayed empty.
 
 The playtest pack ("Partner Track playtest 1") was played as a new player would: through the real screens in Chromium, driven by Playwright. Before each decision I read the screen and wrote down what I would do; after it, I noted what happened. The API was used only to create the saves (`ptk new-game`, `ptk practice-save`) and, read-only, to check a number I had already read on a screen. The four replay scripts and their journals are in `harness/` and `screens/` (see [Harness](#harness)).
 

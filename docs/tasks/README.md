@@ -142,3 +142,12 @@ Each lane's research and frame check may start at once. RNG ids: 340-349 (A), 35
 
 PT-M31 (dynasty) follows PT-M30b and runs alone.
 | [PT-M30d-automated-playtest.md](PT-M30d-automated-playtest.md) | Automated playtest of the four sessions; report and fix lists (docs only) | G | PT-M30a |
+
+## v3, playtest fixes (2026-12-20)
+
+| Brief | Milestone | Lane | Depends on |
+| --- | --- | --- | --- |
+| [PT-M30e-playtest-engine-fixes.md](PT-M30e-playtest-engine-fixes.md) | Engine and economy fixes from the automated playtest (partner retention first) | alone in the simulation | PT-M30d |
+| [PT-M30f-playtest-screen-fixes.md](PT-M30f-playtest-screen-fixes.md) | Screen fixes from the automated playtest (issue #70) | F | PT-M30d |
+
+PT-M30b now waits for PT-M30e.

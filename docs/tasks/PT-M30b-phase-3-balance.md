@@ -2,7 +2,7 @@
 
 **Goal:** the game's systems all switched on together, and the balance debt paid down. Phase 3 built three systems whose effect is still off or untuned (case merit, in-house keep-back, delegated conversations), and 17 known-miss rows now name PT-M30b as their owner, some carried since v2. This milestone switches the systems on, tunes the game with everything in place, and closes each row or brings it to Reece with the evidence. A row that has survived three balance passes is either a bug, a missing mechanic or a wrong band, and the session must say which.
 
-**Outline:** `docs/v3-outline.md` (phase 3b) · **Rules:** CLAUDE.md §12 · **Depends on:** `pt-m30a-done` (all of phase 3 has merged) · **Lane:** runs alone in the simulation; PT-M30c (screens and help, no simulation changes) may run beside it. Owns every system and key passed on under §12 rule 6. Writes to `Reece77/sim-core` only if unavoidable, and then stops and asks first.
+**Outline:** `docs/v3-outline.md` (phase 3b) · **Rules:** CLAUDE.md §12 · **Depends on:** `pt-m30e-done` (the playtest's engine fixes; balance is tuned on the fixed mechanics) · **Lane:** runs alone in the simulation; PT-M30c (screens and help, no simulation changes) may run beside it. Owns every system and key passed on under §12 rule 6. Writes to `Reece77/sim-core` only if unavoidable, and then stops and asks first.
 
 ## The work list
 

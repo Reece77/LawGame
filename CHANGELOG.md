@@ -14,6 +14,9 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
   - **One writer at a time per save** (`saves.writing` around `run_turn` and `run_action`): overlapping actions waited for nothing and could fail with "database is locked"; the second now waits.
   - **Org on a large firm:** native selects for moving members, large groups' members and filled hiring plans on request.
   - **e2e** `m30c.spec.ts`: every screen with the 2034 save under 1 s, no console error, every glossary term with its help.
+  - **Fix after the merge (e2e red on `main`, same tree as the green branch run):**
+    - *Collector pauses.* The cached 2034 state's 1.7 million objects made every full garbage-collector pass take 0.4–0.6 s locally and 2.7 s on a CI runner, stalling Rankings. `read_state` now collects once and freezes after caching a new state; full passes drop to about 20 ms (test `test_pt_m30c_collector.py`).
+    - *`m4.spec.ts`.* The heading check now matches "Partnership" exactly. It could also match the screen's "The partnership agreement" heading once that section had loaded.
 
 - **PT-M30a, case merit, settlement and trial weeks** (brief `docs/tasks/PT-M30a-case-merit-and-trials.md`, dossier `docs/research/case-merit.md`, ADR PT-0032; lane D).
   - **The engine** (`ptk/sim/cases/`; migration `0026_cases`, schema v26). Each contested matter of the player's firm has a case file:

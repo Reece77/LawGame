@@ -39,7 +39,7 @@ test('hold a December vote and admit a partner', async ({ page }) => {
   expect(made.ok()).toBeTruthy();
 
   await page.getByRole('link', { name: 'Partnership' }).click();
-  await expect(page.getByRole('heading', { name: 'Partnership' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Partnership', exact: true })).toBeVisible();
   await expect(page.getByTestId('partners-table')).toBeVisible();
   const propose = page.locator('[data-testid^="propose-"][data-testid$="-equity"]').first();
   await propose.click();

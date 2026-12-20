@@ -1526,11 +1526,11 @@ automation: # PT-M9: automation everywhere (spec 9.4; TST formulas.md 40)
       seat: coo
       energy: 10
       does: "Answers routine events no other automated area answers; critical events always come to you."
-    conversations: # PT-M28 sub-task 4 (ADR PT-0029; note Part E): off by default (opt_in)
+    conversations: # PT-M28 sub-task 4 (ADR PT-0029; note Part E); PT-M30b (the product manager, 2026-12-20): on by default
       label: Conversations
       rule: conversations
       seat: executive_committee
-      opt_in: true # never given by "automate every area"; the player gives it by name
+      opt_in: false # PT-M30b: part of "automate every area" (true would leave it to the player to give by name). A 100-lawyer automated firm, 36 months, seeds 1-20: 112 conversations held, every median unchanged
       energy: 10
       guardrails:
         - { key: pitches, label: "Hold the pitch meeting for each pitched RFP (1 yes, 0 no)", default: 1, min: 0, max: 1 }

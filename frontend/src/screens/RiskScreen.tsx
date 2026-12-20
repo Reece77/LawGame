@@ -1,9 +1,12 @@
-import { Alert, Badge, Button, Group, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { Badge, Button, Group, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RunBy } from '../components/RunBy';
-import { formatMoneyShort, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatBpPercent, formatMoneyWhole, formatRatio, humanize } from '../core/lib/format';
+import { formatPctRange, formatRange } from '../lib/units';
+import { usePracticeLabels } from '../lib/api';
 import {
   useRespondCase,
   useRespondClaim,
@@ -20,6 +23,7 @@ import {
   type RiskReconciliation,
 } from '../lib/riskApi';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Glossed } from '../components/Term';
 
 // Risk (spec 11.3-11.6, 16; PT-M15): the insurance policy and its renewal, malpractice claims
 // with their stages, disciplinary cases, regulators' inquiries, the client account's
@@ -58,16 +62,16 @@ function ClaimActions({ slug, c }: { slug: string; c: RiskClaim }) {
 }
 
 const claimHelper = createColumnHelper<GameTableFeatures, RiskClaim>();
-function claimColumns(slug: string) {
+function claimColumns(slug: string, practice: (key: string) => string) {
   return claimHelper.columns([
     claimHelper.accessor('client', {
       header: 'Claimant',
       sortFn: 'alphanumeric',
       cell: ({ row }) => (
         <span>
-          {row.original.client}{' '}
+          <Glossed text={row.original.client} prose />{' '}
           <span className="tst-muted">
-            ({row.original.matter}; {humanize(row.original.practice)})
+            (<Glossed text={row.original.matter} prose />; {practice(row.original.practice)})
           </span>
         </span>
       ),
@@ -93,14 +97,14 @@ function claimColumns(slug: string) {
     claimHelper.accessor('demand_cents', {
       header: 'Demand',
       sortFn: 'basic',
-      cell: (c) => <span className="tst-num">{formatMoneyShort(c.getValue())}</span>,
+      cell: (c) => <span className="tst-num">{formatMoneyWhole(c.getValue())}</span>,
     }),
     claimHelper.accessor('merit_lo_pct', {
       header: 'Merit (GC)',
       sortFn: 'basic',
       cell: ({ row }) => (
         <span className="tst-num">
-          {row.original.merit_lo_pct}-{row.original.merit_hi_pct}%
+          {formatPctRange(row.original.merit_lo_pct, row.original.merit_hi_pct)}
         </span>
       ),
     }),
@@ -110,7 +114,7 @@ function claimColumns(slug: string) {
       cell: ({ row }) =>
         row.original.offer_cents ? (
           <span className="tst-num">
-            {formatMoneyShort(row.original.offer_cents)}{' '}
+            {formatMoneyWhole(row.original.offer_cents)}{' '}
             <span className="tst-muted">to {row.original.offer_expires_label}</span>
           </span>
         ) : (
@@ -122,12 +126,12 @@ function claimColumns(slug: string) {
       sortFn: 'basic',
       cell: ({ row }) => (
         <span className="tst-num" data-testid={`claim-paid-${row.original.id}`}>
-          {formatMoneyShort(row.original.deductible_paid_cents + row.original.excess_paid_cents)} /{' '}
-          {formatMoneyShort(row.original.insurer_paid_cents)}
+          {formatMoneyWhole(row.original.deductible_paid_cents + row.original.excess_paid_cents)} /{' '}
+          {formatMoneyWhole(row.original.insurer_paid_cents)}
           {row.original.called_cents > 0 && (
             <span className="tst-muted">
               {' '}
-              (capital called {formatMoneyShort(row.original.called_cents)})
+              (capital called {formatMoneyWhole(row.original.called_cents)})
             </span>
           )}
         </span>
@@ -226,8 +230,10 @@ function inquiryColumns(respond: ReturnType<typeof useRespondInquiry>) {
       sortFn: 'basic',
       cell: ({ row }) => (
         <span className="tst-num">
-          {formatMoneyShort(row.original.fine_lo_cents)}-
-          {formatMoneyShort(row.original.fine_hi_cents)}
+          {formatRange(
+            formatMoneyWhole(row.original.fine_lo_cents),
+            formatMoneyWhole(row.original.fine_hi_cents),
+          )}
         </span>
       ),
     }),
@@ -236,7 +242,7 @@ function inquiryColumns(respond: ReturnType<typeof useRespondInquiry>) {
       sortFn: 'alphanumeric',
       cell: ({ row }) =>
         row.original.outcome
-          ? `${humanize(row.original.outcome)} (${formatMoneyShort(row.original.fine_cents)})`
+          ? `${humanize(row.original.outcome)} (${formatMoneyWhole(row.original.fine_cents)})`
           : `${humanize(row.original.stage)} to ${row.original.ends_label}`,
     }),
     inquiryHelper.display({
@@ -261,12 +267,12 @@ const recColumns = recHelper.columns([
   recHelper.accessor('owed_cents', {
     header: 'Owed to clients',
     sortFn: 'basic',
-    cell: (c) => <span className="tst-num">{formatMoneyShort(c.getValue())}</span>,
+    cell: (c) => <span className="tst-num">{formatMoneyWhole(c.getValue())}</span>,
   }),
   recHelper.accessor('bank_cents', {
     header: 'Client bank (as found)',
     sortFn: 'basic',
-    cell: (c) => <span className="tst-num">{formatMoneyShort(c.getValue())}</span>,
+    cell: (c) => <span className="tst-num">{formatMoneyWhole(c.getValue())}</span>,
   }),
   recHelper.accessor('shortfall_cents', {
     header: 'Shortfall',
@@ -274,7 +280,7 @@ const recColumns = recHelper.columns([
     cell: ({ row }) =>
       row.original.shortfall_cents ? (
         <span className="tst-num" style={{ color: 'var(--mantine-color-red-5)' }}>
-          {formatMoneyShort(row.original.shortfall_cents)} ({row.original.cause}; made good)
+          {formatMoneyWhole(row.original.shortfall_cents)} ({row.original.cause}; made good)
         </span>
       ) : (
         <span className="tst-muted">reconciles</span>
@@ -285,34 +291,42 @@ const recColumns = recHelper.columns([
 const auditHelper = createColumnHelper<GameTableFeatures, RiskAudit>();
 const auditColumns = auditHelper.columns([
   auditHelper.accessor('label', { header: 'Month', sortFn: 'alphanumeric' }),
-  auditHelper.accessor('client', { header: 'Client', sortFn: 'alphanumeric' }),
+  auditHelper.accessor('client', {
+    header: 'Client',
+    sortFn: 'alphanumeric',
+    cell: (c) => <Glossed text={c.getValue()} prose />,
+  }),
   auditHelper.accessor('cut_cents', {
     header: 'Cut',
     sortFn: 'basic',
-    cell: (c) => <span className="tst-num">{formatMoneyShort(c.getValue())}</span>,
+    cell: (c) => <span className="tst-num">{formatMoneyWhole(c.getValue())}</span>,
   }),
   auditHelper.accessor('padding_found_cents', {
     header: 'Padding found',
     sortFn: 'basic',
     cell: (c) =>
-      c.getValue() ? <span className="tst-num">{formatMoneyShort(c.getValue())}</span> : '',
+      c.getValue() ? <span className="tst-num">{formatMoneyWhole(c.getValue())}</span> : '',
   }),
 ]);
 
 const arbHelper = createColumnHelper<GameTableFeatures, RiskArbitration>();
 const arbColumns = arbHelper.columns([
-  arbHelper.accessor('client', { header: 'Client', sortFn: 'alphanumeric' }),
+  arbHelper.accessor('client', {
+    header: 'Client',
+    sortFn: 'alphanumeric',
+    cell: (c) => <Glossed text={c.getValue()} prose />,
+  }),
   arbHelper.accessor('amount_cents', {
     header: 'Disputed',
     sortFn: 'basic',
-    cell: (c) => <span className="tst-num">{formatMoneyShort(c.getValue())}</span>,
+    cell: (c) => <span className="tst-num">{formatMoneyWhole(c.getValue())}</span>,
   }),
   arbHelper.accessor('decide_label', {
     header: 'Award',
     sortFn: 'alphanumeric',
     cell: ({ row }) =>
       row.original.decided
-        ? formatMoneyShort(row.original.award_cents)
+        ? formatMoneyWhole(row.original.award_cents)
         : `due ${row.original.decide_label}`,
   }),
 ]);
@@ -327,14 +341,15 @@ function Policy({ slug, r }: { slug: string; r: Risk }) {
       {p ? (
         <Text size="sm">
           {p.insurer} ({p.insurer_kind}): limit{' '}
-          <span className="tst-num">{formatMoneyShort(p.limit_cents)}</span> a claim, deductible{' '}
-          <span className="tst-num">{formatMoneyShort(p.deductible_cents)}</span>; premium{' '}
+          <span className="tst-num">{formatMoneyWhole(p.limit_cents)}</span> a claim,{' '}
+          <Glossed text="deductible" prose />{' '}
+          <span className="tst-num">{formatMoneyWhole(p.deductible_cents)}</span>; premium{' '}
           <span className="tst-num" data-testid="premium">
-            {formatMoneyShort(p.premium_cents)}
+            {formatMoneyWhole(p.premium_cents)}
           </span>{' '}
-          a year ({formatMoneyShort(p.premium_per_lawyer_cents)} a lawyer; experience{' '}
-          <span className="tst-num">{p.mod.toFixed(2)}</span>, market rate{' '}
-          <span className="tst-num">{(p.rate_bp / 100).toFixed(2)}%</span> of fees); renews{' '}
+          a year ({formatMoneyWhole(p.premium_per_lawyer_cents)} a lawyer; experience{' '}
+          <span className="tst-num">{formatRatio(p.mod)}</span>, market rate{' '}
+          <span className="tst-num">{formatBpPercent(p.rate_bp)}</span> of fees); renews{' '}
           {p.renews_label}.
         </Text>
       ) : (
@@ -344,7 +359,7 @@ function Policy({ slug, r }: { slug: string; r: Risk }) {
       )}
       {r.compulsory_limit_cents > 0 && (
         <Text size="xs" c="dimmed">
-          Compulsory cover: at least {formatMoneyShort(r.compulsory_limit_cents)} a claim.
+          Compulsory cover: at least {formatMoneyWhole(r.compulsory_limit_cents)} a claim.
         </Text>
       )}
       <Group mt="sm" align="end">
@@ -361,7 +376,7 @@ function Policy({ slug, r }: { slug: string; r: Risk }) {
           w={160}
           label="Limit"
           clearable
-          data={r.limits.map((x) => ({ value: String(x.cents), label: formatMoneyShort(x.cents) }))}
+          data={r.limits.map((x) => ({ value: String(x.cents), label: formatMoneyWhole(x.cents) }))}
           value={r.terms.limit_cents === null ? null : String(r.terms.limit_cents)}
           onChange={(v) => terms.mutate({ ...r.terms, limit_cents: v === null ? null : Number(v) })}
           data-testid="terms-limit"
@@ -372,7 +387,7 @@ function Policy({ slug, r }: { slug: string; r: Risk }) {
           clearable
           data={r.deductibles.map((x) => ({
             value: String(x.cents),
-            label: formatMoneyShort(x.cents),
+            label: formatMoneyWhole(x.cents),
           }))}
           value={r.terms.deductible_cents === null ? null : String(r.terms.deductible_cents)}
           onChange={(v) =>
@@ -409,10 +424,11 @@ export function RiskScreen() {
   const q = useRisk(slug);
   const respondCase = useRespondCase(slug);
   const respondInquiry = useRespondInquiry(slug);
+  const practice = usePracticeLabels(slug);
   const data = q.data;
   const claims = useTable({
     features: gameTableFeatures,
-    columns: claimColumns(slug),
+    columns: claimColumns(slug, practice),
     data: data?.claims ?? [],
     getRowId: (r) => String(r.id),
   });
@@ -446,8 +462,8 @@ export function RiskScreen() {
     data: data?.arbitrations ?? [],
     getRowId: (r) => String(r.id),
   });
-  if (q.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (q.error || !data) return <Alert color="red">Could not load risk: {q.error?.message}</Alert>;
+  if (q.isError) return <LoadError title="Risk could not be read" error={q.error} />;
+  if (!data) return <Loading />;
   return (
     <Stack gap="lg">
       <Title order={2}>Risk</Title>
@@ -457,7 +473,9 @@ export function RiskScreen() {
       </Text>
       <Policy slug={slug} r={data} />
       <div className="tst-panel">
-        <h3 className="tst-ptitle">Malpractice claims</h3>
+        <h3 className="tst-ptitle">
+          <Glossed text="Malpractice claims" />
+        </h3>
         <DataTable table={claims} label="Claims" rowTestId="claim-row" empty="No claims." />
       </div>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
@@ -476,7 +494,9 @@ export function RiskScreen() {
         </div>
       </SimpleGrid>
       <div className="tst-panel" data-testid="trust">
-        <h3 className="tst-ptitle">Client account reconciliation</h3>
+        <h3 className="tst-ptitle">
+          <Glossed text="Client account reconciliation" />
+        </h3>
         <DataTable
           table={recs}
           label="Reconciliations"

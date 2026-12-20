@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function choose(page: Page, label: string, option: string) {
   await page.getByRole('combobox', { name: label, exact: true }).click();
-  await page.getByRole('option', { name: option, exact: true }).click();
+  await page.getByRole('listbox').getByRole('option', { name: option, exact: true }).click();
 }
 
 test('create a practice group, set a leader, open a plan', async ({ page }) => {
@@ -24,8 +24,8 @@ test('create a practice group, set a leader, open a plan', async ({ page }) => {
   const firstMove = page.getByRole('combobox', { name: /^Move / }).first();
   const label = (await firstMove.getAttribute('aria-label')) ?? '';
   const name = label.replace(/^Move /, '');
-  await firstMove.click();
-  await page.getByRole('option', { name: 'Commercial litigation', exact: true }).click();
+  // a native select (PT-M30c: a Mantine combobox per member row was slow to mount)
+  await firstMove.selectOption({ label: 'Commercial litigation' });
   await expect(units).toContainText(name);
   await choose(page, 'Leader of Commercial litigation', name);
   await expect(units.getByText('leader', { exact: true })).toBeVisible();
@@ -33,8 +33,7 @@ test('create a practice group, set a leader, open a plan', async ({ page }) => {
   // The leader runs a hiring plan for the group.
   await choose(page, 'Delegate', name);
   await choose(page, 'Role', 'Commercial litigator');
-  await page.getByRole('combobox', { name: 'Joins', exact: true }).click();
-  await page.getByRole('option', { name: 'Commercial litigation', exact: true }).click();
+  await choose(page, 'Joins', 'Commercial litigation');
   await page.getByRole('textbox', { name: 'Hires', exact: true }).fill('2');
   await page.getByRole('button', { name: 'Open plan' }).click();
   const plans = page.getByTestId('plans-table');

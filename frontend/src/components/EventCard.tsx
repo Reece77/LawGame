@@ -1,5 +1,6 @@
 import { Badge, Button, Card, Group, List, Stack, Text } from '@mantine/core';
 import { useChooseEvent, type GameEvent } from '../lib/api';
+import { Glossed } from './Term';
 
 // One event (spec 15; TST's event card): its words, and each choice with its effects in words
 // and numbers as the API describes them. An open event can be answered here; Continue answers
@@ -38,9 +39,11 @@ export function EventCard({ slug, event }: { slug: string; event: GameEvent }) {
           {event.date_label}
         </Text>
       </Group>
-      <Text fw={600}>{event.title}</Text>
+      <Text fw={600}>
+        <Glossed text={event.title} prose />
+      </Text>
       <Text size="sm" mb="xs">
-        {event.body}
+        <Glossed text={event.body} prose />
       </Text>
       <Stack gap={6}>
         {event.choices.map((choice) => {

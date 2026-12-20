@@ -15,6 +15,7 @@ transaction (ADR-0014), logged to `decision_log`, and returns the fresh view.
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -173,6 +174,17 @@ class AnswerIn(BaseModel):
     value: int | None = None
 
 
+# PT-M30c (playtest C-6): seats.yaml's help names the milestone that added an effect, for the
+# developers; the player reads it without them ("(from a second office, PT-M11)" -> "(from a
+# second office)", "(PT-M15)" -> "", "from PT-M12's knowledge systems" -> "from the knowledge
+# systems").
+_MILESTONE = re.compile(r"\s*\(PT-M\d+[a-z]?\)|,\s*PT-M\d+[a-z]?(?=\))|PT-M\d+[a-z]?'s")
+
+
+def player_text(text: str) -> str:
+    return _MILESTONE.sub(lambda m: "the" if m.group(0).endswith("'s") else "", text)
+
+
 def _name(state: GameState, pid: int) -> str:
     p = state.person(pid)
     return f"{p.first_name} {p.last_name}"
@@ -311,8 +323,8 @@ def leadership_out(state: GameState, data: GameData, b: Balance) -> LeadershipOu
                 stage=seat.stage,
                 open=open_,
                 who=seat.who,
-                effect=seat.effect,
-                authority_does=seat.authority.does,
+                effect=player_text(seat.effect),
+                authority_does=player_text(seat.authority.does),
                 slots=slots_out,
             )
         )

@@ -3,6 +3,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { useTrial, useTrialAction, useTrials, type Trial, type TrialStep } from '../lib/api';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
@@ -41,15 +42,19 @@ export function TrialsScreen() {
     data: trials.data ?? [],
     getRowId: (r) => String(r.matter_id),
   });
-  if (trials.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (trials.error) {
-    return <Alert color="red">Could not load the trials: {trials.error.message}</Alert>;
-  }
+  if (trials.isError)
+    return <LoadError title="The trials could not be read" error={trials.error} />;
+  if (!trials.data) return <Loading />;
   return (
     <Stack>
       <Title order={2}>Trials</Title>
       <div className="tst-panel">
-        <DataTable table={table} label="Trials" rowTestId="trial-row" empty="No trials yet." />
+        <DataTable
+          table={table}
+          label="Trials"
+          rowTestId="trial-row"
+          empty="No trials yet: a case is listed for trial when it does not settle."
+        />
       </div>
     </Stack>
   );
@@ -107,10 +112,8 @@ export function TrialScreen() {
   const id = Number(matterId);
   const trial = useTrial(slug, id);
   const action = useTrialAction(slug, id);
-  if (trial.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (trial.error || !trial.data) {
-    return <Alert color="red">Could not load the trial: {trial.error?.message}</Alert>;
-  }
+  if (trial.isError) return <LoadError title="The trial could not be read" error={trial.error} />;
+  if (!trial.data) return <Loading />;
   const t = trial.data;
   return (
     <Stack gap="lg">

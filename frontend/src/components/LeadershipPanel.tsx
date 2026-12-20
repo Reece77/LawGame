@@ -14,8 +14,11 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { humanize } from '../core/lib/format';
+import { formatRange } from '../lib/units';
 import { useLeadership, useLeadershipAction, type Seat, type SeatSlot } from '../lib/leadership';
+import { Glossed } from '../components/Term';
 
 // The Org screen's Leadership panel (PT-M8; spec 9.1-9.2): every seat open at the firm's
 // stage with its holder (revealed ranges and a fit band, never a score), vacancies with the
@@ -34,8 +37,9 @@ type Act = ReturnType<typeof useLeadershipAction>['mutate'];
 export function LeadershipPanel({ slug }: { slug: string }) {
   const view = useLeadership(slug);
   const action = useLeadershipAction(slug);
-  if (view.error) return <Text c="red">{view.error.message}</Text>;
-  if (!view.data) return <Text c="dimmed">Loading…</Text>;
+  if (view.isError)
+    return <LoadError title="The leadership could not be read" error={view.error} />;
+  if (!view.data) return <Loading label="Loading the leadership" />;
   const v = view.data;
   const open = v.seats.filter((s) => s.open && s.slots.length > 0);
   const later = v.seats.filter((s) => !s.open);
@@ -54,8 +58,12 @@ export function LeadershipPanel({ slug }: { slug: string }) {
       )}
       <Group mb="xs" gap="xs">
         <Text size="sm">
-          Stage {v.stage}. Executive committee: {v.exco_mode} by the{' '}
-          {v.exco_mode === 'elected' ? 'partners each December' : 'managing partner'}.
+          <Glossed
+            prose
+            text={`Stage ${v.stage}. Executive committee: ${v.exco_mode} by the ${
+              v.exco_mode === 'elected' ? 'partners each December' : 'managing partner'
+            }.`}
+          />
         </Text>
         {v.exco_proposed !== null && v.exco_proposed !== undefined ? (
           <Badge size="sm" variant="light">
@@ -73,7 +81,10 @@ export function LeadershipPanel({ slug }: { slug: string }) {
       </Group>
       {open.length === 0 && (
         <Text size="sm" c="dimmed" mb="xs">
-          No seats open yet: the first business-services chiefs arrive at stage 2.
+          <Glossed
+            prose
+            text="No seats open yet: the first business-services chiefs arrive at stage 2."
+          />
         </Text>
       )}
       <SimpleGrid cols={{ base: 1, md: 2 }}>
@@ -92,7 +103,10 @@ export function LeadershipPanel({ slug }: { slug: string }) {
       </SimpleGrid>
       {later.length > 0 && (
         <Text size="xs" c="dimmed" mt="xs">
-          Later: {later.map((s) => `${s.label} (stage ${s.stage})`).join(', ')}.
+          <Glossed
+            prose
+            text={`Later: ${later.map((s) => `${s.label} (stage ${s.stage})`).join(', ')}.`}
+          />
         </Text>
       )}
     </div>
@@ -118,7 +132,9 @@ function SlotCard({
   return (
     <Card withBorder data-testid={`seat-${seat.key}-${slot.slot}`}>
       <Group justify="space-between" mb={4}>
-        <Title order={5}>{title}</Title>
+        <Title order={5}>
+          <Glossed text={title} />
+        </Title>
         {h ? (
           <Badge color={FIT_COLOR[h.fit]} data-testid="seat-fit">
             {h.fit} fit
@@ -130,7 +146,7 @@ function SlotCard({
         )}
       </Group>
       <Text size="xs" c="dimmed" mb={6}>
-        {seat.effect}
+        <Glossed text={seat.effect} prose />
       </Text>
       {h && (
         <Stack gap={2} mb={6}>
@@ -139,7 +155,7 @@ function SlotCard({
               {h.name}
             </Link>
             <Text size="xs" c="dimmed">
-              {humanize(h.level)}
+              <Glossed text={humanize(h.level)} prose />
               {h.hits + h.misses > 0 && ` · pitches ${h.hits} hit, ${h.misses} missed`}
             </Text>
             {!h.eligible && (
@@ -149,9 +165,7 @@ function SlotCard({
             )}
           </Group>
           <Text size="xs">
-            {h.ranges
-              .map((r) => `${r.label} ${r.lo === r.hi ? r.lo : `${r.lo}-${r.hi}`}`)
-              .join(' · ')}
+            {h.ranges.map((r) => `${r.label} ${formatRange(r.lo, r.hi)}`).join(' · ')}
           </Text>
           {seat.who !== 'player' && (
             <Group>
@@ -174,6 +188,7 @@ function SlotCard({
           <Select
             size="xs"
             label="Candidates (best fit first)"
+            description="Pick one, then Appoint. A person holds at most one seat besides the committee."
             placeholder={slot.candidates.length ? 'Choose' : 'Nobody eligible'}
             data={slot.candidates.map((c) => ({
               value: String(c.person_id),
@@ -203,7 +218,7 @@ function SlotCard({
         <Stack gap={0} mt={6}>
           {slot.decisions.slice(0, 3).map((d, i) => (
             <Text size="xs" key={i}>
-              {d.date_label}: {d.text}
+              {d.date_label}: <Glossed text={d.text} prose />
             </Text>
           ))}
         </Stack>
@@ -228,7 +243,7 @@ function Authority({ seat, slot, act }: { seat: Seat; slot: SeatSlot; act: Act }
     <Stack gap={4}>
       <Switch
         size="xs"
-        label={`Authority: ${seat.authority_does}`}
+        label={<Glossed text={`Authority: ${seat.authority_does}`} prose />}
         checked={slot.authority_enabled}
         onChange={(e) => send(e.currentTarget.checked)}
         data-testid="seat-authority"
@@ -240,7 +255,7 @@ function Authority({ seat, slot, act }: { seat: Seat; slot: SeatSlot; act: Act }
               key={g.key}
               size="xs"
               w={150}
-              label={g.label}
+              label={<Glossed text={g.label} />}
               min={g.min}
               max={g.max}
               value={rails[g.key] ?? g.value}

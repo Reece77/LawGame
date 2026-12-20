@@ -1,7 +1,7 @@
 import { Badge, Button, Card, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { formatMoney } from '../core/lib/format';
+import { formatMoneyWhole } from '../core/lib/format';
 import { formatCase, useLeadershipAction, type SeatPitch } from '../lib/leadership';
 
 // A seat holder's pitch in the inbox (PT-M8; TST formulas.md 27.1): what, why, the cost, a
@@ -35,7 +35,7 @@ export function PitchCard({ slug, pitch }: { slug: string; pitch: SeatPitch }) {
       <Stack gap={2} mt={4}>
         <Text size="sm">{pitch.why}.</Text>
         <Text size="sm">
-          {pitch.cost_cents > 0 && `Cost now ${formatMoney(pitch.cost_cents)}. `}
+          {pitch.cost_cents > 0 && `Cost now ${formatMoneyWhole(pitch.cost_cents)}. `}
           Low {formatCase(unit, pitch.low)} · central {formatCase(unit, pitch.central)} · high{' '}
           {formatCase(unit, pitch.high)} after 24 months.
         </Text>

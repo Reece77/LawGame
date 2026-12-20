@@ -31,9 +31,12 @@ import {
   type SubmissionReferee,
   type TableRow,
 } from '../lib/api';
-import { formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatDecimal, formatPct } from '../lib/units';
+import { formatMoneyWhole, formatWhole, humanize } from '../core/lib/format';
 import { bandHistoryText, bandText, toggleId } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { Glossed } from '../components/Term';
 
 // Rankings (spec 12.2-12.3, 16; PT-M16): the spring revenue and PEP tables, the quarter's
 // league tables by practice, October's directory bands by practice with the firm's band in
@@ -66,7 +69,7 @@ const tableColumns = (valueHeader: string) =>
     tableHelper.accessor('value_cents', {
       header: valueHeader,
       sortFn: 'basic',
-      cell: (c) => num(formatMoneyShort(c.getValue())),
+      cell: (c) => num(formatMoneyWhole(c.getValue())),
     }),
     tableHelper.accessor('lawyers', {
       header: 'Lawyers',
@@ -150,7 +153,7 @@ const leagueColumns = leagueHelper.columns([
   leagueHelper.accessor('value_cents', {
     header: 'Value',
     sortFn: 'basic',
-    cell: (c) => num(formatMoneyShort(c.getValue())),
+    cell: (c) => num(formatMoneyWhole(c.getValue())),
   }),
 ]);
 
@@ -267,7 +270,9 @@ function BandsTab({ r }: { r: Rankings }) {
       </div>
       {chosen && (
         <div className="tst-panel">
-          <h3 className="tst-ptitle">Firms by band</h3>
+          <h3 className="tst-ptitle">
+            <Glossed text="Firms by band" />
+          </h3>
           <Select
             mb="sm"
             w={260}
@@ -345,7 +350,7 @@ const placesColumns = placesHelper.columns([
   placesHelper.accessor('score', {
     header: 'Score',
     sortFn: 'basic',
-    cell: (c) => num(c.getValue().toFixed(1)),
+    cell: (c) => num(formatDecimal(c.getValue())),
   }),
 ]);
 
@@ -443,7 +448,7 @@ function SubmissionTab({ slug, s, practice }: { slug: string; s: Submission; pra
         matterHelper.accessor('fees_cents', {
           header: 'Fees',
           sortFn: 'basic',
-          cell: (c) => num(formatMoneyShort(c.getValue())),
+          cell: (c) => num(formatMoneyWhole(c.getValue())),
         }),
       ]),
     [matters, canPick, s.max_matters, s.matter_ids, practice],
@@ -495,12 +500,12 @@ function SubmissionTab({ slug, s, practice }: { slug: string; s: Submission; pra
     <Stack data-testid={canPick ? 'submission-form' : 'submission'}>
       {s.made ? (
         <Alert color="teal" data-testid="submission-made">
-          The {s.year} submission is in: strength {s.strength_pct ?? 0}%, showcasing{' '}
+          The {s.year} submission is in: strength {formatPct(s.strength_pct ?? 0)}, showcasing{' '}
           {s.matter_ids.length} matters with {s.referee_ids.length} referees.
         </Alert>
       ) : s.window_open ? (
         <Text size="sm">
-          The {s.year} directory submission is open (March-April). Showcase up to {s.max_matters}{' '}
+          The {s.year} directory submission is open (March–April). Showcase up to {s.max_matters}{' '}
           matters and name up to {s.max_referees} clients as referees; each referee costs{' '}
           {s.referee_cost} relationship points. Submitting costs {s.energy} energy.
         </Text>
@@ -544,9 +549,8 @@ export function RankingsScreen() {
   const { slug = '' } = useParams();
   const q = useRankings(slug);
   const practice = usePracticeLabels(slug);
-  if (q.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (q.error || !q.data)
-    return <Alert color="red">Could not load the rankings: {q.error?.message}</Alert>;
+  if (q.isError) return <LoadError title="The rankings could not be read" error={q.error} />;
+  if (!q.data) return <Loading />;
   const r = q.data;
   const s = r.submission;
   const due = s.window_open && !s.made;
@@ -562,7 +566,7 @@ export function RankingsScreen() {
             League tables
           </Tabs.Tab>
           <Tabs.Tab value="bands" data-testid="tab-bands">
-            Directory bands
+            <Glossed text="Directory bands" prose />
           </Tabs.Tab>
           <Tabs.Tab value="people" data-testid="tab-people">
             Individuals

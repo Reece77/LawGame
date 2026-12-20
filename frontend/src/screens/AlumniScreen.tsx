@@ -14,7 +14,10 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
-import { formatMoneyShort, humanize } from '../core/lib/format';
+import { Glossed } from '../components/Term';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatMoneyWhole, humanize } from '../core/lib/format';
+import { usePracticeLabels } from '../lib/api';
 import {
   useAnswerBenchOffer,
   useCareers,
@@ -47,7 +50,7 @@ function alumColumns(slug: string) {
     alumHelper.accessor('level', {
       header: 'Left as',
       sortFn: 'alphanumeric',
-      cell: (c) => humanize(c.getValue()),
+      cell: (c) => <Glossed text={humanize(c.getValue())} prose />,
     }),
     alumHelper.accessor('left_label', { header: 'Left', sortFn: 'alphanumeric' }),
     alumHelper.accessor('destination_label', {
@@ -79,7 +82,7 @@ function alumColumns(slug: string) {
 }
 
 const refHelper = createColumnHelper<GameTableFeatures, Referral>();
-function refColumns(slug: string) {
+function refColumns(slug: string, practice: (key: string) => string) {
   return refHelper.columns([
     refHelper.accessor('date_label', { header: 'Month', sortFn: 'alphanumeric' }),
     refHelper.accessor('alum', { header: 'From', sortFn: 'alphanumeric' }),
@@ -90,10 +93,10 @@ function refColumns(slug: string) {
         <Link to={`/game/${slug}/clients/${row.original.client_id}`}>{row.original.client}</Link>
       ),
     }),
-    refHelper.accessor('practice', {
+    refHelper.accessor((r) => practice(r.practice), {
+      id: 'practice',
       header: 'Practice',
       sortFn: 'alphanumeric',
-      cell: (c) => humanize(c.getValue()),
     }),
     refHelper.accessor('new_client', {
       header: '',
@@ -153,7 +156,7 @@ function Programme({ slug, c }: { slug: string; c: Careers }) {
       <h3 className="tst-ptitle">Alumni programme</h3>
       <Text size="sm">
         {p.running ? `Running since ${p.since_label}.` : 'Not running.'} At the firm's size it costs{' '}
-        <span className="tst-num">{formatMoneyShort(p.cost_cents_year)}</span> a year. It keeps
+        <span className="tst-num">{formatMoneyWhole(p.cost_cents_year)}</span> a year. It keeps
         former lawyers' regard up and makes them likelier to send work.
       </Text>
       <Group mt="xs">
@@ -222,8 +225,10 @@ function SecondmentForm({ slug, c }: { slug: string; c: Careers }) {
   return (
     <Stack gap={6}>
       <Text size="sm">
-        An associate on secondment works in the client's legal team: no billable hours for the firm
-        while out, but the client's regard rises and they learn its business.{' '}
+        <Glossed
+          prose
+          text="An associate on secondment works in the client's legal team: no billable hours for the firm while out, but the client's regard rises and they learn its business."
+        />{' '}
         <span className="tst-num">{c.seconded_now}</span> of at most{' '}
         <span className="tst-num">{c.secondment_cap}</span> out now.
       </Text>
@@ -267,6 +272,11 @@ function SecondmentForm({ slug, c }: { slug: string; c: Careers }) {
         >
           Second
         </Button>
+        {full && (
+          <Text size="xs" c="dimmed" data-testid="second-reason">
+            The firm already has {c.seconded_now} of its {c.secondment_cap} secondments out.
+          </Text>
+        )}
       </Group>
       {second.error && (
         <Text size="xs" c="red" data-testid="second-error">
@@ -346,6 +356,7 @@ export function AlumniScreen() {
   const { slug = '' } = useParams();
   const q = useCareers(slug);
   const recall = useRecallSecondee(slug);
+  const practice = usePracticeLabels(slug);
   const data = q.data;
   const alumni = useTable({
     features: gameTableFeatures,
@@ -355,7 +366,7 @@ export function AlumniScreen() {
   });
   const referrals = useTable({
     features: gameTableFeatures,
-    columns: refColumns(slug),
+    columns: refColumns(slug, practice),
     data: data?.referrals ?? [],
     getRowId: (r) => `${r.date_label}-${r.alum}-${r.client_id}-${r.practice}`,
   });
@@ -365,8 +376,8 @@ export function AlumniScreen() {
     data: data?.secondments ?? [],
     getRowId: (r) => String(r.id),
   });
-  if (q.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (q.error || !data) return <Alert color="red">Could not load alumni: {q.error?.message}</Alert>;
+  if (q.isError) return <LoadError title="The alumni could not be read" error={q.error} />;
+  if (!data) return <Loading />;
   if (!data.on)
     return (
       <Stack gap="lg">
@@ -393,7 +404,9 @@ export function AlumniScreen() {
         />
       </div>
       <div className="tst-panel" data-testid="secondments">
-        <h3 className="tst-ptitle">Secondments</h3>
+        <h3 className="tst-ptitle">
+          <Glossed text="Secondments" />
+        </h3>
         <SecondmentForm slug={slug} c={data} />
         <DataTable
           table={secondments}

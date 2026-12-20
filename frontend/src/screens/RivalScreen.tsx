@@ -17,8 +17,10 @@ import { DataTable } from '../components/DataTable';
 import { useApproachRival, usePracticeLabels, useRival, type RivalDetail } from '../lib/api';
 import { bandText } from '../lib/standing';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
-import { formatMoneyShort, formatWhole, humanize } from '../core/lib/format';
+import { formatMoneyWhole, formatWhole, humanize } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
 import { News } from './MarketScreen';
+import { Glossed } from '../components/Term';
 
 // A rival firm (spec 10, 16): the press's figures by year, lawyers by practice, its key
 // people (names, levels, practices; a met person links to their revealed profile), the
@@ -29,10 +31,8 @@ export function RivalScreen() {
   const practice = usePracticeLabels(slug);
   const approach = useApproachRival(slug);
   const [target, setTarget] = useState<string | null>(null);
-  if (rival.isLoading) return <Text c="dimmed">Loading…</Text>;
-  if (rival.error || !rival.data) {
-    return <Alert color="red">Could not load the firm: {rival.error?.message}</Alert>;
-  }
+  if (rival.isError) return <LoadError title="The firm could not be read" error={rival.error} />;
+  if (!rival.data) return <Loading />;
   const r = rival.data;
   const practices = Array.from(new Set(r.people.map((p) => p.practice)));
   return (
@@ -42,7 +42,9 @@ export function RivalScreen() {
           <Title order={2} data-testid="rival-name">
             {r.name}
           </Title>
-          <Badge variant="light">{r.personality}</Badge>
+          <Badge variant="light">
+            <Glossed text={r.personality} />
+          </Badge>
           {r.status !== 'active' && (
             <Badge color="red" variant="light">
               {humanize(r.status)}
@@ -57,9 +59,9 @@ export function RivalScreen() {
       </div>
       <div className="tst-panel">
         <SimpleGrid cols={{ base: 2, sm: 5 }}>
-          <Field label="Revenue">{formatMoneyShort(r.revenue_cents)}</Field>
+          <Field label="Revenue">{formatMoneyWhole(r.revenue_cents)}</Field>
           <Field label="Lawyers">{formatWhole(r.lawyers)}</Field>
-          <Field label="PEP">{formatMoneyShort(r.pep_cents)}</Field>
+          <Field label="PEP">{formatMoneyWhole(r.pep_cents)}</Field>
           <Field label="Money">{r.money}</Field>
           <Field label="Stance">{r.stance}</Field>
         </SimpleGrid>
@@ -75,18 +77,22 @@ export function RivalScreen() {
                 <Table.Th>Year</Table.Th>
                 <Table.Th>Revenue</Table.Th>
                 <Table.Th>Lawyers</Table.Th>
-                <Table.Th>Equity partners</Table.Th>
-                <Table.Th>PEP</Table.Th>
+                <Table.Th>
+                  <Glossed text="Equity partners" />
+                </Table.Th>
+                <Table.Th>
+                  <Glossed text="PEP" />
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {r.history.map((h) => (
                 <Table.Tr key={h.year}>
                   <Table.Td>{h.year}</Table.Td>
-                  <Table.Td className="tst-num">{formatMoneyShort(h.revenue_cents)}</Table.Td>
+                  <Table.Td className="tst-num">{formatMoneyWhole(h.revenue_cents)}</Table.Td>
                   <Table.Td className="tst-num">{formatWhole(h.lawyers)}</Table.Td>
                   <Table.Td className="tst-num">{formatWhole(h.equity_partners)}</Table.Td>
-                  <Table.Td className="tst-num">{formatMoneyShort(h.pep_cents)}</Table.Td>
+                  <Table.Td className="tst-num">{formatMoneyWhole(h.pep_cents)}</Table.Td>
                 </Table.Tr>
               ))}
             </Table.Tbody>
@@ -95,7 +101,7 @@ export function RivalScreen() {
       )}
       <div>
         <Title order={4} mb="xs">
-          Practices
+          <Glossed text="Practices" />
         </Title>
         <RivalPractices rows={r.practices} />
       </div>
@@ -142,7 +148,9 @@ export function RivalScreen() {
                     </Badge>
                   )}
                 </Table.Td>
-                <Table.Td>{humanize(p.level)}</Table.Td>
+                <Table.Td>
+                  <Glossed text={humanize(p.level)} prose />
+                </Table.Td>
                 <Table.Td>{practice(p.practice)}</Table.Td>
               </Table.Tr>
             ))}
@@ -191,7 +199,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   return (
     <div>
       <Text size="xs" c="dimmed">
-        {label}
+        <Glossed text={label} />
       </Text>
       <Text>{children}</Text>
     </div>

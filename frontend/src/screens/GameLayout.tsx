@@ -1,10 +1,25 @@
-import { AppShell, Badge, Button, Group, Modal, NavLink, ScrollArea, Text } from '@mantine/core';
-import { Link, Outlet, useParams } from 'react-router';
+import {
+  Alert,
+  AppShell,
+  Badge,
+  Button,
+  Group,
+  Kbd,
+  Modal,
+  NavLink,
+  ScrollArea,
+  Table,
+  Text,
+} from '@mantine/core';
+import { useCallback, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router';
 import { EventCard } from '../components/EventCard';
 import { HolidayButton } from '../components/HolidayButton';
 import { TutorialCoach } from '../components/TutorialCoach';
+import { ScreenErrorBoundary } from '../core/components/ScreenErrorBoundary';
 import { useAdvance, useEvent, useGame, useInbox } from '../lib/api';
 import { useMode } from '../lib/modesApi';
+import { SHORTCUTS, useShortcuts } from '../lib/shortcuts';
 
 export function GameLayout() {
   const { slug = '' } = useParams();
@@ -18,10 +33,29 @@ export function GameLayout() {
   const blocking = useEvent(slug, blockingId);
   const mode = useMode(slug); // PT-M29: a challenge's name and verdict in the header
   const challenge = mode.data?.challenge;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [keysOpen, setKeysOpen] = useState(false); // PT-M30c: the keyboard shortcuts
+  const go = useCallback(
+    (screen: string) => void navigate(screen ? `/game/${slug}/${screen}` : `/game/${slug}`),
+    [navigate, slug],
+  );
+  const help = useCallback(() => setKeysOpen(true), []);
+  useShortcuts(go, help);
+  // PT-M30c: why Continue is not available, as text (a disabled button's title never shows)
+  const held =
+    blockingId !== null
+      ? 'Answer the critical decision first.'
+      : ended
+        ? 'The campaign is over.'
+        : null;
 
   return (
     <AppShell header={{ height: 52 }} navbar={{ width: 200, breakpoint: 'sm' }} padding="md">
       <AppShell.Header>
+        <a href="#ptk-main" className="ptk-skip">
+          Skip to the screen
+        </a>
         <Group h="100%" px="md" justify="space-between">
           <Group gap="xs">
             <Text fw={600}>{game.data?.firm_name ?? 'Partner Track'}</Text>
@@ -45,13 +79,17 @@ export function GameLayout() {
             )}
           </Group>
           <Group>
+            {held && (
+              <Text size="sm" c="dimmed" data-testid="continue-held">
+                {held}
+              </Text>
+            )}
             <Text data-testid="date">{game.data?.date_label ?? ''}</Text>
             <HolidayButton slug={slug} disabled={ended || !game.data || blockingId !== null} />
             <Button
               onClick={() => advance.mutate()}
               loading={advance.isPending}
               disabled={ended || !game.data || blockingId !== null}
-              title={blockingId !== null ? 'Answer the critical decision first' : undefined}
             >
               {ended ? 'Campaign over' : 'Continue'}
             </Button>
@@ -90,12 +128,55 @@ export function GameLayout() {
           <NavLink component={Link} to={`/game/${slug}/history`} label="History" />
           <NavLink component={Link} to={`/game/${slug}/founder`} label="Founder" />
           <NavLink component={Link} to={`/game/${slug}/family`} label="Family" />
+          <NavLink component={Link} to={`/game/${slug}/glossary`} label="Glossary" />
+          <NavLink
+            component="button"
+            label="Keyboard shortcuts"
+            onClick={() => setKeysOpen(true)}
+          />
           <NavLink component={Link} to="/" label="Main menu" />
         </AppShell.Section>
       </AppShell.Navbar>
-      <AppShell.Main>
-        <Outlet />
+      <AppShell.Main id="ptk-main" tabIndex={-1}>
+        {advance.error && (
+          <Alert color="red" title="The month could not be played" mb="md" role="alert">
+            {advance.error.message}
+          </Alert>
+        )}
+        {game.error && (
+          <Alert color="red" title="The save could not be read" mb="md" role="alert">
+            {game.error.message}
+          </Alert>
+        )}
+        {/* PT-M30c: a screen that fails to render shows why, and the next screen starts clean */}
+        <ScreenErrorBoundary key={location.pathname}>
+          <Outlet />
+        </ScreenErrorBoundary>
       </AppShell.Main>
+      <Modal opened={keysOpen} onClose={() => setKeysOpen(false)} title="Keyboard shortcuts">
+        <Text size="sm" mb="xs">
+          Press <Kbd>g</Kbd> then a letter to open a screen; <Kbd>Tab</Kbd> moves through a screen,
+          and the first <Kbd>Tab</Kbd> offers to skip the navigation.
+        </Text>
+        <Table data-testid="shortcuts">
+          <Table.Tbody>
+            {SHORTCUTS.map((s) => (
+              <Table.Tr key={s.key}>
+                <Table.Td>
+                  <Kbd>g</Kbd> <Kbd>{s.key}</Kbd>
+                </Table.Td>
+                <Table.Td>{s.label}</Table.Td>
+              </Table.Tr>
+            ))}
+            <Table.Tr>
+              <Table.Td>
+                <Kbd>?</Kbd>
+              </Table.Td>
+              <Table.Td>This list</Table.Td>
+            </Table.Tr>
+          </Table.Tbody>
+        </Table>
+      </Modal>
       <Modal
         opened={blockingId !== null && blocking.data !== undefined}
         onClose={() => undefined}

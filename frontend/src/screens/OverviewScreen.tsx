@@ -2,7 +2,9 @@ import { Card, Group, Table, Text, Title } from '@mantine/core';
 import { useParams } from 'react-router';
 import { Guidance } from '../components/Guidance';
 import { useGame, usePayroll, useTexts } from '../lib/api';
-import { formatMoney } from '../core/lib/format';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { formatMoney, formatMoneyWhole } from '../core/lib/format';
+import { Glossed } from '../components/Term';
 import { useMergers } from '../lib/mergersApi';
 import { ExitCard, VereinCard } from './MergersScreen';
 
@@ -13,7 +15,8 @@ export function OverviewScreen() {
   const news = useTexts(slug, 'headlines');
   const latest = news.data?.[0];
   const mergers = useMergers(slug); // PT-M13: the firm's verein, or the exit
-  if (!game.data) return <Text c="dimmed">Loading…</Text>;
+  if (game.isPending) return <Loading />;
+  if (game.isError) return <LoadError title="The save could not be read" error={game.error} />;
   const g = game.data;
   return (
     <>
@@ -50,7 +53,7 @@ export function OverviewScreen() {
         <Card withBorder mt="md" maw={560} data-testid="legal-news">
           <Title order={4}>Legal news, {latest.date_label}</Title>
           <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
-            {latest.text}
+            <Glossed text={latest.text} prose />
           </Text>
         </Card>
       )}
@@ -59,9 +62,9 @@ export function OverviewScreen() {
           <Title order={4}>Payroll and costs this month</Title>
           <Text size="sm" c="dimmed" mb="xs">
             {payroll.data.headcount} people on the books; salaries{' '}
-            {formatMoney(payroll.data.annual_salaries_cents)} a year. Year-end bonuses are paid in{' '}
-            {payroll.data.bonus_month_label} (about {formatMoney(payroll.data.bonus_estimate_cents)}{' '}
-            at today&apos;s staff).
+            {formatMoneyWhole(payroll.data.annual_salaries_cents)} a year. Year-end bonuses are paid
+            in {payroll.data.bonus_month_label} (about{' '}
+            {formatMoneyWhole(payroll.data.bonus_estimate_cents)} at today&apos;s staff).
           </Text>
           <Table>
             <Table.Tbody>
@@ -71,14 +74,14 @@ export function OverviewScreen() {
                   <Table.Tr key={line.label}>
                     <Table.Td>{line.label}</Table.Td>
                     <Table.Td className="tst-num" ta="right">
-                      {formatMoney(line.amount_cents)}
+                      {formatMoneyWhole(line.amount_cents)}
                     </Table.Td>
                   </Table.Tr>
                 ))}
               <Table.Tr>
                 <Table.Td fw={600}>Total</Table.Td>
                 <Table.Td className="tst-num" ta="right" fw={600} data-testid="payroll-total">
-                  {formatMoney(payroll.data.total_cents)}
+                  {formatMoneyWhole(payroll.data.total_cents)}
                 </Table.Td>
               </Table.Tr>
             </Table.Tbody>

@@ -11,12 +11,19 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { useState } from 'react';
-import { useParams } from 'react-router';
+import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { DataTable } from '../components/DataTable';
+import { Loading, LoadError } from '../core/components/ScreenState';
+import { useTableViews } from '../hooks/useTableViews';
+import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
+import { formatPct } from '../lib/units';
 import {
   useBills,
   useFinance,
   usePartnership,
+  usePracticeLabels,
   useRespondDispute,
   type Bill,
   type Finance,
@@ -24,7 +31,8 @@ import {
 } from '../lib/api';
 import { RevolverCard } from './PartnershipScreen';
 import { formatRate } from '../lib/currency';
-import { formatBpPercent, formatMoneyWhole } from '../core/lib/format';
+import { formatBpPercent, formatMoneyWhole, humanize } from '../core/lib/format';
+import { Glossed } from '../components/Term';
 
 // The Finance screen (spec 16; PT-M3b): the revenue chain's KPIs, the P&L in its accrual and
 // cash views, the balance sheet, WIP and receivables ageing, and open bills with their
@@ -34,14 +42,14 @@ function Tile(props: { label: string; value: string; testId?: string; note?: str
   return (
     <Card withBorder>
       <Text c="dimmed" size="sm">
-        {props.label}
+        <Glossed text={props.label} />
       </Text>
       <Text size="xl" fw={600} data-testid={props.testId}>
         {props.value}
       </Text>
       {props.note && (
         <Text size="xs" c="dimmed">
-          {props.note}
+          <Glossed text={props.note} prose />
         </Text>
       )}
     </Card>
@@ -107,7 +115,7 @@ function Statements({ f }: { f: Finance }) {
           value={basis}
           onChange={(v) => setBasis(v as 'accrual' | 'cash')}
           data={[
-            { label: 'Accrual', value: 'accrual' },
+            { label: <Glossed text="Accrual" prose />, value: 'accrual' },
             { label: 'Cash', value: 'cash' },
           ]}
         />
@@ -117,14 +125,18 @@ function Statements({ f }: { f: Finance }) {
           <Table key={s.label} data-testid={`pnl-${s.basis}`}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{s.label}</Table.Th>
+                <Table.Th>
+                  <Glossed text={s.label} />
+                </Table.Th>
                 <Table.Th ta="right">Amount</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {s.lines.map((line) => (
                 <Table.Tr key={line.account}>
-                  <Table.Td>{line.label}</Table.Td>
+                  <Table.Td>
+                    <Glossed text={line.label} prose />
+                  </Table.Td>
                   <Table.Td className="tst-num" ta="right">
                     {formatMoneyWhole(line.amount_cents)}
                   </Table.Td>
@@ -176,7 +188,7 @@ function FxLine({ f }: { f: Finance }) {
               </Table.Td>
               <Table.Td className="tst-num" ta="right" c={r.change_pct < 0 ? 'red' : 'teal'}>
                 {r.change_pct > 0 ? '+' : ''}
-                {r.change_pct.toFixed(1)}% on a year
+                {formatPct(r.change_pct)} on a year
               </Table.Td>
             </Table.Tr>
           ))}
@@ -219,7 +231,9 @@ function BalanceSheet({ f }: { f: Finance }) {
         <Table.Tbody>
           {f.balance_sheet.map((line) => (
             <Table.Tr key={line.account}>
-              <Table.Td>{line.label}</Table.Td>
+              <Table.Td>
+                <Glossed text={line.label} prose />
+              </Table.Td>
               <Table.Td c="dimmed">{line.kind}</Table.Td>
               <Table.Td className="tst-num" ta="right">
                 {formatMoneyWhole(line.amount_cents)}
@@ -244,7 +258,7 @@ function Ageing({
   return (
     <Card withBorder data-testid={testId}>
       <Title order={4} mb="xs">
-        {title}
+        <Glossed text={title} />
       </Title>
       <Table>
         <Table.Tbody>
@@ -263,8 +277,73 @@ function Ageing({
   );
 }
 
+const billHelper = createColumnHelper<GameTableFeatures, Bill>();
+
+function billColumns(slug: string, practice: (key: string) => string) {
+  return billHelper.columns([
+    billHelper.accessor('client', {
+      header: 'Client',
+      sortFn: 'alphanumeric',
+      cell: ({ row }) => (
+        <Link to={`/game/${slug}/clients/${row.original.client_id}`}>{row.original.client}</Link>
+      ),
+    }),
+    billHelper.accessor((b) => b.matter ?? 'Flow work', {
+      id: 'matter',
+      header: 'Matter',
+      sortFn: 'alphanumeric',
+      cell: ({ row, getValue }) =>
+        row.original.matter_id === null ? (
+          <Glossed text={getValue()} prose />
+        ) : (
+          <Link to={`/game/${slug}/matters/${row.original.matter_id}`}>{getValue()}</Link>
+        ),
+    }),
+    billHelper.accessor((b) => practice(b.practice), {
+      id: 'practice',
+      header: 'Practice',
+      sortFn: 'alphanumeric',
+    }),
+    billHelper.accessor('issued_label', { header: 'Issued', enableSorting: false }),
+    billHelper.accessor('age_days', {
+      header: 'Age',
+      sortFn: 'basic',
+      cell: ({ getValue }) => <span className="tst-num">{getValue()} days</span>,
+    }),
+    billHelper.accessor('billed_cents', {
+      header: 'Billed',
+      sortFn: 'basic',
+      cell: ({ getValue }) => <span className="tst-num">{formatMoneyWhole(getValue())}</span>,
+    }),
+    billHelper.accessor('outstanding_cents', {
+      header: 'Outstanding',
+      sortFn: 'basic',
+      cell: ({ getValue }) => <span className="tst-num">{formatMoneyWhole(getValue())}</span>,
+    }),
+    billHelper.accessor((b) => humanize(b.status), {
+      id: 'status',
+      header: 'Status',
+      sortFn: 'alphanumeric',
+    }),
+  ]);
+}
+
 function Bills({ slug, bills }: { slug: string; bills: Bill[] }) {
   const respond = useRespondDispute(slug);
+  const practice = usePracticeLabels(slug);
+  const columns = useMemo(() => billColumns(slug, practice), [slug, practice]);
+  const views = useTableViews('bills', {
+    sorting: [{ id: 'age_days', desc: true }],
+    columnVisibility: {},
+    columnOrder: [],
+  });
+  const table = useTable({
+    features: gameTableFeatures,
+    columns,
+    data: bills,
+    getRowId: (b) => String(b.id),
+    ...views.tableProps,
+  });
   const disputed = bills.filter((b) => b.dispute !== null);
   return (
     <Card withBorder data-testid="bills">
@@ -282,8 +361,8 @@ function Bills({ slug, bills }: { slug: string; bills: Bill[] }) {
             <Group key={b.id} justify="space-between">
               <Text size="sm">
                 {b.client} disputes {formatMoneyWhole(b.dispute?.amount_cents ?? 0)} of{' '}
-                {formatMoneyWhole(b.billed_cents)} ({b.matter ?? 'flow work'}); answer by{' '}
-                {b.dispute?.expires_label}
+                {formatMoneyWhole(b.billed_cents)} (<Glossed text={b.matter ?? 'flow work'} prose />
+                ); answer by {b.dispute?.expires_label}
               </Text>
               <Group gap={4}>
                 {(['concede', 'negotiate', 'hold'] as const).map((choice) => (
@@ -306,36 +385,13 @@ function Bills({ slug, bills }: { slug: string; bills: Bill[] }) {
           ))}
         </Stack>
       )}
-      <Table>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th>Client</Table.Th>
-            <Table.Th>Matter</Table.Th>
-            <Table.Th>Issued</Table.Th>
-            <Table.Th ta="right">Age</Table.Th>
-            <Table.Th ta="right">Billed</Table.Th>
-            <Table.Th ta="right">Outstanding</Table.Th>
-          </Table.Tr>
-        </Table.Thead>
-        <Table.Tbody>
-          {bills.slice(0, 50).map((b) => (
-            <Table.Tr key={b.id}>
-              <Table.Td>{b.client}</Table.Td>
-              <Table.Td>{b.matter ?? 'Flow work'}</Table.Td>
-              <Table.Td>{b.issued_label}</Table.Td>
-              <Table.Td className="tst-num" ta="right">
-                {b.age_days} days
-              </Table.Td>
-              <Table.Td className="tst-num" ta="right">
-                {formatMoneyWhole(b.billed_cents)}
-              </Table.Td>
-              <Table.Td className="tst-num" ta="right">
-                {formatMoneyWhole(b.outstanding_cents)}
-              </Table.Td>
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
+      <DataTable
+        views={views}
+        table={table}
+        label="Open bills"
+        rowTestId="bill-row"
+        empty="No bill is outstanding: every bill issued has been paid."
+      />
     </Card>
   );
 }
@@ -345,7 +401,9 @@ function CapitalAccounts({ p }: { p: Partnership }) {
   return (
     <Card withBorder data-testid="capital-accounts">
       <Title order={4} mb="xs">
-        Capital accounts and draws {p.draws_suspended ? '(draws suspended)' : ''}
+        <Glossed
+          text={`Capital accounts and draws ${p.draws_suspended ? '(draws suspended)' : ''}`}
+        />
       </Title>
       <Table>
         <Table.Thead>
@@ -353,7 +411,9 @@ function CapitalAccounts({ p }: { p: Partnership }) {
             <Table.Th>Partner</Table.Th>
             <Table.Th ta="right">Capital</Table.Th>
             <Table.Th ta="right">Required</Table.Th>
-            <Table.Th ta="right">Drawn this year</Table.Th>
+            <Table.Th ta="right">
+              <Glossed text="Drawn this year" />
+            </Table.Th>
             <Table.Th ta="right">Current account</Table.Th>
           </Table.Tr>
         </Table.Thead>
@@ -380,9 +440,10 @@ function CapitalAccounts({ p }: { p: Partnership }) {
         </Table.Tbody>
       </Table>
       <Text size="xs" c="dimmed">
-        Capital owed to partners who left: {formatMoneyWhole(p.capital_returns_cents)}, repaid over
-        three years. True-up owed: {formatMoneyWhole(p.true_up_owed_cents)}, paid January to April
-        as cash allows.
+        <Glossed
+          prose
+          text={`Capital owed to partners who left: ${formatMoneyWhole(p.capital_returns_cents)}, repaid over three years. True-up owed: ${formatMoneyWhole(p.true_up_owed_cents)}, paid January to April as cash allows.`}
+        />
       </Text>
     </Card>
   );
@@ -393,7 +454,9 @@ export function FinanceScreen() {
   const finance = useFinance(slug);
   const bills = useBills(slug);
   const partnership = usePartnership(slug);
-  if (!finance.data) return <Text c="dimmed">Loading…</Text>;
+  if (finance.isError)
+    return <LoadError title="The accounts could not be read" error={finance.error} />;
+  if (!finance.data) return <Loading />;
   const f = finance.data;
   return (
     <Stack>
@@ -407,7 +470,13 @@ export function FinanceScreen() {
         <Ageing title="Unbilled WIP by age" rows={f.wip_ageing} testId="wip-ageing" />
         <Ageing title="Receivables by age" rows={f.receivables_ageing} testId="ar-ageing" />
       </SimpleGrid>
-      <Bills slug={slug} bills={bills.data ?? []} />
+      {bills.isError ? (
+        <LoadError title="The open bills could not be read" error={bills.error} />
+      ) : bills.data ? (
+        <Bills slug={slug} bills={bills.data} />
+      ) : (
+        <Loading label="Loading the open bills" />
+      )}
       {partnership.data && (
         <SimpleGrid cols={{ base: 1, md: 2 }}>
           <CapitalAccounts p={partnership.data} />

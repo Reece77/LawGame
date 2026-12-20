@@ -435,3 +435,48 @@ a {
 .tst-crumbs a:hover {
   color: var(--ptk-text);
 }
+
+/* PT-M30c: a glossary term (components/Term.tsx): a dotted underline that opens its help */
+.ptk-term {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--ptk-muted);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.ptk-term:focus-visible {
+  outline: 2px solid var(--ptk-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* PT-M30c: the skip link, shown only when focused */
+.ptk-skip {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  z-index: 300;
+  padding: 6px 10px;
+  background: var(--ptk-panel, #151b23);
+  border: 1px solid var(--ptk-accent);
+  border-radius: 4px;
+}
+
+.ptk-skip:focus {
+  top: 8px;
+}
+
+/* PT-M30c: the glossary's one tooltip (components/Term.tsx) */
+.ptk-term-tip {
+  position: fixed;
+  z-index: 400;
+  padding: 8px 10px;
+  border: 1px solid var(--ptk-border);
+  border-radius: var(--ptk-radius);
+  background: var(--ptk-panel);
+  color: var(--ptk-text);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  pointer-events: none;
+}

@@ -4,6 +4,15 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
 
 ## Unreleased
 
+- **PT-M30b, phase 3 balance** (brief `docs/tasks/PT-M30b-phase-3-balance.md`; runs alone in the simulation). Every row's verdict and reading is in the brief's "Decisions made".
+  - **Switched on:** case merit (`cases.enabled: true`), with a motion to dismiss as pleadings end (ADR PT-0032 decision 13; `cases.dismissal.bp`); in-house keep-back at the dossier's low end (half its drift from 2005; `competitors.yaml`); delegated conversations in "automate every area" (`automation.areas.conversations.opt_in: false`; the product manager, 2026-12-20; ADR PT-0029 amended).
+  - **Keys retuned with everything on:** `cases.offers.stage_bp` (pleadings 800, discovery 3000), `cases.offers.client_margin_bp` 3300, `judges.summary_judgment_bp` 1800; `risk.claims.from_error_bp` 1450 and the insurance market's rates x0.84; `partnership.flight.contagion` 2.0 and `cap_bp` 900; `capital.listing.min_margin_bp` 1200.
+  - **A balance-script fix:** steady and automated steady add only practices whose market has demand (`ptk.balance.moves.has_market`); no change with the shipped data.
+  - **Speed, identical results:** a matter replaced in the market's id-sorted tuple goes in by bisection and keeps `MarketState.matter`'s index; `matter_month` reads people and appearances through per-tuple indexes. An asia run to December 2025 takes 40% less time (seed 7: 729 s to 441 s, profiled); month hashes are unchanged.
+  - **Expected failures:** PT-M8's leader test and PT-M23's asia survival pass, and their PT-M30b expected failures go. The rows and expected failures left are owned by PT-M32 (`ptk/balance/known_misses.py`).
+  - **Shard costs:** `tests/nightly_durations.json` and `tests/balance_seed_costs.json` refreshed from the branch's nightlies.
+  - **Golden snapshots regenerated** (seeds 1-3), and **the state cache, PT-M25's, PT-M30's and PT-M30a's off fixtures and PT-M19's US-only fixture re-recorded:** case merit, keep-back, the retuned keys and the new dismissal draw change every run from its first month (the off fixtures because the insurance rates, the flight keys and the listing floor apply with those systems off too; the US-only fixture once, by Reece's approval carried from PT-M27).
+
 - **PT-M30c, screens, help and the first hour** (brief `docs/tasks/PT-M30c-screens-and-help.md`, audit `docs/research/screens-audit.md`; lane F, with PT-M30d's playtest findings, issue #70). Presentation only: nothing in `ptk/sim`, no balance key, **golden snapshots and the state cache unchanged**; the new API fields are read-only and carry no hidden value.
   - **A December 2034 save:** practice save `pt-2034` (`ptk/long_save.py`), the balance runner's steady strategy on seed 2 played to December 2034.
   - **Speed:** `read_state` keeps the last state it loaded per save until the save changes (file stamp plus SQLite `data_version`): every screen's endpoints on the 2034 save drop from about 4 s to under 100 ms (clients about 300 ms).

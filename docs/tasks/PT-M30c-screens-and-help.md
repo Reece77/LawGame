@@ -43,6 +43,13 @@
 18. **Seat help without milestone ids** (C-6): `seats.yaml` belongs to PT-M8's system, so the ids are stripped where the API serves the text (`player_text` in `ptk/api/leadership.py`), not edited in the data.
 19. **One writer at a time per save** (`saves.writing`, around `run_turn` and `run_action`). Each reads the whole state in its own transaction; two overlapping writers met SQLite's "database is locked" (a stale snapshot is not waited for). The hazard was on `main` too, but every request's 4 s state read kept writers apart; with the cache, m24's e2e (lobbies posted while the previous answer was still writing) hit it. The second writer now waits. Sim-core's `SaveLocks` refuses a second writer instead; Partner Track never adopted it, and waiting is what a player clicking twice expects.
 20. **No hidden value reaches the API.** The new fields (`NeedsOut`, `InboxItemOut.screen`, `GlossaryTermOut`, `CampusOut.per_search`, `summer_pay_cents`, `summer_months`) are checked against the case-hidden names by `test_pt_m30c_needs.py`; they read only what screens already show (counts, names, the books' cash and revolver, balance settings).
+21. **e2e failed on `main` after the merge, so it was fixed in a second pull request.** The tree on `main` was identical to the branch head, whose run was green. Two checks were intermittent:
+    - *m30c timings.* Rankings took 2,732 ms against 418 ms on the branch run, and Market 1,110 ms against 758 ms. The cause was Python's cyclic garbage collector scanning the cached state's 1.7 million objects, which took 0.4–0.6 s locally per full pass.
+      - `read_state` now unfreezes, collects and freezes (`gc.freeze`) once each time it caches a new state. That adds about 0.5 s to a load that takes about 6 s.
+      - Full passes then take about 20 ms, and 150 warm requests showed no pause over 50 ms (two before).
+      - Results are unchanged (the test compares the cached state with a fresh load).
+      - The 1 s limit stays.
+    - *m4.* Its heading check also matched "The partnership agreement" once that section had rendered, so it now uses `exact: true`.
 
 ## Follow-ups
 

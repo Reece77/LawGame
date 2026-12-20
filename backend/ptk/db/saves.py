@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import re
 import secrets
@@ -189,9 +190,11 @@ def read_state(path: Path) -> tuple[GameState, dict[BalanceKey, int]]:
     sessions = make_sessionmaker(shared_engine(path))
     with sessions() as session:
         state, balances = load_state(session), ledger_balances(session)
+    kept = False
     with _cache_lock:
         # kept only if nothing was committed while it loaded (else the next read loads again)
         if _stamp(key) == stamp:
+            kept = True
             _cached[key] = (stamp, state, dict(balances))
             _cached.move_to_end(key)
             while len(_cached) > _CACHE_SIZE:
@@ -199,7 +202,26 @@ def read_state(path: Path) -> tuple[GameState, dict[BalanceKey, int]]:
                 old_watcher = _watchers.pop(old, None)
                 if old_watcher is not None:
                     old_watcher[1].close()
+    if kept:
+        _settle_collector()
     return state, balances
+
+
+# PT-M30c: a cached December 2034 state is some 1.7 million objects, and every full pass of
+# Python's cyclic garbage collector walked them all (0.4-0.6 s locally, 2.7 s once on a CI
+# runner), stalling whichever request it landed in. The cached state is immutable, so after
+# each new state is cached the collector clears what it can (the replaced states included)
+# and then freezes what is left, which it no longer scans. Frozen objects are still freed by
+# reference counting, and the next new state unfreezes and collects everything again, so
+# nothing is kept longer than before. It changes no result, only when memory is scanned.
+_collector_guard = threading.Lock()
+
+
+def _settle_collector() -> None:
+    with _collector_guard:
+        gc.unfreeze()
+        gc.collect()
+        gc.freeze()
 
 
 # PT-M30c: one writer at a time per save, process-wide. A turn and an action, or two actions,

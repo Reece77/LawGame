@@ -4,7 +4,7 @@
       1,
       "1000_cash",
       "USD",
-      -200639738
+      -210470903
     ],
     [
       1,
@@ -46,25 +46,25 @@
       1,
       "2700_partner_current_accounts",
       "USD",
-      -19761025
+      -22827229
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -164844020
+      -164339498
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      7003997740
+      6986757260
     ],
     [
       1,
       "3200_drawings",
       "USD",
-      678803179
+      675428634
     ],
     [
       1,
@@ -118,13 +118,13 @@
       1,
       "6300_insurance",
       "USD",
-      80250527
+      110773806
     ],
     [
       1,
       "6310_claims",
       "USD",
-      2500000
+      5000000
     ],
     [
       1,
@@ -136,13 +136,13 @@
       1,
       "6800_interest",
       "USD",
-      4261177
+      4292596
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      303942125
+      303895299
     ],
     [
       101,
@@ -5263,6 +5263,6 @@
     "Hannah Allen"
   ],
   "people": "e23ec73ea0eb5c932bad423155b929486833abc90d4024d79b840251b1c2fe8c",
-  "relationships": "a351886bd7a6f5d60a32748a2311b435a99ccf664825f0d74cfe5eafb4bb650c",
-  "sha256": "e7d4096c4d82c62d60830b27e4acb7b7797393225c7607ac8f097ca35b9cf723"
+  "relationships": "cb6c04629e1f344da6e1e081ff877ce43e8089324b01c1ace7ad81692e79ed2d",
+  "sha256": "8c1eb87cca5be2ffcc79c414925fbf7946f47ad1f10b5954f70c262c67ff7266"
 }

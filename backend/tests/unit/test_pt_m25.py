@@ -276,13 +276,19 @@ def _with_in_house(data: GameData, sector: str) -> GameData:
     return data.model_copy(update={"competitors": cd})
 
 
-def test_shipped_data_has_no_keep_back() -> None:
+def test_shipped_data_keeps_work_back_from_2005_only() -> None:
+    """PT-M30b turns keep-back on (the dossier's rows at half their drift, panel_share 0 as
+    ADR PT-0027 2): nothing in 2005; by 2025 a firm without panel status sees its sectors'
+    history exactly and one on the client's panel keeps more."""
     data, balance = _loaded()
     g = _game_at(0)
     client = g.state.market.clients[0]
-    assert data.competitors.in_house == ()
+    assert len(data.competitors.in_house) == 11
+    assert market.fee_factor(g.state, 1, client, "tax", data, balance) == 1.0
     later = replace(g.state, turn=240)
     assert market.fee_factor(later, 1, client, "tax", data, balance) == 1.0
+    on_panel = replace(later, competitors=CompetitorsState(panel_status=(client.id,)))
+    assert market.fee_factor(on_panel, 1, client, "tax", data, balance) > 1.0
 
 
 def test_keep_back_is_zero_in_2005_keeps_history_and_panel_status_loses_less() -> None:

@@ -109,16 +109,10 @@ def _capacity(state: GameState, people: tuple[int, ...], data: GameData, b: Bala
     return sum(f.capacity for f in fee_earners(state, state.player.id, data, b) if f.id in wanted)
 
 
+# PT-M30b: passes on seeds 1-40 with case merit on (median gaps: morale 7.3, utilisation 3.0
+# points; nightly 50609006593), so its expected failure (Reece, 2026-12-12; carried since PT-M18,
+# which read 2.8) goes.
 @pytest.mark.nightly
-@pytest.mark.xfail(
-    strict=False,
-    reason="PT-M30b (Reece, 2026-12-12: re-owned from PT-M27, non-strict; PT-M27 read seeds "
-    "1-40 on 831ec12: utilisation gap 2.8 points, needs 3.0; morale gap 7.3, passes). "
-    "PT-M27 (the product manager, 2026-12-05: re-owned from PT-M23, non-strict). "
-    "Earlier PT-M23 (the product manager's decision, 2026-11-27: carried from PT-M18, non-strict). "
-    "Seeds 1-40 on PT-M18 (4d91fac): utilisation gap 2.8 points (needs 3.0); morale gap 7.3 "
-    "(passes, needs 5.0); earlier seeds 1-10 2.83 on PT-M16, seeds 11-40 main 2.61, PT-M16 2.58",
-)
 def test_a_strong_group_leader_lifts_morale_and_utilisation(
     data: GameData, balance: Balance
 ) -> None:

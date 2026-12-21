@@ -588,7 +588,7 @@ judges: # spec 7.6a: path, timing and cost only, never the side (ADR PT-0013)
   settlement: 0.5 # settlement-offer chance x (1 + settlement x (pressure - 10) / 10 - trial x (appetite - 10) / 10)
   trial: 0.3
   settlement_floor: 0.2 # the multiplier never falls below this
-  summary_judgment_bp: 1500 # chance at the end of motions that the case is decided without trial, at appetite 10
+  summary_judgment_bp: 2100 # chance at the end of motions that the case is decided without trial, at appetite 10; PT-M30b: 1500 -> 1800 with merit on (T26.trial at 6.1% on the 30-year runs, band 2-6%), then 2100 with cases.dismissal.bp 800 (T26.sj 7.5%, band 3-8%)
   summary_judgment: 0.5 # per 10 points of appetite over 10
   sanctions: 0.5 # relationship cost of an escaped error in court x (1 + sanctions x (strictness - 10) / 10)
   procedure: 0.15 # output x (1 + procedure x (strictness - 10)/10 x (procedure skill - 10)/10) in discovery and motions
@@ -883,12 +883,12 @@ partnership: # PT-M4: capital, draws, comp, PEP, votes, confidence, elections, l
     gap_weight: 2.0 # x max(0, (V_mkt - comp) / comp)
     loyalty_ref: 21 # (loyalty_ref - loyalty) / loyalty_divisor
     loyalty_divisor: 10
-    contagion: 3.0 # c: x departed_12m / group size
+    contagion: 2.0 # c: x departed_12m / group size. PT-M30b: 3.0 -> 2.0 (T13 with merit and keep-back on: 20.8% -> 18.3% on seeds 1-40; T2 pyramid 21, steady 18; steady PEP $1.42M -> $1.38M)
     confidence_ref: 50 # (1 + max(0, ref - conf) / confidence_divisor)
     confidence_divisor: 25
     lockstep_star_mult: 1.3 # star poachability under pure lockstep (spec 8.5)
     star_book_mult: 2.0 # a star: a book above this many times the firm's median partner book
-    cap_bp: 1500 # the most p_leave reaches a month
+    cap_bp: 900 # the most p_leave reaches a month. PT-M30b: 1500 -> 900 (T13: a merger's partners sat at the cap, so base, contagion, stay and integration keys left it at 23-26% with merit on; 900 reads 18.7% on seeds 1-40 (27 merged); 600 read 18.3% but held partners through 2009, and the specialist's 2009 PEP then fell as far as steady's, -45.8% against -45.7% (900: -39.1% against -47.1%; 1500: -34.7% against -47.7%))
     market_multiple_bp: 4500 # V_mkt = book x this (the lateral market's multiple, constant until PT-M7)
     min_book_cents: 50000000 # a partner's book is at least this ($500,000) for V_mkt
     answer_months: 1 # months the firm has to counter an approach
@@ -1526,11 +1526,11 @@ automation: # PT-M9: automation everywhere (spec 9.4; TST formulas.md 40)
       seat: coo
       energy: 10
       does: "Answers routine events no other automated area answers; critical events always come to you."
-    conversations: # PT-M28 sub-task 4 (ADR PT-0029; note Part E): off by default (opt_in)
+    conversations: # PT-M28 sub-task 4 (ADR PT-0029; note Part E); PT-M30b (the product manager, 2026-12-20): on by default
       label: Conversations
       rule: conversations
       seat: executive_committee
-      opt_in: true # never given by "automate every area"; the player gives it by name
+      opt_in: false # PT-M30b: part of "automate every area" (true would leave it to the player to give by name). A 100-lawyer automated firm, 36 months, seeds 1-20: 112 conversations held, every median unchanged
       energy: 10
       guardrails:
         - { key: pitches, label: "Hold the pitch meeting for each pitched RFP (1 yes, 0 no)", default: 1, min: 0, max: 1 }
@@ -1618,7 +1618,7 @@ geo:
 risk: # PT-M15: claims, insurance, discipline, regulators, trust accounts, audits (spec 11.3-11.6; ADR PT-0017; numbers from docs/research/risk-and-ethics.md, tags there)
   enabled: true # off: no claims, policies, cases, inquiries, reconciliations or audits (tests of earlier systems)
   claims:
-    from_error_bp: 1070 # bp of escaped errors that become claim notices at a GC effect of 0 (steady escapes 30-70 errors a 100 lawyers a year; the dossier's ~3 notices a 100 lawyers) [A] (PT-M18: 800 -> 1070 with steady's 2.5 lawyers per equity partner: T14 1.34 -> 1.50, premium $9,686)
+    from_error_bp: 1550 # PT-M30b: 1070 -> 1550 (with merit and keep-back on T14 read 1.30 at 1070; 1250 read 1.39 on the nightly once T26 was tuned (fewer lost trials, fewer grievance claims); 1450 read 1.487 on the nightly with flight.cap_bp 900; 1550 reads 1.58, premium $8,231, seeds 1-40). bp of escaped errors that become claim notices at a GC effect of 0 (steady escapes 30-70 errors a 100 lawyers a year; the dossier's ~3 notices a 100 lawyers) [A] (PT-M18: 800 -> 1070 with steady's 2.5 lawyers per equity partner: T14 1.34 -> 1.50, premium $9,686)
     practice_weight: # PT-M12 (the product manager, 2026-11-25): x from_error_bp for a matter in the practice, 1.0 when not listed (v1's ten); ALAS's share of claims over the practice's share of demand, normalised to v1's ten (risk-and-ethics.md s2a) [S/A]
       tax: 1.34 # ALAS tax/ERISA 4% of claims on 3.1% of demand [S/A]
       private_client: 2.0 # ALAS trusts and estates 7% on 1.0% (7.3x), capped at 2.0: large firms' trusts work is outside the game's demand [A]
@@ -1892,7 +1892,7 @@ capital:
     base_rate_pct: 3.0 # held at the multiple's pivot: rates are not modelled here
     multiple: { base: 0.3, growth: 1.5, margin: 8.0, rate: 0.0, rate_pivot: 3.0, bounds: [1.4, 2.8] } # revenue multiple m = clamp(0.3 + 1.5 g + 8 margin) x issuance, the quoted multiple bounded to [1.4, 2.8] after the issuance climate (ADR PT-0026 26; inside the dossier's listings, C1, with room for the month between the vote and the reading). Margin carries the weight, so the earnings multiple stays near 7-14x: a 5%-growth, 20%-margin firm lists near 2.0x revenue, 10x earnings (T22: 1.3-3.0x revenue, 7-18x earnings). Were base 1.0, growth 4.0, margin 4.0, bounds [0.5, 4.0] before the climate
     growth_cap: 0.3 # the growth the multiple reads is held to +-30% a year: the market does not capitalise a one-off leap (a seed's 90% year listed at 2.8x revenue and 17.8x earnings) [A]
-    min_margin_bp: 1000 # a sponsor lists only a year of results at a 10% margin or more: thinner earnings cannot carry a listing's value (at the floor of 1.4x revenue a 10% margin is 14x earnings; T22's 7-18x) [A]
+    min_margin_bp: 1200 # a sponsor lists only a year of results at a 12% margin or more: thinner earnings cannot carry a listing's value (at the floor of 1.4x revenue a 12% margin is 11.7x earnings; T22's 7-18x) [A]. PT-M30b: 1000 -> 1200 (with merit on, seed 32's capital firm listed in 2021 at an 11.4% margin, 2.34x revenue and 20.6x earnings; at 1200 it lists in 2027 at 9.8x, and every listing reads 8.2-11.6x on seeds 1-40; the others listed at 14% or more)
     max_list_growth: 0.5 # a sponsor needs two years of an entity's results, and lists no year with fees up more than 50% on the one before: a one-off year is not a record (a ten-lawyer London ABS listed on a year of 3.9 times its fees, then fell back to a third; the UK's listing rules ask for a trading record) [A]
     min_issuance: 0.85 # ... and only while the issuance index is 0.85 or more: the window shuts in a downturn (2008-09, 2011-12, mid-2020, 2022-23), when a listing would price under 7x earnings (a 2023 listing read 6.1x); a sponsor also needs fees no lower than the year before (ADR PT-0026 26) [A]
     sentiment: { phi: 0.92, sd: 0.07, bounds: [0.4, 1.6] } # S' = 1 + phi (S - 1) + N(0, sd), clamped; small caps swing more than TST's tech (dossier C4 price paths)
@@ -2130,7 +2130,7 @@ careers: # PT-M30 (ADR PT-0031; ptk/sim/careers/, data/careers.yaml; numbers fro
     join_bp: 800 # bp a returning secondee joins the client instead (B bands g5: 5-15% within 2 years) [A]
     max_share_bp: 500 # the most of the firm's associates out at once (B bands g3: 1-5%) [A]
 cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, settlement by stage, funders' screen, trial weeks; docs/research/case-merit.md (tags there). Values from the dossier or assumed [A]; T26 approved by the product manager (2026-12-13) and tuned with the keys marked "T26 tuning"
-  enabled: false # PT-M30a ships off (the product manager, 2026-12-13: merit on moved seven earlier guards; PT-M30b turns it on and retunes them together). Off: merit, offers by stage, the funders' screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py). PTK_CASE_MERIT=1 turns it on (the e2e and merit's own tests)
+  enabled: true # PT-M30b turns merit on (PT-M30a shipped it off, the product manager, 2026-12-13). Off: merit, offers by stage, the funders' screen and trial weeks are off, and every result is PT-M3a's (tests/unit/test_pt_m30a_off.py)
   energy: { counter: 2, expert: 4, trial: 2 } # the founding partner's energy a counter-offer, an expert and following a trial step spend
   evidence:
     first_half: 1.2 # logit points: a range's half-width when discovery first opens one (as assessment.half_width at skill 10) [A]
@@ -2141,12 +2141,12 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     client_sd: 1.0 # logit points: a client's own error before the firm has a range [A] D s2
     funder_sd: 0.5 # logit points: a funder's diligence error (less than a client's, more than discovery's) [A] C s2
   offers:
-    stage_bp: { pleadings: 4000, discovery: 5500, motions: 6000, trial: 10000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps; PT-M30a's T26 tuning, 2026-12-13: 6000 to 10000, every listed case gets one) [A] D s4 (settlements cluster after rulings), B s2-s3
+    stage_bp: { pleadings: 800, discovery: 3000, motions: 6000, trial: 10000 } # chance of an offer as the stage ends; trial: when listed (the courthouse steps; PT-M30a's T26 tuning, 2026-12-13: 6000 to 10000, every listed case gets one) [A] D s4 (settlements cluster after rulings), B s2-s3; PT-M30b: pleadings 4000 -> 800, discovery 5500 -> 3000 (cases settled a median 9 months in, half of them by the end of discovery's first offer; T26.sj and .dispositive below band)
     month_bp: 300 # chance a month in discovery or motions, besides the stage's [A] (PT-M3a's settlement.base_bp was 400 with no stage offers)
     arbitration_mult: 0.25 # offers in an arbitration x this (about half of ICC cases end in an award) [D] B s5; T26 tuning: 0.6 to 0.25 keeps T26.award at 40-60% once clients settle more
     discount: 0.05 # the other side opens this far below its own view of the client's chance (PT-M3a: 0.85 x the view) [A]
     costs_bp: { pleadings: 1200, discovery: 800, motions: 500, trial: 300 } # each side's costs still to come, bp of the stakes [D] B s6 (Jackson's costs by stage)
-    client_margin_bp: 3000 # a client takes up to this much less than its view less its costs (risk aversion; the firm's advice to settle) [A]; T26 tuning: 1000 to 3000 brings T26.trial from 32% to about 4% (seeds 1-10)
+    client_margin_bp: 3100 # PT-M30b: 3000 -> 3300 (T26.trial at the band's top with merit on), then 3100 with dismissal.bp 800 (T26.settled at 82.6% otherwise). a client takes up to this much less than its view less its costs (risk aversion; the firm's advice to settle) [A]; T26 tuning: 1000 to 3000 brings T26.trial from 32% to about 4% (seeds 1-10)
     window_turns: 1 # months an offer stands (as settlement.window_turns)
     counter_max: 2 # counter-offers the firm may make to one offer [A]
   expert:
@@ -2166,6 +2166,8 @@ cases: # PT-M30a (ADR PT-0032; ptk/sim/cases/, data/cases.yaml): hidden merit, s
     min_p_bp: 6000 # a funder takes a case only at this estimated chance of a win or better [S] C s2 (funders look for 60%+ merits)
     full_p_bp: 8500 # its best price and budget from this chance [A]
     budget_floor_bp: 5000 # its budget at min_p, bp of the full budget [A]
+  dismissal: # PT-M30b (ADR PT-0032 13): a motion to dismiss as pleadings end, court cases only; no judge and no side
+    bp: 800 # chance at an even claim (the claimant's true chance 50%), x 2 (1 - that chance): weak claims go [A]; PT-M30b: tuned with judges.summary_judgment_bp and offers.client_margin_bp to T26 (steady to 2015, seeds 1-40). At 1100 (trial 4.3%, settled 78.4%, dispositive 17.1%, sj 6.6%, win 51.0%) early dispositive endings cut steady's litigation fees and pyramid was best on 26 of 40 seeds (T2's gate: 24; 18 with dismissals off); at 800 with SJ 2100 and client margin 3100: trial 4.4%, settled 79.7%, dispositive 15.8%, sj 7.5%, win 47.7%, pyramid ahead of steady on 24 of 40. The bands hold dispositive at about 14% or more (settled at most 80%, trial at most 6%)
 challenges: # PT-M29 (ptk.sim.modes): challenges' scores (docs/research/scenarios.md Part C)
   score:
     base: 1000 # points for a met goal [A]

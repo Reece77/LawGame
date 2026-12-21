@@ -111,7 +111,7 @@ def steady_automated(g: Game) -> None:
     mv.lay_off_idle(g, st.STEADY_LAYOFF_BELOW, st.STEADY_LAYOFF_TARGET, st.STEADY_LAYOFF_MAX)
     if not automated(g, "laterals"):
         wanted = 2 + lawyers // 30
-        missing = [p for p in st.STEADY_ADDS if p not in held]
+        missing = [p for p in st.STEADY_ADDS if p not in held and mv.has_market(g, p)]
         leverage = mv.associates_per_partner(g)
         if len(held) < wanted and missing:
             mv.lateral_partner(g, missing[0], mv.LateralRule(min_book_cents=100_000_000))

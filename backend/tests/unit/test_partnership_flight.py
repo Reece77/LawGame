@@ -32,8 +32,12 @@ def test_leave_chance_is_spec_8_7(balance: Balance) -> None:
     assert fx.leave_chance_bp(100, 100, 11, 0, 4, 60, 1.0, cfg) == 25
     # V_mkt 50% above comp: x (1 + 2 x 0.5) = 2
     assert fx.leave_chance_bp(150, 100, 11, 0, 4, 60, 1.0, cfg) == 50
-    # loyalty 1: x 2; two of four left: x (1 + 3 x 0.5) = 2.5; confidence 25: x 2
-    assert fx.leave_chance_bp(100, 100, 1, 2, 4, 25, 1.0, cfg) == 250
+    # loyalty 1: x 2; two of four left: x (1 + c x 0.5) (PT-M30b: c 2.0, so 2.0); confidence
+    # 25: x 2
+    assert fx.leave_chance_bp(100, 100, 1, 2, 4, 25, 1.0, cfg) == round(
+        25 * 2 * (1 + cfg.contagion * 0.5) * 2
+    )
+    assert fx.leave_chance_bp(100, 100, 1, 2, 4, 25, 1.0, cfg) == 200
     assert fx.leave_chance_bp(10**9, 1, 1, 10, 1, 0, 2.0, cfg) == cfg.cap_bp
 
 

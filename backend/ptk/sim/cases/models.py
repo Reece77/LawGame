@@ -98,6 +98,7 @@ class CaseFile:
     expert_posted: int = 0  # 0 not yet, 1 paid out, 2 recovered or absorbed
     trial: TrialWeek | None = None
     closed_turn: int | None = None
+    dismissed: bool = False  # PT-M30b: ended by a motion to dismiss as pleadings ended
 
     @property
     def open_offer(self) -> CaseOffer | None:

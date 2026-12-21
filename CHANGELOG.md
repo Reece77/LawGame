@@ -35,6 +35,7 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
       - Market (0.96-1.06 s → 0.29-0.50 s): the pitch form opens on request.
       - Combobox dropdowns mount when opened (Partnership 0.64-0.79 s → 0.37-0.54 s).
       - Inbox (0.69-1.06 s → 0.27-0.49 s): cards are memoised.
+    - *`answerDialog`* (e2e helper) waits for the game's re-read after answering a blocking event, and answers any that waits behind it, instead of a fixed 5 s (m1b failed when the re-read took 4.8 s on a CI runner).
     - Presentation and tests only: golden snapshots and the state cache are unchanged.
 
 - **PT-M30a, case merit, settlement and trial weeks** (brief `docs/tasks/PT-M30a-case-merit-and-trials.md`, dossier `docs/research/case-merit.md`, ADR PT-0032; lane D).

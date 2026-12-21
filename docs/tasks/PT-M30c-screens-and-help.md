@@ -77,6 +77,11 @@
       | m4's December vote after m30c | 43 s | 40 s (17 s alone) |
 
       The likely cause is the API process still holding the 2034 save's cached state: each newly cached state of any save unfreezes, collects and refreezes the whole heap (decision 21). CI never shows it, because m30c runs in a shard without these specs. This is a follow-up for the next milestone.
+    - *m1b's intermittent wait* (`e2e/helpers.ts` `answerDialog`; CLAUDE.md §11, by TST's rule 5). The PR's e2e failed m1b on a docs-only commit; the same code had passed four runs. Its trace shows the cause:
+      - after the November 2005 bank event was answered, the game's re-read took 4,763 ms, because every request after a write reloads the state;
+      - the helper's `toBeEnabled` waited its default 5 s for Continue, and the answer arrived about 0.2 s before that ran out.
+      - m1b had failed at the same line on 2026-12-13 (PT-M29's branch, `52dd8c9`), before this fix.
+      - The helper now waits for the game's re-read after each answer, as `continueMonth` waits for the turn. It answers again if another blocking event waits behind the first, as `advanceMonths` does.
     - *The 1 s limit stays,* and the screens are still measured on Vite's dev server under React's StrictMode, which is what `make dev` gives a player. Nothing in `ptk/` changed: golden snapshots and the state cache are untouched.
 
 ## Follow-ups

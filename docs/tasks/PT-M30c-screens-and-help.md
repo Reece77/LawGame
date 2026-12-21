@@ -67,6 +67,16 @@
       - **Market** (956-1,060 ms → 290-497 ms): each open RFP's pitch form mounted with the screen. It read the whole people list and rendered a team picker. The form now opens on request ("Prepare a pitch"); no e2e drove it.
       - **Comboboxes app-wide** (`main.tsx` theme): Mantine keeps a closed Select's dropdown mounted and hidden, and placing each one forced a layout of the whole page as it mounted. Partnership had 38, Offices five (Partnership 639-786 → 373-543 ms). Dropdowns now mount when they open (`Combobox` `keepMounted: false`).
       - **Inbox** (689-1,055 ms → 274-493 ms): the navigation's unread count already holds the inbox, so every card drew twice, once from the cache and again when the refetch answered. The cards are memoised, and React Query keeps unchanged items as the same objects.
+    - *A failure that is not this fix's (CLAUDE.md §11, by TST's rule 3).* A full local `make e2e` (every spec, one API server) failed m4, m6 and m7a after m30c had run. Alone, all three pass. After m30c in the same server, each runs two to three times slower and misses a 5 s wait. `main` (`53105c2`) fails the same way, in a separate worktree:
+
+      | One server, local | `main` 53105c2 | this branch |
+      | --- | --- | --- |
+      | m30c, then m4, m6, m7a (run 1) | m6, m7a fail | m7a fails |
+      | the same (run 2) | m7a fails | (the full run: m4, m6, m7a fail) |
+      | m4, m6, m7a alone | — | pass, twice |
+      | m4's December vote after m30c | 43 s | 40 s (17 s alone) |
+
+      The likely cause is the API process still holding the 2034 save's cached state: each newly cached state of any save unfreezes, collects and refreezes the whole heap (decision 21). CI never shows it, because m30c runs in a shard without these specs. This is a follow-up for the next milestone.
     - *The 1 s limit stays,* and the screens are still measured on Vite's dev server under React's StrictMode, which is what `make dev` gives a player. Nothing in `ptk/` changed: golden snapshots and the state cache are untouched.
 
 ## Follow-ups

@@ -1,4 +1,5 @@
 import { Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { memo } from 'react';
 import { Link, useParams } from 'react-router';
 import { EventCard } from '../components/EventCard';
 import { Glossed } from '../components/Term';
@@ -15,6 +16,41 @@ import { useLeadership, type SeatPitch } from '../lib/leadership';
 function linkTo(slug: string, item: InboxItem): string {
   return item.screen ? `/game/${slug}/${item.screen}` : `/game/${slug}`;
 }
+
+// PT-M30c fix: each card renders again only when its own item changes. The inbox is already
+// cached when the screen opens (the navigation's unread count reads it), so every card drew
+// twice, once from the cache and again when the refetch answered; React Query keeps unchanged
+// items as the same objects, so the second pass now skips them (some 0.2-0.4 s with the 2034
+// save's inbox).
+const Event = memo(EventCard);
+
+const InboxCard = memo(function InboxCard({ slug, item }: { slug: string; item: InboxItem }) {
+  const to = linkTo(slug, item);
+  return (
+    <Card withBorder data-testid="inbox-item">
+      <Group justify="space-between">
+        <Text fw={item.read ? 400 : 600}>
+          <Link to={to} data-testid="inbox-link">
+            <Glossed text={item.title} prose />
+          </Link>
+        </Text>
+        <Group gap={6}>
+          {!item.read && (
+            <Badge size="xs" variant="filled">
+              New
+            </Badge>
+          )}
+          <Text size="sm" c="dimmed">
+            {item.date_label}
+          </Text>
+        </Group>
+      </Group>
+      <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
+        <Glossed text={item.body} prose />
+      </Text>
+    </Card>
+  );
+});
 
 export function InboxScreen() {
   const { slug = '' } = useParams();
@@ -49,7 +85,7 @@ export function InboxScreen() {
       {items.map((item) => {
         const event =
           item.link_kind === 'event' && item.link_id !== null ? byId.get(item.link_id) : undefined;
-        if (event) return <EventCard key={item.id} slug={slug} event={event} />;
+        if (event) return <Event key={item.id} slug={slug} event={event} />;
         const pitch =
           item.link_kind === 'pitch' && item.link_id !== null
             ? pitches.get(item.link_id)
@@ -58,31 +94,7 @@ export function InboxScreen() {
           shownPitches.add(pitch.id);
           return <PitchCard key={item.id} slug={slug} pitch={pitch} />;
         }
-        const to = linkTo(slug, item);
-        return (
-          <Card withBorder key={item.id} data-testid="inbox-item">
-            <Group justify="space-between">
-              <Text fw={item.read ? 400 : 600}>
-                <Link to={to} data-testid="inbox-link">
-                  <Glossed text={item.title} prose />
-                </Link>
-              </Text>
-              <Group gap={6}>
-                {!item.read && (
-                  <Badge size="xs" variant="filled">
-                    New
-                  </Badge>
-                )}
-                <Text size="sm" c="dimmed">
-                  {item.date_label}
-                </Text>
-              </Group>
-            </Group>
-            <Text size="sm" style={{ whiteSpace: 'pre-line' }}>
-              <Glossed text={item.body} prose />
-            </Text>
-          </Card>
-        );
+        return <InboxCard key={item.id} slug={slug} item={item} />;
       })}
     </Stack>
   );

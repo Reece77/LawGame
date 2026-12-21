@@ -10,7 +10,7 @@ import '@fontsource/ibm-plex-mono/600.css';
 import '@mantine/core/styles.css';
 import './styles/tokens.css';
 
-import { MantineProvider, createTheme } from '@mantine/core';
+import { Combobox, MantineProvider, createTheme } from '@mantine/core';
 import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -63,6 +63,13 @@ const theme = createTheme({
       '#A6622B',
       '#6A4426',
     ],
+  },
+  components: {
+    // PT-M30c fix: a combobox's dropdown (Select, MultiSelect, Autocomplete) mounts when it
+    // opens, not with the screen. Mantine keeps it mounted and hidden by default, and placing
+    // each hidden dropdown forced a layout of the whole page as it mounted: Partnership's 38
+    // and Offices' five cost a few hundred milliseconds with the 2034 save.
+    Combobox: Combobox.extend({ defaultProps: { keepMounted: false } }),
   },
 });
 

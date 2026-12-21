@@ -4,6 +4,7 @@ import {
   Button,
   Group,
   NumberInput,
+  NativeSelect,
   Select,
   SimpleGrid,
   Stack,
@@ -478,6 +479,8 @@ function OfficeActions({ o, slug }: { o: Offices; slug: string }) {
 function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
   const seek = useSeekAdmission(slug);
   const move = useMoveLawyer(slug);
+  // the lawyer whose admission and move choices are open: one row's at a time (PT-M30c fix)
+  const [acting, setActing] = useState<number | null>(null);
   const officeName = new Map(o.offices.map((x) => [x.id, x.label]));
   const columns = lawyerHelper.columns([
     lawyerHelper.accessor('name', { header: 'Lawyer', sortFn: 'alphanumeric' }),
@@ -504,37 +507,61 @@ function LawyersTable({ o, slug }: { o: Offices; slug: string }) {
     lawyerHelper.display({
       id: 'act',
       header: '',
-      cell: ({ row }) => (
-        <Group gap={4} wrap="nowrap">
-          <Select
-            size="xs"
-            placeholder="Admission"
-            w={170}
-            data={(o.admission_options ?? []).map((a) => ({
-              value: `${a.route}:${a.jurisdiction}`,
-              label: a.label,
-            }))}
-            onChange={(v) => {
-              if (!v) return;
-              const [route, jurisdiction] = v.split(':');
-              seek.mutate({
-                person_id: row.original.person_id,
-                jurisdiction,
-                route: route as 'exam' | 'motion' | 'register',
-              });
-            }}
-          />
-          <Select
-            size="xs"
-            placeholder="Move to"
-            w={130}
-            data={o.offices.map((x) => ({ value: String(x.id), label: x.label }))}
-            onChange={(v) =>
-              v !== null && move.mutate({ person_id: row.original.person_id, office_id: Number(v) })
-            }
-          />
-        </Group>
-      ),
+      // A row's choices open on request, as native selects (PT-M30c fix): two Mantine
+      // comboboxes in every row took about 3 s to mount with the 2034 save's 120-odd lawyers,
+      // and two native selects in every row still rendered some 8,000 options.
+      cell: ({ row }) =>
+        acting !== row.original.person_id ? (
+          <Button
+            size="compact-xs"
+            variant="subtle"
+            onClick={() => setActing(row.original.person_id)}
+            aria-label={`Admission or move for ${row.original.name}`}
+          >
+            Admission or move…
+          </Button>
+        ) : (
+          <Group gap={4} wrap="nowrap">
+            <NativeSelect
+              size="xs"
+              w={170}
+              aria-label={`Seek an admission for ${row.original.name}`}
+              data={[
+                { value: '', label: 'Admission…' },
+                ...(o.admission_options ?? []).map((a) => ({
+                  value: `${a.route}:${a.jurisdiction}`,
+                  label: a.label,
+                })),
+              ]}
+              value=""
+              onChange={(e) => {
+                const v = e.currentTarget.value;
+                if (!v) return;
+                const [route, jurisdiction] = v.split(':');
+                seek.mutate({
+                  person_id: row.original.person_id,
+                  jurisdiction,
+                  route: route as 'exam' | 'motion' | 'register',
+                });
+              }}
+            />
+            <NativeSelect
+              size="xs"
+              w={130}
+              aria-label={`Move ${row.original.name}`}
+              data={[
+                { value: '', label: 'Move to…' },
+                ...o.offices.map((x) => ({ value: String(x.id), label: x.label })),
+              ]}
+              value=""
+              onChange={(e) => {
+                const v = e.currentTarget.value;
+                if (v !== '')
+                  move.mutate({ person_id: row.original.person_id, office_id: Number(v) });
+              }}
+            />
+          </Group>
+        ),
     }),
   ]);
   const table = useTable({

@@ -13,6 +13,8 @@
 
 **How load time is measured.** It is the time from clicking the screen's navigation link to the screen being loaded. Loaded means no API request is in flight, no loading text is left in the main panel, and the heading has rendered. This is what `frontend/e2e/m30c.spec.ts` measures.
 
+**Corrected 2026-12-21 (the brief's decision 22).** The first version of the e2e stopped the clock while the screen being left was still shown, and it did not count time the page spent rendering. The "After" column below therefore understates several screens, Offices most of all. The section "Load times, measured honestly" at the end has the corrected readings and the fixes they led to.
+
 **Playtest findings.** PT-M30d's issue "Playtest findings for PT-M30c" (#70) opened after the first draft of this audit. Its session A findings are folded into the ten worst problems below (marked A-n) and listed under "Playtest findings" with what became of each.
 
 ## The ten worst problems
@@ -401,3 +403,54 @@ PT-M30d's issue #70, "Playtest findings for PT-M30c": session A (founding, Janua
 24. **The route to each organisation stage** on Org and Automation (C-1).
 25. **Offices: a preview and confirmation before signing a lease**, the chosen presence and licence time, refused instructions per office, the office of each seat candidate (C-2, C-4, C-8).
 26. **A falling-headcount warning** (C-3): add lawyers to the monthly snapshot, then compare with a year ago.
+
+## Load times, measured honestly (2026-12-21)
+
+The brief's decision 22 has the details. Loaded now means the screen's own heading leads the main panel, no API request is in flight and no loading text or spinner is left, and that still holds 50 ms later. Each check is stamped when the page has answered it.
+
+The readings below are from this reference machine, on Vite's dev server, with `m30c.spec.ts` run alone:
+- **Shipped measure:** the first version of the e2e, three runs, one open each.
+- **Honest, before:** the corrected measure on `main`'s screens, three runs, one open each. Inbox here still includes the landing Overview's last requests.
+- **Honest, after:** this fix's screens, six jobs, each reading the fastest of three opens.
+
+The gate is relative to Rankings. With Rankings at 278 ms on this machine (the median of five jobs), each screen may take 3.60 times Rankings' reading in the same run, which is 1,000 ms here.
+
+| Screen | Shipped measure (ms) | Honest, before (ms) | Honest, after (ms) |
+| --- | --- | --- | --- |
+| Inbox | 77-147 | 689-1,055 | 274-493 (median 347) |
+| People | 95-526 | 667-774 | 345-568 (median 402) |
+| Alumni | 118-319 | 423-569 | 160-307 (median 252) |
+| Matters | 86-95 | 412-1,028 | 330-571 (median 356) |
+| Trials | 83-161 | 130-183 | 106-147 (median 130) |
+| Clients | 75-97 | 252-348 | 148-217 (median 178) |
+| Practices | 149-372 | 324-373 | 175-243 (median 212) |
+| Recruitment | 88-435 | 502-620 | 283-419 (median 348) |
+| Org | 104-537 | 665-699 | 386-544 (median 512) |
+| Automation | 89-95 | 339-596 | 170-259 (median 186) |
+| Technology | 85-142 | 168-178 | 105-157 (median 136) |
+| Finance | 76-84 | 533-563 | 251-377 (median 322) |
+| Market | 90-748 | 956-1,060 | 290-497 (median 323) |
+| Rankings (reference) | 103-247 | 239-366 | 175-302 (median 252) |
+| Offices | 85-92 | 3,525-4,251 | 190-276 (median 216) |
+| Risk | 146-177 | 437-550 | 176-247 (median 209) |
+| Capital | 76-118 | 129-178 | 107-141 (median 128) |
+| Mergers | 81-83 | 314-336 | 207-292 (median 242) |
+| Conversations | 78-137 | 147-201 | 102-144 (median 124) |
+| Press | 71-136 | 169-236 | 93-140 (median 104) |
+| Partnership | 79-86 | 639-786 | 373-543 (median 406) |
+| History | 86-98 | 176-227 | 143-186 (median 150) |
+| Founder | 58-197 | 300-371 | 158-305 (median 206) |
+| Family | 82-106 | 103-165 | 70-106 (median 87) |
+| Glossary | 81-99 | 115-159 | 85-155 (median 98) |
+| Overview | 70-84 | 195-231 | 154-193 (median 178) |
+| Person | 154-176 | 152-223 | 111-175 (median 130) |
+| Matter | 99-404 | 349-763 | 274-401 (median 368) |
+| Client | 67-84 | 225-279 | 122-204 (median 196) |
+| Rival | 109-196 | 300-391 | 134-228 (median 161) |
+
+The fixes:
+- **Offices:** a lawyer row's admission and move choices open on request. Before, each row mounted two comboboxes, and then 8,260 native options.
+- **Market:** the pitch form opens on request, so opening the screen no longer reads the people list.
+- **Comboboxes app-wide:** a dropdown mounts when it opens.
+- **Inbox:** cards are memoised, so the refetch redraws only cards that changed.
+

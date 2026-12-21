@@ -58,6 +58,12 @@ def headcount(g: Game, practice: str | None = None) -> int:
     return sum(1 for p in g.lawyers() if practice is None or practice_of(g, p.id) == practice)
 
 
+def has_market(g: Game, practice: str) -> bool:
+    """The practice is in the data and its market has demand this month."""
+    keys = g.data.practice_keys
+    return practice in keys and g.state.market.demand_cents[keys.index(practice)] > 0
+
+
 def practices_held(g: Game) -> list[str]:
     """Practices with at least one partner, in practices.yaml order."""
     held = {

@@ -111,7 +111,7 @@ function ClientMatters({ slug, matters }: { slug: string; matters: MatterRow[] }
           id: 'status',
           header: 'Status',
           sortFn: 'alphanumeric',
-          cell: ({ getValue }) => humanize(getValue()),
+          cell: ({ getValue }) => <Glossed text={humanize(getValue())} prose />,
         }),
         helper.accessor('wip_cents', {
           header: 'WIP',

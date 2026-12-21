@@ -302,10 +302,13 @@ const feudColumns = feudHelper.columns([
         <span className="tst-muted">—</span>
       ) : (
         <span>
-          {row.original.causes
-            .slice(-3)
-            .map((c) => `${signedDelta(c.delta)} ${c.cause} (${c.date_label})`)
-            .join('; ')}
+          <Glossed
+            text={row.original.causes
+              .slice(-3)
+              .map((c) => `${signedDelta(c.delta)} ${c.cause} (${c.date_label})`)
+              .join('; ')}
+            prose
+          />
         </span>
       ),
   }),

@@ -72,6 +72,7 @@ PT-M28 turns six moments into conversations the player takes part in. Tech Start
 6. **Delegation (sub-task 4).**
    - A new automation area, "Conversations" (`automation.areas.conversations`, rule `conversations`), is owned by an executive committee member. It is the last area, so every other area keeps its `auto_quality` key.
    - It is **off by default**: `AreaDef.opt_in`. `owners.default_area_keys` (what "every area" means to `ptk.balance.automated` and the tests' `automate_all`) leaves it out, so a firm that automates everything plays as before. The player gives it by name.
+   - **Amended by PT-M30b (the product manager, 2026-12-20):** the area is **on by default** (`opt_in: false`), so "automate every area" gives it. The reading: a 100-lawyer automated firm over 36 months, seeds 1-20, held 112 conversations with every median (lawyers, equity partners, cash) unchanged. `opt_in` stays for any later area.
    - When on, its owner holds, each month:
      - the pitch meeting for each RFP the firm pitched, with track record and listen; with offer a fee concession in place of listen only on a big matter, and only under the `fee_move` guardrail (0 by default);
      - an interview with each open lateral candidate after diligence, with sell the platform and listen;
@@ -84,5 +85,5 @@ PT-M28 turns six moments into conversations the player takes part in. Tech Start
 ## Consequences
 
 - PT pins sim-core 1.1.0.
-- A delegated firm holds pitches, lateral interviews and December pay talks only when the "Conversations" automation area is on (off by default; sub-task 4).
+- A delegated firm holds pitches, lateral interviews and December pay talks only when the "Conversations" automation area is on (off by default in PT-M28, on by default from PT-M30b; sub-task 4).
 - The bounds are lane A's (`talks:`). Retuning them later belongs to the next balance milestone (CLAUDE.md §12 rule 6).

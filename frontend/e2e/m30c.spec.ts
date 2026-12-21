@@ -23,15 +23,17 @@ const SETTLE_MS = 50; // a screen counts as loaded once its loaded state has hel
 const ROUNDS = 3; // opens of each screen; its reading is the fastest (as T12's fastest of five)
 
 // PT-M30c fix (Reece, 2026-12-21): the limit is relative to the runner (`screen-gate.ts`).
-// Rankings is the reference: on CI's runners its reading followed the run's overall speed most
-// closely of any screen (correlation 0.96 over nine runs) at 215-450 ms, well inside the limit.
-// Its reading on the reference machine is the median of five local `m30c` jobs, each reading
-// the fastest of three opens: 200, 226, 278, 288 and 302 ms. Every other screen may take up to
-// the limit over that (1,000 / 278 = 3.60) times the reference's reading in the same run; the
-// largest ratio in those jobs was Org's 2.72. A cap per screen at its own ratio plus 25%, as
-// T12's, failed three of the five jobs when each was held out: one job's readings vary about
-// 20% between screens, against T12's few per cent.
-const GATE: Gate = { reference: 'Rankings', limitMs: LIMIT_MS, referenceLocalMs: 278 };
+// Capital is the reference: of the screens, its reading was the steadiest and every other
+// screen's ratio to it the least scattered, in eleven local jobs (median spread of log ratios
+// 0.18) and three CI runs (0.09). It keeps the absolute limit. Its reading on the reference
+// machine is the median of five local `m30c` jobs on PT-M30b's save, each the fastest of three
+// opens: 117, 118, 121, 128 and 141 ms. Every other screen may take up to the limit over that
+// (1,000 / 121 = 8.26) times the reference's reading in the same run, which is the limit on the
+// reference machine. The largest ratios were Org's 4.99 locally and People's 3.55 on CI.
+// Rankings, first chosen, read 159-410 ms locally and failed a job (Org at 3.80 times it). A
+// cap per screen at its own ratio plus 25%, as T12's, failed three of five jobs when each was
+// held out: one job's readings vary about 20% between screens, against T12's few per cent.
+const GATE: Gate = { reference: 'Capital', limitMs: LIMIT_MS, referenceLocalMs: 121 };
 
 // The navigation's screens (GameLayout), by their link's name and their heading.
 const SCREENS: { link: RegExp; heading: string }[] = [
@@ -225,7 +227,8 @@ test('every screen loads within the limit with a December 2034 save', async ({ p
 
 // PT-M30c fix: the gate itself, without a browser (as PT-M23a's planted-sleep test for T12).
 // Every screen at four fifths of the cap passes; one screen alone twice as slow fails; every
-// screen twice as slow (a slow runner) passes; the reference keeps the absolute limit.
+// screen twice as slow (a slow runner) passes; a runner slow enough to take the reference over
+// the limit fails on the reference alone.
 test('the screens gate fails on one slow screen and passes on a slow runner', () => {
   const ref = GATE.referenceLocalMs;
   const others = [...SCREENS.map((s) => s.heading), 'Person', 'Matter', 'Client', 'Rival'].filter(
@@ -243,8 +246,9 @@ test('the screens gate fails on one slow screen and passes on a slow runner', ()
   }
   const runner = base.map(([s, ms]): Reading => [s, ms * 2]);
   expect(gateScreens(runner, GATE).failures).toEqual([]);
-  const crawl = base.map(([s, ms]): Reading => [s, ms * 4]);
+  const k = Math.ceil((LIMIT_MS + 1) / ref); // slow enough to take the reference over the limit
+  const crawl = base.map(([s, ms]): Reading => [s, ms * k]);
   expect(gateScreens(crawl, GATE).failures).toEqual([
-    `${GATE.reference} (reference) ${ref * 4} ms over ${LIMIT_MS} ms`,
+    `${GATE.reference} (reference) ${ref * k} ms over ${LIMIT_MS} ms`,
   ]);
 });

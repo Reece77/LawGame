@@ -413,7 +413,7 @@ The readings below are from this reference machine, on Vite's dev server, with `
 - **Honest, before:** the corrected measure on `main`'s screens, three runs, one open each. Inbox here still includes the landing Overview's last requests.
 - **Honest, after:** this fix's screens, six jobs, each reading the fastest of three opens.
 
-The gate is relative to Rankings. With Rankings at 278 ms on this machine (the median of five jobs), each screen may take 3.60 times Rankings' reading in the same run, which is 1,000 ms here.
+The gate is relative to Capital. With Capital at 121 ms on this machine (the median of five jobs on PT-M30b's save), each screen may take 8.26 times Capital's reading in the same run, which is 1,000 ms here. The table's readings are from before PT-M30b's merge; the jobs after it read within the same ranges (largest: Org 653 ms).
 
 | Screen | Shipped measure (ms) | Honest, before (ms) | Honest, after (ms) |
 | --- | --- | --- | --- |
@@ -430,10 +430,10 @@ The gate is relative to Rankings. With Rankings at 278 ms on this machine (the m
 | Technology | 85-142 | 168-178 | 105-157 (median 136) |
 | Finance | 76-84 | 533-563 | 251-377 (median 322) |
 | Market | 90-748 | 956-1,060 | 290-497 (median 323) |
-| Rankings (reference) | 103-247 | 239-366 | 175-302 (median 252) |
+| Rankings | 103-247 | 239-366 | 175-302 (median 252) |
 | Offices | 85-92 | 3,525-4,251 | 190-276 (median 216) |
 | Risk | 146-177 | 437-550 | 176-247 (median 209) |
-| Capital | 76-118 | 129-178 | 107-141 (median 128) |
+| Capital (reference) | 76-118 | 129-178 | 107-141 (median 128) |
 | Mergers | 81-83 | 314-336 | 207-292 (median 242) |
 | Conversations | 78-137 | 147-201 | 102-144 (median 124) |
 | Press | 71-136 | 169-236 | 93-140 (median 104) |

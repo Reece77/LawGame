@@ -99,7 +99,7 @@ def test_t25_gates_and_the_partner_rows_known_misses() -> None:
     assert pc.t25_score(0.20, "15-30%") is None and pc.t25_score(0.0, "0") is None
     for target in ("T25.partner.firm", "T25.partner.retired", "T25.partner.out"):
         miss = known_miss(target)
-        assert miss is not None and miss.owner == "PT-M30b"
+        assert miss is not None and miss.owner == "PT-M32"  # PT-M30b: approved rows
     # within the bound a known miss; past it a failure (printed rows never fail the runner)
     row = rp.Row("T25.partner.firm", "m", "78%", "55-75%", False, score=0.78)
     assert verdict(row) == "known"
@@ -123,20 +123,29 @@ def test_the_programme_row_pools_seeds() -> None:
     ("target", "at", "past"),
     [
         ("T17", 25 / 40, 26 / 40),
-        ("T4.steady", 1.33, 1.34),
-        ("PT-M24.growth", 5.04 - 4.22, 0.84),
-        ("PT-M24.leavers", 0.670 - 0.576, 0.096),
+        ("T4.steady", 1.41, 1.42),
+        ("PT-M24.leavers", 0.0208, 0.022),  # 58.4% against 56.3% (0.020755)
         ("PT-M26.cases", 0.0, 0.5),
-        ("T22.five_year", 17 / 24 - 0.70, 18 / 24 - 0.70),
+        ("T9.heeded", 6 / 40, 7 / 40),
     ],
 )
-def test_the_rows_careers_move_are_known_misses_at_their_readings(
+def test_the_rows_left_for_reece_are_known_misses_at_their_readings(
     target: str, at: float, past: float
 ) -> None:
-    # the product manager (2026-12-13): PT-M30b's, bounded at the nightly on 460b2e6
+    # PT-M30b (the product manager, 2026-12-20): PT-M32's, bounded at the nightly on d8e4aed
     from ptk.balance.known_misses import known_miss, verdict
 
     miss = known_miss(target)
-    assert miss is not None and miss.owner == "PT-M30b"
+    assert miss is not None and miss.owner == "PT-M32"
     assert verdict(rp.Row(target, "m", "-", "-", False, score=at)) == "known"
     assert verdict(rp.Row(target, "m", "-", "-", False, score=past)) == "fail"
+
+
+@pytest.mark.parametrize(
+    "target",
+    ["T13", "T22.five_year", "T24.return", "PT-M26.cash", "PT-M24.growth", "PT-M14.fixed_fees"],
+)
+def test_the_rows_pt_m30b_closed_have_no_known_miss(target: str) -> None:
+    from ptk.balance.known_misses import known_miss
+
+    assert known_miss(target) is None

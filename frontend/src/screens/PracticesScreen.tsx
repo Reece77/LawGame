@@ -304,7 +304,8 @@ function ReputationCauses({ data }: { data: PracticeScreenRow[] }) {
               {p.reputation_causes.slice(0, CAUSES_PER_PRACTICE).map((c, i) => (
                 <span key={i}>
                   {i > 0 && ' · '}
-                  <span className="tst-num">{signedDelta(c.delta)}</span> {c.cause}{' '}
+                  <span className="tst-num">{signedDelta(c.delta)}</span>{' '}
+                  <Glossed text={c.cause} prose />{' '}
                   <span className="tst-muted">({c.date_label})</span>
                 </span>
               ))}

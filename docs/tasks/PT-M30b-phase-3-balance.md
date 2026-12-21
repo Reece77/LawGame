@@ -85,11 +85,15 @@ The acceptance criterion's "at most six rows remain, each approved by Reece" is 
 
 15. A matter replaced in the market's id-sorted tuple goes in by bisection and keeps `MarketState.matter`'s index (`ptk/sim/matters/models.py with_matter_by_id`), and `matter_month` reads people and appearances through per-tuple indexes (`progress.py`). Month hashes are identical over 180 months on three runs; an asia run to December 2025 takes 40% less time (seed 7: 729 s to 441 s), which brought PT-M23's region test back under its 5,400 s limit.
 16. January 2006's turn: median 221 ms (fastest 216 ms) against PT-M32's proposed 1,000 ms (static job on 82d9e92).
-17. CI within 75% of its limits: the nightly's longest job 51 of 120 minutes on #8; `check`'s longest 11.8 of 30 minutes on 82d9e92; e2e's longest shard 11.5 of 20 minutes (run 50723193804) and determinism's longer pass 8.7 of 15 minutes (50723196568), both on 82d9e92. Shard costs (`tests/nightly_durations.json`, `tests/balance_seed_costs.json`) refreshed from #6.
+17. CI within 75% of its limits: the nightly's longest job 51 of 120 minutes on #8 and 81 on c042c24's (50726755274); `check`'s longest 11.8 of 30 minutes on 82d9e92; e2e's longest shard 11.5 of 20 minutes (run 50723193804) and determinism's longer pass 8.7 of 15 minutes (50723196568), both on 82d9e92. Shard costs (`tests/nightly_durations.json`, `tests/balance_seed_costs.json`) refreshed from #6.
 
 ### Fixtures
 
 18. Golden snapshots (seeds 1-3, then seed 3 again), the state cache, PT-M25's, PT-M30's and PT-M30a's off fixtures and PT-M19's US-only fixture re-recorded (CHANGELOG.md): every switched-on system and retuned key changes runs from their first months.
+
+### Glossary on PT-M30c's screens
+
+19. With merit on, the December 2034 save (`pt-2034`) has a public malpractice claim and a conflicted matter, and `m30c.spec.ts`'s term check found them unglossed: the Client screen's matter status, the Practices screen's reputation causes (it failed the pull request's e2e run; the branch's own run had read the screen before that section rendered) and, as a precaution, the Press screen's feud causes now go through `Glossed` (CLAUDE.md 9 rule 8: PT-M30c has merged).
 
 ## Follow-ups
 

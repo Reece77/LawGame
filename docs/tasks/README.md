@@ -150,4 +150,4 @@ PT-M31 (dynasty) follows PT-M30b and runs alone.
 | [PT-M30e-playtest-engine-fixes.md](PT-M30e-playtest-engine-fixes.md) | Engine and economy fixes from the automated playtest (partner retention first) | alone in the simulation | PT-M30d |
 | [PT-M30f-playtest-screen-fixes.md](PT-M30f-playtest-screen-fixes.md) | Screen fixes from the automated playtest (issue #70) | F | PT-M30d |
 
-PT-M30b now waits for PT-M30e.
+

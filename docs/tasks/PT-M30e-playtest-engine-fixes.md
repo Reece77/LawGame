@@ -4,6 +4,8 @@
 
 **Source:** the report's "Balance and engine behaviour" (P-1 to P-7), "New design items" (N-1 to N-3) and the engine parts of C-1, D-3 and B-4 · **Rules:** CLAUDE.md §12 · **Depends on:** `pt-m30d-done` · **Lane:** runs alone in the simulation; PT-M30f (screens) may run beside it. PT-M30b waits for `pt-m30e-done`. Owns every system the earlier milestones passed on (it is the balance milestone's predecessor in the queue, so it takes those systems for this work). Does not write to `Reece77/sim-core`.
 
+**Note (product manager, 2026-12-21):** PT-M30b merged before this milestone started (PR #75). It switched on case merit, keep-back and delegated conversations, and retuned partner flight (`partnership.flight.contagion` 3.0 to 2.0, `cap_bp` 1500 to 900). Replay every finding on current `main` first; a finding that no longer reproduces is recorded as fixed by PT-M30b, with the replay. Balance keys are PT-M32's from here (CLAUDE.md §12 rule 6): a fix here is a bug fix or a missing mechanic, not retuning.
+
 ## The work list (each replayed from the report's save and month first)
 
 1. **P-1, partner retention.** Rivals' offers of 20-30% of a partner's pay win (Caleb Cook: $268k against $1.35M); every approach reads "likely to go"; counters kept 0 of 8 in 2009 and none in 2023's wave. Find the cause in PT-M4's flight, PT-M5's approaches and the counter's effect, and fix it so that a fair counter usually keeps a partner and a lowball offer usually fails. Departure rates must still hold T25's partner bands and the heeded-exodus guard.

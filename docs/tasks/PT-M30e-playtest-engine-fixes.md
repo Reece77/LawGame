@@ -2,7 +2,7 @@
 
 **Goal:** fix what the automated playtest (PT-M30d, `docs/playtest/2026-12-automated.md`) found broken in the simulation, before PT-M30b tunes balance on top of it. Its first finding drowned out every other system: partners leave whatever the player does. Several others are plain bugs or missing levers. Balancing on these mechanics would be wasted, so this runs first.
 
-**Source:** the report's "Balance and engine behaviour" (P-1 to P-7), "New design items" (N-1 to N-3) and the engine parts of C-1, D-3 and B-4 · **Rules:** CLAUDE.md §12 · **Depends on:** `pt-m30d-done` · **Lane:** runs alone in the simulation; PT-M30f (screens) may run beside it. PT-M30b waits for `pt-m30e-done`. Owns every system the earlier milestones passed on (it is the balance milestone's predecessor in the queue, so it takes those systems for this work). Does not write to `Reece77/sim-core`.
+**Source:** the report's "Balance and engine behaviour" (P-1 to P-7), "New design items" (N-1 to N-3) and the engine parts of C-1, D-3 and B-4 · **Rules:** CLAUDE.md §12 · **Depends on:** `pt-m30d-done` · **Lane:** runs alone in the simulation; PT-M30f (screens) may run beside it. Bug fixes and missing mechanics only; balance keys stay PT-M32's. Does not write to `Reece77/sim-core`.
 
 **Note (product manager, 2026-12-21):** PT-M30b merged before this milestone started (PR #75). It switched on case merit, keep-back and delegated conversations, and retuned partner flight (`partnership.flight.contagion` 3.0 to 2.0, `cap_bp` 1500 to 900). Replay every finding on current `main` first; a finding that no longer reproduces is recorded as fixed by PT-M30b, with the replay. Balance keys are PT-M32's from here (CLAUDE.md §12 rule 6): a fix here is a bug fix or a missing mechanic, not retuning.
 

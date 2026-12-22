@@ -27,6 +27,16 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
   - **Fix after the merge (e2e red on `main`, same tree as the green branch run):**
     - *Collector pauses.* The cached 2034 state's 1.7 million objects made every full garbage-collector pass take 0.4–0.6 s locally and 2.7 s on a CI runner, stalling Rankings. `read_state` now collects once and freezes after caching a new state; full passes drop to about 20 ms (test `test_pt_m30c_collector.py`).
     - *`m4.spec.ts`.* The heading check now matches "Partnership" exactly. It could also match the screen's "The partnership agreement" heading once that section had loaded.
+  - **Second fix: the e2e's timing made honest and relative to the runner** (Reece, 2026-12-21; brief decision 22). Market read 1,025 ms against 1,000 on PR #74's run.
+    - *The measure.* The old measure often timed the screen being left, and it did not count rendering. A screen is now loaded when its own heading leads, nothing is loading and that holds for 50 ms, each check stamped when the page answers. Each screen's reading is its fastest of three opens.
+    - *The gate* (`e2e/screen-gate.ts`). The reference is Capital, the steadiest screen, which keeps the absolute 1,000 ms limit. Every other screen may take at most 8.26 times Capital's reading in the same run, which is 1,000 ms on the reference machine (Capital 121 ms there).
+    - *Screens fixed* (honest readings, before → after):
+      - Offices (3.5-4.3 s → 0.19-0.28 s): a row's admission and move choices open on request.
+      - Market (0.96-1.06 s → 0.29-0.50 s): the pitch form opens on request.
+      - Combobox dropdowns mount when opened (Partnership 0.64-0.79 s → 0.37-0.54 s).
+      - Inbox (0.69-1.06 s → 0.27-0.49 s): cards are memoised.
+    - *`answerDialog`* (e2e helper) waits for the game's re-read after answering a blocking event, and answers any that waits behind it, instead of a fixed 5 s (m1b failed when the re-read took 4.8 s on a CI runner).
+    - Presentation and tests only: golden snapshots and the state cache are unchanged.
 
 - **PT-M30a, case merit, settlement and trial weeks** (brief `docs/tasks/PT-M30a-case-merit-and-trials.md`, dossier `docs/research/case-merit.md`, ADR PT-0032; lane D).
   - **The engine** (`ptk/sim/cases/`; migration `0026_cases`, schema v26). Each contested matter of the player's firm has a case file:

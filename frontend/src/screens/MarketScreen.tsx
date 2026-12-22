@@ -238,7 +238,7 @@ function Rfps({ slug, rfps, claims }: { slug: string; rfps: Rfp[]; claims: strin
             <Text size="xs" c="dimmed">
               Contenders: {r.contenders.join(' · ')}
             </Text>
-            {r.status === 'open' && !r.pitched && <PitchForm slug={slug} rfp={r} claims={claims} />}
+            {r.status === 'open' && !r.pitched && <Pitch slug={slug} rfp={r} claims={claims} />}
             {r.pitched && (
               <Text size="sm">
                 Pitched with {r.team.map((t) => t.name).join(', ')}
@@ -249,6 +249,19 @@ function Rfps({ slug, rfps, claims }: { slug: string; rfps: Rfp[]; claims: strin
         ))}
       </Stack>
     </div>
+  );
+}
+
+// The pitch form opens on request (PT-M30c fix): mounted with the screen, each open RFP's team
+// picker read the whole people list and rendered with it, which took Market's load past a
+// second with the 2034 save.
+function Pitch({ slug, rfp, claims }: { slug: string; rfp: Rfp; claims: string[] }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <PitchForm slug={slug} rfp={rfp} claims={claims} />;
+  return (
+    <Button size="xs" variant="light" mt={4} onClick={() => setOpen(true)} data-testid="pitch-open">
+      Prepare a pitch
+    </Button>
   );
 }
 

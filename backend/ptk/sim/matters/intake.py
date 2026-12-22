@@ -35,7 +35,13 @@ from ptk.sim.log import LogItem, inbox_item
 from ptk.sim.matters import formulas as fx
 from ptk.sim.matters.conflicts import ConflictIndex, adverse_to, affected_client, conflict_index
 from ptk.sim.matters.market import Wallets, firm_reputation, player_share, wallets
-from ptk.sim.matters.models import Client, MarketState, Matter, Relationship
+from ptk.sim.matters.models import (
+    Client,
+    MarketState,
+    Matter,
+    Relationship,
+    with_matter_by_id,
+)
 from ptk.sim.matters.rates import client_indexes, market_index
 from ptk.sim.matters.staffing import staff_matter
 from ptk.sim.state import GameState
@@ -173,8 +179,7 @@ def new_matter(
 
 
 def _with_matter(market: MarketState, matter: Matter) -> MarketState:
-    rest = [m for m in market.matters if m.id != matter.id]
-    return replace(market, matters=tuple(sorted([*rest, matter], key=lambda m: m.id)))
+    return replace(market, matters=with_matter_by_id(market.matters, matter))
 
 
 def with_relationship(market: MarketState, rel: Relationship) -> MarketState:

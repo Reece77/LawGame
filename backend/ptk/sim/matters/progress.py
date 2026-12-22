@@ -300,6 +300,34 @@ def close_matter(
     return market, item
 
 
+_BY_ID_KEEP: Final = 8  # tunable-exempt: memoised tuples (a cache, not a rule)
+_PEOPLE_BY_ID: dict[int, tuple[tuple[Person, ...], dict[int, Person]]] = {}
+_APPEARANCES: dict[int, tuple[tuple[Appearance, ...], dict[tuple[int, int], int]]] = {}
+
+
+def _people_by_id(people: tuple[Person, ...]) -> Mapping[int, Person]:
+    """`{p.id: p for p in people}`, built once per (immutable) tuple: a month's matters share
+    one people tuple. Read only."""
+    hit = _PEOPLE_BY_ID.get(id(people))
+    if hit is None or hit[0] is not people:
+        if len(_PEOPLE_BY_ID) >= _BY_ID_KEEP:
+            _PEOPLE_BY_ID.clear()
+        hit = (people, {p.id: p for p in people})
+        _PEOPLE_BY_ID[id(people)] = hit
+    return hit[1]
+
+
+def _appearance_tenths(appearances: tuple[Appearance, ...]) -> Mapping[tuple[int, int], int]:
+    """`{(person, judge): tenths}`, built once per (immutable) tuple, as `_people_by_id`."""
+    hit = _APPEARANCES.get(id(appearances))
+    if hit is None or hit[0] is not appearances:
+        if len(_APPEARANCES) >= _BY_ID_KEEP:
+            _APPEARANCES.clear()
+        hit = (appearances, {(a.person_id, a.judge_id): a.tenths for a in appearances})
+        _APPEARANCES[id(appearances)] = hit
+    return hit[1]
+
+
 def matter_month(
     state: GameState,
     matter: Matter,
@@ -318,8 +346,8 @@ def matter_month(
     if matter.court is not None and matter.judge_id is None:
         matter = assign_judge(matter, market, u[U_JUDGE], data, balance)
     judge = market.judge(matter.judge_id) if matter.judge_id is not None else None
-    people = {p.id: p for p in state.people}
-    appearances = {(a.person_id, a.judge_id): a.tenths for a in market.appearances}
+    people = _people_by_id(state.people)  # PT-M30b (speed): once per people tuple, not matter
+    appearances = _appearance_tenths(market.appearances)
     phase_tasks = kind.phases[min(matter.phase_index, len(kind.phases) - 1)].tasks
     hours_view = matter_view(
         state, matter, tech_hours(state, matter.firm_id, data, balance), data, balance

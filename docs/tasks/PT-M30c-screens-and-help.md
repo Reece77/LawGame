@@ -50,6 +50,39 @@
       - Results are unchanged (the test compares the cached state with a fresh load).
       - The 1 s limit stays.
     - *m4.* Its heading check also matched "The partnership agreement" once that section had rendered, so it now uses `exact: true`.
+22. **The e2e's timing was made honest and relative to the runner, and the screens it then showed over the limit were fixed** (Reece, 2026-12-21, after Market read 1,025 ms against 1,000 on PR #74's e2e).
+    - *What was wrong.* `timed` stopped the clock as soon as any `h2` was present with nothing loading and no request in flight. Right after a click the screen being left still showed all of that, so many readings were of the previous screen: Inbox's first "loaded" check saw the Overview heading at 43 ms, and Matters' saw Alumni at 50 ms. Each check was also stamped before the page had answered it, so time the page spent rendering went uncounted. Market's readings were bimodal (about 90 ms or 750-1,100 ms on CI) depending on whether a check fell between its two requests. Offices' 2.2-3.0 s main-thread task (the browser's long-task observer) read about 100 ms.
+    - *The measure* (`m30c.spec.ts` `settled`, `timed`). A screen has loaded when its own heading leads the main panel, no API request is in flight and no loading text or spinner is left. That must still hold 50 ms later (`SETTLE_MS`), so a screen whose first answer starts another request is timed to the end of the last. Each check is stamped when the page has answered it. The landing Overview settles before the first screen is timed, since its requests were still in flight when Inbox was clicked. Each screen is opened three times in order, and its reading is the fastest of the three (`ROUNDS`; T12 takes the fastest of five).
+    - *The gate* (`e2e/screen-gate.ts`). Capital is the reference and keeps the absolute 1,000 ms limit. Every other screen's reading over Capital's in the same run is at most 1,000 ms over Capital's reading on the reference machine. That reading is 121 ms, the median of five local jobs on PT-M30b's save (117, 118, 121, 128 and 141 ms), so the cap is 8.26. Each screen may take what 1,000 ms is on the reference machine, scaled by how fast the runner read Capital, so no limit is raised. The largest ratios were Org's 4.99 locally and People's 3.55 on CI.
+    - *Why Capital.* Of all the screens, Capital's reading was the steadiest, and the other screens' ratios to it the least scattered: a median spread (standard deviation of log ratios) of 0.18 over eleven local jobs and 0.09 over three CI runs.
+      - Rankings was chosen first. On CI's runners its reading under the shipped measure followed the run's overall speed most closely (correlation 0.96 over nine runs). Under the honest measure, though, it read 159-410 ms locally, and one job failed with Org at 3.80 times it.
+      - On CI, the three e2e runs with the honest measure were green under Rankings.
+    - *The gate's own test* (`the screens gate fails on one slow screen and passes on a slow runner`, no browser, as PT-M23a's planted-sleep test):
+      - every screen at four fifths of the cap passes;
+      - one screen alone twice as slow fails;
+      - every screen twice as slow passes;
+      - a runner slow enough to take the reference over 1,000 ms fails on the reference alone.
+    - *Screens the honest measure showed over the limit.* Local readings, before (one open each) and after (the fastest of three, six jobs), are in the audit's "Load times, measured honestly":
+      - **Offices** (3.5-4.3 s → 190-276 ms): each lawyer row mounted two Mantine Selects, about 240 comboboxes. Native selects in every row still rendered 8,260 options, so a row's admission and move choices now open on request ("Admission or move…"), as Org's large groups do.
+      - **Market** (956-1,060 ms → 290-497 ms): each open RFP's pitch form mounted with the screen. It read the whole people list and rendered a team picker. The form now opens on request ("Prepare a pitch"); no e2e drove it.
+      - **Comboboxes app-wide** (`main.tsx` theme): Mantine keeps a closed Select's dropdown mounted and hidden, and placing each one forced a layout of the whole page as it mounted. Partnership had 38, Offices five (Partnership 639-786 → 373-543 ms). Dropdowns now mount when they open (`Combobox` `keepMounted: false`).
+      - **Inbox** (689-1,055 ms → 274-493 ms): the navigation's unread count already holds the inbox, so every card drew twice, once from the cache and again when the refetch answered. The cards are memoised, and React Query keeps unchanged items as the same objects.
+    - *A failure that is not this fix's (CLAUDE.md §11, by TST's rule 3).* A full local `make e2e` (every spec, one API server) failed m4, m6 and m7a after m30c had run. Alone, all three pass. After m30c in the same server, each runs two to three times slower and misses a 5 s wait. `main` (`53105c2`) fails the same way, in a separate worktree:
+
+      | One server, local | `main` 53105c2 | this branch |
+      | --- | --- | --- |
+      | m30c, then m4, m6, m7a (run 1) | m6, m7a fail | m7a fails |
+      | the same (run 2) | m7a fails | (the full run: m4, m6, m7a fail) |
+      | m4, m6, m7a alone | — | pass, twice |
+      | m4's December vote after m30c | 43 s | 40 s (17 s alone) |
+
+      The likely cause is the API process still holding the 2034 save's cached state: each newly cached state of any save unfreezes, collects and refreezes the whole heap (decision 21). CI never shows it, because m30c runs in a shard without these specs. This is a follow-up for the next milestone.
+    - *m1b's intermittent wait* (`e2e/helpers.ts` `answerDialog`; CLAUDE.md §11, by TST's rule 5). The PR's e2e failed m1b on a docs-only commit; the same code had passed four runs. Its trace shows the cause:
+      - after the November 2005 bank event was answered, the game's re-read took 4,763 ms, because every request after a write reloads the state;
+      - the helper's `toBeEnabled` waited its default 5 s for Continue, and the answer arrived about 0.2 s before that ran out.
+      - m1b had failed at the same line on 2026-12-13 (PT-M29's branch, `52dd8c9`), before this fix.
+      - The helper now waits for the game's re-read after each answer, as `continueMonth` waits for the turn. It answers again if another blocking event waits behind the first, as `advanceMonths` does.
+    - *The 1 s limit stays,* and the screens are still measured on Vite's dev server under React's StrictMode, which is what `make dev` gives a player. Nothing in `ptk/` changed: golden snapshots and the state cache are untouched.
 
 ## Follow-ups
 

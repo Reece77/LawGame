@@ -197,7 +197,9 @@ def steady(g: Game, adds: tuple[str, ...] = STEADY_ADDS, prudent: bool = False) 
     if mv.utilisation(g) >= 0.80 and (not prudent or mv.unborrowed(g)):
         _grow(g, held, max(2, lawyers // 8))
     wanted = 2 + lawyers // 30  # practices the firm should hold
-    missing = [p for p in adds if p not in held]
+    # PT-M30b (CLAUDE.md 9 rule 2): a sensible firm adds only practices with a market (the
+    # dormant data's practices, a cent of demand, and practices the data lacks are skipped)
+    missing = [p for p in adds if p not in held and mv.has_market(g, p)]
     leverage = mv.associates_per_partner(g)
     if len(held) < wanted and missing:
         mv.lateral_partner(g, missing[0], mv.LateralRule(min_book_cents=100_000_000))

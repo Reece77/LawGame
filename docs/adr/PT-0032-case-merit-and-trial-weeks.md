@@ -60,6 +60,8 @@ Before PT-M30a a contested matter's merit was a hidden number drawn at intake fr
 
 12. **T26** (docs/research/case-merit.md, summary) is printed by `ptk.balance.cases` and in the balance summary's rows. The product manager approved the dossier's bands on 2026-12-13 (funded 75-94% by count). PT-M30a tuned its own settlement keys toward them (`cases.offers`: the trial stage's offer 6000 to 10000 bp, `arbitration_mult` 0.6 to 0.25, `client_margin_bp` 1000 to 3000) and prints the rows; PT-M30b judges and tunes them. The readings are in the brief's "Decisions made". The game has no dismissals, so T26.settled and T26.dispositive cannot both reach their bands while T26.trial stays at 2-6%: a dismissal mechanic is a PT-M30b question.
 
+13. **Dismissals (PT-M30b).** As pleadings end in a court case (not an arbitration), the defendant's motion to dismiss succeeds with chance `cases.dismissal.bp` at an even claim, times 2 (1 - the claimant's true chance at trial), at most 1: weak claims are dismissed and strong ones almost never. Like every ruling (decision 8) it reads no judge and no side. The draw is the sixth number of the month's `case_offer` draws (373), which was drawn and unused, so no stream is added. A dismissed case closes as won or lost with no trial (`close_matter`, as summary judgment), and its file records `dismissed`. T26.dispositive counts summary judgments and dismissals; T26.sj counts summary judgments only.
+
 ## Consequences
 
 - Contested matters of the player's firm now resolve on a merit the player can learn and price. Funded cases are screened on merit, so T24's return, loss and duration readings move. PT-M30b owns T24's rows and their tuning.

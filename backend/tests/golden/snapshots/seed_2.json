@@ -4,7 +4,7 @@
       1,
       "1000_cash",
       "USD",
-      189648127
+      190546425
     ],
     [
       1,
@@ -22,13 +22,19 @@
       1,
       "1200_receivables",
       "USD",
-      28331305
+      24969029
     ],
     [
       1,
       "1210_bad_debt_provision",
       "USD",
-      -435507
+      -249691
+    ],
+    [
+      1,
+      "1300_disbursements",
+      "USD",
+      0
     ],
     [
       1,
@@ -46,19 +52,19 @@
       1,
       "2700_partner_current_accounts",
       "USD",
-      -56239222
+      -52281432
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -133408905
+      -138264993
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      6211201182
+      6375040266
     ],
     [
       1,
@@ -70,13 +76,13 @@
       1,
       "4000_fees",
       "USD",
-      -7681394594
+      -7749833595
     ],
     [
       1,
       "4100_success_fees",
       "USD",
-      -295906141
+      -358693590
     ],
     [
       1,
@@ -118,13 +124,13 @@
       1,
       "6300_insurance",
       "USD",
-      122387127
+      88389892
     ],
     [
       1,
       "6310_claims",
       "USD",
-      5000000
+      2500000
     ],
     [
       1,
@@ -136,19 +142,19 @@
       1,
       "6700_write_offs",
       "USD",
-      5506874
+      5271890
     ],
     [
       1,
       "6800_interest",
       "USD",
-      218951
+      1611004
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      368699128
+      374603120
     ],
     [
       101,
@@ -5340,25 +5346,29 @@
     ],
     [
       "lost",
-      6
+      4
     ],
     [
       "open",
       2
     ],
     [
+      "settled",
+      5
+    ],
+    [
       "won",
-      6
+      3
     ]
   ],
-  "matters": "8c60131ec31f926834078fc92b2a1479804fe1248674f399443084596d5071a8",
+  "matters": "68d9f570e49c45134799fb7c11da86183add1ab06c202471cb8a3ae39fb4d80f",
   "names": [
     "Sarah Williams",
     "Kevin Stewart",
     "Luis Allen",
     "Logan Robinson"
   ],
-  "people": "8c85a2796588c661223403f053c21e62418f1aa5fda7672fab4c746612aa9c75",
-  "relationships": "4f339c996e1178a7f061bbf1bed69fc2b4dc5fa39075b4859685bd1f90555542",
-  "sha256": "1ee078d345dd07cf1db36d5770962bbdc3f81cf9d5d8da09e4c0c1ef5088c0a1"
+  "people": "f907199f99cc968d5a06592f0dd1db02fb54ca80ac3e94804ab42a4957d6efb6",
+  "relationships": "b6ce58a7d654596e03cf15ae1e629cf37eaa1cd82f3730023032a2c17193daa4",
+  "sha256": "d00e505ce51e6601740ad37c3dab8b1d1b3a3be91c2a081a1bd22ebccfd295a3"
 }

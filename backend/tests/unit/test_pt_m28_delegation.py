@@ -1,7 +1,7 @@
 """PT-M28 sub-task 4 (note Part E): the executive committee holds conversations by rule.
 
-The Conversations area is off by default (`opt_in`): "every area" leaves it, so a delegated firm
-and every balance script play as before. Given by name, its owner holds the pitch meeting for
+The Conversations area was off by default (`opt_in`) until PT-M30b turned it on (the product
+manager, 2026-12-20): "every area" now includes it. Given, its owner holds the pitch meeting for
 each RFP the firm pitched, interviews lateral candidates after diligence and, in December,
 holds pay talks with the partners whose share of last year's allocation is below their share of
 this year's work, each a delegated `HoldTalk` (the holder's skill, stream `talk_delegate`).
@@ -86,14 +86,26 @@ def _december(state: GameState) -> GameState:
     return replace(state, turn=ym_to_turn(y + 1, 12, state.save_meta.start_ym))
 
 
-def test_the_area_is_off_by_default(firm: GameState, data: GameData, balance: Balance) -> None:
+def test_the_area_is_on_by_default(firm: GameState, data: GameData, balance: Balance) -> None:
     a = balance.automation.areas[AREA]
-    assert a.opt_in and a.seat == "executive_committee"
+    assert not a.opt_in and a.seat == "executive_committee"  # PT-M30b: on by default
     assert AREA in owners.area_keys(balance)
-    assert AREA not in owners.default_area_keys(balance)
+    assert AREA in owners.default_area_keys(balance)
     # it is the last area, so every other area keeps its stream key (`auto_quality`)
     assert owners.area_keys(balance)[-1] == AREA
-    every = automate_all(firm, data, balance)
+
+
+def test_an_opt_in_area_is_left_by_every_area(
+    firm: GameState, data: GameData, balance: Balance
+) -> None:
+    """`opt_in` still works: an opt-in area is not given by "automate every area"."""
+    areas = dict(balance.automation.areas)
+    areas[AREA] = areas[AREA].model_copy(update={"opt_in": True})
+    bal = balance.model_copy(
+        update={"automation": balance.automation.model_copy(update={"areas": areas})}
+    )
+    assert AREA not in owners.default_area_keys(bal)
+    every = automate_all(firm, data, bal)
     assert every.automation.owners
     assert every.automation.owner(every.player.id, AREA, 0) is None
 

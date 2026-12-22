@@ -12,7 +12,9 @@ section 10). The API shows bands and labels built from them by explicit view fun
 
 from __future__ import annotations
 
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
+from operator import attrgetter
 from typing import Literal
 
 from simcore.kernel.hidden import hidden_field
@@ -332,5 +334,37 @@ class MarketState:
 _REL_INDEX: dict[int, tuple[tuple[Relationship, ...], dict[tuple[int, int], Relationship]]] = {}
 _MATTER_INDEX: dict[int, tuple[tuple[Matter, ...], dict[int, Matter]]] = {}
 _INDEX_KEEP = 64  # tunable-exempt: memoised tuples (a cache, not a rule)
+_SORTED: dict[int, tuple[Matter, ...]] = {}  # tuples known to be sorted by id (made below)
+_MATTER_ID = attrgetter("id")
+
+
+def _remember(cache: dict[int, object], key: tuple[Matter, ...], value: object) -> None:
+    if len(cache) >= _INDEX_KEEP:
+        cache.clear()
+    cache[id(key)] = value
+
+
+def with_matter_by_id(matters: tuple[Matter, ...], matter: Matter) -> tuple[Matter, ...]:
+    """`matters` without any matter of `matter`'s id, plus `matter`, sorted by id: the same
+    tuple as `tuple(sorted([*rest, matter], key=id))` (a stable sort). PT-M30b (speed): a tuple
+    this function made is already sorted, so the matter goes in by bisection, and the lookup
+    index of `MarketState.matter` is carried over rather than rebuilt; any other tuple is
+    sorted as before."""
+    if _SORTED.get(id(matters)) is matters:
+        lo = bisect_left(matters, matter.id, key=_MATTER_ID)
+        hi = bisect_right(matters, matter.id, key=_MATTER_ID)
+        out = (*matters[:lo], matter, *matters[hi:])
+    else:
+        rest = [m for m in matters if m.id != matter.id]
+        out = tuple(sorted([*rest, matter], key=_MATTER_ID))
+    _remember(_SORTED, out, out)  # type: ignore[arg-type]
+    hit = _MATTER_INDEX.get(id(matters))
+    if hit is not None and hit[0] is matters:
+        # the other matters keep their positions, so each id's first match is unchanged
+        index = dict(hit[1])
+        index[matter.id] = matter
+        _remember(_MATTER_INDEX, out, (out, index))  # type: ignore[arg-type]
+    return out
+
 
 EMPTY_MARKET = MarketState()

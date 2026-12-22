@@ -175,7 +175,7 @@ Changes in ported files:
 - `backend/ptk/sim/snapshot.py`: PT KPIs.
 - `backend/tests/unit/test_sim_purity.py`: package rename; from PT-M19a the scanner is `simcore_testing.purity`.
 - `backend/tests/unit/test_rng_call_sites.py`: known names a parameter; from PT-M19a the scanner is `simcore_testing.call_sites`.
-- `frontend/src/main.tsx`: no glossary or busy retry yet; PT-M29: every write refreshes the tutorial, the mode and the challenge rankings.
+- `frontend/src/main.tsx`: no glossary or busy retry yet; PT-M29: every write refreshes the tutorial, the mode and the challenge rankings; PT-M30c fix: comboboxes mount their dropdown when it opens (`keepMounted: false`).
 - `backend/ptk/sim/founding.py` (PT-M1a): the founding partner build: home practice role at equity partner, familiarity, book, bar admissions, age 34-52; stream keyed by founder index.
 - `backend/data/tags.yaml` (PT-M1a): PT's seven new tags appended; the `negative` flag (ADR PT-0013).
 - `backend/data/names.yaml` (PT-M1a): one `us` pool (TST's north_america list); rival names dropped.

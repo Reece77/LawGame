@@ -1,7 +1,7 @@
 import { Badge, Button, Card, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatMoneyWhole } from '../core/lib/format';
 import { formatCase, useLeadershipAction, type SeatPitch } from '../lib/leadership';
 
 const BP_A_POINT = 100; // units: basis points in one per cent
@@ -23,7 +23,7 @@ export function PitchCard({ slug, pitch }: { slug: string; pitch: SeatPitch }) {
         </Text>
         <Group gap={6}>
           <Badge size="xs" variant={pending ? 'filled' : 'light'} data-testid="pitch-status">
-            {humanize(pitch.status)}
+            {pitch.status.replaceAll('_', ' ')}
           </Badge>
           {pitch.follow_through && (
             <Badge size="xs" color={pitch.follow_through === 'hit' ? 'teal' : 'red'}>

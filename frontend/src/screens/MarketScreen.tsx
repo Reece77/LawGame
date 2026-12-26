@@ -177,8 +177,9 @@ function Approaches({ slug, approaches }: { slug: string; approaches: MarketView
       {counter.error && <Alert color="red">{counter.error.message}</Alert>}
       <Text size="xs" c="dimmed" mb="xs" data-testid="approaches-help">
         Associates and staff are here. Equity partners&apos; approaches, with their odds and
-        counter-offers, are on <Link to={`/game/${slug}/partnership`}>Partnership</Link>. A counter
-        matches the rival&apos;s offer: they stay, and their pay rises to it from the next payroll.
+        counter-offers, are on <Link to={`/game/${slug}/partnership`}>the Partnership screen</Link>.
+        A counter matches the rival&apos;s offer: they stay, and their pay rises to it from the next
+        payroll.
       </Text>
       <Table>
         <Table.Thead>

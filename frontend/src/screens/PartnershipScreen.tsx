@@ -701,7 +701,7 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
       </Title>
       <Text size="xs" c="dimmed" mb="xs">
         Partners are here. Rivals&apos; approaches to associates and staff are on{' '}
-        <Link to={`/game/${slug}/market`}>Market</Link>.
+        <Link to={`/game/${slug}/market`}>the Market screen</Link>.
       </Text>
       {p.approaches.length === 0 && p.departures.length === 0 && (
         <Text c="dimmed" size="sm">

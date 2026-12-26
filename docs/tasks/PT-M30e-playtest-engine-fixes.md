@@ -53,10 +53,49 @@
 10. **N-2, news.** Four dated items in `macro_history.yaml` (`news:`): August 2007, September 2008, May 2010, June 2016. Each is a headline and one event, queued by the engine. They move no index: the macro history already carries the effect.
 11. **An expectation changed on purpose.** `test_an_owner_who_leaves_hands_the_area_back` asserted the behaviour D-3 reports as the defect; two tests of the successor and the waiting area replace it.
 
-12. **Retention does not weaken a downturn's firms.** Steady, seeds 1-40, to December 2011: one firm of 40 fails on `main` (seed 11) and one here (seed 1); median 51 lawyers and $41M of fees against 50 and $39M. Setting the new lay-off reputation cost to zero leaves seed 1 failing (seeds 1-20), so it is not the cause.
+12. **Guards on seeds 1-40, this branch (`8fe9b2b`) against `main` (nightly 50711778471):**
+
+   | Guard | `main` | Branch | Limit |
+   |---|---|---|---|
+   | Exodus with the warnings heeded (`test_the_exodus_spiral`), dissolved | passes | 2/40 | 4/40 |
+   | Steady-automated against steady, 2015 revenue / PEP | within 20% | +6.8% / -8.8% | 20% either way |
+   | London profitable 2014-2015 | 29/40 | 36/40 | 28/40 |
+   | Asia alive in December 2025 / first office profitable in its fifth year | 34 / 35 | 36 / 28 | 30 / 24 |
+   | Europe, the same two | 37 / 24 | 40 / 28 | 30 / 24 |
+   | Gulf, the same two | 36 / 32 | 39 / 34 | 30 / 24 |
+   | T13, partners lost after a merger | 18.7% | 19.4% | 10-20% |
+
+   Asia's fifth-year profit falls because `main`'s came from billing work nobody did (decision 3).
+13. **Target rows, seeds 1-40 (nightly 51900374388 against 50711778471).** T3.lawyers 85.5 (78.0), T5.standard 5.0% (5.0%), T9.heeded 5/40 (6/40), T25's partner rows 78.2% / 2.3% / 9.0% (78.2% / 2.3% / 8.7%): no worse than `main`. **Six rows read worse than `main` and past their band or bound. They need Reece's decision (CLAUDE.md §12 rule 4); no row or bound has been changed:**
+
+   | Row | Band or bound | `main` | Branch |
+   |---|---|---|---|
+   | T4.steady, 2015 PEP | bound $1.415M | $1.41M | $1.44M |
+   | T8.corporate, 2009 against 2008 | -30% to -10% | -12.0% | -9.9% |
+   | T17, steady best at year 30 | bound 25/40 | 25/40 | 26/40 |
+   | PT-M26.cash, funded against mass-torts (lower is smoother) | funded lower | 0.72 / 0.72 | 0.81 / 0.74 |
+   | PT-M26.cases, funded against mass-torts | bound: a tie | 8 / 8 | 8 / 8 as printed; behind by half a case (medians print rounded) |
+   | T24.return, funders' return | 50-100% | 92% (7 deals) | 107% (6 deals) |
+
+   **What was tried.** Each change switched off in turn, T4 on steady to 2015 and T8 on steady, pyramid, lateral-rocket and full-service to 2009, seeds 1-40 (medians of firms still alive, so T4 differs a little from the nightly's):
+
+   | Engine | T4 | T8 |
+   |---|---|---|
+   | `main` | $1.41M | -10.7% |
+   | this branch | $1.46M | -7.8% |
+   | without the retention fix (P-1) | $1.47M | -8.5% |
+   | without the staffing fix (P-6) | $1.43M | -4.2% |
+   | without the lay-off reputation cost (N-1) | $1.43M | -7.6% |
+   | without the joining-month rule (P-7) | $1.34M | -7.6% |
+   | without the news events (N-2) | $1.56M | -7.4% |
+
+   No one change accounts for either row. T4 moves by up to $0.1M whichever change is removed, the news items included, though they carry no effect on demand; its $0.03M gap is inside that. T8 is shallower than `main` in every variant, so it may be a real shift; no key of this milestone brings it back. T17, PT-M26 and T24 were not split by change.
+14. **The practice saves' staged content.** `pt-risk` stages two new claims on clients with none, since a settled firm has claims of its own. Two e2e specs follow the settled `pt-2008` and `pt-brussels`: Eversheds now opens talks, and the first New York partner has no free hours.
+15. **B-4 beside PT-M30f.** Both milestones built a reconciliation of the two profits. Finance shows this one, as Partnership does; PT-M30f's shows only on saves from before it.
 
 ## Follow-ups
 
+- **Home offices still take every matter they are awarded**, and agreed fees are billed in full on matters nobody works. The intake limit covers offices abroad, where the playtest found it; for PT-M32, since a home limit moves every strategy.
 - **A wave of associate resignations under delegation:** in the 2008 replay 31 associates resigned in 2013 at steady morale (57 to 78 lawyers by late 2011, 41 by May 2014). Not explained; for PT-M32.
 - **A delegate interviews for one hiring plan at a time**, so a large firm replaces a wave of leavers slowly.
 - **A lost malpractice claim can take a year's profit** ($21.3M in the 2008 replay). By design; PT-M32 may want the insurance cover looked at.

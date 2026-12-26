@@ -4,7 +4,7 @@
       1,
       "1000_cash",
       "USD",
-      134135885
+      172211323
     ],
     [
       1,
@@ -46,19 +46,19 @@
       1,
       "2700_partner_current_accounts",
       "USD",
-      -61144628
+      -61128070
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -72991257
+      -111083253
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      5357715420
+      6044451267
     ],
     [
       1,
@@ -70,13 +70,13 @@
       1,
       "4000_fees",
       "USD",
-      -6926185737
+      -7483369035
     ],
     [
       1,
       "4100_success_fees",
       "USD",
-      -131471739
+      -281978057
     ],
     [
       1,
@@ -118,7 +118,7 @@
       1,
       "6300_insurance",
       "USD",
-      77224210
+      84645046
     ],
     [
       1,
@@ -136,13 +136,13 @@
       1,
       "6700_write_offs",
       "USD",
-      2694833
+      2688758
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      362718403
+      376257411
     ],
     [
       101,
@@ -5349,14 +5349,14 @@
       5
     ]
   ],
-  "matters": "f70a510aa2feb06fc646d9fcd8f32e0116ed7680850f8428b8344260e78cea47",
+  "matters": "efd604c8317e5e485e148f5c274611cb1c3f1d5cfea5ea8e2e88ef9326e8d646",
   "names": [
     "Sarah Williams",
     "Kevin Stewart",
     "Luis Allen",
     "Logan Robinson"
   ],
-  "people": "1e5219ec44371518a3c69e1cbbae71efe78f0f482c7464805a48af34ac3a8a4d",
-  "relationships": "5873af9ec3b302c22fc0e73a61f09b52bfbc28ffaea1f085e5d754160018fcb5",
-  "sha256": "10b201e9f6adce43076688c3cf945cb1c792d13a87aeca03010ab2fd874899e1"
+  "people": "1a558559907cde50bf47a342be2664b988303a322ef598581c61837f289d899b",
+  "relationships": "839d1728447328d01b0b6fee726dbb04ee9d5afbfb119d19dfa36f328ef78056",
+  "sha256": "089c0b93e7fcfd9225f2971357064a48e1f90e386800da3edb5118eb728d65c5"
 }

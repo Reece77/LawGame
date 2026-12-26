@@ -23,6 +23,7 @@ from simcore.people.models import WorkMonth
 from simcore.turn import Phase as CorePhase
 from simcore.turn import PhaseRegistry
 
+from ptk.sim import news as world_news
 from ptk.sim.automation import digest as auto_digest
 from ptk.sim.automation import events as auto_events
 from ptk.sim.automation.models import AreaDecision
@@ -302,7 +303,8 @@ def market_and_macro_update(ctx: TurnContext) -> TurnContext:
     ctx = replace(ctx, state=step.state, rival_moves=ctx.rival_moves + step.moves)
     ctx = ctx.log(*step.log)
     state, logs = capital.phase_nine(ctx.state, ctx.rng, ctx.balance, ctx.data)  # PT-M24
-    return replace(ctx, state=state).log(*logs)
+    state, headlines = world_news.month(state, ctx.data)  # PT-M30e: dated history
+    return replace(ctx, state=state).log(*logs, *headlines)
 
 
 def stage_checks(ctx: TurnContext) -> TurnContext:

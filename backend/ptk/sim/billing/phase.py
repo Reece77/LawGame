@@ -967,9 +967,7 @@ class _Run:
                     revenue=SUCCESS_FEES,
                 )
                 self.realised(0, bonus)
-                e = self.pay_from_funds(
-                    replace(e, billed_cents=e.billed_cents + bonus), bill
-                )
+                e = self.pay_from_funds(replace(e, billed_cents=e.billed_cents + bonus), bill)
             if e.funds_cents > 0:
                 refund = min(e.funds_cents, self.funds.get((self.firm_id, e.client_id), 0))
                 self.client_book.pay_out(bk.REFUNDS, e.client_id, refund)

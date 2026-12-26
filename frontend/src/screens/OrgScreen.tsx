@@ -18,6 +18,7 @@ import {
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { CapacityLevers } from '../components/CapacityLevers';
 import { FirmPolicies } from '../components/FirmPolicies';
 import { LeadershipPanel } from '../components/LeadershipPanel';
 import { Loading, LoadError } from '../core/components/ScreenState';
@@ -98,6 +99,7 @@ export function OrgScreen() {
       </Panel>
       <Plans org={o} act={action.mutate} busy={action.isPending} />
       <FirmPolicies slug={slug} />
+      <CapacityLevers slug={slug} />
     </Stack>
   );
 }

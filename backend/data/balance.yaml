@@ -181,6 +181,8 @@ energy: # the founding partner's monthly energy (TST formulas.md 6, M4c values; 
     answer_pitch: 0 # approve or decline a pitch (the holder spends the energy to carry it out)
     hours_policy: 2 # change the firm's billable target (PT-M7b)
     lay_off: 2 # let one associate or member of staff go (PT-M10; TST's fire)
+    short_time: 5 # PT-M30e: cut or restore everyone's hours and pay below partner
+    defer_class: 3 # PT-M30e: move the signed first-years' start
 hiring: # searches and offers (TST formulas.md 7; spec 5.7)
   candidate_shelf_turns: 3 # months a lateral candidate stays open unless hired
   lowball_ratio: 0.85 # offers below this share of the ask are always declined
@@ -1268,6 +1270,16 @@ succession: # PT-M17: spec 2.5, TST 45.5; ADR PT-0007 3
   adviser_oppose: 2 # confidence points when a vote the senior partner opposed passes
   adviser_memory: 20 # opinions kept
   risky_votes: [capital_call, terms] # votes a bold senior partner backs
+capacity: # PT-M30e: the player's levers in a downturn (playtest N-1; ptk/sim/recruitment/capacity.py) [A]
+  lay_off_rep: 1.5 # reputation points, every practice, lost per tenth of the firm let go (2009's mass lay-offs were front-page legal news)
+  short_time: # everyone below partner on a share of full hours and pay
+    min_bp: 6000 # bp of full hours and pay, the least (a three-day week)
+    morale: 2.0 # morale points off the level everyone below partner drifts to, per tenth cut, while it lasts
+    rep: 0.5 # reputation points, every practice, lost once per tenth cut
+  deferral: # the signed first-years start later (2009: classes deferred up to a year on a stipend)
+    max_months: 12
+    stipend_bp: 4000 # bp of salary paid for the deferred months, at once
+    rep: 1.0 # reputation points, every practice, lost
 reputation: # PT-M16: reputation by (firm, practice, region), 0-100, public (spec 12.1; ptk/sim/reputation/formulas.py)
   start_founders: 15 # points: a new firm's reputation in its founding partners' practices (the brief)
   start_other: 5 # points: and in every other practice

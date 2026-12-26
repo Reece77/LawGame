@@ -17,7 +17,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.macro import lateral_heat
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import book_cents, ym
-from ptk.sim.partnership.models import FirmPartnership, Partner, with_partner
+from ptk.sim.partnership.models import FirmPartnership, Partner, ProfitSplit, with_partner
 from ptk.sim.state import GameState
 
 LOCKSTEP_SYSTEMS = frozenset({"lockstep", "modified_lockstep"})
@@ -179,6 +179,14 @@ def allocate_year(
         last_profit_cents=profit,
         last_revenue_cents=revenue_cum - fp.pnl_closed_revenue_cents,
         last_pep_cents=round(profit / avg_eq) if avg_eq > 0 else None,
+        last_split=ProfitSplit(
+            profit_cents=accrual,
+            working_capital_cents=working_capital - fp.wc_closed_cents,
+            retained_cents=retained,
+            departed_cents=fp.allocated_ytd_cents,
+            shared_cents=pool,
+            pep_cents=round(accrual / avg_eq) if avg_eq > 0 else None,
+        ),
         equity_months=0,
         months=0,
         allocated_ytd_cents=0,

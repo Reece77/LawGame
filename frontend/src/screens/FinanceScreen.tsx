@@ -1,4 +1,5 @@
 import { FundingPanel } from '../components/FundingPanel';
+import { ProfitSplit } from '../components/ProfitSplit';
 import { RunBy } from '../components/RunBy';
 import {
   Button,
@@ -465,6 +466,7 @@ export function FinanceScreen() {
       <Kpis f={f} />
       <FxLine f={f} />
       <Statements f={f} />
+      <ProfitSplit split={f.last_split} />
       <SimpleGrid cols={{ base: 1, md: 3 }}>
         <BalanceSheet f={f} />
         <Ageing title="Unbilled WIP by age" rows={f.wip_ageing} testId="wip-ageing" />

@@ -21,6 +21,7 @@ from simcore.kernel.calendar import format_turn, turn_to_ym
 from simcore.kernel.money import BP_DENOMINATOR, round_half_even
 
 from ptk import loader
+from ptk.api.partnership import ProfitSplitOut, profit_split
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.db.billing_io import all_engagements, firm_entries, matter_bills
@@ -116,6 +117,7 @@ class FinanceOut(BaseModel):
     wip_ageing: list[AgeBucketOut]
     receivables_ageing: list[AgeBucketOut]
     fx: FxOut | None = None  # PT-M19: only a firm with offices abroad
+    last_split: ProfitSplitOut | None = None  # PT-M30e: last year's profit in parts
 
 
 class DisputeOut(BaseModel):
@@ -297,6 +299,7 @@ def finance_view(path: Path, state: GameState, data: GameData) -> FinanceOut:
         balance_sheet=sheet,
         wip_ageing=_wip_ageing(billing, firm, state.turn),
         receivables_ageing=_ar_ageing(billing, firm, state.turn),
+        last_split=profit_split(state.partnership.of(firm)),
     )
 
 

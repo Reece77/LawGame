@@ -266,12 +266,25 @@ def financing_month(
                     link_kind=FINANCE,
                     profit_cents=total,
                     partners=len(allocation),
+                    **_parts(fp),
                 )
             )
         # 7. the revolver, covenants and insolvency
         fp = _revolver(books, fp, receivables.get(firm, 0), wip.get(firm, 0), balance)
         books.state = put(books.state, fp)
     return MoneyMonth(books.state, tuple(books.entries), tuple(books.logs))
+
+
+def _parts(fp: FirmPartnership) -> dict[str, int]:
+    """PT-M30e (B-4): the letter's reconciliation from the P&L profit to what is shared."""
+    split = fp.last_split
+    assert split is not None  # set by `allocate_year`
+    return {
+        "pnl_cents": split.profit_cents,
+        "working_capital_cents": split.working_capital_cents,
+        "retained_cents": split.retained_cents,
+        "departed_cents": split.departed_cents,
+    }
 
 
 def _buffer(fp: FirmPartnership, balance: Balance) -> int:

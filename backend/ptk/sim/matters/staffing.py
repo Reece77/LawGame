@@ -47,7 +47,7 @@ from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.fastcopy import replace
-from simcore.kernel.money import round_half_even
+from simcore.kernel.money import pct_of, round_half_even
 from simcore.people.models import Person, WorkMonth
 from simcore.people.strain import monthly_capacity_tenths
 
@@ -141,6 +141,8 @@ def fee_earners(
     state: GameState, firm_id: int, data: GameData, balance: Balance
 ) -> tuple[FeeEarner, ...]:
     """A firm's lawyers and paralegals on its books, by person id."""
+    from ptk.sim.recruitment.capacity import FULL_TIME_BP, short_time_bp
+
     staff = set(state.staff_ids(firm_id))
     assessing = assessment_tenths(state.market, firm_id, state.turn, balance)
     training = tech_hours(state, firm_id, data, balance).training_tenths  # PT-M14
@@ -148,6 +150,7 @@ def fee_earners(
     off = suspended_ids(state) if state.risk.cases else frozenset()  # PT-M15: suspended
     if state.careers.secondments:  # PT-M30: a secondee works at the client, not for the firm
         off = off | state.careers.seconded_ids()
+    short = short_time_bp(state, firm_id)
     out = []
     for person in state.people:
         if person.id not in staff:
@@ -166,8 +169,16 @@ def fee_earners(
         )
         if person.id in off:  # PT-M15, PT-M30: suspended or seconded: no billable work
             other = capacity
+        if short != FULL_TIME_BP and person.level not in PARTNER_LEVELS:  # PT-M30e: short time
+            capacity = pct_of(capacity, short)
         hit = _EARNERS.get((id(person), other))
-        if hit is not None and hit[0] is data and hit[1] is balance and hit[2].person is person:
+        if (
+            hit is not None
+            and hit[0] is data
+            and hit[1] is balance
+            and hit[2].person is person
+            and hit[2].capacity == capacity
+        ):
             made = hit[2]
         else:
             made = FeeEarner(

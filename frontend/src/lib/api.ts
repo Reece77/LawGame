@@ -144,6 +144,58 @@ export function usePolicyAction(slug: string) {
   });
 }
 
+// --- PT-M30e: capacity levers and the profit's parts ----------------------------------------
+
+export type Capacity = Schemas['CapacityOut'];
+export type ProfitSplit = Schemas['ProfitSplitOut'];
+
+export const useCapacity = (slug: string) =>
+  useQuery({
+    queryKey: ['capacity', slug],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/saves/{slug}/capacity', { params: { path: { slug } } })),
+  });
+
+export type CapacityAction =
+  | { kind: 'lay_off'; personId: number }
+  | { kind: 'short_time'; pctBp: number }
+  | { kind: 'defer_class'; months: number };
+
+async function sendCapacity(slug: string, a: CapacityAction) {
+  switch (a.kind) {
+    case 'lay_off':
+      return unwrap(
+        await api.POST('/api/saves/{slug}/capacity/lay-off/{person_id}', {
+          params: { path: { slug, person_id: a.personId } },
+        }),
+      );
+    case 'short_time':
+      return unwrap(
+        await api.PUT('/api/saves/{slug}/capacity/short-time', {
+          params: { path: { slug } },
+          body: { pct_bp: a.pctBp },
+        }),
+      );
+    case 'defer_class':
+      return unwrap(
+        await api.POST('/api/saves/{slug}/capacity/defer-class', {
+          params: { path: { slug } },
+          body: { months: a.months },
+        }),
+      );
+  }
+}
+
+export function useCapacityAction(slug: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (a: CapacityAction) => sendCapacity(slug, a),
+    onSuccess: () => {
+      void client.invalidateQueries({ predicate: (q) => q.queryKey.includes(slug) });
+    },
+  });
+}
+
 // --- PT-M1b: recruitment, inbox, payroll ------------------------------------------------------
 
 export type Recruitment = Schemas['RecruitmentOut'];

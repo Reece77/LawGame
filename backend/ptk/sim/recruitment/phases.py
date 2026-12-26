@@ -466,6 +466,17 @@ class PTRecruiting:
     def cost_lines(
         self, state: GameState, entity_id: int, place: int | None, tally: PayrollTally
     ) -> tuple[CostLine, ...]:
+        from ptk.sim.recruitment.capacity import FULL_TIME_BP, short_time_bp
+
+        pct = short_time_bp(state, entity_id)
+        if pct != FULL_TIME_BP:  # PT-M30e: pay follows hours below partner (benefits do not)
+            tally = replace(
+                tally,
+                salaries=tuple(
+                    (a, c if a == INCOME_PARTNER_SALARIES else pct_of(c, pct))
+                    for a, c in tally.salaries
+                ),
+            )
         return _cost_lines(state, entity_id, place, tally, self.balance, self.data)
 
     def placement_fee(
@@ -492,10 +503,14 @@ class PTRecruiting:
     def extra_morale_terms(
         self, state: GameState, employment: Employment, person: Person, work: WorkMonth | None
     ) -> Sequence[float]:
-        """The manager term (spec 5.3; TST 13.4), then pro bono (PT-M7a, spec 7.8)."""
+        """The manager term (spec 5.3; TST 13.4), then pro bono (PT-M7a, spec 7.8), then short
+        time (PT-M30e)."""
+        from ptk.sim.recruitment.capacity import morale_term as short_time_morale
+
         return (
             manager_morale_term(state, person.id, self.balance, self.data),
             pro_bono_morale(person.level, work.pro_bono_tenths if work else 0, self.balance),
+            short_time_morale(state, employment.entity_id, person.level, self.balance),  # PT-M30e
         )
 
     def morale_factor(self, state: GameState, person_id: int) -> float:

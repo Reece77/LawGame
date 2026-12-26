@@ -4,6 +4,16 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
 
 ## Unreleased
 
+- **PT-M30e, playtest fixes, engine and economy** (brief `docs/tasks/PT-M30e-playtest-engine-fixes.md`; causes and replays in its "Decisions made"). No existing balance key changed.
+  - **Partner retention:** offers are compared with a partner's full-year pay, so lowballs fail and a fair counter usually keeps them.
+  - **Billing:** retainers, fixed fees and success fees are earned only as the work is done.
+  - **Practice saves** play 24 months before they are handed over, so their books, bills and matters are a real firm's.
+  - **One profit** on Finance and Partnership, with its parts.
+  - **Staffing** keeps the lead and familiar people on a critical or late matter; nobody resigns in the month they join.
+  - **Delegation:** hiring replaces leavers; an area passes to a successor or waits for one; from stage 2 a partner may run an area whose seat has not opened; two crashes in delegated areas fixed.
+  - **Capacity levers** on the Org screen: lay-offs (now with a reputation cost), short time, deferring the incoming class.
+  - **News:** the credit crunch, Lehman, the euro crisis and the Brexit vote, as headlines and events.
+
 - **PT-M30b, phase 3 balance** (brief `docs/tasks/PT-M30b-phase-3-balance.md`; runs alone in the simulation). Every row's verdict and reading is in the brief's "Decisions made".
   - **Switched on:** case merit (`cases.enabled: true`), with a motion to dismiss as pleadings end (ADR PT-0032 decision 13; `cases.dismissal.bp`); in-house keep-back at the dossier's low end (half its drift from 2005; `competitors.yaml`); delegated conversations in "automate every area" (`automation.areas.conversations.opt_in: false`; the product manager, 2026-12-20; ADR PT-0029 amended).
   - **Keys retuned with everything on:** `cases.offers.stage_bp` (pleadings 800, discovery 3000), `cases.offers.client_margin_bp` 3100, `judges.summary_judgment_bp` 2100, `cases.dismissal.bp` 800 (at 1100 early dispositive endings cut steady's litigation fees and pyramid was best on 26 of 40 seeds, past T2's gate); `risk.claims.from_error_bp` 1550 and the insurance market's rates x0.84; `partnership.flight.contagion` 2.0 and `cap_bp` 900; `capital.listing.min_margin_bp` 1200.

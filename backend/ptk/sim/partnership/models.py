@@ -269,6 +269,21 @@ class Forecast:
 
 
 @dataclass(frozen=True, slots=True)
+class ProfitSplit:
+    """PT-M30e (B-4): the last allocated year's one profit and where it went. The P&L profit
+    less the growth in unpaid work (WIP and receivables, ADR PT-0003 3), less what the
+    agreement holds back and what partners who left during the year took, is what the equity
+    partners shared."""
+
+    profit_cents: int  # the P&L's, as Finance shows it
+    working_capital_cents: int  # growth in work done but not yet paid for
+    retained_cents: int
+    departed_cents: int  # allocated during the year to partners who left
+    shared_cents: int
+    pep_cents: int | None  # the P&L profit per average equity partner
+
+
+@dataclass(frozen=True, slots=True)
 class FirmPartnership:
     firm_id: int
     agreement: Agreement
@@ -308,6 +323,8 @@ class FirmPartnership:
     low_confidence_months: int = 0
     election_lost_turn: int | None = None  # the player lost an election and must choose
     ousted_mp_id: int | None = None  # the player's founder after losing (stays as partner)
+    last_split: ProfitSplit | None = None  # PT-M30e: the last allocated year's profit, in parts
+    short_time_bp: int = 10_000  # PT-M30e: hours and pay below partner, of full time
 
     def partner(self, person_id: int) -> Partner | None:
         return next((p for p in self.partners if p.person_id == person_id), None)

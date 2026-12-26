@@ -362,6 +362,8 @@ ENERGY_ACTIONS: Final = (
     "press_answer",  # PT-M16: answer a press moment
     "submission",  # PT-M16: the March directory submission
     "lay_off",  # PT-M10: let an associate or a member of staff go (TST's fire)
+    "short_time",  # PT-M30e: cut or restore everyone's hours and pay below partner
+    "defer_class",  # PT-M30e: the signed first-years start later
     # PT-M11
     "open_office",  # open an office in a city (spec 8.8)
     "close_office",  # close an office (a one-off)
@@ -1202,6 +1204,30 @@ class TimingBalance(_Strict):
         return v
 
 
+class ShortTimeBalance(_Strict):
+    """PT-M30e: `capacity.short_time` (ptk.sim.recruitment.capacity)."""
+
+    min_bp: int = Field(gt=0, le=10_000)
+    morale: float = Field(ge=0)
+    rep: float = Field(ge=0)
+
+
+class DeferralBalance(_Strict):
+    """PT-M30e: `capacity.deferral`."""
+
+    max_months: int = Field(ge=1)
+    stipend_bp: int = Field(ge=0, le=10_000)
+    rep: float = Field(ge=0)
+
+
+class CapacityBalance(_Strict):
+    """PT-M30e: the player's capacity levers in a downturn."""
+
+    lay_off_rep: float = Field(ge=0)
+    short_time: ShortTimeBalance
+    deferral: DeferralBalance
+
+
 class Balance(_Strict):
     campaign: CampaignBalance
     backups: BackupBalance
@@ -1217,6 +1243,7 @@ class Balance(_Strict):
     pay: PayBalance
     morale: MoraleBalance
     resign: ResignBalance
+    capacity: CapacityBalance  # PT-M30e
     tags: TagRevealBalance
     org: OrgBalance
     rivals: RivalsBalance  # PT-M5

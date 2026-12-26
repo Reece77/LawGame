@@ -2800,6 +2800,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/saves/{slug}/capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Capacity */
+        get: operations["getCapacity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capacity/lay-off/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lay Off */
+        post: operations["layOff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capacity/short-time": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Short Time */
+        put: operations["setShortTime"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/capacity/defer-class": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Defer Class */
+        post: operations["deferClass"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/saves/{slug}/risk": {
         parameters: {
             query?: never;
@@ -3854,6 +3922,38 @@ export interface components {
             /** Expires Label */
             expires_label: string;
         };
+        /** CapacityOut */
+        CapacityOut: {
+            /** Utilisation Bp */
+            utilisation_bp: number | null;
+            /** People */
+            people: components["schemas"]["CapacityPersonOut"][];
+            /** Short Time Bp */
+            short_time_bp: number;
+            /** Short Time Min Bp */
+            short_time_min_bp: number;
+            /** Class Size */
+            class_size: number;
+            /** Class Max Months */
+            class_max_months: number;
+            /** Class Stipend Month Cents */
+            class_stipend_month_cents: number;
+        };
+        /** CapacityPersonOut */
+        CapacityPersonOut: {
+            /** Person Id */
+            person_id: number;
+            /** Name */
+            name: string;
+            /** Level */
+            level: string;
+            /** Role */
+            role: string;
+            /** Severance Cents */
+            severance_cents: number;
+            /** Hours */
+            hours: number;
+        };
         /** CapitalAnswerIn */
         CapitalAnswerIn: {
             /** Accept */
@@ -4612,6 +4712,11 @@ export interface components {
              */
             mode: "income" | "out";
         };
+        /** DeferClassIn */
+        DeferClassIn: {
+            /** Months */
+            months: number;
+        };
         /** DepartureOut */
         DepartureOut: {
             /** Person Id */
@@ -4994,6 +5099,7 @@ export interface components {
             /** Receivables Ageing */
             receivables_ageing: components["schemas"]["AgeBucketOut"][];
             fx?: components["schemas"]["FxOut"] | null;
+            last_split?: components["schemas"]["ProfitSplitOut"] | null;
         };
         /**
          * FirmPoliciesOut
@@ -7046,6 +7152,7 @@ export interface components {
             last_profit_cents: number | null;
             /** Last Pep Cents */
             last_pep_cents: number | null;
+            last_split: components["schemas"]["ProfitSplitOut"] | null;
             revolver: components["schemas"]["RevolverOut"];
             explain: components["schemas"]["PepExplainOut"];
         };
@@ -7811,6 +7918,22 @@ export interface components {
             billed_cents: number;
             /** Standard Cents */
             standard_cents: number;
+        };
+        /**
+         * ProfitSplitOut
+         * @description PT-M30e (B-4): the last allocated year's one profit and where it went.
+         */
+        ProfitSplitOut: {
+            /** Profit Cents */
+            profit_cents: number;
+            /** Working Capital Cents */
+            working_capital_cents: number;
+            /** Retained Cents */
+            retained_cents: number;
+            /** Departed Cents */
+            departed_cents: number;
+            /** Shared Cents */
+            shared_cents: number;
         };
         /** ProgrammeOut */
         ProgrammeOut: {
@@ -8579,6 +8702,11 @@ export interface components {
         };
         /** @enum {string} */
         SeverityOut: "minor" | "major" | "critical";
+        /** ShortTimeIn */
+        ShortTimeIn: {
+            /** Pct Bp */
+            pct_bp: number;
+        };
         /** SignedOut */
         SignedOut: {
             /** Person Id */
@@ -19270,6 +19398,247 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TechOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getCapacity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    layOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setShortTime: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShortTimeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deferClass: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeferClassIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapacityOut"];
                 };
             };
             /** @description Bad Request */

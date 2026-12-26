@@ -243,6 +243,29 @@ class PepExplainOut(BaseModel):
     collection_bp: int | None
 
 
+class ProfitSplitOut(BaseModel):
+    """PT-M30e (B-4): the last allocated year's one profit and where it went."""
+
+    profit_cents: int  # the P&L's, as Finance shows it
+    working_capital_cents: int  # growth in work done but not yet paid for
+    retained_cents: int
+    departed_cents: int
+    shared_cents: int
+
+
+def profit_split(fp: FirmPartnership | None) -> ProfitSplitOut | None:
+    s = fp.last_split if fp is not None else None
+    if s is None:
+        return None
+    return ProfitSplitOut(
+        profit_cents=s.profit_cents,
+        working_capital_cents=s.working_capital_cents,
+        retained_cents=s.retained_cents,
+        departed_cents=s.departed_cents,
+        shared_cents=s.shared_cents,
+    )
+
+
 class PracticeOut(BaseModel):
     key: str
     label: str
@@ -272,6 +295,7 @@ class PartnershipOut(BaseModel):
     cash_cents: int
     last_profit_cents: int | None
     last_pep_cents: int | None
+    last_split: ProfitSplitOut | None  # PT-M30e: the last year's profit in parts
     revolver: RevolverOut
     explain: PepExplainOut
 
@@ -628,8 +652,11 @@ def partnership_view(
         ),
         true_up_owed_cents=sum(max(0, p.current_cents) for p in fp.partners),
         cash_cents=reported(balances, firm, CASH),
-        last_profit_cents=fp.last_profit_cents,
-        last_pep_cents=fp.last_pep_cents,
+        # PT-M30e (B-4): one profit, the P&L's; a save allocated before the split has only
+        # the old cash figure
+        last_profit_cents=fp.last_split.profit_cents if fp.last_split else fp.last_profit_cents,
+        last_pep_cents=fp.last_split.pep_cents if fp.last_split else fp.last_pep_cents,
+        last_split=profit_split(fp),
         revolver=revolver,
         explain=PepExplainOut(
             pep_cents=ex.pep_cents,

@@ -348,7 +348,11 @@ def development(run: AutoRun) -> None:
         level = state.person(pid).level
         if level not in prospects or fp.sponsor_of(pid) is not None:
             continue
-        same = [p for p in partners if _practice(run, p) == _practice(run, pid) and p != mp]
+        same = [
+            p
+            for p in partners
+            if _practice(run, p) == _practice(run, pid) and p != mp and fp.partner(p) is not None
+        ]
         if not same:
             continue
         ranked = sorted(same, key=lambda p: (load[p], -_shown(run, p), p))

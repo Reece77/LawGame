@@ -28,6 +28,18 @@ templates:
   laid_off: # PT-M10: the firm let someone go
     title: "{name} has been let go"
     body: "{name} leaves at the start of next month with {severance_cents} of severance."
+  short_time_set: # PT-M30e: the capacity levers
+    title: "Everyone below partner is on {pct}% hours"
+    body: "Associates, counsel and staff work and are paid {pct}% of full time until you restore it. Morale will fall while it lasts, and other firms have noticed."
+  short_time_ended:
+    title: "The firm is back on full hours"
+    body: "Associates, counsel and staff are back on full hours and full pay."
+  class_deferred:
+    title: "The incoming class starts {months} months later"
+    body: "The {count} first-years who signed will start {months} months later than planned. The firm has paid {stipend_cents} in stipends, and law schools will remember."
+  world_news: # PT-M30e: dated history (macro_history.yaml `news`)
+    title: "{headline}"
+    body: "{story}"
   employee_left:
     title: "{name} has left"
     body: "{name} has left the firm ({reason})."
@@ -133,7 +145,7 @@ templates:
   # PT-M4: the partnership
   profit_allocated:
     title: "The year's profit is allocated: {profit_cents}"
-    body: "{profit_cents} of profit has been allocated to {partners} equity partners. Their true-ups are paid from January to April as cash allows."
+    body: "The year's profit was {pnl_cents}. Of it, {working_capital_cents} is in work done but not yet paid for (WIP and receivables), {retained_cents} is held back by the agreement and {departed_cents} went to partners who left; the remaining {profit_cents} is shared among {partners} equity partners. Their true-ups are paid from January to April as cash allows."
   covenant_breach:
     title: "Covenant breach: {covenant}"
     body: "The bank's {covenant} covenant is breached. Cure it within {months} months or the bank will call the revolver."

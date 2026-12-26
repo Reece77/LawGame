@@ -32,7 +32,7 @@ from simcore.hiring.records import with_people, with_person_states, with_reveals
 from simcore.kernel.calendar import turn_to_ym, ym_to_turn
 from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
-from simcore.people.models import AttrSet, Employment
+from simcore.people.models import Employment
 from simcore.people.reveal import new_reveal_state
 from simcore_llm.offline import MockLLMAdapter
 from simcore_llm.settings import LLMSettings
@@ -432,7 +432,7 @@ def _candidate(state: GameState, data: GameData) -> GameState:
             replace(
                 p,
                 level=CANDIDATE_LEVEL,
-                skills=AttrSet(tuple((k, max(v, 13.0)) for k, v in p.skills.items)),
+                skills=type(p.skills)(tuple((k, max(v, 13.0)) for k, v in p.skills.items)),
             )
         ],
     )

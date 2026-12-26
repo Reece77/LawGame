@@ -28,8 +28,36 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Replays on `main` at `00813d9` (PT-M30b merged).** Every finding still reproduced; none was fixed by PT-M30b.
+
+   | Finding | On `main` | After |
+   |---|---|---|
+   | P-1 a lowball (25% of a $1.35M lateral's pay), seeds 1-40 | likelier to stay on 0/40, mean chance 0.02 | 40/40, 1.00 |
+   | P-1 130% of pay, countered at a match with a two-year guarantee | 0/40, 0.10 | 40/40, 0.80 |
+   | P-1 the same offer, not countered | 0/40, 0.02 | 6/40, 0.38 |
+   | P-4 `pt-2008`'s last twelve months of fees, June 2008 | $5.7M for 60 lawyers | $52.8M for 59 lawyers |
+   | P-5 the twelve months to December 2009 against June 2008 | five times higher | about 29% lower |
+
+2. **P-1's cause was what the firm was seen to pay, not flight's keys.** A partner's comparison pay was last December's allocation alone. A lateral who joined in November had two months' share, and in a year whose profit was still in unpaid bills every partner had almost nothing, so any offer beat it. The pay is now the best of a full year's rate of the last allocation, the budget, the guarantee and the firm's expected share (`Partner.expected_cents`, `partnership.flight.firm_comp_cents`). No flight key changed.
+3. **P-3.** Retainers, fixed fees and success fees were billed in full on matters nobody worked. An agreed fee is now earned only as the work keeps pace with the matter's plan (`billing.formulas.kept_pace`); the unearned part of an advance goes back when the term ends.
+4. **P-4 and P-5: the save was built wrongly.** Practice saves placed a grown firm in June 2008 with no history of matters or bills, so "2009 beating 2008" was the books filling up. Practice saves now play 24 months before they are handed over (`ptk.practice.SETTLED_MONTHS`). The crisis itself did reach fees.
+5. **B-4: one profit.** Finance and Partnership both show the profit and loss account's profit and the same split of it (`FirmPartnership.last_split`): growth in unpaid work, the agreement's retention, leavers' shares, and what the partners shared. The basis of the allocation (cash) is unchanged.
+6. **P-6.** On a matter that is critical or behind its plan, default staffing keeps the lead and the people already on it and gives them their hours first.
+7. **P-7.** Nobody resigns in the month they join.
+8. **P-2, C-1 and D-3, delegation.**
+   - The cause of the withering: a hiring plan's owner had to lead a unit, so every plan by a chief human resources officer was refused without a word. The owner of the hiring area may now own plans, refusals are noted in the owner's record, and people who left other than by lay-off are replaced once utilisation is above the guardrail `replace_bp`.
+   - A delegated area passes to the best eligible successor on the same terms when its owner leaves. With nobody eligible it waits and is given to the seat's next holder; the player is told either way.
+   - From stage 2 an equity partner may run an area whose seat has not opened. That is the route to stage 3: lateral partners can be delegated before the executive committee exists.
+   - Two crashes found on the way: a delegated write-down, and the knowledge area's technology actions, each ended the month with an error.
+9. **N-1, the levers.** Lay-offs (which now also cost reputation), short time (hours and pay below partner, down to 60%) and one deferral of a signed class, up to 12 months with a stipend of 40% of salary. Costs are in the new `capacity:` section of `balance.yaml`; energy costs are under `energy`. Rivals are unchanged. The delegates do not use these levers: they stay the player's.
+10. **N-2, news.** Four dated items in `macro_history.yaml` (`news:`): August 2007, September 2008, May 2010, June 2016. Each is a headline and one event, queued by the engine. They move no index: the macro history already carries the effect.
+11. **An expectation changed on purpose.** `test_an_owner_who_leaves_hands_the_area_back` asserted the behaviour D-3 reports as the defect; two tests of the successor and the waiting area replace it.
+
 
 ## Follow-ups
 
-(The session records follow-ups here.)
+- **A wave of associate resignations under delegation:** in the 2008 replay 31 associates resigned in 2013 at steady morale (57 to 78 lawyers by late 2011, 41 by May 2014). Not explained; for PT-M32.
+- **A delegate interviews for one hiring plan at a time**, so a large firm replaces a wave of leavers slowly.
+- **A lost malpractice claim can take a year's profit** ($21.3M in the 2008 replay). By design; PT-M32 may want the insurance cover looked at.
+- **The bots don't use short time or deferral**, so the balance runs say nothing about their prices.
+

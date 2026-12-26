@@ -9,14 +9,15 @@ Alembic chain and inbox queries stay PT's (`ptk.db.*`).
 from __future__ import annotations
 
 import threading
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from simcore_db import backup as _backup
 from simcore_db import session as _session
 from simcore_db.migrate import Migrator
-from sqlalchemy import Engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy import Engine, select
+from sqlalchemy.orm import InstrumentedAttribute, Session, sessionmaker
 
 from ptk.config import BACKEND_DIR
 
@@ -45,6 +46,20 @@ def shared_engine(path: Path) -> Engine:
 
 def make_sessionmaker(engine: Engine) -> sessionmaker[Session]:
     return _session.make_sessionmaker(engine)
+
+
+_PRELOAD_CHUNK: Final = 500  # ids in one query
+
+
+def preload(session: Session, column: InstrumentedAttribute[int], ids: Sequence[int]) -> list[Any]:
+    """The rows whose `column` is in `ids`, read in a few queries. A session forgets rows nobody
+    holds, so a writer keeps the list while it merges: each merge then finds its row in memory
+    instead of asking for it alone."""
+    rows: list[Any] = []
+    for i in range(0, len(ids), _PRELOAD_CHUNK):
+        chunk = ids[i : i + _PRELOAD_CHUNK]
+        rows += session.scalars(select(column.class_).where(column.in_(chunk)))
+    return rows
 
 
 # --- Backups (TST ADR-0004 section 5) -----------------------------------------------------

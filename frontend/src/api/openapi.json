@@ -13400,6 +13400,311 @@
         }
       }
     },
+    "/api/saves/{slug}/capacity": {
+      "get": {
+        "summary": "Get Capacity",
+        "operationId": "getCapacity",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capacity/lay-off/{person_id}": {
+      "post": {
+        "summary": "Lay Off",
+        "operationId": "layOff",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Person Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capacity/short-time": {
+      "put": {
+        "summary": "Set Short Time",
+        "operationId": "setShortTime",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShortTimeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/capacity/defer-class": {
+      "post": {
+        "summary": "Defer Class",
+        "operationId": "deferClass",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeferClassIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapacityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/saves/{slug}/risk": {
       "get": {
         "summary": "Get Risk",
@@ -17391,6 +17696,97 @@
         ],
         "title": "CandidateOut"
       },
+      "CapacityOut": {
+        "properties": {
+          "utilisation_bp": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Utilisation Bp"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/CapacityPersonOut"
+            },
+            "type": "array",
+            "title": "People"
+          },
+          "short_time_bp": {
+            "type": "integer",
+            "title": "Short Time Bp"
+          },
+          "short_time_min_bp": {
+            "type": "integer",
+            "title": "Short Time Min Bp"
+          },
+          "class_size": {
+            "type": "integer",
+            "title": "Class Size"
+          },
+          "class_max_months": {
+            "type": "integer",
+            "title": "Class Max Months"
+          },
+          "class_stipend_month_cents": {
+            "type": "integer",
+            "title": "Class Stipend Month Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "utilisation_bp",
+          "people",
+          "short_time_bp",
+          "short_time_min_bp",
+          "class_size",
+          "class_max_months",
+          "class_stipend_month_cents"
+        ],
+        "title": "CapacityOut"
+      },
+      "CapacityPersonOut": {
+        "properties": {
+          "person_id": {
+            "type": "integer",
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "severance_cents": {
+            "type": "integer",
+            "title": "Severance Cents"
+          },
+          "hours": {
+            "type": "integer",
+            "title": "Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "person_id",
+          "name",
+          "level",
+          "role",
+          "severance_cents",
+          "hours"
+        ],
+        "title": "CapacityPersonOut"
+      },
       "CapitalAnswerIn": {
         "properties": {
           "accept": {
@@ -19619,6 +20015,19 @@
         ],
         "title": "DeequitiseIn"
       },
+      "DeferClassIn": {
+        "properties": {
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "months"
+        ],
+        "title": "DeferClassIn"
+      },
       "DepartureOut": {
         "properties": {
           "person_id": {
@@ -20983,6 +21392,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/FxOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfitSplitOut"
               },
               {
                 "type": "null"
@@ -27317,6 +27736,16 @@
             ],
             "title": "Last Pep Cents"
           },
+          "last_split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfitSplitOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "revolver": {
             "$ref": "#/components/schemas/RevolverOut"
           },
@@ -27350,6 +27779,7 @@
           "cash_cents",
           "last_profit_cents",
           "last_pep_cents",
+          "last_split",
           "revolver",
           "explain"
         ],
@@ -29752,6 +30182,40 @@
         "title": "ProfitBridgeOut",
         "description": "PT-M30f (issue 70, A-13, B-4, D-7): the last closed year's two profits, reconciled. The\naccounts' profit counts work when it is done; the partners divide what turned into cash."
       },
+      "ProfitSplitOut": {
+        "properties": {
+          "profit_cents": {
+            "type": "integer",
+            "title": "Profit Cents"
+          },
+          "working_capital_cents": {
+            "type": "integer",
+            "title": "Working Capital Cents"
+          },
+          "retained_cents": {
+            "type": "integer",
+            "title": "Retained Cents"
+          },
+          "departed_cents": {
+            "type": "integer",
+            "title": "Departed Cents"
+          },
+          "shared_cents": {
+            "type": "integer",
+            "title": "Shared Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profit_cents",
+          "working_capital_cents",
+          "retained_cents",
+          "departed_cents",
+          "shared_cents"
+        ],
+        "title": "ProfitSplitOut",
+        "description": "PT-M30e (B-4): the last allocated year's one profit and where it went."
+      },
       "ProgrammeOut": {
         "properties": {
           "running": {
@@ -32063,6 +32527,19 @@
           "major",
           "critical"
         ]
+      },
+      "ShortTimeIn": {
+        "properties": {
+          "pct_bp": {
+            "type": "integer",
+            "title": "Pct Bp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pct_bp"
+        ],
+        "title": "ShortTimeIn"
       },
       "SignedOut": {
         "properties": {

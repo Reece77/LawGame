@@ -71,7 +71,7 @@ def commitment(state: GameState, action: object, b: Balance, data: GameData) -> 
     if kind == "write_down_matter":
         e = state.billing.engagement(int(_f(action, "matter_id")))
         wip = e.wip_cents if e is not None else 0
-        return wip * int(_f(action, "writedown_bp")) // BP_DENOMINATOR
+        return wip * int(_f(action, "bp")) // BP_DENOMINATOR
     if kind == "lateral_offer":
         comp = int(_f(action, "comp_cents"))
         return comp * months // MONTHS_PER_YEAR + comp * int(_f(action, "guarantee_years"))

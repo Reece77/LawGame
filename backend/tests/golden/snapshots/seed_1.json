@@ -4,37 +4,31 @@
       1,
       "1000_cash",
       "USD",
-      129627787
+      85437880
     ],
     [
       1,
       "1100_unbilled_wip",
       "USD",
-      24867156
+      25494460
     ],
     [
       1,
       "1110_wip_provision",
       "USD",
-      -2061021
+      -5893923
     ],
     [
       1,
       "1200_receivables",
       "USD",
-      42406463
+      31702115
     ],
     [
       1,
       "1210_bad_debt_provision",
       "USD",
-      -585016
-    ],
-    [
-      1,
-      "1300_disbursements",
-      "USD",
-      0
+      -366471
     ],
     [
       1,
@@ -46,19 +40,19 @@
       1,
       "2700_partner_current_accounts",
       "USD",
-      -61908347
+      -14933672
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -67719440
+      -70504208
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      4851633105
+      5159763576
     ],
     [
       1,
@@ -70,13 +64,13 @@
       1,
       "4000_fees",
       "USD",
-      -6097790671
+      -6242288295
     ],
     [
       1,
       "4100_success_fees",
       "USD",
-      -25853053
+      -200802576
     ],
     [
       1,
@@ -118,25 +112,25 @@
       1,
       "6300_insurance",
       "USD",
-      71686927
+      87160609
     ],
     [
       1,
       "6310_claims",
       "USD",
-      2500000
+      5000000
     ],
     [
       1,
       "6700_write_offs",
       "USD",
-      3072607
+      3397752
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      326885995
+      333595245
     ],
     [
       101,
@@ -5346,41 +5340,37 @@
   "matter_outcomes": [
     [
       "closed",
-      21
-    ],
-    [
-      "collapsed",
-      1
+      23
     ],
     [
       "done",
-      14
+      16
     ],
     [
       "lost",
-      2
-    ],
-    [
-      "open",
-      2
-    ],
-    [
-      "settled",
       3
     ],
     [
+      "open",
+      1
+    ],
+    [
+      "settled",
+      5
+    ],
+    [
       "won",
-      2
+      1
     ]
   ],
-  "matters": "5b4fcf54c12b2eb1cfdd0dcab5144f32be80b1d44ff30c6c9fb3569aa8409646",
+  "matters": "b8ec8a0705a3da896a76b4cf5d9b5a9593633af3a150fdcf1e6ae79fb85ba370",
   "names": [
     "Jennifer King",
     "Kevin Carter",
     "Ashley Cook",
     "Whitney Brown"
   ],
-  "people": "7f42fc5055fc3527eb2a32e52994f5b45e72dcf5e2d76516e8415b426a0b6381",
-  "relationships": "68c187de9d89573a939f23405e7069babdde54849def612c23285d282080152e",
-  "sha256": "1f90eaa1a5fe879f05578b9fd7aafe8e4f26e32c9059f661d55e3960f0932256"
+  "people": "b4b87cd2ae0ea5eb8ab0cf7bb19ab8a2987919f550613057307cff782a92b9d4",
+  "relationships": "b852fa07f764d326e1d5c2d092c7d8e815b7bf1855f6d1d01d4074207aa6d945",
+  "sha256": "b5c16c9428f6b88ae502583ba0ad82daee47142118f5474c8522e8dc2a6ac4f1"
 }

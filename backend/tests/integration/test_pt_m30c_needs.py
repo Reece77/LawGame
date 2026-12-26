@@ -5,6 +5,7 @@ front end serves, the inbox's items link too, and neither schema carries a hidde
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -12,7 +13,10 @@ from fastapi.testclient import TestClient
 
 from ptk import loader
 from ptk.api.app import create_app
+from ptk.api.needs import needs
 from ptk.config import get_settings
+from ptk.db import saves
+from ptk.sim.press.moments import queue_moment, with_moment
 from tests.integration.test_cases_api import CASE_HIDDEN
 from tests.integration.test_people_api import _schema_closure
 from tests.unit.test_pt_m30c_inbox_links import _routes, _served
@@ -36,7 +40,7 @@ def test_needs_come_most_urgent_first_and_link_to_their_screens(save_dir: Path) 
     items = client.get("/api/saves/needs/needs").json()["items"]
     urgencies = [i["urgency"] for i in items]
     assert urgencies == sorted(urgencies)
-    assert {"press", "settlement"} <= {i["key"] for i in items}
+    assert "settlement" in {i["key"] for i in items}
     trial = next(i for i in items if i["key"].startswith("trial-"))
     assert trial["urgency"] == 1 and trial["screen"].startswith("trials/")
     settle = next(i for i in items if i["key"] == "settlement")
@@ -46,6 +50,17 @@ def test_needs_come_most_urgent_first_and_link_to_their_screens(save_dir: Path) 
         assert _served(item["screen"], routes), item
     for row in client.get("/api/saves/needs/inbox").json():
         assert _served(row["screen"], routes), row
+
+
+def test_an_open_press_moment_needs_an_answer(save_dir: Path) -> None:
+    """PT-M30e: the rebuilt pt-cases save has no press moment waiting, so one is opened here."""
+    client = TestClient(create_app())
+    assert client.post("/api/practice/pt-cases?slug=needs").status_code == 200
+    state = queue_moment(saves.read_state(saves.open_save(save_dir, "needs"))[0], "salary_scale")
+    m = replace(state.standing.press.moments[-1], status="open", due_turn=state.turn)
+    items = needs(with_moment(state, m), (), None, 0)
+    press = next(i for i in items if i.key == "press")
+    assert press.screen == "press" and "1 moment)" in press.text
 
 
 def test_the_new_schemas_carry_no_hidden_value() -> None:

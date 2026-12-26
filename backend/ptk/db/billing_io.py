@@ -16,6 +16,7 @@ from typing import Any
 from sqlalchemy import delete, func, insert, or_, select
 from sqlalchemy.orm import Session
 
+from ptk.db.core import preload
 from ptk.db.models import (
     BillingMonthRow,
     BillingPadderRow,
@@ -160,6 +161,10 @@ def _ledger(session: Session, firm_id: int | None) -> dict[str, int]:
 
 def write_billing(session: Session, billing: BillingState) -> None:
     """Upsert engagements, bills and months in the state; rewrite flows and padders."""
+    held = [  # PT-M30e: read at once, so the merges below do not query row by row
+        *preload(session, EngagementRow.matter_id, [e.matter_id for e in billing.engagements]),
+        *preload(session, BillRow.id, [b.id for b in billing.bills]),
+    ]
     for e in billing.engagements:
         session.merge(
             EngagementRow(
@@ -191,6 +196,7 @@ def write_billing(session: Session, billing: BillingState) -> None:
         )
     for m in billing.months:
         session.merge(BillingMonthRow(firm_id=m.firm_id, turn=m.turn, data_json=_json(m)))
+    del held
     session.execute(delete(FlowAccountRow))
     if billing.flows:
         session.execute(

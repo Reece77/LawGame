@@ -95,7 +95,7 @@ def poach_stream(rng: RngFactory, turn: int, person_id: int) -> np.random.Genera
 
 def firm_comp_cents(p: Partner) -> int:
     """What the firm pays the partner a year, as they see it."""
-    return max(p.comp_last_cents, p.budget_cents, p.guarantee_cents, 1)
+    return max(p.comp_last_cents, p.budget_cents, p.guarantee_cents, p.expected_cents, 1)
 
 
 def _group_size(state: GameState, fp: FirmPartnership, practice: str, data: GameData) -> int:

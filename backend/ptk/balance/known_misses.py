@@ -39,6 +39,9 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     # partner rows); the rest await Reece's decision, as the product manager's answers send
     # them (a design item: T3.lawyers and T4.steady; measure questions: T17, PT-M24.leavers,
     # PT-M26.cases; a merit-on regression: T9.heeded).
+    # PT-M30e (2026-12-26): Reece approved six rows at the nightly on 743159b (51918957825, seeds
+    # 1-40): new T8.corporate, PT-M26.cash and T24.return; new bounds on T4.steady, T17 and
+    # PT-M26.cases.
     KnownMiss(
         target="T3.lawyers",  # steady 100-250 lawyers in December 2015
         owner="PT-M32",
@@ -54,10 +57,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T4.steady",  # steady PEP $0.5-1.2M in 2015
         owner="PT-M32",
-        # score: median PEP in $M; read $1.41M (1.4077) on the nightly on d8e4aed, bounded at
-        # its printed precision
-        worse_than=1.415,
-        reason="PT-M30b (awaiting Reece: a design item, the product manager, 2026-12-20): $1.41M "
+        # score: median PEP in $M; read $1.44M (1.4373) on the nightly on 743159b
+        worse_than=1.438,
+        reason="PT-M30e (approved by Reece, 2026-12-26): $1.44M (main $1.41M). Switching off any "
+        "one of the milestone's changes moves it between $1.34M and $1.56M, so the gap is noise. "
+        "PT-M30b (awaiting Reece: a design item, the product manager, 2026-12-20): $1.41M "
         "on seeds 1-40 with merit on (main $1.33M): the same calibration as T3.lawyers (revenue "
         "a lawyer above the dossier's), and T14's claim rate (`risk.claims.from_error_bp` "
         "1550) already takes what it can. Earlier: $1.33M (PT-M30), $1.24M (PT-M23), $1.32M "
@@ -127,9 +131,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="T17",  # no strategy best on more than 24 of 40 seeds at year 30
         owner="PT-M32",
-        # score: the most wins over seeds; read steady 25 of 40 (0.625) on d8e4aed
-        worse_than=0.625,
-        reason="PT-M30b (awaiting Reece: a measure question, the product manager, 2026-12-20): "
+        # score: the most wins over seeds; read steady 26 of 40 (0.65) on 743159b
+        worse_than=0.65,
+        reason="PT-M30e (approved by Reece, 2026-12-26): steady best on 26 of 40 (main 25); not "
+        "split by change. "
+        "PT-M30b (awaiting Reece: a measure question, the product manager, 2026-12-20): "
         "steady best on 25 of seeds 1-40 at year 30 (main 25; the branch's nightlies read 23, "
         "27 and 25 on keys that barely touch it): one seed over the limit is within the "
         "measure's seed noise",
@@ -148,9 +154,11 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
     KnownMiss(
         target="PT-M26.cases",  # funded opens more contingency cases than mass-torts
         owner="PT-M32",
-        # score: mass-torts' median cases less funded's; read 8 against 8 on d8e4aed
-        worse_than=0.0,
-        reason="PT-M30b (awaiting Reece: a measure question, the product manager, 2026-12-20): "
+        # score: mass-torts' median cases less funded's; read half a case behind on 743159b
+        worse_than=0.5,
+        reason="PT-M30e (approved by Reece, 2026-12-26): half a case behind, both printed as 8 "
+        "(main level at 8). "
+        "PT-M30b (awaiting Reece: a measure question, the product manager, 2026-12-20): "
         "funded and mass-torts each open a median 8 contingency cases 2014-2025 (main 7 and "
         "7; the branch's nightlies 4 against 8, 4 against 10, 8 against 9): the medians of "
         "small counts tie or flip on unrelated keys",
@@ -164,6 +172,31 @@ KNOWN_MISSES: Final[tuple[KnownMiss, ...]] = (
         "2026-12-20): 6 of seeds 1-40 dissolve (main 4; 5 on the branch's nightly on 935ac71). "
         "Seeds 1-80: 10 with merit on, 7 with it off: lost cases' costs land on a firm already "
         "at its revolver's limit",
+    ),
+    KnownMiss(
+        target="T8.corporate",  # corporate-heavy firms' 2009 fees 10-30% below 2008's
+        owner="PT-M32",
+        # score: the median change; read -9.94% on the nightly on 743159b
+        worse_than=-0.0994,
+        reason="PT-M30e (approved by Reece, 2026-12-26): -9.9% (main -12.0%). Shallower than main "
+        "with any one of the milestone's changes switched off, so it may be a real shift; no key "
+        "of the milestone brings it back",
+    ),
+    KnownMiss(
+        target="PT-M26.cash",  # funded's cash is smoother than mass-torts'
+        owner="PT-M32",
+        # score: funded's reading less mass-torts'; read 0.81 against 0.74 on 743159b
+        worse_than=0.063,
+        reason="PT-M30e (approved by Reece, 2026-12-26): 0.81 against 0.74 (main 0.72 and 0.72; "
+        "an earlier build of the branch 0.69 and 0.72); not split by change",
+    ),
+    KnownMiss(
+        target="T24.return",  # funders realise 50-100% on concluded deals
+        owner="PT-M32",
+        # score: how far outside the band; read 107% (0.0733) on 743159b
+        worse_than=0.0734,
+        reason="PT-M30e (approved by Reece, 2026-12-26): 107% on 6 concluded deals (main 92% on "
+        "7; an earlier build of the branch 80% on 9)",
     ),
 )
 

@@ -85,6 +85,11 @@ from ptk.sim.recruitment.actions import (
     WithdrawOffer,
     apply_hiring,
 )
+from ptk.sim.recruitment.capacity import (
+    CAPACITY_ACTION_TYPES,
+    CapacityAction,
+    apply_capacity_action,
+)
 from ptk.sim.risk.actions import RISK_ACTION_TYPES, RiskAction, apply_risk_action
 from ptk.sim.rivals.actions import RIVAL_ACTION_TYPES, RivalAction, apply_rival_action
 from ptk.sim.state import GameState
@@ -116,6 +121,7 @@ type Action = (
     | HoldTalk  # PT-M28
     | CareersAction  # PT-M30
     | CaseAction  # PT-M30a
+    | CapacityAction  # PT-M30e
 )
 
 HIRING_ACTION_TYPES: Final[dict[str, type[Any]]] = {
@@ -180,6 +186,11 @@ def _risk(c: _Ctx, action: Any) -> Outcome:  # PT-M15: claims, cases, the policy
     return apply_risk_action(c.state, action, c.balance, c.data, cash)
 
 
+def _capacity(c: _Ctx, action: Any) -> Outcome:  # PT-M30e: short time, a deferred class
+    done = apply_capacity_action(c.state, action, c.balance, c.data, c.ledger_balances)
+    return Outcome(done.state, done.entries, done.log)
+
+
 REGISTRY: Final[ActionRegistry[_Handler]] = ActionRegistry()
 for _kinds, _handler in (
     (AUTOMATION_ACTION_TYPES, _automation),
@@ -224,6 +235,7 @@ for _kinds, _handler in (
     (CASE_ACTION_TYPES, lambda c, a: apply_case_action(c.state, a, c.draws, c.balance, c.data)),
     (COMPETITOR_ACTION_TYPES, lambda c, a: apply_competitor_action(c.state, a, c.data, c.balance)),
     (CAREERS_ACTION_TYPES, lambda c, a: apply_careers_action(c.state, a, c.data, c.balance)),
+    (CAPACITY_ACTION_TYPES, _capacity),
 ):
     REGISTRY.register(_kinds, _handler)
 REGISTRY.register_fallback(

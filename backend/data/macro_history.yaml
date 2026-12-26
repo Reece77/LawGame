@@ -98,6 +98,30 @@ shocks:
     docket: true
     src: "history-2016-2025 s2 (the pandemic's shape): lockdowns from mid-March 2020, courts' trials suspended, deals paused; shares [A]"
 
+# PT-M30e (playtest N-2): dated headlines (ptk/sim/news.py). History only: what each did to legal
+# work is in the points and regions of this file, so a row here moves no index.
+news:
+  - ym: [2007, 8]
+    headline: "Credit markets seize up"
+    story: "BNP Paribas has frozen three funds because it cannot value the American mortgages in them, and banks have stopped lending to each other. Leveraged lending is drying up, and buyout and finance work with it."
+    event: shock_credit_crunch
+    src: "BNP Paribas suspended three funds on 9 August 2007 [S]; the lending and pe points"
+  - ym: [2008, 9]
+    headline: "Lehman Brothers files for bankruptcy"
+    story: "Lehman's Chapter 11 filing on 15 September is the largest in history. Deal and finance work is stopping, clients will pay later and ask for discounts, and restructuring lawyers are suddenly the busiest in the city."
+    event: shock_lehman
+    src: "Chapter 11 filed 15 September 2008 [S]; the October 2008 point"
+  - ym: [2010, 5]
+    headline: "Greece is rescued as the euro crisis spreads"
+    story: "The euro's members and the IMF have agreed a EUR 110 billion loan to Greece, and markets are testing Ireland and Portugal. Expect European deals and listings to stay thin for some time."
+    event: shock_euro
+    src: "The EUR 110bn programme was agreed on 2 May 2010 [S]; the uk region's eurozone point"
+  - ym: [2016, 6]
+    headline: "Britain votes to leave the European Union"
+    story: "Leave won the 23 June referendum by 52% to 48%. Sterling has fallen sharply, and London's deals, property sales and listings are being put on hold."
+    event: shock_brexit
+    src: "Referendum of 23 June 2016 [S]; the uk region's 2016 points"
+
 # PT-M11: the uk region's series (London's market; docs/research/london-and-us-cities.md s1) as
 # multipliers on the indices above, interpolated between points and held after the last. [A] from
 # the dossier's narrative: UK banks' deeper 2008-09 lending freeze, the eurozone's 2011-12 drag,

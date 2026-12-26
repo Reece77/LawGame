@@ -4,31 +4,31 @@
       1,
       "1000_cash",
       "USD",
-      -210470903
+      -187262522
     ],
     [
       1,
       "1100_unbilled_wip",
       "USD",
-      33181225
+      71881847
     ],
     [
       1,
       "1110_wip_provision",
       "USD",
-      -10165067
+      -37353950
     ],
     [
       1,
       "1200_receivables",
       "USD",
-      51519022
+      49501562
     ],
     [
       1,
       "1210_bad_debt_provision",
       "USD",
-      -920059
+      -643453
     ],
     [
       1,
@@ -40,43 +40,43 @@
       1,
       "2300_revolver",
       "USD",
-      -246864376
+      -239966800
     ],
     [
       1,
       "2700_partner_current_accounts",
       "USD",
-      -22827229
+      -18710616
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -164339498
+      -160802882
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      6986757260
+      6938766112
     ],
     [
       1,
       "3200_drawings",
       "USD",
-      675428634
+      649484801
     ],
     [
       1,
       "4000_fees",
       "USD",
-      -8275379614
+      -8262691562
     ],
     [
       1,
       "4100_success_fees",
       "USD",
-      -220965589
+      -221133298
     ],
     [
       1,
@@ -118,7 +118,7 @@
       1,
       "6300_insurance",
       "USD",
-      110773806
+      110875165
     ],
     [
       1,
@@ -130,19 +130,19 @@
       1,
       "6700_write_offs",
       "USD",
-      2110546
+      1786901
     ],
     [
       1,
       "6800_interest",
       "USD",
-      4292596
+      3822930
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      303895299
+      318471818
     ],
     [
       101,
@@ -5240,29 +5240,29 @@
     ],
     [
       "done",
-      18
+      13
     ],
     [
       "lost",
-      2
+      1
     ],
     [
       "open",
-      9
+      14
     ],
     [
       "won",
-      1
+      2
     ]
   ],
-  "matters": "d91c6d75ac42a0af4b7f9274dc7fe5503ec8f2fb9f5b80d074560f9838b44ec6",
+  "matters": "e6d72c8bb0fcd70fe449553b4cb3c456d9ee82ba4b5c8d2559ce7638b4ab7cff",
   "names": [
     "James Jackson",
     "Michael Garcia",
     "Megan Brown",
     "Hannah Allen"
   ],
-  "people": "e23ec73ea0eb5c932bad423155b929486833abc90d4024d79b840251b1c2fe8c",
-  "relationships": "cb6c04629e1f344da6e1e081ff877ce43e8089324b01c1ace7ad81692e79ed2d",
-  "sha256": "8c1eb87cca5be2ffcc79c414925fbf7946f47ad1f10b5954f70c262c67ff7266"
+  "people": "7a857b159835706ddb01c8e5ebc4add156bb1f13175772e79c2aaaca0896ce1d",
+  "relationships": "b367e7894ac8f8d3c9298faecd2119ad0b2b380d69bfa3f1bf6e940a31e8e6df",
+  "sha256": "f69396e71eb86abfc0dba095e75f819988cc1ef3d920e98aad39576f018db077"
 }

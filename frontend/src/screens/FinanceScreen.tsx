@@ -1,4 +1,5 @@
 import { FundingPanel } from '../components/FundingPanel';
+import { ProfitSplit } from '../components/ProfitSplit';
 import { RunBy } from '../components/RunBy';
 import {
   Button,
@@ -467,7 +468,9 @@ export function FinanceScreen() {
       <Kpis f={f} />
       <FxLine f={f} />
       <Statements f={f} />
-      {f.profit_bridge && (
+      {/* PT-M30e: the same split as Partnership's; the bridge for saves from before it */}
+      <ProfitSplit split={f.last_split} />
+      {!f.last_split && f.profit_bridge && (
         <Card withBorder data-testid="profit-bridge">
           <Title order={4} mb="xs">
             Two profits, reconciled

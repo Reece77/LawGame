@@ -440,9 +440,16 @@ def promote(state: GameState, action: Promote, balance: Balance) -> OrgOutcome:
 # --- Hiring plans ---------------------------------------------------------------------------
 
 
+PLAN_AREAS = frozenset({"hiring", "offices"})  # automation areas whose owner opens plans
+
+
 def may_own_plan(state: GameState, person_id: int, balance: Balance) -> bool:
-    """A delegate leads a unit or is a recruiting manager (`org.delegates.plan_owner_roles`)."""
+    """A delegate leads a unit, is a recruiting manager (`org.delegates.plan_owner_roles`) or
+    (PT-M30e) runs an automated area that hires: every plan of a CHRO who was neither was
+    refused, silently, and the delegated firm never replaced anyone."""
     if state.org.led_unit(person_id) is not None:
+        return True
+    if any(o.person_id == person_id and o.area in PLAN_AREAS for o in state.automation.owners):
         return True
     return state.person(person_id).role in balance.org.delegates.plan_owner_roles
 

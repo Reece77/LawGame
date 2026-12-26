@@ -81,7 +81,7 @@ test('staff an EU merger filing with EU-qualified lawyers', async ({ page }) => 
       l.level === 'equity partner' && !onTeam.has(l.person_id),
   );
   expect(partner).toBeTruthy();
-  const newYork = offices.lawyers.find(
+  const newYorkers = offices.lawyers.filter(
     (l: { office_id: number; level: string; person_id: number }) =>
       l.office_id === 0 && l.level === 'equity partner' && !onTeam.has(l.person_id),
   );
@@ -105,10 +105,19 @@ test('staff an EU merger filing with EU-qualified lawyers', async ({ page }) => 
   }
 
   // a New York partner may help, but may not lead EU work
-  const added = await page.request.post(`/api/saves/${slug}/matters/${filing.id}/team`, {
-    data: { person_id: newYork.person_id, hours: 10 },
-  });
-  expect(added.ok()).toBeTruthy();
+  // (PT-M30e: the first with ten free hours; the settled firm's partners are busy)
+  let newYork: { person_id: number; name: string } | undefined;
+  for (const l of newYorkers) {
+    const added = await page.request.post(`/api/saves/${slug}/matters/${filing.id}/team`, {
+      data: { person_id: l.person_id, hours: 10 },
+    });
+    if (added.ok()) {
+      newYork = l;
+      break;
+    }
+    expect((await added.json()).code).toBe('over_capacity');
+  }
+  if (newYork === undefined) throw new Error('no New York partner has ten free hours');
   await page.reload();
   const ny = board.locator(`[data-testid="team-member"][data-person="${newYork.name}"]`);
   await expect(ny).toBeVisible({ timeout: 60_000 });

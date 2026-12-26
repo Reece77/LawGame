@@ -96,6 +96,9 @@ class AutomationState:
     decisions: tuple[AreaDecision, ...] = ()  # the last keep_decision_turns months, in order
     proposals: tuple[AutoProposal, ...] = ()  # sorted by id
     next_proposal_id: int = 1
+    # PT-M30e: areas whose owner left with nobody to take them (the seat is vacant): the player
+    # runs them until someone is eligible, who then takes them on the same terms
+    waiting: tuple[AreaOwner, ...] = ()
 
     def owner(self, firm_id: int, area: str, slot: int = 0) -> AreaOwner | None:
         for o in self.owners:

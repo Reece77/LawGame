@@ -22,7 +22,7 @@ once by whoever tracks it; anyone else spends none.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from simcore.hiring import actions as hiring
@@ -181,4 +181,9 @@ def apply_hiring(
         case SetPayPolicy():
             return hiring.set_pay_policy(state, ctx, action.actor_id, action.mode, action.pct_bp)
         case LayOff():
-            return hiring.lay_off(state, ctx, action.actor_id, action.person_id)
+            # PT-M30e: and the market hears of it
+            from ptk.sim.recruitment.capacity import lay_off_pulse
+
+            out = hiring.lay_off(state, ctx, action.actor_id, action.person_id)
+            firm = state.player.id
+            return replace(out, state=lay_off_pulse(out.state, firm, balance))

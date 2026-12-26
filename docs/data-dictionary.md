@@ -461,3 +461,11 @@ The matter's JSON (`matter.data_json`) gains `provider` (written only when set):
 | `judge` | `firm_id`, `person_id` | int, int (nullable) | A judge appointed from a firm during play (ids from 200,001): the firm they left and their person id. They recuse from that firm's matters. Null for every other judge. Appointed judges are inserted as they are appointed (`market_io.write_new_judges`) |
 
 Employment `end_reason` gains `government`, `bench` (partners leaving through the flight hook) and `client` (a secondee who joins the client).
+
+## PT-M30e (playtest fixes, engine)
+
+No migration: these are fields inside existing JSON columns, with defaults for older saves.
+
+- `partnership.data_json`: each partner's `expected_cents` (the full-year share the firm is expected to pay them: what a suitor's offer is compared with); the firm's `last_split` (last year's profit in parts: `profit_cents`, `working_capital_cents`, `retained_cents`, `departed_cents`, `shared_cents`, `pep_cents`; null before the first December) and `short_time_bp` (hours and pay below partner, 10000 = full time).
+- `automation.data_json`: `waiting` (areas whose owner left with nobody eligible, in `owners`' shape; each goes to the next eligible person on the same terms).
+- `inbox_item` gains templates `area_passed`, `short_time_set`, `short_time_ended`, `class_deferred` and `world_news`; the event queue gains the trigger `market_shock`.

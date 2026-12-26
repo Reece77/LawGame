@@ -39,6 +39,7 @@ from ptk.sim.automation.models import (
 )
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import SimError
+from ptk.sim.firmorg.seat_models import PGL
 from ptk.sim.firmorg.seats import managing_partner
 from ptk.sim.ledger import (
     CASH,
@@ -135,6 +136,11 @@ def _apply(
         cash = reported(balances, state.player.id, CASH)
         k = apply_risk_action(state, a, b, data, cash)  # type: ignore[arg-type]
         return k.state, k.entries, k.log
+    from ptk.sim.tech.actions import TECH_ACTION_TYPES, apply_tech_action
+
+    if t in TECH_ACTION_TYPES.values():  # PT-M30e: Knowledge and AI (it crashed the month)
+        x = apply_tech_action(state, a, draws, rng, data, b)  # type: ignore[arg-type]
+        return x.state, x.entries, x.log
     h = apply_hiring(state, a, draws, b, data, balances)  # type: ignore[arg-type]
     return h.state, h.entries, h.log
 
@@ -201,14 +207,18 @@ class AutoRun:
         mistake: bool = False,
         link: tuple[str, int] | None = None,
         recommendation: str = "",
+        replaces_bp: int = 0,
     ) -> bool:
-        """Apply the action, or file it as a proposal, or let it wait: True when applied."""
+        """Apply the action, or file it as a proposal, or let it wait: True when applied.
+        `replaces_bp` (PT-M30e): the share of it that replaces people who left, whose pay the
+        firm no longer has: not a new commitment."""
         b, data = self.balance, self.data
         kind = str(getattr(action, "kind", ""))
         if limits.is_one_off(self.state, action, b):
             self.propose(action, 0, "it is a one-off", text, recommendation, link)
             return False
         cost = limits.commitment(self.state, action, b, data)
+        cost = cost * (BP - replaces_bp) // BP
         if cost > 0 and cost >= self.owner.limit_cents:
             self.propose(action, cost, "it is at or above the limit", text, recommendation, link)
             return False
@@ -229,9 +239,11 @@ class AutoRun:
             state, entries, logs = _apply(
                 self.state, action, lambda: gen, self.rng, b, data, self.balances
             )
-        except SimError:
+        except SimError as exc:
             if kept is not None:
                 self.state = with_person_states(self.state, [kept])
+            # PT-M30e: a refusal is in the owner's record, not lost
+            self.note("note", f"could not {as_proposal(text)}: {exc.message}")
             return False
         if kept is not None:
             state = with_person_states(
@@ -356,29 +368,79 @@ class AutoMonth:
     decisions: tuple[AreaDecision, ...] = ()
 
 
-def _gone(state: GameState, b: Balance, data: GameData) -> tuple[GameState, list[LogItem]]:
-    """Owners who left or lost their seat: the area returns to the player (TST 40.1)."""
+def _successor(state: GameState, o: AreaOwner, b: Balance, data: GameData) -> int | None:
+    """Who takes over an area: the best displayed fit of the people eligible for it, or, while
+    its seat is vacant, of the equity partners (acting until it is filled); None: nobody."""
+    people = owners.eligible_people(state, o.firm_id, o.area, o.slot, b, data)
+    if not people and owners.area_def(b, o.area).seat != PGL:
+        people = owners.acting_partners(state, o.firm_id)
+    if not people:
+        return None
+    return max(
+        people,
+        key=lambda p: (owners.shown_area_score(state, o.firm_id, o.area, p, b, data), -p),
+    )
+
+
+def _handover(state: GameState, b: Balance, data: GameData) -> tuple[GameState, list[LogItem]]:
+    """Owners who left or lost their seat (TST 40.1). PT-M30e: a delegated area stays
+    delegated. It passes to whoever is eligible now (the seat's new holder) on the same
+    terms; while the seat is vacant, an owner still a partner here goes on running it, else
+    another equity partner acts; with no partner to act it returns to the player and waits."""
     logs: list[LogItem] = []
     auto = state.automation
-    kept = []
-    for o in auto.owners:
-        if owners.may_own(state, o.firm_id, o.area, o.slot, o.person_id, b, data):
-            kept.append(o)
-            continue
+    kept: list[AreaOwner] = []
+    waiting: list[AreaOwner] = []
+
+    def log(template: str, o: AreaOwner, name: str) -> None:
         logs.append(
             inbox_item(
                 state.turn,
                 o.firm_id,
-                "area_returned",
+                template,
                 link_kind="automation",
                 link_id=0,
-                name=_name(state, o.person_id),
+                name=name,
                 area=owners.area_def(b, o.area).label,
             )
         )
-    if len(kept) == len(auto.owners):
+
+    for o in auto.owners:
+        if owners.may_own(state, o.firm_id, o.area, o.slot, o.person_id, b, data):
+            kept.append(o)
+            continue
+        if not _slot_exists(state, o, b):  # its practice group is gone
+            log("area_returned", o, _name(state, o.person_id))
+            continue
+        vacant = not owners.eligible_people(state, o.firm_id, o.area, o.slot, b, data)
+        if vacant and owners.may_keep(state, o.firm_id, o.person_id):
+            kept.append(o)
+            continue
+        heir = _successor(state, o, b, data)
+        if heir is not None:
+            kept.append(replace(o, person_id=heir, since_turn=state.turn))
+            log("area_passed", o, _name(state, heir))
+        else:
+            waiting.append(o)
+            log("area_returned", o, _name(state, o.person_id))
+    for o in auto.waiting:
+        if not _slot_exists(state, o, b):
+            continue
+        heir = _successor(state, o, b, data)
+        if heir is None:
+            waiting.append(o)
+            continue
+        kept.append(replace(o, person_id=heir, since_turn=state.turn))
+        log("area_passed", o, _name(state, heir))
+    kept.sort(key=lambda o: (o.firm_id, owners.area_index(b, o.area), o.slot))
+    waiting.sort(key=lambda o: (o.firm_id, owners.area_index(b, o.area), o.slot))
+    if tuple(kept) == auto.owners and tuple(waiting) == auto.waiting:
         return state, logs
-    return with_automation(state, replace(auto, owners=tuple(kept))), logs
+    return with_automation(state, replace(auto, owners=tuple(kept), waiting=tuple(waiting))), logs
+
+
+def _slot_exists(state: GameState, o: AreaOwner, b: Balance) -> bool:
+    return o.slot in owners.area_slots(state, o.firm_id, o.area, b)
 
 
 def expire_proposals(state: GameState) -> tuple[GameState, list[LogItem]]:
@@ -424,11 +486,11 @@ def automation_month(
 ) -> AutoMonth:
     """Phase 2: every owner runs their areas in priority order (the player's firm only)."""
     auto = state.automation
-    if state.ended or (not auto.owners and not auto.pending(state.player.id)):
+    if state.ended or not (auto.owners or auto.waiting or auto.pending(state.player.id)):
         return AutoMonth(state)
     from ptk.sim.automation.rules import run_area
 
-    state, logs = _gone(state, b, data)
+    state, logs = _handover(state, b, data)
     state, expired = expire_proposals(state)
     logs += expired
     entries: list[LedgerEntry] = []

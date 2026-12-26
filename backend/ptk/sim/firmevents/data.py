@@ -91,6 +91,7 @@ ENGINE_QUEUED: Final = (
     "no_confidence",
     "merger_vote",
     "covenant_breach",
+    "market_shock",  # PT-M30e: dated crises (macro_history.yaml `news`)
     "trust_shortfall",
     "malpractice_claim",
     "ai_sanction",

@@ -42,7 +42,8 @@ def test_a_us_only_firm_is_unchanged_month_by_month(
 
 def test_the_fixture_round_trips(recorded: dict[str, list[us_only.MonthValues]]) -> None:
     assert sorted(recorded) == [str(s) for s in us_only.SEEDS]
-    assert all(len(months) == 360 for months in recorded.values())
+    # PT-M30e: a run stops when its firm fails (seed 3 in December 2009); the others play 360 months
+    assert {s: len(months) for s, months in recorded.items()} == {"1": 360, "2": 360, "3": 60}
     assert us_only.unpack(us_only.pack(recorded)) == recorded
 
 

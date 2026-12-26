@@ -361,6 +361,7 @@ def arrive_partner(
         capital_required_cents=required,
         capital_instalment_cents=-(-required // cfg.capital.pay_in_months),
         budget_cents=arrival.comp_cents if arrival.equity else 0,
+        expected_cents=arrival.comp_cents if arrival.equity else 0,  # PT-M30e
         guarantee_cents=arrival.comp_cents if years and arrival.equity else 0,
         guarantee_until_turn=turn + years * fx.MONTHS_PER_YEAR - 1
         if years and arrival.equity

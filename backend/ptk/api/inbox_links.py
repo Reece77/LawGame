@@ -38,6 +38,7 @@ _EXACT: Final[dict[str, str]] = {
     "trial_listed": "trials",
     "insolvent": "finance",
     "pitch": "inbox",  # answered on its card in the inbox
+    "world_news": "market",
 }
 _PREFIXES: Final[tuple[tuple[str, str], ...]] = (
     ("candidates_", "recruitment"),
@@ -74,6 +75,7 @@ _PREFIXES: Final[tuple[tuple[str, str], ...]] = (
     ("mp_", "partnership"),
     ("election_", "partnership"),
     ("seat_", "org"),
+    ("short_time_", "org"),
     ("pitch_", "org"),
     ("exco_", "org"),
     ("foundation_", "founder"),

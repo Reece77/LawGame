@@ -28,8 +28,6 @@ def month(state: GameState, data: GameData) -> tuple[GameState, tuple[LogItem, .
                 state.turn,
                 firm,
                 "world_news",
-                link_kind="market",
-                link_id=0,
                 headline=item.headline,
                 story=item.story,
             )

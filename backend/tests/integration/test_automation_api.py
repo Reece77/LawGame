@@ -72,7 +72,9 @@ def _appoint(client: TestClient, seat: str) -> int:
     lead = "/api/saves/pt-2008/leadership"
     view = client.get(lead).json()
     slot = next(s for s in view["seats"] if s["key"] == seat)["slots"][0]
-    pick = int(slot["candidates"][0]["person_id"])
+    held = [x["holder"]["person_id"] for r in view["seats"] for x in r["slots"] if x["holder"]]
+    ranked = [int(c["person_id"]) for c in slot["candidates"]]
+    pick = next(p for p in ranked if p not in held)  # one seat each
     assert client.post(f"{lead}/appoint", json={"seat": seat, "person_id": pick}).status_code == 200
     return pick
 
@@ -111,7 +113,9 @@ def _setup(client: TestClient) -> dict[str, Any]:
     rows = {(r["area"], r["slot"]): r for r in view["areas"]}
     assert rows[("billing", 0)]["status"] == "unavailable"  # no CFO yet
     assert "seat" in rows[("billing", 0)]["reason"]
-    assert rows[("knowledge", 0)]["status"] == "unavailable"
+    # PT-M30e: the seat that runs Knowledge opens later, so an equity partner may until then
+    assert rows[("knowledge", 0)]["status"] == "manual"
+    assert rows[("knowledge", 0)]["eligible"]
     cfo = _appoint(client, "cfo")
     chro = _appoint(client, "chro")
     view = client.post(

@@ -37,6 +37,7 @@ import { formatPct, formatRange } from '../lib/units';
 import { useTermsPreview, type TermsPreview } from '../lib/previewsApi';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { ForecastLine } from '../components/ForecastLine';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import { usePracticeLabels } from '../lib/api';
 import { Loading, LoadError } from '../core/components/ScreenState';
 
@@ -100,10 +101,11 @@ function TargetsPanel({ m, slug }: { m: Mergers; slug: string }) {
   const [form, setForm] = useState<'merger' | 'verein'>('merger');
   const practice = usePracticeLabels(slug);
   const columns = useMemo(() => targetColumns(practice), [practice]);
+  const labelled = useLabelledRows(m.targets, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: m.targets,
+    data: labelled,
     getRowId: (r) => r.key,
   });
   const chosen = m.targets.find((t) => t.key === key);

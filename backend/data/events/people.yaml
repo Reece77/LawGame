@@ -300,8 +300,7 @@ templates:
     weight: 1.0
     title: "Time to catch your breath"
     body: >-
-      No decision is waiting on your desk this month. The associates at {firm} have noticed,
-      and so have you.
+      For once nothing is on fire at {firm}. The associates have noticed, and so have you.
     choices:
       - key: A
         label: "Hold a firm offsite"

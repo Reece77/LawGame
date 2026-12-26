@@ -19,6 +19,7 @@ import { Loading, LoadError } from '../core/components/ScreenState';
 import { useTableViews } from '../hooks/useTableViews';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { formatPct } from '../lib/units';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import {
   useBills,
   useFinance,
@@ -337,10 +338,11 @@ function Bills({ slug, bills }: { slug: string; bills: Bill[] }) {
     columnVisibility: {},
     columnOrder: [],
   });
+  const labelled = useLabelledRows(bills, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: bills,
+    data: labelled,
     getRowId: (b) => String(b.id),
     ...views.tableProps,
   });
@@ -477,7 +479,12 @@ export function FinanceScreen() {
             <Table.Tbody>
               {[
                 [`Profit in the ${f.profit_bridge.year} accounts`, f.profit_bridge.accounts_cents],
-                ['Less growth in unpaid work and bills', -f.profit_bridge.working_capital_cents],
+                [
+                  f.profit_bridge.working_capital_cents < 0
+                    ? 'Plus the fall in unpaid work and bills'
+                    : 'Less growth in unpaid work and bills',
+                  -f.profit_bridge.working_capital_cents,
+                ],
                 ['Profit allocated in December', f.profit_bridge.allocated_cents],
               ].map(([label, cents]) => (
                 <Table.Tr key={label}>

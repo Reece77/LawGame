@@ -105,7 +105,7 @@ test('A-1, A-3, A-4: the first month names its tasks and the firm its figures', 
 }) => {
   await newGame(page, 'm30f-first');
   await page.goto('/game/m30f-first');
-  const needs = page.getByTestId('needs');
+  const needs = page.getByTestId('what-next');
   await expect(needs).toContainText('first requests for proposals arrive next month');
   await expect(needs).toContainText('Hire');
   const summary = page.getByTestId('firm-summary');
@@ -132,9 +132,13 @@ test('A-1, C-3: cash at nothing and a shrinking office lead Overview', async ({ 
     }),
   );
   await page.goto('/game/m30f-needs');
-  const needs = page.getByTestId('needs');
+  const needs = page.getByTestId('what-next');
   await expect(needs).toContainText('The New York office is shrinking.');
-  await needs.getByRole('link', { name: /Cash is at \$0/ }).click();
+  await needs
+    .getByTestId('need-item')
+    .filter({ hasText: 'Cash is at $0' })
+    .getByRole('link', { name: 'Open' })
+    .click();
   await expect(page.getByRole('heading', { name: 'Finance', exact: true })).toBeVisible();
 });
 
@@ -220,22 +224,35 @@ test('B-2: an election is announced and its result names the winner', async ({ p
   await expect(page.getByTestId('vote-election')).toContainText('Riley Brown won');
 });
 
-test('B-3, A-22: an item links to where it is answered and is read once seen', async ({ page }) => {
-  await practice(page, 'pt-cases', 'm30f-cases');
-  await page.goto('/game/m30f-cases/inbox');
-  const offer = page
-    .getByTestId('inbox-item')
+test('B-3, A-22: items link to where they are answered and are read once seen', async ({
+  page,
+}) => {
+  test.setTimeout(180_000); // the save is built first
+  const slug = 'm30f-cases';
+  await practice(page, 'pt-cases', slug);
+  // an open settlement offer opens its case, where it is answered
+  await page.goto(`/game/${slug}`);
+  await page
+    .getByTestId('need-item')
     .filter({ hasText: /settle/i })
-    .first();
-  await offer.getByTestId('inbox-link').click();
-  await expect(page).toHaveURL(/\/matters\/\d+$/);
-  await expect(page.getByTestId('settlement')).toBeVisible();
+    .first()
+    .getByRole('link', { name: 'Open' })
+    .click();
+  await expect(page.getByTestId('settlement').first()).toBeVisible({ timeout: 15_000 });
+
+  await advanceMonths(page, slug, 1);
+  await answerBlocking(page, slug);
+  await page.goto(`/game/${slug}/inbox`);
+  const matter = page.getByTestId('inbox-item').filter({ hasText: 'New matter' }).first();
+  await expect(matter.getByTestId('inbox-new')).toBeVisible();
   await expect
     .poll(async () => {
-      const rows = await (await page.request.get('/api/saves/m30f-cases/inbox')).json();
+      const rows = await (await page.request.get(`/api/saves/${slug}/inbox`)).json();
       return rows.filter((r: { read: boolean }) => !r.read).length;
     })
     .toBe(0);
+  await matter.getByTestId('inbox-link').click();
+  await expect(page).toHaveURL(/\/matters\/\d+$/);
 });
 
 test('C-1, D-3: Automation says what the next stage needs and why a pick is refused', async ({
@@ -252,9 +269,18 @@ test('C-2: an office is opened only after its terms are shown', async ({ page })
   await page.goto('/game/m30f-2008/offices');
   const rows = page.getByTestId('offices-table').getByTestId('office-row');
   const before = await rows.count();
+  const form = page.getByTestId('open-office');
+  const pick = async (field: string, option: string | RegExp) => {
+    await form.getByTestId(field).click();
+    await page.getByRole('option', { name: option }).first().click();
+  };
+  await pick('open-city', 'London');
+  await pick('open-seats', '10');
+  await pick('open-practice', /Corporate/);
+  await pick('open-rival', 'Clifford Chance');
   await page.getByTestId('open-submit').click();
   const modal = page.getByTestId('office-confirm');
-  for (const word of ['seat', 'a month', 'energy']) await expect(modal).toContainText(word);
+  for (const word of ['10 seats', 'a month', 'energy']) await expect(modal).toContainText(word);
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(modal).toHaveCount(0);
   await page.reload();

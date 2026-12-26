@@ -43,10 +43,10 @@ templates:
     trigger: quiet_month
     severities: [minor]
     weight: 1.0
-    title: "Out of the headlines"
+    title: "A quiet month on the street"
     body: >-
-      The legal press has little to say about {firm} this month. A good month to look after
-      the people who do the work.
+      The legal press has little to say this month, and neither do your rivals. A good month
+      to look after the people who do the work.
     choices:
       - key: A
         label: "Take the partners to dinner"

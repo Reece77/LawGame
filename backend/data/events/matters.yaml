@@ -127,7 +127,7 @@ templates:
       wants your decision on how to play it.
     choices:
       - key: A
-        label: "Bring in a trial consultant and run a mock hearing"
+        label: "Bring in a jury consultant and run a mock trial"
         effects:
           - { type: merits_shift, target: matter, share: 0.6 }
           - { type: cash_delta, target: firm, share: -0.5 }

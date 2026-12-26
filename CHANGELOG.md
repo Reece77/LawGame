@@ -4,6 +4,16 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
 
 ## Unreleased
 
+- **PT-M30f, the playtest's screen fixes** (brief `docs/tasks/PT-M30f-playtest-screen-fixes.md`, issue #70; lane F beside PT-M30e). Presentation only: nothing in `ptk/sim`, no balance key, **golden snapshots and the state cache unchanged**.
+  - **What needs me:** cash at nothing, a critical matter behind its pace, a shrinking firm or office, a coming election and areas nobody runs lead Overview; month 1 lists the founding tasks; a firm summary row (`GET /summary`).
+  - **The ending:** a finished campaign opens on its story, score, best years, rank and milestones (`GET /ending`).
+  - **Terms before the click:** opening an office, putting merger terms, countering an approach and calling capital each show their cost and likely result, and ask first (read-only previews). Vote forecasts are a four-in-five range.
+  - **Partnership, delegation, mergers:** elections announced with their rule and result; the route to the next stage and why a pick is refused; Possible uses the form's own test.
+  - **Inbox and Holiday:** items link to where they are answered, are read once seen, filter by topic and page back; the Holiday lists the major events it answered.
+  - **Text:** no raw key, unfilled slot or miscounted noun on any screen (`ptk/api/player_text.py`; swept by `e2e/m30f.spec.ts`); quiet-month, trial and year-end wording.
+  - **And:** a person's pay, morale and matters; why an RFP was lost; the two profits reconciled; refused instructions by office; conversation outcomes; insurance renewals announced; energy costs on buttons; a seed field; the tutorial folds away.
+  - `m4`, `m11`, `m13`, `m19`-`m22` e2e specs confirm the new terms dialogs.
+
 - **PT-M30b, phase 3 balance** (brief `docs/tasks/PT-M30b-phase-3-balance.md`; runs alone in the simulation). Every row's verdict and reading is in the brief's "Decisions made".
   - **Switched on:** case merit (`cases.enabled: true`), with a motion to dismiss as pleadings end (ADR PT-0032 decision 13; `cases.dismissal.bp`); in-house keep-back at the dossier's low end (half its drift from 2005; `competitors.yaml`); delegated conversations in "automate every area" (`automation.areas.conversations.opt_in: false`; the product manager, 2026-12-20; ADR PT-0029 amended).
   - **Keys retuned with everything on:** `cases.offers.stage_bp` (pleadings 800, discovery 3000), `cases.offers.client_margin_bp` 3100, `judges.summary_judgment_bp` 2100, `cases.dismissal.bp` 800 (at 1100 early dispositive endings cut steady's litigation fees and pyramid was best on 26 of 40 seeds, past T2's gate); `risk.claims.from_error_bp` 1550 and the insurance market's rates x0.84; `partnership.flight.contagion` 2.0 and `cap_bp` 900; `capital.listing.min_margin_bp` 1200.

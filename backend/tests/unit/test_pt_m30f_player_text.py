@@ -54,6 +54,8 @@ def test_every_inbox_template_reads_as_a_sentence() -> None:
         ("1 lateral partners for corporate_ma", "1 lateral partner for Corporate and M&A"),
         ("1 of their clients are expected", "1 of their clients is expected"),
         ("Akin Gump laid off 1 lawyers", "Akin Gump laid off 1 lawyer"),
+        ("First-year pay moves to $180,000.00", "First-year pay moves to $180,000"),
+        ("billed at $450.50 an hour", "billed at $450.50 an hour"),
         ("cut its rates 0%", "trimmed its rates"),
         ("Clinic Director has gone quiet", "The clinic's director has gone quiet"),
         ("Call Clinic Director now", "Call the clinic's director now"),
@@ -78,10 +80,12 @@ def test_a_title_names_the_client_once() -> None:
 
 def test_event_words_claim_nothing_about_the_world() -> None:
     """B-11, B-12: a quiet month's words fit the month Lehman failed, and a trial's choices fit
-    a court without a jury."""
-    text = " ".join(
-        f"{t.title} {t.body} " + " ".join(c.label for c in t.choices)
+    a court without a jury. The stored words are part of the state, so `clean` corrects them."""
+    words = [
+        w
         for t in loader.game_data().event_templates
-    ).lower()
-    for claim in ("jury", "nothing is on fire", "quiet month"):
+        for w in (t.title, t.body, *(c.label for c in t.choices))
+    ]
+    text = " ".join(clean(" ".join(w.split())) for w in words).lower()
+    for claim in ("jury", "nothing is on fire", "quiet month", "neither do your rivals"):
         assert claim not in text

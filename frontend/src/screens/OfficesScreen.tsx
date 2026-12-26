@@ -286,7 +286,7 @@ function PresenceLimits({ o }: { o: Offices }) {
 }
 
 /** C-2: an office's cost, people and presence, before the lease is signed. */
-function OfficeTerms({ t }: { t: OfficePreview }) {
+function OfficeTerms({ t, seats }: { t: OfficePreview; seats: string }) {
   const short = t.cash_at_signing_cents > t.cash_cents;
   return (
     <Table data-testid="office-terms">
@@ -294,6 +294,10 @@ function OfficeTerms({ t }: { t: OfficePreview }) {
         <Table.Tr>
           <Table.Td>Who</Table.Td>
           <Table.Td>{t.who}</Table.Td>
+        </Table.Tr>
+        <Table.Tr>
+          <Table.Td>Space</Table.Td>
+          <Table.Td>{seats} seats</Table.Td>
         </Table.Tr>
         {t.presence && (
           <Table.Tr>
@@ -506,7 +510,7 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
           refusal={preview.data?.refusal ?? preview.error?.message}
           testId="office-confirm"
         >
-          {preview.data && !preview.data.refusal && <OfficeTerms t={preview.data} />}
+          {preview.data && !preview.data.refusal && <OfficeTerms t={preview.data} seats={seats} />}
         </ConfirmModal>
       </Group>
       {open.error && (

@@ -2,6 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api, type Schemas } from '../api/client';
+import { humanize } from '../core/lib/format';
 
 export type Game = Schemas['GameOut'];
 export type SaveSummary = Schemas['SaveOut'];
@@ -626,7 +627,7 @@ export function usePracticeLabels(slug: string): (key: string) => string {
   const data = usePracticeMarket(slug).data;
   return useMemo(() => {
     const labels = new Map((data ?? []).map((p) => [p.key, p.label]));
-    return (key: string) => labels.get(key) ?? key;
+    return (key: string) => labels.get(key) ?? humanize(key);
   }, [data]);
 }
 

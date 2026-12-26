@@ -15,6 +15,7 @@ import {
 import { useState, type DragEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { AttributeRange } from '../core/components/AttributeRange';
+import { EnergyCost } from '../components/EnergyCost';
 import { Explain } from '../components/Explain';
 import { StrainBar } from '../components/StrainBar';
 import { OutsourcePanel } from '../components/Competitors';
@@ -170,6 +171,7 @@ export function MatterScreen() {
                 data-testid="assess-case"
               >
                 Assess the case
+                <EnergyCost action="case_assessment" />
               </Button>
             )}
           </Group>

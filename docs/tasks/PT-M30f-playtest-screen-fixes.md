@@ -26,8 +26,22 @@
 
 ## Decisions made
 
-(The session records its decisions here.)
+1. **Nothing in the simulation changed.** Every new endpoint is read-only: `/summary`, `/ending`, `/energy` and five previews (capital call, counter, office, merger terms, and the vote ranges inside them). A preview applies the action to the state in memory and throws it away; `test_pt_m30f_previews.py` compares the whole save before and after.
+2. **Vote forecasts are a four-in-five range** (`ptk/api/forecast.py`), from the partners' *shown* confidence bands and the vote's own noise. The engine's `governance.predicted` counts everyone near indifference as unknown, which is how "1-18 of 18" came about; it is untouched.
+3. **An election announces its month, its rule and the likely vote, never the challenger.** Who stands turns on ambition, which the firm may not know.
+4. **The Holiday still answers major events with their first choice** (changing that would change results), but now says so beforehand and lists every event and choice afterwards (A-21).
+5. **Engine text is corrected where it is shown** (`ptk/api/player_text.py`): labels for raw keys, singular counts, names for ids. Saves already played read correctly too, and no simulated value or stored parameter moves.
+6. **Two profits, named and reconciled** (A-13, B-4, D-7). "Allocated profit" is what December divided; the accounts' profit is on Finance, Overview and History. Finance shows the bridge between them: the year's growth in unpaid work and bills.
+7. **A lost RFP's reason uses public facts only** (A-10): whether you pitched, incumbency and public reputation. A score or a margin would reveal hidden weights.
+8. **A conversation's outcome is worded, not measured** (D-5): the size of what it moves is scaled by hidden traits, so the screen gives the visible reaction, what it counts toward and where the amounts are set.
+9. **Practice need** (B-7) is last month's utilisation, as on Practices. The engine's function reads the month being played, so between months it was always 0.00%. The engine's own use of it, inside the turn, is unaffected.
+10. **Event words are corrected as they are shown** (B-11, B-12): a quiet month no longer claims the market is quiet, and a trial choice fits a court without a jury. An event's words are stored in the state, so editing `data/events/` moved the state cache; those edits were undone and `player_text.py` does it instead. The year-end letter (B-10) is written on request and now knows a loss.
+11. **The market's rate rise is last January's, said as such** (A-24). Next January's is not shown: it would be a forecast the firm cannot have.
+12. **Three findings are checked against a stubbed answer in the browser** (cash at nothing, a shrinking office, an election) because reaching them takes years of play; the rules that raise them are tested on real states in the backend.
 
 ## Follow-ups
 
-(The session records follow-ups here.)
+- **For PT-M30e** (posted on issue #70): the engine side of P-1 to P-7, delegation and the missing capacity levers.
+- `practice_utilisation` (`ptk/sim/partnership/governance.py`) reads only the month being played; any caller between months gets nothing. Harmless inside the turn, but a trap.
+- A person-level "who should lead this" suggestion, now that the Person screen shows load, morale and matters.
+- Session replies on N-1 to N-7 (new design items) belong to a design brief, not to screens.

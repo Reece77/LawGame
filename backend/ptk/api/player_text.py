@@ -53,7 +53,28 @@ _ONE_OF = re.compile(r"\b(1 of (?:its|their|your|the|our)(?: [a-z'-]+){1,3}) (ar
 _NOBODY_LEADS = re.compile(r"[Nn]obody leads on -\. The top: nobody yet\.")
 _SUBMITTED = re.compile(r"The firm submitted (with|without) a March submission")
 _CLINIC = re.compile(r"(^|[.!?] )?\bClinic Director\b")
+_MONEY = re.compile(r"[$£€][\d,]{4,}\.00\b")  # a salary to the cent
 _NO_CUT = re.compile(r"\bcut its rates 0%")
+# event words that claim what the engine does not know (B-11, B-12): the stored words are part of
+# the state, so they are corrected here
+_WORDS: Final = (
+    (re.compile(r"^A quiet month on the street$"), "Out of the headlines"),
+    (
+        re.compile(
+            r"The legal press has little to say this month, and neither do your rivals\. "
+            r"A good month"
+        ),
+        "The legal press has little to say about the firm this month. A good month",
+    ),
+    (
+        re.compile(r"For once nothing is on fire at (.+?)\. The associates have noticed"),
+        r"No decision is waiting on your desk this month. The associates at \1 have noticed",
+    ),
+    (
+        re.compile(r"Bring in a jury consultant and run a mock trial"),
+        "Bring in a trial consultant and run a mock hearing",
+    ),
+)
 _TWICE = re.compile(r"\b([A-Z][^:]{3,60}?)(?= )([^:]{1,60}? )\1: ")
 _ID = re.compile(r"\b(person|matter|client) (\d+)\b")
 
@@ -91,11 +112,14 @@ def clean(text: str) -> str:
         text,
     )
     text = _CLINIC.sub(
-        lambda m: "the clinic's director"
-        if m.group(1) is None
-        else f"{m.group(1)}The clinic's director",
+        lambda m: (
+            "the clinic's director" if m.group(1) is None else f"{m.group(1)}The clinic's director"
+        ),
         text,
     )
+    text = _MONEY.sub(lambda m: m.group(0).removesuffix(".00"), text)
+    for said, meant in _WORDS:
+        text = said.sub(meant, text)
     return _NO_CUT.sub("trimmed its rates", text)
 
 

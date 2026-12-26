@@ -9,6 +9,7 @@ import { DataTable } from '../components/DataTable';
 import { Glossed } from '../components/Term';
 import { StrainBar } from '../components/StrainBar';
 import { useTableViews } from '../hooks/useTableViews';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import { usePeople, type PersonRow } from '../lib/api';
 import { usePracticeLabelsReady } from '../lib/practiceLabels';
 import { formatHours, formatWhole, humanize } from '../core/lib/format';
@@ -153,10 +154,11 @@ function PeopleTable({ practice, data }: { practice: (key: string) => string; da
     [data, needle, practice],
   );
   const views = useTableViews('people');
+  const labelled = useLabelledRows(rows, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: rows,
+    data: labelled,
     getRowId: (r) => String(r.id),
     ...views.tableProps,
   });

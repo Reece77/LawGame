@@ -95,7 +95,7 @@ def _what_next_screen(item: Item) -> str:
 
 
 def _plural(n: int, one: str, many: str) -> str:
-    return f"{n} {one if n == 1 else many}"
+    return f"{n:,} {one if n == 1 else many}"
 
 
 def _names(names: list[str], total: int) -> str:

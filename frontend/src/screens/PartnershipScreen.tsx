@@ -23,6 +23,7 @@ import { Loading, LoadError } from '../core/components/ScreenState';
 import { useTableViews } from '../hooks/useTableViews';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { formatDecimal, formatRange, formatYesNo } from '../lib/units';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import {
   usePartnership,
   usePartnershipAction,
@@ -356,10 +357,11 @@ function Partners({ p, act, practice }: { p: Partnership; act: Act; practice: La
     [p.comp_system, p.december, act.isPending, practice],
   );
   const views = useTableViews('partners');
+  const labelled = useLabelledRows(p.partners, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: p.partners,
+    data: labelled,
     getRowId: (r) => String(r.person_id),
     ...views.tableProps,
   });
@@ -429,7 +431,9 @@ function Votes({ p, act }: { p: Partnership; act: Act }) {
           {p.votes.map((v: VoteRow) => (
             <Table.Tr key={v.vote_id} data-testid={`vote-${v.kind}`}>
               <Table.Td>{v.title}</Table.Td>
-              <Table.Td>{v.outcome ?? v.verdict ?? v.status}</Table.Td>
+              <Table.Td>
+                {v.outcome ?? (v.verdict ? `${v.status}, ${v.verdict}` : v.status)}
+              </Table.Td>
               <Table.Td>
                 {v.predicted_yes
                   ? `${formatRange(v.predicted_yes.lo, v.predicted_yes.hi)} of ${v.total_weight} expected${v.voters ? ` (${v.voters} equity partners vote)` : ''}`

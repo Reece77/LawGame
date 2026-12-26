@@ -371,15 +371,25 @@ function planColumns(act: Act) {
   ];
 }
 
+const PLANS_PAGE = 50; // hiring plans shown at first, and added by each "Show more"
+
 function Plans({ org, act, busy }: { org: Org; act: Act; busy: boolean }) {
   const columns = useMemo(() => planColumns(act), [act]);
   // PT-M30c: filled plans are history (112 of 207 in the 2034 save); they show on request
   const [showFilled, setShowFilled] = useState(false);
   const filled = org.plans.filter((p) => p.status === 'filled').length;
-  const shown = useMemo(
-    () => (showFilled ? org.plans : org.plans.filter((p) => p.status !== 'filled')),
-    [org.plans, showFilled],
-  );
+  // PT-M30e: a long game leaves hundreds of paused plans (319 in the 2034 save); active plans
+  // come first, then the newest, a page at a time
+  const [limit, setLimit] = useState(PLANS_PAGE);
+  const listed = useMemo(() => {
+    const kept = showFilled ? org.plans : org.plans.filter((p) => p.status !== 'filled');
+    return kept.length <= PLANS_PAGE
+      ? kept
+      : [...kept].sort(
+          (a, b) => Number(b.status === 'active') - Number(a.status === 'active') || b.id - a.id,
+        );
+  }, [org.plans, showFilled]);
+  const shown = useMemo(() => listed.slice(0, limit), [listed, limit]);
   const table = useTable({ features, columns, data: shown });
   const [owner, setOwner] = useState<string | null>(null);
   const [role, setRole] = useState<string | null>(null);
@@ -477,6 +487,17 @@ function Plans({ org, act, busy }: { org: Org; act: Act; busy: boolean }) {
             </Table.Tbody>
           </Table>
         </div>
+      )}
+      {listed.length > limit && (
+        <Button
+          mt="xs"
+          size="xs"
+          variant="subtle"
+          onClick={() => setLimit(limit + PLANS_PAGE)}
+          data-testid="plans-more"
+        >
+          Show more plans ({listed.length - limit} not shown)
+        </Button>
       )}
     </Panel>
   );

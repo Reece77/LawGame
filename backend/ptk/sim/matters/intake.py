@@ -26,6 +26,7 @@ from simcore.kernel.fastcopy import replace
 from ptk.sim.competitors.bigfour import others_weight
 from ptk.sim.competitors.market import fee_factor
 from ptk.sim.data_models import Balance, GameData, MatterKindDef, PracticeDef
+from ptk.sim.geo.cities import matter_office_id, person_office_id
 from ptk.sim.geo.jurisdictions import JurisdictionDef
 from ptk.sim.geo.law import draw_law
 from ptk.sim.geo.models import Office
@@ -43,7 +44,7 @@ from ptk.sim.matters.models import (
     with_matter_by_id,
 )
 from ptk.sim.matters.rates import client_indexes, market_index
-from ptk.sim.matters.staffing import staff_matter
+from ptk.sim.matters.staffing import fee_earners, monthly_need, staff_matter
 from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 
@@ -252,6 +253,35 @@ def open_checked(
     return replace(state, market=_with_matter(state.market, staffed)), tuple(logs)
 
 
+FULLY_BOOKED: Final = "its lawyers are fully booked"
+
+
+class _Room:
+    """PT-M30e (P-3): whether an office abroad can take another matter. Every matter a client
+    awarded was opened, however few people the office had: four lawyers in Hong Kong held 155
+    open matters, most with no one on them, and billed their agreed fees. An office takes a new
+    matter while what its open matters need a month is below `capacity.office_load` x its
+    people's hours."""
+
+    def __init__(self, state: GameState, firm_id: int, data: GameData, balance: Balance) -> None:
+        self.limit: dict[int, float] = {}
+        self.load: dict[int, int] = {}
+        if not state.geo.firm_offices(firm_id):
+            return
+        for e in fee_earners(state, firm_id, data, balance):
+            oid = person_office_id(state, firm_id, e.person)
+            hours = balance.capacity.office_load * e.capacity
+            self.limit[oid] = self.limit.get(oid, 0.0) + hours
+        for m in state.market.open_matters(firm_id):
+            self.take(matter_office_id(state, m), m)
+
+    def full(self, office_id: int) -> bool:
+        return self.load.get(office_id, 0) >= self.limit.get(office_id, 0.0)
+
+    def take(self, office_id: int, matter: Matter) -> None:
+        self.load[office_id] = self.load.get(office_id, 0) + monthly_need(matter)
+
+
 def intake(
     state: GameState,
     firm_id: int,
@@ -288,6 +318,7 @@ def intake(
 
     local = local_terms(state, firm_id, data, balance)  # PT-M11: each city's market
     rules = local_rules(state, firm_id, data)  # PT-M19d: each office's rules at intake
+    room = _Room(state, firm_id, data, balance)  # PT-M30e
     refused: dict[int, tuple[int, str]] = {}  # office id -> (matters refused, first reason)
     for rel in [r for r in market.relationships if r.firm_id == firm_id]:
         client = state.market.client(rel.client_id)
@@ -367,6 +398,12 @@ def intake(
                         count, first = refused.get(office.id, (0, why))
                         refused[office.id] = (count + 1, first)
                         continue
+                    if office is not None:  # PT-M30e
+                        if room.full(office.id):
+                            count, first = refused.get(office.id, (0, FULLY_BOOKED))
+                            refused[office.id] = (count + 1, first)
+                            continue
+                        room.take(office.id, matter)
                     index = conflict_index(state.market, firm_id, turn, balance, shared)
                     state, items = open_checked(state, matter, index, data, balance, key)
                     logs.extend(items)

@@ -4,7 +4,7 @@
       1,
       "1000_cash",
       "USD",
-      190546425
+      172211323
     ],
     [
       1,
@@ -16,19 +16,19 @@
       1,
       "1110_wip_provision",
       "USD",
-      -8016125
+      -4053239
     ],
     [
       1,
       "1200_receivables",
       "USD",
-      24969029
+      14487865
     ],
     [
       1,
       "1210_bad_debt_provision",
       "USD",
-      -249691
+      -144880
     ],
     [
       1,
@@ -44,27 +44,21 @@
     ],
     [
       1,
-      "2300_revolver",
-      "USD",
-      0
-    ],
-    [
-      1,
       "2700_partner_current_accounts",
       "USD",
-      -52281432
+      -61128070
     ],
     [
       1,
       "3000_partners_capital",
       "USD",
-      -138264993
+      -111083253
     ],
     [
       1,
       "3100_undistributed_profit",
       "USD",
-      6375040266
+      6044451267
     ],
     [
       1,
@@ -76,19 +70,19 @@
       1,
       "4000_fees",
       "USD",
-      -7749833595
+      -7483369035
     ],
     [
       1,
       "4100_success_fees",
       "USD",
-      -358693590
+      -281978057
     ],
     [
       1,
       "5000_associate_salaries",
       "USD",
-      271996716
+      272082366
     ],
     [
       1,
@@ -106,7 +100,7 @@
       1,
       "5200_benefits",
       "USD",
-      67999166
+      68020580
     ],
     [
       1,
@@ -124,7 +118,7 @@
       1,
       "6300_insurance",
       "USD",
-      88389892
+      84645046
     ],
     [
       1,
@@ -142,19 +136,13 @@
       1,
       "6700_write_offs",
       "USD",
-      5271890
-    ],
-    [
-      1,
-      "6800_interest",
-      "USD",
-      1611004
+      2688758
     ],
     [
       1,
       "6900_general_admin",
       "USD",
-      374603120
+      376257411
     ],
     [
       101,
@@ -5334,15 +5322,15 @@
   "matter_outcomes": [
     [
       "closed",
-      36
+      31
     ],
     [
       "collapsed",
-      3
+      2
     ],
     [
       "done",
-      20
+      18
     ],
     [
       "lost",
@@ -5354,21 +5342,21 @@
     ],
     [
       "settled",
-      5
+      3
     ],
     [
       "won",
-      3
+      5
     ]
   ],
-  "matters": "68d9f570e49c45134799fb7c11da86183add1ab06c202471cb8a3ae39fb4d80f",
+  "matters": "efd604c8317e5e485e148f5c274611cb1c3f1d5cfea5ea8e2e88ef9326e8d646",
   "names": [
     "Sarah Williams",
     "Kevin Stewart",
     "Luis Allen",
     "Logan Robinson"
   ],
-  "people": "f907199f99cc968d5a06592f0dd1db02fb54ca80ac3e94804ab42a4957d6efb6",
-  "relationships": "b6ce58a7d654596e03cf15ae1e629cf37eaa1cd82f3730023032a2c17193daa4",
-  "sha256": "d00e505ce51e6601740ad37c3dab8b1d1b3a3be91c2a081a1bd22ebccfd295a3"
+  "people": "1a558559907cde50bf47a342be2664b988303a322ef598581c61837f289d899b",
+  "relationships": "839d1728447328d01b0b6fee726dbb04ee9d5afbfb119d19dfa36f328ef78056",
+  "sha256": "089c0b93e7fcfd9225f2971357064a48e1f90e386800da3edb5118eb728d65c5"
 }

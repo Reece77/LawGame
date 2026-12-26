@@ -1,3 +1,4 @@
+import { ProfitSplit } from '../components/ProfitSplit';
 import { RunBy } from '../components/RunBy';
 import {
   Alert,
@@ -914,6 +915,7 @@ export function PartnershipScreen() {
       ) : (
         <>
           <Header p={p} />
+          <ProfitSplit split={p.last_split} />
           <ElectionChoice p={p} act={act} />
           <ElectionNotice p={p} />
           {!p.you_are_mp && (

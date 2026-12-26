@@ -77,3 +77,85 @@ templates:
         effects:
           - { type: cash_delta, target: firm, share: 0.5 }
           - { type: confidence_delta, target: partnership, share: -0.6 }
+
+  # PT-M30e (playtest N-2): dated crises, queued by macro_history.yaml `news`; what they do to
+  # work, clients and pay is in the indices, so the choices here are only how the firm meets them.
+  - id: shock_credit_crunch
+    category: market
+    trigger: market_shock
+    severities: [critical]
+    weight: 1.0
+    title: "Credit has frozen"
+    body: >-
+      Banks have stopped lending to each other, and leveraged deals signed in the spring cannot
+      be financed. {firm}'s finance and private equity partners ask what to tell the teams.
+    choices:
+      - key: A
+        label: "Tell everyone where the firm stands"
+        effects: [{ type: morale_delta, target: firm, share: 0.1 }]
+      - key: B
+        label: "Say nothing until the picture is clearer"
+        do_nothing: true
+
+  - id: shock_lehman
+    category: market
+    trigger: market_shock
+    severities: [critical]
+    weight: 1.0
+    title: "Lehman Brothers has failed"
+    body: >-
+      The largest bankruptcy in American history was filed this month. Deals are stopping
+      halfway, clients are ringing about their exposure, and the associates are reading the
+      news instead of working. The partners look to {founder}.
+    choices:
+      - key: A
+        label: "Gather the firm and say what happens next"
+        effects:
+          - { type: morale_delta, target: firm, share: 0.15 }
+          - { type: strain_delta, target: firm, share: 0.1 }
+      - key: B
+        label: "Put every partner on the telephone to clients"
+        effects:
+          - { type: reputation_delta, target: firm, share: 0.15 }
+          - { type: strain_delta, target: firm, share: 0.25 }
+      - key: C
+        label: "Carry on as normal"
+        effects: [{ type: morale_delta, target: firm, share: -0.15 }]
+
+  - id: shock_euro
+    category: market
+    trigger: market_shock
+    severities: [critical]
+    weight: 1.0
+    title: "Greece needs a rescue"
+    body: >-
+      The euro's members and the IMF have agreed to lend Greece EUR 110 billion, and investors
+      are asking which country is next. Clients with European business want advice this week.
+    choices:
+      - key: A
+        label: "Send clients a briefing"
+        effects:
+          - { type: reputation_delta, target: firm, share: 0.1 }
+          - { type: strain_delta, target: firm, share: 0.1 }
+      - key: B
+        label: "Leave it to the partners concerned"
+        do_nothing: true
+
+  - id: shock_brexit
+    category: market
+    trigger: market_shock
+    severities: [critical]
+    weight: 1.0
+    title: "Britain votes to leave the European Union"
+    body: >-
+      The referendum was 52 to 48. Sterling has fallen further in a day than ever before, and
+      London deals are being put on hold. Clients are asking {firm} what changes, and when.
+    choices:
+      - key: A
+        label: "Send clients a briefing"
+        effects:
+          - { type: reputation_delta, target: firm, share: 0.1 }
+          - { type: strain_delta, target: firm, share: 0.1 }
+      - key: B
+        label: "Wait for the government's plans"
+        do_nothing: true

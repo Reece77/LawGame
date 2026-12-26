@@ -29,10 +29,10 @@ from typing import Final
 import numpy as np
 from simcore.hiring.models import PersonState
 from simcore.hiring.records import with_people, with_person_states, with_reveals
-from simcore.kernel.calendar import ym_to_turn
+from simcore.kernel.calendar import turn_to_ym, ym_to_turn
 from simcore.kernel.money import Cents
 from simcore.people.generator import people_gen_stream
-from simcore.people.models import AttrSet, Employment
+from simcore.people.models import Employment
 from simcore.people.reveal import new_reveal_state
 from simcore_llm.offline import MockLLMAdapter
 from simcore_llm.settings import LLMSettings
@@ -59,6 +59,9 @@ from ptk.sim.state import GameState
 from ptk.sim.streams import RngFactory
 from ptk.sim.turn import advance_turn
 
+SETTLED_MONTHS: Final = 24  # tunable-exempt: months the grown firm runs before the save opens
+PARTNER_LEVELS: Final = ("equity_partner", "income_partner")
+CANDIDATE_LEVEL: Final = "associate_7"
 MAX_CLIENT_FEES_CENTS: Final = 400_000_000  # tunable-exempt: no one client above $4M a year
 PRACTICE_SEARCH: Final = 950  # people_gen search id for practice saves' staff (no real search)
 CANDIDATE_PRACTICE: Final = "corporate_ma"
@@ -267,7 +270,12 @@ def build(
     rng = RngFactory(spec.seed)
     writer = Writer(MockLLMAdapter(), LLMSettings(), lambda: 1_000_000.0)
     until = ym_to_turn(*spec.until_ym, state.save_meta.start_ym)
+    grown = until - SETTLED_MONTHS
     while state.turn < until and not state.ended:
+        if state.turn >= grown:
+            state, more = _grow(state, spec, rng, data, balance, balances, state.turn == grown)
+            entries += more
+            balances = dict(apply_entries(balances, more))
         result = advance_turn(
             state, Decisions(), rng, balance, data, balances, answer_critical=True
         )
@@ -276,8 +284,9 @@ def build(
         state = write_pending_events(
             result.new_state, reported(balances, state.player.id, CASH), writer, balance, data
         )
-    state, more = _grow(state, spec, rng, data, balance, balances)
+    state, more = _grow(state, spec, rng, data, balance, balances, False)
     entries += more
+    state = _candidate(state, data)
     return _at_stage(state, data, balance), entries
 
 
@@ -295,6 +304,19 @@ def _at_stage(state: GameState, data: GameData, balance: Balance) -> GameState:
     return with_firm(state, replace(firm, stage=stage))
 
 
+def _roster(state: GameState, data: GameData) -> dict[tuple[str, str], int]:
+    """The firm's lawyers by practice and kind: equity partner, income partner or associate."""
+    out: dict[tuple[str, str], int] = {}
+    for e in state.staff(state.player.id):
+        p = state.person(e.person_id)
+        role = data.role(p.role)
+        if role.kind == "lawyer" and role.practice and e.status == "active":
+            kind = p.level if p.level in PARTNER_LEVELS else "associate"
+            key = (role.practice, kind)
+            out[key] = out.get(key, 0) + 1
+    return out
+
+
 def _grow(
     state: GameState,
     spec: PracticeSave,
@@ -302,19 +324,24 @@ def _grow(
     data: GameData,
     balance: Balance,
     balances: dict[BalanceKey, Cents],
+    first: bool,
 ) -> tuple[GameState, list[LedgerEntry]]:
+    """The firm brought to the GROWTH table: all of it when it jumps (`first`, with the
+    partners' capital and the clients to feed it), and its leavers replaced each month after."""
     firm = state.player
-    entries = [
-        LedgerEntry.transfer(
-            turn=state.turn,
-            firm_id=firm.id,
-            memo="Partners' capital (practice save)",
-            debit=CASH,
-            credit=PARTNERS_CAPITAL,
-            amount=spec.capital_cents,
+    entries: list[LedgerEntry] = []
+    if first:
+        entries.append(
+            LedgerEntry.transfer(
+                turn=state.turn,
+                firm_id=firm.id,
+                memo="Partners' capital (practice save)",
+                debit=CASH,
+                credit=PARTNERS_CAPITAL,
+                amount=spec.capital_cents,
+            )
         )
-    ]
-    balances = dict(apply_entries(balances, entries))
+        balances = dict(apply_entries(balances, entries))
     n = 0
 
     def person(practice: str, level: str):
@@ -339,9 +366,10 @@ def _grow(
         )
         return with_reveals(st, [reveal])
 
-    partners: list[tuple[int, str]] = []
-    for practice, equity, income, associates in GROWTH * spec.copies:
-        for _ in range(equity):
+    have: dict[tuple[str, str], int] = {} if first else _roster(state, data)
+    for practice, equity, income, associates in GROWTH:
+        want_equity = equity * spec.copies - have.get((practice, "equity_partner"), 0)
+        for _ in range(want_equity):
             p = replace(person(practice, "equity_partner"), book_cents=spec.lateral_book_cents)
             state = observe(with_people(state, [p]), p)
             res = partner_flight().arrive(
@@ -355,15 +383,22 @@ def _grow(
             state = res.state
             entries += res.entries
             balances = dict(apply_entries(balances, res.entries))
-            partners.append((p.id, practice))
-        for level in ("income_partner",) * income + associates:
+        juniors = associates * spec.copies
+        gone = 0 if first else have.get((practice, "associate"), 0)
+        want_income = max(0, income * spec.copies - have.get((practice, "income_partner"), 0))
+        # a leaver's replacement comes in at the table's middle
+        middle = associates[len(associates) // 2 :] * spec.copies
+        hires = juniors if first else middle[: max(0, len(juniors) - gone)]
+        for level in ("income_partner",) * want_income + hires:
             p = person(practice, level)
-            if practice == CANDIDATE_PRACTICE and level == "associate_7":
-                # the December 2008 candidate: a strong seventh-year, eighth from September
-                p = replace(p, skills=AttrSet(tuple((k, max(v, 13.0)) for k, v in p.skills.items)))
             state = observe(with_people(state, [p]), p)
             salary = firm_pay_cents(
-                data, balance, level, spec.until_ym, firm.home_city, firm.pay_policy
+                data,
+                balance,
+                level,
+                turn_to_ym(state.turn, state.save_meta.start_ym),
+                firm.home_city,
+                firm.pay_policy,
             )
             employment = Employment(
                 id=state.next_id("employment"),
@@ -376,9 +411,31 @@ def _grow(
             state = with_person_states(
                 state, [PersonState(person_id=p.id, morale=balance.morale.start)]
             )
-            if level == "income_partner":
-                partners.append((p.id, practice))
-    return _panels(state, partners, spec, data, balance), entries
+    return _panels(state, spec, data, balance), entries
+
+
+def _candidate(state: GameState, data: GameData) -> GameState:
+    """The save's partnership candidate: a strong seventh-year in corporate (an eighth-year
+    from September, up for the December vote), the firm's most senior corporate associate."""
+    role = data.practice_role(CANDIDATE_PRACTICE).key
+    mine = [
+        state.person(e.person_id)
+        for e in state.staff(state.player.id)
+        if e.status == "active"
+        and state.person(e.person_id).role == role
+        and state.person(e.person_id).level not in PARTNER_LEVELS
+    ]
+    p = max(mine, key=lambda p: (p.level <= CANDIDATE_LEVEL, p.level, -p.id))
+    return with_people(
+        state,
+        [
+            replace(
+                p,
+                level=CANDIDATE_LEVEL,
+                skills=type(p.skills)(tuple((k, max(v, 13.0)) for k, v in p.skills.items)),
+            )
+        ],
+    )
 
 
 def _draws(rng: RngFactory, turn: int, person_id: int) -> Callable[[], np.random.Generator]:
@@ -387,7 +444,6 @@ def _draws(rng: RngFactory, turn: int, person_id: int) -> Callable[[], np.random
 
 def _panels(
     state: GameState,
-    partners: list[tuple[int, str]],
     spec: PracticeSave,
     data: GameData,
     balance: Balance,
@@ -395,8 +451,17 @@ def _panels(
     """Clients for the grown firm, largest first, each in a partner's practice, until the
     clients' wallets in those practices reach the firm's capacity (a rough panel size)."""
     from ptk.sim.matters.market import base_monthly_demand, firm_reputation, player_share, wallets
+    from ptk.sim.rivals.market import appeal_table
 
     firm = state.player.id
+    grown = {practice for practice, *_ in GROWTH}
+    partners = [
+        (e.person_id, practice)
+        for e in sorted(state.staff(firm), key=lambda e: e.person_id)
+        if e.status == "active"
+        and state.person(e.person_id).level in PARTNER_LEVELS
+        and (practice := data.role(state.person(e.person_id).role).practice) in grown
+    ]
     lawyers = sum(
         1 for e in state.staff(firm) if data.role(state.person(e.person_id).role).kind == "lawyer"
     )
@@ -406,7 +471,8 @@ def _panels(
     keys = data.practice_keys
     have = {r.client_id for r in state.market.relationships if r.firm_id == firm}
     reps = {p: firm_reputation(state, firm, p, balance) for p in keys}
-    appeals = dict(state.rivals.appeals) or None
+    # the live table (a rival formed this month is on panels before the month's own is made)
+    appeals = dict(appeal_table(state.rivals, data, balance).appeals) or None
 
     def expected(rel: Relationship) -> float:
         client = state.market.client(rel.client_id)
@@ -529,8 +595,14 @@ def risk_demo(
     balances = dict(apply_entries({}, entries))
     books = Books(firm, state.turn, reported(balances, firm, CASH))
     state = insurance.insurance_month(state, firm, books, balance, data)
+    # PT-M30e: the settled firm has claims of its own; the demo's are two new ones
+    held = {c.id for c in state.risk.claims}
+    suing = {c.client_id for c in state.risk.claims}  # a client sues once
+    weights = balance.risk.claims.practice_weight
     picked: dict[int, int] = {}  # client -> matter: two matters of two clients
     for m in state.market.open_matters(firm):
+        if m.client_id in suing or weights.get(m.practice, 1.0) < 1.0:
+            continue
         if m.team and m.lead_id is not None and m.client_id not in picked and len(picked) < 2:
             picked[m.client_id] = m.id
     chosen = set(picked.values())
@@ -559,8 +631,7 @@ def risk_demo(
     )
     forced = balance.model_copy(update={"risk": r.model_copy(update={"claims": c})})
     state = cl.make_claims(state, after, rng, forced, data)
-    mine = [x for x in state.risk.claims if x.firm_id == firm]
-    first, second = mine[-2], mine[-1]
+    first, second = (x for x in state.risk.claims if x.firm_id == firm and x.id not in held)
     state = replace(state, risk=with_claim(state.risk, replace(second, surfaces_turn=state.turn)))
     claim = first
     for _ in range(6):  # notice, investigation, defence, the offer: one stage a step

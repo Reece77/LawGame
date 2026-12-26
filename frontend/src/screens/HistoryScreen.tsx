@@ -133,7 +133,7 @@ function TimelineTable({ rows }: { rows: TimelineRow[] }) {
           sortFn: 'alphanumeric',
           cell: ({ getValue }) => (
             <Badge size="sm" variant="light" color={getValue() === 'market' ? 'gray' : 'teal'}>
-              {getValue() === 'market' ? 'Legal market' : humanize(getValue())}
+              <Glossed text={getValue() === 'market' ? 'Legal market' : humanize(getValue())} />
             </Badge>
           ),
         }),

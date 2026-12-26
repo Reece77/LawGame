@@ -28,6 +28,7 @@ from ptk.db.capital_io import load_capital, write_capital
 from ptk.db.careers_io import load_careers, write_careers
 from ptk.db.cases_io import load_cases, write_cases
 from ptk.db.competitors_io import load_competitors, write_competitors
+from ptk.db.core import preload
 from ptk.db.events_io import load_events, write_events
 from ptk.db.finance_io import load_finance, write_finance
 from ptk.db.founder_io import load_founder_life, write_founder_life, write_personal_book
@@ -453,6 +454,12 @@ def _reveal(r: RevealRow) -> RevealState:
 
 def write_people(session: Session, state: GameState) -> None:
     """Upsert every person, employment and reveal record (current-state tables)."""
+    ids = [p.id for p in state.people]
+    held = [  # PT-M30e: read at once, so the merges below do not query row by row
+        *preload(session, PersonRow.id, ids),
+        *preload(session, EmploymentRow.id, [e.id for e in state.employments]),
+        *preload(session, RevealRow.person_id, [r.person_id for r in state.reveals]),
+    ]
     for person in state.people:
         session.merge(_person_row(person))
     session.flush()
@@ -481,6 +488,7 @@ def write_people(session: Session, state: GameState) -> None:
                 revealed_tags_json=json.dumps([[k, t] for k, t in rv.revealed_tags]),
             )
         )
+    del held
     write_hiring(session, state)
 
 

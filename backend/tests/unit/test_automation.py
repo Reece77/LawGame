@@ -113,23 +113,60 @@ def test_giving_and_taking_back_an_area(led, data: GameData) -> None:  # type: i
         _act(state, TakeOverArea(cfo, "billing"), data, b)
 
 
-def test_an_owner_who_leaves_hands_the_area_back(automated, data: GameData) -> None:  # type: ignore[no-untyped-def]
+def _without(state, pid):  # type: ignore[no-untyped-def]
+    return replace(
+        state,
+        employments=tuple(
+            replace(e, status="ended", end_turn=state.turn) if e.person_id == pid else e
+            for e in state.employments
+        ),
+    )
+
+
+def test_an_owner_who_leaves_passes_the_area_on(automated, data: GameData) -> None:  # type: ignore[no-untyped-def]
+    """PT-M30e (D-3, by the brief: "a delegated area stays delegated"): until it, the area
+    silently came back to the player whenever its owner left."""
     from ptk.sim.automation.run import automation_month
 
     state, b = automated
     firm = state.player.id
     o = state.automation.owner(firm, "billing")
     assert o is not None
-    gone = replace(
-        state,
-        employments=tuple(
-            replace(e, status="left") if e.person_id == o.person_id else e
-            for e in state.employments
-        ),
+    out = automation_month(_without(state, o.person_id), RngFactory(1), b, data, funded(state))
+    now = out.state.automation.owner(firm, "billing")
+    assert now is not None and now.person_id != o.person_id
+    assert (now.limit_cents, now.guardrails) == (o.limit_cents, o.guardrails)  # the same terms
+    assert state.person(now.person_id).level == "equity_partner"  # the seat is vacant: acting
+    assert any(i.kind == "area_passed" for i in out.log)
+
+
+def test_an_area_nobody_can_run_waits_and_goes_to_the_seats_new_holder(  # type: ignore[no-untyped-def]
+    automated, data: GameData, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ptk.sim.automation.run import automation_month
+
+    state, b = automated
+    firm = state.player.id
+    o = state.automation.owner(firm, "billing")
+    assert o is not None
+    heir = next(
+        e.person_id for e in state.staff(firm) if e.person_id not in (o.person_id, mp(state))
     )
-    out = automation_month(gone, RngFactory(1), b, data, funded(state))
+    monkeypatch.setattr(owners, "acting_partners", lambda state, firm_id: ())
+    out = automation_month(_without(state, o.person_id), RngFactory(1), b, data, funded(state))
     assert out.state.automation.owner(firm, "billing") is None
+    assert [w.area for w in out.state.automation.waiting] == ["billing"]
     assert any(i.kind == "area_returned" for i in out.log)
+    real = owners.eligible_people
+    monkeypatch.setattr(
+        owners,
+        "eligible_people",
+        lambda s, f, area, *a: (heir,) if area == "billing" else real(s, f, area, *a),
+    )
+    monkeypatch.setattr(owners, "may_own", lambda *a: True)
+    later = automation_month(out.state, RngFactory(1), b, data, funded(state))
+    now = later.state.automation.owner(firm, "billing")
+    assert now is not None and now.person_id == heir and not later.state.automation.waiting
 
 
 # --- Sub-task 2: money limits ----------------------------------------------------------------

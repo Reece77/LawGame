@@ -388,6 +388,7 @@ def world_data(data: GameData, balance: Balance, seed: int) -> GameData:
         points=(*points, *seeded),
         rate_rise=rises,
         shocks=history.shocks,
+        news=history.news,  # PT-M30e
         seed=seed,
         regions=seeded_regions(history, cfg, rng),  # PT-M19d: the listed series only
     )

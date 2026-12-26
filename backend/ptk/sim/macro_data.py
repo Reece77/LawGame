@@ -85,6 +85,17 @@ class ShockDef(_Strict):
         return self
 
 
+class NewsDef(_Strict):
+    """PT-M30e (playtest N-2): a dated headline of real history, an inbox item in its month;
+    `event`: the critical event template (`market_shock`) it puts to the player as well."""
+
+    ym: tuple[int, int]
+    headline: str = Field(min_length=1)
+    story: str = Field(min_length=1)
+    event: str | None = None
+    src: str = Field(min_length=1)
+
+
 class RegionPoint(_Strict):
     """PT-M11: a region's multipliers on the indices at a dated month (interpolated between
     points, 1.0 before the first and held after the last); a series not listed is 1.0."""
@@ -99,6 +110,7 @@ class MacroData(_Strict):
     points: tuple[MacroPoint, ...] = Field(min_length=1)
     rate_rise: dict[int, float]  # year -> the market's January rate rise (0.065 = 6.5%)
     shocks: tuple[ShockDef, ...] = ()  # PT-M10: dated shocks (the 2020 pandemic)
+    news: tuple[NewsDef, ...] = ()  # PT-M30e: dated headlines
     seed: int | None = None  # PT-M10: set on a save's seeded world (ptk.sim.macro_seed)
     regions: dict[str, tuple[RegionPoint, ...]] = Field(default_factory=dict)  # PT-M11: uk
 

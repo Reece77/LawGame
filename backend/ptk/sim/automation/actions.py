@@ -190,7 +190,10 @@ def give_area(state: GameState, a: GiveArea, b: Balance, data: GameData, cash: i
         a.answer_events,
         rails,
     )
-    state = with_automation(state, replace(auto, owners=_sorted(state, [*rest, owner], b)))
+    waiting = tuple(o for o in auto.waiting if o.key != (a.area, a.slot))
+    state = with_automation(
+        state, replace(auto, owners=_sorted(state, [*rest, owner], b), waiting=waiting)
+    )
     state = _seat_authority(state, owner, True, b)
     p = state.person(a.person_id)
     item = inbox_item(

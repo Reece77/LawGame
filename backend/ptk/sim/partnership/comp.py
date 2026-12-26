@@ -17,7 +17,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.macro import lateral_heat
 from ptk.sim.partnership import formulas as fx
 from ptk.sim.partnership.common import book_cents, ym
-from ptk.sim.partnership.models import FirmPartnership, Partner, with_partner
+from ptk.sim.partnership.models import FirmPartnership, Partner, ProfitSplit, with_partner
 from ptk.sim.state import GameState
 
 LOCKSTEP_SYSTEMS = frozenset({"lockstep", "modified_lockstep"})
@@ -114,6 +114,9 @@ def allocate_year(
     contrib = fx.contribution_shares(credits(state, fp, balance), cfg)
     lockstep = fp.agreement.comp_system in LOCKSTEP_SYSTEMS
     heat = lateral_heat(state.turn, state.save_meta.start_ym, data, balance)  # PT-M7
+    start = year_start_turn(state, state.turn)
+    # PT-M30e: a year with a P&L profit but no cash to share (it went into WIP and receivables)
+    earned = comp_shares(state, fp, accrual, balance) if pool <= 0 < accrual else {}
     for p in fp.equity_partners:
         person = state.person(p.person_id)
         alloc = allocation.get(p.person_id, 0)
@@ -129,6 +132,14 @@ def allocate_year(
         points = fx.next_points(p.points + p.promised_points, steps, cfg.lockstep)
         nudge = p.nudge + (cfg.confidence.comp_step * steps if lockstep else 0.0)
         budget = max(0, alloc - p.promised_cents)
+        months = months_as_equity(p, start, state.turn)
+        expected = max(0, earned.get(p.person_id, 0))
+        if 0 < months < fx.MONTHS_PER_YEAR:
+            # PT-M30e: a part year's share is not a year's pay. Next year's budget is it over a
+            # full year, and until a full year is allocated they expect the comp they agreed
+            # (one month's share of 2006 left a $1.35M lateral seeing $1,370, and any offer won)
+            budget = budget * fx.MONTHS_PER_YEAR // months
+            expected = max(expected, p.expected_cents)
         if p.admitted_turn > state.turn:
             # PT-M7c: admitted from January (December's vote), so no share of this year's pool:
             # next year's budget is their points' share of it, as `effects.admit` sets (a zero
@@ -143,6 +154,7 @@ def allocate_year(
                 p,
                 current_cents=p.current_cents + alloc - p.drawn_ytd_cents,
                 comp_last_cents=alloc,
+                expected_cents=expected,
                 drawn_ytd_cents=0,
                 satisfaction=sat,
                 working_ytd_cents=0,
@@ -167,6 +179,14 @@ def allocate_year(
         last_profit_cents=profit,
         last_revenue_cents=revenue_cum - fp.pnl_closed_revenue_cents,
         last_pep_cents=round(profit / avg_eq) if avg_eq > 0 else None,
+        last_split=ProfitSplit(
+            profit_cents=accrual,
+            working_capital_cents=working_capital - fp.wc_closed_cents,
+            retained_cents=retained,
+            departed_cents=fp.allocated_ytd_cents,
+            shared_cents=pool,
+            pep_cents=round(accrual / avg_eq) if avg_eq > 0 else None,
+        ),
         equity_months=0,
         months=0,
         allocated_ytd_cents=0,

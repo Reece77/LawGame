@@ -47,7 +47,7 @@ from typing import Final
 
 from simcore.kernel.calendar import turn_to_ym
 from simcore.kernel.fastcopy import replace
-from simcore.kernel.money import round_half_even
+from simcore.kernel.money import pct_of, round_half_even
 from simcore.people.models import Person, WorkMonth
 from simcore.people.strain import monthly_capacity_tenths
 
@@ -141,6 +141,8 @@ def fee_earners(
     state: GameState, firm_id: int, data: GameData, balance: Balance
 ) -> tuple[FeeEarner, ...]:
     """A firm's lawyers and paralegals on its books, by person id."""
+    from ptk.sim.recruitment.capacity import FULL_TIME_BP, short_time_bp
+
     staff = set(state.staff_ids(firm_id))
     assessing = assessment_tenths(state.market, firm_id, state.turn, balance)
     training = tech_hours(state, firm_id, data, balance).training_tenths  # PT-M14
@@ -148,6 +150,7 @@ def fee_earners(
     off = suspended_ids(state) if state.risk.cases else frozenset()  # PT-M15: suspended
     if state.careers.secondments:  # PT-M30: a secondee works at the client, not for the firm
         off = off | state.careers.seconded_ids()
+    short = short_time_bp(state, firm_id)
     out = []
     for person in state.people:
         if person.id not in staff:
@@ -166,8 +169,16 @@ def fee_earners(
         )
         if person.id in off:  # PT-M15, PT-M30: suspended or seconded: no billable work
             other = capacity
+        if short != FULL_TIME_BP and person.level not in PARTNER_LEVELS:  # PT-M30e: short time
+            capacity = pct_of(capacity, short)
         hit = _EARNERS.get((id(person), other))
-        if hit is not None and hit[0] is data and hit[1] is balance and hit[2].person is person:
+        if (
+            hit is not None
+            and hit[0] is data
+            and hit[1] is balance
+            and hit[2].person is person
+            and hit[2].capacity == capacity
+        ):
             made = hit[2]
         else:
             made = FeeEarner(
@@ -272,6 +283,16 @@ def _round_to(value: float, step: int) -> int:
     return max(step, round(value / step) * step)
 
 
+def is_behind(matter: Matter, kind: KindDef, turn: int, balance: Balance) -> bool:
+    """PT-M30e: past its planned months, or with less than `progress.under_pace` of the work
+    its elapsed months should have done."""
+    elapsed = turn - matter.opened_turn
+    if elapsed >= matter.planned_months:
+        return True
+    pace = elapsed / max(1, matter.planned_months)
+    return completed_share(matter, kind) < balance.progress.under_pace * pace
+
+
 def default_team(
     matter: Matter,
     earners: Sequence[FeeEarner],
@@ -282,9 +303,13 @@ def default_team(
     policy_hours: int | None = None,
     tech: TechHoursView = NO_TECH_HOURS,
     lead_ok: Callable[[Person], bool] | None = None,
+    priority: bool = False,
 ) -> tuple[int | None, tuple[TeamMember, ...]]:
     """The default staffing rule: (lead id, team) for a matter (module docstring). Wants are
-    output tenths; each person's hours are their output over `expected_output`."""
+    output tenths; each person's hours are their output over `expected_output`. PT-M30e: a
+    `priority` matter (critical, or behind) keeps the people who know it: its lead and team
+    first, then the most familiar with the practice, and its lead plans at least their share
+    of it however busy they are."""
     kind = data.market.kinds[matter.kind]
     shares = fx.level_shares(fx.kind_tasks(kind), data)
     tasks = current_tasks(matter, kind)  # output is expected on the phase being worked
@@ -319,7 +344,10 @@ def default_team(
     if origin is not None and not ok(origin.person):
         origin = None
     lead: FeeEarner | None
-    if (
+    current = by_id.get(matter.lead_id) if priority and matter.lead_id is not None else None
+    if current is not None and current.level == len(fx.LEVEL_BANDS) - 1 and ok(current.person):
+        lead = current
+    elif (
         origin is not None
         and origin.level == len(fx.LEVEL_BANDS) - 1
         and (origin.home == matter.practice or not partners)
@@ -336,13 +364,24 @@ def default_team(
     plan: dict[int, int] = {}
     roles: dict[int, TeamRole] = {lead.id: "lead"}
 
+    # the least the lead plans: a step; on a priority matter their share of its month
+    floor = _round_to(balance.matters.lead_share_min * need, step) if priority else step
+    on_it = {tm.person_id for tm in matter.team} if priority else set()
+
+    def order(e: FeeEarner) -> tuple[bool, float, int, int]:
+        """Most free first; on a priority matter its own team, then the most familiar."""
+        if not priority:
+            return (False, 0.0, -free[e.id], e.id)
+        return (e.id not in on_it, -e.fam[matter.practice], -free[e.id], e.id)
+
     def give(e: FeeEarner, want_output: float) -> float:
         """Plan the hours for up to `want_output` tenths of output, never beyond the person's
         free capacity; returns the output planned."""
         room = (max(0, free[e.id]) // step) * step
-        got = min(_round_to(want_output / factor(e), step), room)
-        if e.id == lead.id:  # the lead is always on the team, at least one step
-            got = max(got, step if not plan.get(e.id) else 0)
+        want = _round_to(want_output / factor(e), step)
+        got = min(want, room)
+        if e.id == lead.id and not plan.get(e.id):  # the lead is always on, at least one step
+            got = max(got, min(want, floor))
         if got > 0:
             plan[e.id] = plan.get(e.id, 0) + got
             roles.setdefault(e.id, ROLE_BY_LEVEL[e.level])
@@ -374,7 +413,7 @@ def default_team(
                         and e.level < top
                         and (free[e.id] >= step or e.id == lead.id)
                     ),
-                    key=lambda e: (-free[e.id], e.id),
+                    key=order,
                 )
                 for e in cands:
                     if remaining < enough:
@@ -419,6 +458,7 @@ def staff_matter(
         state.firm(matter.firm_id).billable_target_hours,  # PT-M7b: the hours policy
         matter_view(state, matter, tech_hours(state, matter.firm_id, data, balance), data, balance),
         _lead_rule(state, matter, data),  # PT-M11: bar admissions
+        matter.critical or is_behind(matter, data.market.kinds[matter.kind], state.turn, balance),
     )
     return replace(matter, lead_id=lead, team=team)
 

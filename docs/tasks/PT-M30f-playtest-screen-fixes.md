@@ -44,4 +44,4 @@
 - **For PT-M30e** (posted on issue #70): the engine side of P-1 to P-7, delegation and the missing capacity levers.
 - `practice_utilisation` (`ptk/sim/partnership/governance.py`) reads only the month being played; any caller between months gets nothing. Harmless inside the turn, but a trap.
 - A person-level "who should lead this" suggestion, now that the Person screen shows load, morale and matters.
-- Session replies on N-1 to N-7 (new design items) belong to a design brief, not to screens.
+- N-4 (a December pay decision), N-5 (work by governing law) and N-7 (a standing settlement policy) need a design brief; P-8 to P-20 need an owner (PT-M30e or PT-M32).

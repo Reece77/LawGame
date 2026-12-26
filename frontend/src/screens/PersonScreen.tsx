@@ -79,7 +79,10 @@ function Work({ slug, p }: { slug: string; p: PersonProfile }) {
       <Panel title="Open matters">
         {matters.length === 0 ? (
           <Text size="sm" c="dimmed">
-            Not on a named matter: their hours go to the clients&apos; flow work.
+            <Glossed
+              text="Not on a named matter: their hours go to the clients' flow work."
+              prose
+            />
           </Text>
         ) : (
           <>

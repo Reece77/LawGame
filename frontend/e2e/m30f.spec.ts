@@ -268,6 +268,7 @@ test('C-2: an office is opened only after its terms are shown', async ({ page })
   await practice(page, 'pt-2008', 'm30f-2008');
   await page.goto('/game/m30f-2008/offices');
   const rows = page.getByTestId('offices-table').getByTestId('office-row');
+  await expect(rows.first()).toBeVisible();
   const before = await rows.count();
   const form = page.getByTestId('open-office');
   const pick = async (field: string, option: string | RegExp) => {

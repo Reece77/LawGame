@@ -3,10 +3,57 @@ import { useParams } from 'react-router';
 import { Guidance } from '../components/Guidance';
 import { useGame, usePayroll, useTexts } from '../lib/api';
 import { Loading, LoadError } from '../core/components/ScreenState';
-import { formatMoney, formatMoneyWhole } from '../core/lib/format';
+import { formatMoney, formatMoneyWhole, formatMonths, formatWhole } from '../core/lib/format';
 import { Glossed } from '../components/Term';
+import { useFirmSummary, type FirmSummary } from '../lib/previewsApi';
 import { useMergers } from '../lib/mergersApi';
 import { ExitCard, VereinCard } from './MergersScreen';
+
+// PT-M30f (A-3): the firm at a glance: its lawyers, revenue, PEP, revolver and lockup.
+function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <Card withBorder miw={150}>
+      <Text c="dimmed" size="sm">
+        <Glossed text={label} prose />
+      </Text>
+      <Text size="xl" fw={600}>
+        {value}
+      </Text>
+      {note && (
+        <Text size="xs" c="dimmed">
+          {note}
+        </Text>
+      )}
+    </Card>
+  );
+}
+
+function Summary({ s }: { s: FirmSummary }) {
+  const months = s.revenue_months;
+  return (
+    <Group align="stretch" data-testid="firm-summary">
+      <Tile
+        label="Lawyers"
+        value={formatWhole(s.lawyers)}
+        note={
+          s.lawyers_year_ago === null ? undefined : `${formatWhole(s.lawyers_year_ago)} a year ago`
+        }
+      />
+      <Tile
+        label="Revenue"
+        value={formatMoneyWhole(s.revenue_12m_cents)}
+        note={months === 12 ? 'last 12 months' : `${formatMonths(months)} played`}
+      />
+      <Tile
+        label="PEP"
+        value={s.pep_cents === null ? '—' : formatMoneyWhole(s.pep_cents)}
+        note="last 12 months"
+      />
+      <Tile label="Revolver drawn" value={formatMoneyWhole(s.revolver_drawn_cents)} />
+      <Tile label="Lockup" value={s.lockup_days === null ? '—' : `${s.lockup_days} days`} />
+    </Group>
+  );
+}
 
 export function OverviewScreen() {
   const { slug = '' } = useParams();
@@ -14,10 +61,12 @@ export function OverviewScreen() {
   const payroll = usePayroll(slug);
   const news = useTexts(slug, 'headlines');
   const latest = news.data?.[0];
+  const summary = useFirmSummary(slug);
   const mergers = useMergers(slug); // PT-M13: the firm's verein, or the exit
   if (game.isPending) return <Loading />;
   if (game.isError) return <LoadError title="The save could not be read" error={game.error} />;
   const g = game.data;
+  const s = summary.data;
   return (
     <>
       <Title order={2} mb="md">
@@ -41,7 +90,11 @@ export function OverviewScreen() {
             {g.turns_in_campaign}
           </Text>
         </Card>
+        {s && <Summary s={s} />}
       </Group>
+      {summary.isError && (
+        <LoadError title="The firm's summary could not be read" error={summary.error} />
+      )}
       {mergers.data && (mergers.data.verein || mergers.data.exit) && (
         <Group mt="md" align="stretch" maw={760}>
           <ExitCard m={mergers.data} />

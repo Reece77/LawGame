@@ -43,7 +43,12 @@ const columns = helper.columns([
     sortFn: 'basic',
     cell: ({ row }) =>
       row.original.practised ? (
-        <Badge size="xs" variant="light" data-testid="practice-practised">
+        <Badge
+          size="xs"
+          variant="light"
+          style={{ minWidth: 'max-content' }}
+          data-testid="practice-practised"
+        >
           practised
         </Badge>
       ) : (
@@ -265,6 +270,12 @@ export function PracticesScreen() {
               onChange={setDriver}
             />
           </Group>
+          {all.every((p) => p.hours_last_month === 0) && (
+            <Text size="sm" c="dimmed" data-testid="practices-no-hours">
+              Revenue, hours and utilisation are last month&apos;s, and no hours are recorded for it
+              yet: play a month to fill them in.
+            </Text>
+          )}
           <DataTable
             views={views}
             table={table}

@@ -34,6 +34,7 @@ test('open London before the referendum and watch sterling move the dollar books
   await form.getByLabel('Partners').fill('2');
   await form.getByLabel('Associates').fill('4');
   await page.getByTestId('open-submit').click();
+  await page.getByTestId('office-confirm-confirm').click(); // PT-M30f: its terms first
   const london = page.getByTestId('offices-table').getByTestId('office-row').filter({
     hasText: 'London',
   });

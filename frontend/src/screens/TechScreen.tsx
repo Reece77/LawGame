@@ -282,7 +282,7 @@ function productColumns(slug: string, retire: ReturnType<typeof useRetireProduct
       cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
     }),
     productHelper.accessor('take_up_pct', {
-      header: 'Clients taking it',
+      header: 'Clients who would take it',
       sortFn: 'basic',
       cell: (c) => <span className="tst-num">{formatPct(c.getValue())}</span>,
     }),
@@ -319,6 +319,8 @@ function productColumns(slug: string, retire: ReturnType<typeof useRetireProduct
   ]);
 }
 
+const BP_A_POINT = 100; // units: basis points in one per cent
+
 function Products({ slug, t }: { slug: string; t: Tech }) {
   const launch = useLaunchProduct(slug);
   const retire = useRetireProduct(slug);
@@ -334,6 +336,11 @@ function Products({ slug, t }: { slug: string; t: Tech }) {
   return (
     <div className="tst-panel" data-testid="products">
       <h3 className="tst-ptitle">Fixed-fee products</h3>
+      <Text size="xs" c="dimmed" mb="xs" data-testid="products-help">
+        A product is offered on each new matter of its kind. The table shows the price as a share of
+        standard fees and the share of clients who would take it at that price; Matters counts those
+        sold so far, so it stays at 0 until such a matter arrives.
+      </Text>
       <DataTable table={table} label="Products" rowTestId="product-row" empty="No products yet." />
       {t.can_launch ? (
         <Group mt="sm" align="end">
@@ -351,12 +358,16 @@ function Products({ slug, t }: { slug: string; t: Tech }) {
           />
           <NumberInput
             w={180}
-            label="Price (bp of market cost)"
-            min={t.price_lo}
-            max={t.price_hi}
-            step={500}
-            value={price}
-            onChange={(v) => setPrice(typeof v === 'number' ? v : t.price_default)}
+            label="Price, % of the market's cost"
+            min={t.price_lo / BP_A_POINT}
+            max={t.price_hi / BP_A_POINT}
+            step={5}
+            suffix="%"
+            value={price / BP_A_POINT}
+            onChange={(v) =>
+              setPrice(typeof v === 'number' ? Math.round(v * BP_A_POINT) : t.price_default)
+            }
+            data-testid="product-price"
           />
           <Button
             disabled={!chosen}

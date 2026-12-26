@@ -165,3 +165,39 @@ def item_screen(link_kind: str | None, link_id: int | None, template: str) -> st
     if by_template is not None:
         return by_template
     return _KINDS.get(link_kind or "", "")
+
+
+# PT-M30f (issue 70, A-22, C-5): the inbox's filter: a screen's first word -> its topic.
+_TOPICS: Final[dict[str, str]] = {
+    "people": "People",
+    "recruitment": "People",
+    "alumni": "People",
+    "founder": "You and your family",
+    "family": "You and your family",
+    "conversations": "You and your family",
+    "matters": "Matters and trials",
+    "trials": "Matters and trials",
+    "practices": "Matters and trials",
+    "clients": "Clients and market",
+    "market": "Clients and market",
+    "rankings": "Clients and market",
+    "press": "Clients and market",
+    "finance": "Money",
+    "capital": "Money",
+    "partnership": "Partnership",
+    "org": "Running the firm",
+    "automation": "Running the firm",
+    "technology": "Running the firm",
+    "offices": "Running the firm",
+    "mergers": "Running the firm",
+    "risk": "Risk",
+}
+OTHER: Final = "Events and pitches"
+
+
+def item_topic(link_kind: str | None, template: str) -> str:
+    """The inbox filter an item belongs to: its template's screen's topic."""
+    if link_kind in ("event", "pitch"):
+        return OTHER
+    screen = template_screen(template) or _KINDS.get(link_kind or "", "")
+    return _TOPICS.get(screen, OTHER)

@@ -1,7 +1,8 @@
 // Server-state hooks over the generated client (ADR-0009). No game logic here.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { api, type Schemas } from '../api/client';
+import { humanize } from '../core/lib/format';
 
 export type Game = Schemas['GameOut'];
 export type SaveSummary = Schemas['SaveOut'];
@@ -212,11 +213,16 @@ export const useRecruitment = (slug: string) =>
       unwrap(await api.GET('/api/saves/{slug}/recruitment', { params: { path: { slug } } })),
   });
 
-export const useInbox = (slug: string) =>
+/** The newest items; `limit` reaches further back (PT-M30f). */
+export const INBOX_PAGE = 200;
+export const useInbox = (slug: string, limit = INBOX_PAGE) =>
   useQuery({
-    queryKey: ['inbox', slug],
+    queryKey: ['inbox', slug, limit],
+    placeholderData: keepPreviousData,
     queryFn: async () =>
-      unwrap(await api.GET('/api/saves/{slug}/inbox', { params: { path: { slug } } })),
+      unwrap(
+        await api.GET('/api/saves/{slug}/inbox', { params: { path: { slug }, query: { limit } } }),
+      ),
   });
 
 export const usePayroll = (slug: string) =>
@@ -325,7 +331,7 @@ export function useMarkInboxRead(slug: string) {
   return useMutation({
     mutationFn: async () =>
       unwrap(await api.POST('/api/saves/{slug}/inbox/read', { params: { path: { slug } } })),
-    onSuccess: (items) => client.setQueryData(['inbox', slug], items),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['inbox', slug] }),
   });
 }
 
@@ -673,7 +679,7 @@ export function usePracticeLabels(slug: string): (key: string) => string {
   const data = usePracticeMarket(slug).data;
   return useMemo(() => {
     const labels = new Map((data ?? []).map((p) => [p.key, p.label]));
-    return (key: string) => labels.get(key) ?? key;
+    return (key: string) => labels.get(key) ?? humanize(key);
   }, [data]);
 }
 

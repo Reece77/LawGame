@@ -89,6 +89,10 @@ export function Guidance({ slug }: { slug: string }) {
               Dismiss
             </Button>
           </Group>
+          <Text size="xs" c="dimmed" mb="xs">
+            The firm&apos;s first-year decisions. They are not the tutorial&apos;s steps: each ticks
+            when you have made it yourself.
+          </Text>
           <Stack gap={4}>
             {g.getting_started.map((step) => (
               <Checkbox

@@ -1375,7 +1375,7 @@
     "/api/saves/{slug}/inbox": {
       "get": {
         "summary": "List Inbox",
-        "description": "PT-M9: items from automated areas are left out unless `everything` (the month's\ndigest links to them, TST formulas.md 40.4).",
+        "description": "PT-M9: items from automated areas are left out unless `everything` (the month's\ndigest links to them, TST formulas.md 40.4). PT-M30f: `limit` reaches older items.",
         "operationId": "listInbox",
         "parameters": [
           {
@@ -1395,6 +1395,18 @@
               "type": "boolean",
               "default": false,
               "title": "Everything"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
             }
           }
         ],
@@ -4963,6 +4975,571 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NeedsOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/summary": {
+      "get": {
+        "summary": "Get Summary",
+        "operationId": "getFirmSummary",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirmSummaryOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/energy": {
+      "get": {
+        "summary": "Get Energy",
+        "operationId": "getEnergy",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/partnership/capital-call-preview": {
+      "get": {
+        "summary": "Capital Call",
+        "operationId": "previewCapitalCall",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "amount_cents",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Amount Cents"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapitalCallPreviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/partnership/approaches/{approach_id}/counter-preview": {
+      "get": {
+        "summary": "Counter",
+        "operationId": "previewCounter",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "approach_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Approach Id"
+            }
+          },
+          {
+            "name": "comp_cents",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Comp Cents"
+            }
+          },
+          {
+            "name": "guarantee_years",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 1,
+              "title": "Guarantee Years"
+            }
+          },
+          {
+            "name": "seat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Seat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CounterPreviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/offices/preview": {
+      "post": {
+        "summary": "Office",
+        "description": "Writes nothing (module docstring); a POST only for the form's body.",
+        "operationId": "previewOffice",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenOfficeIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfficePreviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/mergers/{deal_id}/terms-preview": {
+      "post": {
+        "summary": "Terms",
+        "description": "Writes nothing (module docstring); a POST only for the form's body.",
+        "operationId": "previewTerms",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "deal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Deal Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergerTermsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergerTermsPreviewOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/saves/{slug}/ending": {
+      "get": {
+        "summary": "Get Ending",
+        "operationId": "getEnding",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EndingOut"
                 }
               }
             }
@@ -16540,6 +17117,44 @@
             },
             "type": "array",
             "title": "Owners"
+          },
+          "stage": {
+            "type": "integer",
+            "title": "Stage"
+          },
+          "lawyers": {
+            "type": "integer",
+            "title": "Lawyers"
+          },
+          "next_stage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Stage"
+          },
+          "next_stage_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Stage At"
+          },
+          "give_energy": {
+            "type": "integer",
+            "title": "Give Energy"
+          },
+          "energy_left": {
+            "type": "integer",
+            "title": "Energy Left"
           }
         },
         "type": "object",
@@ -16547,7 +17162,13 @@
           "month_label",
           "areas",
           "proposals",
-          "owners"
+          "owners",
+          "stage",
+          "lawyers",
+          "next_stage",
+          "next_stage_at",
+          "give_energy",
+          "energy_left"
         ],
         "title": "AutomationOut"
       },
@@ -17178,6 +17799,47 @@
           "accept"
         ],
         "title": "CapitalAnswerIn"
+      },
+      "CapitalCallPreviewOut": {
+        "properties": {
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy"
+          },
+          "your_share_cents": {
+            "type": "integer",
+            "title": "Your Share Cents"
+          },
+          "vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoteForecastOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "refusal",
+          "energy",
+          "your_share_cents",
+          "vote"
+        ],
+        "title": "CapitalCallPreviewOut"
       },
       "CapitalConvertIn": {
         "properties": {
@@ -19130,6 +19792,83 @@
         "type": "object",
         "title": "CounterIn"
       },
+      "CounterPreviewOut": {
+        "properties": {
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "suitor": {
+            "type": "string",
+            "title": "Suitor"
+          },
+          "offer_comp_cents": {
+            "type": "integer",
+            "title": "Offer Comp Cents"
+          },
+          "raise_cents": {
+            "type": "integer",
+            "title": "Raise Cents"
+          },
+          "guarantee_years": {
+            "type": "integer",
+            "title": "Guarantee Years"
+          },
+          "guarantee_until_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guarantee Until Label"
+          },
+          "answer_by_label": {
+            "type": "string",
+            "title": "Answer By Label"
+          },
+          "stay_before": {
+            "type": "string",
+            "title": "Stay Before"
+          },
+          "stay_after": {
+            "type": "string",
+            "title": "Stay After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refusal",
+          "energy",
+          "name",
+          "suitor",
+          "offer_comp_cents",
+          "raise_cents",
+          "guarantee_years",
+          "guarantee_until_label",
+          "answer_by_label",
+          "stay_before",
+          "stay_after"
+        ],
+        "title": "CounterPreviewOut"
+      },
       "CovenantOut": {
         "properties": {
           "name": {
@@ -19580,6 +20319,263 @@
           "choice"
         ],
         "title": "ElectionIn"
+      },
+      "ElectionOut": {
+        "properties": {
+          "due": {
+            "type": "boolean",
+            "title": "Due"
+          },
+          "soon": {
+            "type": "boolean",
+            "title": "Soon"
+          },
+          "ends_label": {
+            "type": "string",
+            "title": "Ends Label"
+          },
+          "months_left": {
+            "type": "integer",
+            "title": "Months Left"
+          },
+          "petition": {
+            "type": "boolean",
+            "title": "Petition"
+          },
+          "vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoteForecastOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "due",
+          "soon",
+          "ends_label",
+          "months_left",
+          "petition",
+          "vote",
+          "rule"
+        ],
+        "title": "ElectionOut",
+        "description": "PT-M30f (B-2): the managing partner's next election."
+      },
+      "EndingOut": {
+        "properties": {
+          "ended": {
+            "type": "boolean",
+            "title": "Ended"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "ended_label": {
+            "type": "string",
+            "title": "Ended Label"
+          },
+          "firm_name": {
+            "type": "string",
+            "title": "Firm Name"
+          },
+          "story": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Story"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "score_parts": {
+            "items": {
+              "$ref": "#/components/schemas/ScorePartOut"
+            },
+            "type": "array",
+            "title": "Score Parts"
+          },
+          "lawyers": {
+            "type": "integer",
+            "title": "Lawyers"
+          },
+          "first_year": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EndingYearOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "best_year": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EndingYearOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_year": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EndingYearOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranking_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ranking Year"
+          },
+          "ranking": {
+            "items": {
+              "$ref": "#/components/schemas/RankedFirmOut"
+            },
+            "type": "array",
+            "title": "Ranking"
+          },
+          "leaders": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderOut"
+            },
+            "type": "array",
+            "title": "Leaders"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineItemOut"
+            },
+            "type": "array",
+            "title": "Milestones"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ended",
+          "outcome",
+          "title",
+          "ended_label",
+          "firm_name",
+          "story",
+          "score",
+          "score_parts",
+          "lawyers",
+          "first_year",
+          "best_year",
+          "last_year",
+          "ranking_year",
+          "ranking",
+          "leaders",
+          "milestones"
+        ],
+        "title": "EndingOut"
+      },
+      "EndingYearOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "pep_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pep Cents"
+          },
+          "equity_partners": {
+            "type": "integer",
+            "title": "Equity Partners"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "firms_ranked": {
+            "type": "integer",
+            "title": "Firms Ranked"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "revenue_cents",
+          "pep_cents",
+          "equity_partners",
+          "rank",
+          "firms_ranked"
+        ],
+        "title": "EndingYearOut"
+      },
+      "EnergyOut": {
+        "properties": {
+          "left": {
+            "type": "integer",
+            "title": "Left"
+          },
+          "per_month": {
+            "type": "integer",
+            "title": "Per Month"
+          },
+          "costs": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Costs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "left",
+          "per_month",
+          "costs"
+        ],
+        "title": "EnergyOut",
+        "description": "A-5: the founding partner's energy this month and what each action spends."
       },
       "EnterPracticeIn": {
         "properties": {
@@ -20411,6 +21407,16 @@
                 "type": "null"
               }
             ]
+          },
+          "profit_bridge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfitBridgeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -20530,6 +21536,70 @@
           "name"
         ],
         "title": "FirmRefOut"
+      },
+      "FirmSummaryOut": {
+        "properties": {
+          "lawyers": {
+            "type": "integer",
+            "title": "Lawyers"
+          },
+          "lawyers_year_ago": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lawyers Year Ago"
+          },
+          "revenue_12m_cents": {
+            "type": "integer",
+            "title": "Revenue 12M Cents"
+          },
+          "revenue_months": {
+            "type": "integer",
+            "title": "Revenue Months"
+          },
+          "pep_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pep Cents"
+          },
+          "revolver_drawn_cents": {
+            "type": "integer",
+            "title": "Revolver Drawn Cents"
+          },
+          "lockup_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lockup Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lawyers",
+          "lawyers_year_ago",
+          "revenue_12m_cents",
+          "revenue_months",
+          "pep_cents",
+          "revolver_drawn_cents",
+          "lockup_days"
+        ],
+        "title": "FirmSummaryOut"
       },
       "FitBand": {
         "type": "string",
@@ -21474,6 +22544,10 @@
           "delegated": {
             "type": "boolean",
             "title": "Delegated"
+          },
+          "counts": {
+            "type": "string",
+            "title": "Counts"
           }
         },
         "type": "object",
@@ -21484,7 +22558,8 @@
           "subject_id",
           "month",
           "moves",
-          "delegated"
+          "delegated",
+          "counts"
         ],
         "title": "HeldTalkOut"
       },
@@ -21586,6 +22661,17 @@
           "complete": {
             "type": "boolean",
             "title": "Complete"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part"
           }
         },
         "type": "object",
@@ -21601,6 +22687,35 @@
           "complete"
         ],
         "title": "HistoryYearOut"
+      },
+      "HolidayAnswerOut": {
+        "properties": {
+          "event_id": {
+            "type": "integer",
+            "title": "Event Id"
+          },
+          "date_label": {
+            "type": "string",
+            "title": "Date Label"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "choice": {
+            "type": "string",
+            "title": "Choice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "date_label",
+          "title",
+          "choice"
+        ],
+        "title": "HolidayAnswerOut",
+        "description": "PT-M30f: a major event the holiday answered, with the choice made."
       },
       "HolidayIn": {
         "properties": {
@@ -21673,6 +22788,14 @@
           "default_months": {
             "type": "integer",
             "title": "Default Months"
+          },
+          "answered": {
+            "items": {
+              "$ref": "#/components/schemas/HolidayAnswerOut"
+            },
+            "type": "array",
+            "title": "Answered",
+            "default": []
           }
         },
         "type": "object",
@@ -21781,6 +22904,11 @@
           "screen": {
             "type": "string",
             "title": "Screen",
+            "default": ""
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic",
             "default": ""
           }
         },
@@ -22476,6 +23604,36 @@
           "person_id"
         ],
         "title": "LeaderIn"
+      },
+      "LeaderOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "from_label": {
+            "type": "string",
+            "title": "From Label"
+          },
+          "to_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "from_label",
+          "to_label"
+        ],
+        "title": "LeaderOut"
       },
       "LeadershipOut": {
         "properties": {
@@ -23885,7 +25043,7 @@
           "prediction": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/MergerPredictionOut"
+                "$ref": "#/components/schemas/VoteForecastOut"
               },
               {
                 "type": "null"
@@ -24049,34 +25207,6 @@
           "surrender_cents"
         ],
         "title": "MergerIntegrationOut"
-      },
-      "MergerPredictionOut": {
-        "properties": {
-          "yes_lo": {
-            "type": "number",
-            "title": "Yes Lo"
-          },
-          "yes_hi": {
-            "type": "number",
-            "title": "Yes Hi"
-          },
-          "total": {
-            "type": "number",
-            "title": "Total"
-          },
-          "needed": {
-            "type": "number",
-            "title": "Needed"
-          }
-        },
-        "type": "object",
-        "required": [
-          "yes_lo",
-          "yes_hi",
-          "total",
-          "needed"
-        ],
-        "title": "MergerPredictionOut"
       },
       "MergerRangeOut": {
         "properties": {
@@ -24302,6 +25432,10 @@
           "verein_blocked": {
             "type": "string",
             "title": "Verein Blocked"
+          },
+          "possible": {
+            "type": "string",
+            "title": "Possible"
           }
         },
         "type": "object",
@@ -24325,7 +25459,8 @@
           "integrable",
           "reason",
           "merger_blocked",
-          "verein_blocked"
+          "verein_blocked",
+          "possible"
         ],
         "title": "MergerTargetOut"
       },
@@ -24407,6 +25542,76 @@
           "rates"
         ],
         "title": "MergerTermsOut"
+      },
+      "MergerTermsPreviewOut": {
+        "properties": {
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy"
+          },
+          "form": {
+            "type": "string",
+            "enum": [
+              "merger",
+              "verein"
+            ],
+            "title": "Form"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "absorbed": {
+            "type": "boolean",
+            "title": "Absorbed"
+          },
+          "pep_change_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pep Change Pct"
+          },
+          "vote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoteForecastOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "refusal",
+          "energy",
+          "form",
+          "lines",
+          "absorbed",
+          "pep_change_pct",
+          "vote"
+        ],
+        "title": "MergerTermsPreviewOut"
       },
       "MergersOut": {
         "properties": {
@@ -24525,13 +25730,18 @@
             },
             "type": "array",
             "title": "Backgrounds"
+          },
+          "trials": {
+            "type": "boolean",
+            "title": "Trials"
           }
         },
         "type": "object",
         "required": [
           "scenarios",
           "difficulties",
-          "backgrounds"
+          "backgrounds",
+          "trials"
         ],
         "title": "MetaOut"
       },
@@ -25233,6 +26443,14 @@
           "pnl": {
             "$ref": "#/components/schemas/ptk__api__offices__PnlOut"
           },
+          "refused": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refused",
+            "default": []
+          },
           "currency": {
             "type": "string",
             "title": "Currency"
@@ -25283,6 +26501,120 @@
           "local"
         ],
         "title": "OfficeOut"
+      },
+      "OfficePreviewOut": {
+        "properties": {
+          "refusal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal"
+          },
+          "energy": {
+            "type": "integer",
+            "title": "Energy"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "presence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presence"
+          },
+          "jurisdiction_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Label"
+          },
+          "limits": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Limits"
+          },
+          "who": {
+            "type": "string",
+            "title": "Who"
+          },
+          "rent_cents": {
+            "type": "integer",
+            "title": "Rent Cents"
+          },
+          "lease_months": {
+            "type": "integer",
+            "title": "Lease Months"
+          },
+          "lease_total_cents": {
+            "type": "integer",
+            "title": "Lease Total Cents"
+          },
+          "fit_out_cents": {
+            "type": "integer",
+            "title": "Fit Out Cents"
+          },
+          "licence_cost_cents": {
+            "type": "integer",
+            "title": "Licence Cost Cents"
+          },
+          "licence_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Months"
+          },
+          "cash_at_signing_cents": {
+            "type": "integer",
+            "title": "Cash At Signing Cents"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "title": "Cash Cents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "refusal",
+          "energy",
+          "city",
+          "presence",
+          "jurisdiction_label",
+          "limits",
+          "who",
+          "rent_cents",
+          "lease_months",
+          "lease_total_cents",
+          "fit_out_cents",
+          "licence_cost_cents",
+          "licence_months",
+          "cash_at_signing_cents",
+          "cash_cents"
+        ],
+        "title": "OfficePreviewOut"
       },
       "OfficesOut": {
         "properties": {
@@ -26040,7 +27372,14 @@
             "title": "Relationships"
           },
           "practice_need_bp": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Practice Need Bp"
           },
           "moving_on_label": {
@@ -26274,6 +27613,16 @@
             "type": "boolean",
             "title": "Election Choice Pending"
           },
+          "election": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ElectionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "term_ends_label": {
             "anyOf": [
               {
@@ -26411,6 +27760,7 @@
           "mp_name",
           "you_are_mp",
           "election_choice_pending",
+          "election",
           "term_ends_label",
           "december",
           "comp_system",
@@ -26717,6 +28067,40 @@
           "person_id"
         ],
         "title": "PersonIn"
+      },
+      "PersonMatterOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "lead": {
+            "type": "boolean",
+            "title": "Lead"
+          },
+          "planned_hours": {
+            "type": "number",
+            "title": "Planned Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "client",
+          "lead",
+          "planned_hours"
+        ],
+        "title": "PersonMatterOut",
+        "description": "PT-M30f (issue 70, A-7): an open matter the person is on."
       },
       "PersonOrgOut": {
         "properties": {
@@ -27069,6 +28453,58 @@
               }
             ],
             "title": "Burnout Since Turn"
+          },
+          "joined_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined Label"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract"
+          },
+          "comp_last_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comp Last Cents"
+          },
+          "matters": {
+            "items": {
+              "$ref": "#/components/schemas/PersonMatterOut"
+            },
+            "type": "array",
+            "title": "Matters",
+            "default": []
+          },
+          "planned_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Hours"
           }
         },
         "type": "object",
@@ -27809,6 +29245,11 @@
           "rate_bp": {
             "type": "integer",
             "title": "Rate Bp"
+          },
+          "renews_in_months": {
+            "type": "integer",
+            "title": "Renews In Months",
+            "default": 0
           },
           "exposure_cents": {
             "type": "integer",
@@ -28707,6 +30148,40 @@
         ],
         "title": "ProductOut"
       },
+      "ProfitBridgeOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "accounts_cents": {
+            "type": "integer",
+            "title": "Accounts Cents"
+          },
+          "working_capital_cents": {
+            "type": "integer",
+            "title": "Working Capital Cents"
+          },
+          "allocated_cents": {
+            "type": "integer",
+            "title": "Allocated Cents"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "accounts_cents",
+          "working_capital_cents",
+          "allocated_cents",
+          "text"
+        ],
+        "title": "ProfitBridgeOut",
+        "description": "PT-M30f (issue 70, A-13, B-4, D-7): the last closed year's two profits, reconciled. The\naccounts' profit counts work when it is done; the partners divide what turned into cash."
+      },
       "ProfitSplitOut": {
         "properties": {
           "profit_cents": {
@@ -28996,6 +30471,34 @@
           "hi"
         ],
         "title": "RangeOut"
+      },
+      "RankedFirmOut": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revenue_cents": {
+            "type": "integer",
+            "title": "Revenue Cents"
+          },
+          "is_you": {
+            "type": "boolean",
+            "title": "Is You"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "name",
+          "revenue_cents",
+          "is_you"
+        ],
+        "title": "RankedFirmOut"
       },
       "RankingRowOut": {
         "properties": {
@@ -29568,6 +31071,19 @@
               }
             ],
             "title": "Won"
+          },
+          "winners": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Winners",
+            "default": []
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
           }
         },
         "type": "object",
@@ -30360,6 +31876,24 @@
         ],
         "title": "ScenarioOut"
       },
+      "ScorePartOut": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "points"
+        ],
+        "title": "ScorePartOut"
+      },
       "SearchOut": {
         "properties": {
           "id": {
@@ -30444,6 +31978,10 @@
           },
           "fit": {
             "$ref": "#/components/schemas/FitBand"
+          },
+          "office": {
+            "type": "string",
+            "title": "Office"
           }
         },
         "type": "object",
@@ -30451,7 +31989,8 @@
           "person_id",
           "name",
           "level",
-          "fit"
+          "fit",
+          "office"
         ],
         "title": "SeatCandidateOut"
       },
@@ -31767,6 +33306,14 @@
           "complete": {
             "type": "boolean",
             "title": "Complete"
+          },
+          "counts": {
+            "type": "string",
+            "title": "Counts"
+          },
+          "amounts": {
+            "type": "string",
+            "title": "Amounts"
           }
         },
         "type": "object",
@@ -31782,7 +33329,9 @@
           "max_moves",
           "answers",
           "reaction",
-          "complete"
+          "complete",
+          "counts",
+          "amounts"
         ],
         "title": "TalkPreviewOut"
       },
@@ -32761,6 +34310,14 @@
         ],
         "title": "ValidationError"
       },
+      "Verdict": {
+        "type": "string",
+        "enum": [
+          "likely to pass",
+          "too close to call",
+          "likely to fail"
+        ]
+      },
       "VereinMemberOut": {
         "properties": {
           "key": {
@@ -32830,6 +34387,38 @@
         ],
         "title": "VereinOut"
       },
+      "VoteForecastOut": {
+        "properties": {
+          "yes_lo": {
+            "type": "number",
+            "title": "Yes Lo"
+          },
+          "yes_hi": {
+            "type": "number",
+            "title": "Yes Hi"
+          },
+          "total": {
+            "type": "number",
+            "title": "Total"
+          },
+          "needed": {
+            "type": "number",
+            "title": "Needed"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/Verdict"
+          }
+        },
+        "type": "object",
+        "required": [
+          "yes_lo",
+          "yes_hi",
+          "total",
+          "needed",
+          "verdict"
+        ],
+        "title": "VoteForecastOut"
+      },
       "VoteOut": {
         "properties": {
           "vote_id": {
@@ -32881,6 +34470,39 @@
           "no_weight": {
             "type": "number",
             "title": "No Weight"
+          },
+          "voters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voters"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
           }
         },
         "type": "object",

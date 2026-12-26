@@ -56,6 +56,7 @@ class PolicyOut(BaseModel):
     premium_per_lawyer_cents: int
     mod: float  # the experience modifier it was priced with (1 = the market's average)
     rate_bp: int  # the market's premium rate that year, bp of fees
+    renews_in_months: int = 0  # PT-M30f (issue 70, B-6): renewals are announced
     exposure_cents: int
 
 
@@ -231,6 +232,7 @@ def risk_out(state: GameState, data: GameData, balance: Balance) -> RiskScreenOu
             mod=p.mod,
             rate_bp=p.rate_bp,
             exposure_cents=p.exposure_cents,
+            renews_in_months=max(0, p.end_turn - state.turn),
         )
     terms = risk.firm(firm).terms
     claims = []

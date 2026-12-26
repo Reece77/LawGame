@@ -16,6 +16,7 @@ import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
+import { Glossed } from '../components/Term';
 import { Loading, LoadError } from '../core/components/ScreenState';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import {
@@ -42,6 +43,14 @@ const REACTION_COLOR: Record<string, string> = {
   cold: 'red',
 };
 
+const REACTION_WORD: Record<string, string> = {
+  strong: 'very well',
+  warm: 'well',
+  level: 'evenly',
+  cool: 'coolly',
+  cold: 'badly',
+};
+
 const reactionBadge = (r: string) => (
   <Badge color={REACTION_COLOR[r] ?? 'gray'} variant="light" data-testid="reaction">
     {r}
@@ -57,6 +66,7 @@ const heldColumns = heldHelper.columns([
     header: 'Moves',
     cell: (c) => Array.from(new Set(c.getValue())).join(', '),
   }),
+  heldHelper.accessor('counts', { header: 'Counts toward' }),
   heldHelper.accessor('delegated', {
     header: 'Held by',
     cell: (c) => (c.getValue() ? 'Executive committee' : 'You'),
@@ -134,10 +144,12 @@ function Conversation({
   slug,
   talk,
   onClose,
+  onHeld,
 }: {
   slug: string;
   talk: TalkKey;
   onClose: () => void;
+  onHeld: (view: TalkPreview) => void;
 }) {
   const [rounds, setRounds] = useState<string[][]>([]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -168,6 +180,9 @@ function Conversation({
             <List.Item key={f}>{f}</List.Item>
           ))}
         </List>
+        <Text size="xs" c="dimmed" data-testid="talk-stakes">
+          <Glossed text={`${view.counts} ${view.amounts}`} prose />
+        </Text>
         <Prompts view={view} />
         {next ? (
           <Stack gap="xs" data-testid="answer">
@@ -235,7 +250,7 @@ function Conversation({
           <Button
             data-testid="hold-talk"
             disabled={!view.complete || hold.isPending}
-            onClick={() => hold.mutate({ ...talk, rounds }, { onSuccess: onClose })}
+            onClick={() => hold.mutate({ ...talk, rounds }, { onSuccess: () => onHeld(view) })}
           >
             Finish the conversation
           </Button>
@@ -257,6 +272,7 @@ export function ConversationScreen() {
   const { slug = '' } = useParams();
   const talks = useTalks(slug);
   const [open, setOpen] = useState<TalkKey | null>(null);
+  const [held, setHeld] = useState<TalkPreview | null>(null);
   const table = useTable({
     features: gameTableFeatures,
     columns: heldColumns,
@@ -285,9 +301,23 @@ export function ConversationScreen() {
             slug={slug}
             talk={open}
             onClose={() => setOpen(null)}
+            onHeld={(view) => {
+              setHeld(view);
+              setOpen(null);
+            }}
           />
         ) : (
-          <Text c="dimmed">Open a conversation to hold it.</Text>
+          <Stack gap="xs">
+            {held && (
+              <Alert color="teal" title={held.title} data-testid="talk-outcome">
+                <Text size="sm">
+                  {held.counterpart} took it {REACTION_WORD[held.reaction] ?? held.reaction}.{' '}
+                  <Glossed text={`${held.counts} ${held.amounts}`} prose />
+                </Text>
+              </Alert>
+            )}
+            <Text c="dimmed">Open a conversation to hold it.</Text>
+          </Stack>
         )}
       </SimpleGrid>
     </Stack>

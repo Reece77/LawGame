@@ -13,6 +13,7 @@ import {
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
+import { EnergyCost } from '../components/EnergyCost';
 import { DataTable } from '../components/DataTable';
 import { useApproachRival, usePracticeLabels, useRival, type RivalDetail } from '../lib/api';
 import { bandText } from '../lib/standing';
@@ -125,6 +126,7 @@ export function RivalScreen() {
                 data-testid="approach-rival"
               >
                 Approach
+                <EnergyCost action="approach_rival" />
               </Button>
             </Group>
           )}

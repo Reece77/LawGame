@@ -6,14 +6,24 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
 
 - **PT-M30e, playtest fixes, engine and economy** (brief `docs/tasks/PT-M30e-playtest-engine-fixes.md`; causes and replays in its "Decisions made"). No existing balance key changed.
   - **Partner retention:** offers are compared with a partner's full-year pay, so lowballs fail and a fair counter usually keeps them.
-  - **Billing:** retainers, fixed fees and success fees are earned only as the work is done.
+  - **Intake:** an office abroad turns new matters away once its open ones need 1.5 times its people's hours (`capacity.office_load`); four Hong Kong lawyers held 155 matters and billed their agreed fees.
   - **Practice saves** play 24 months before they are handed over, so their books, bills and matters are a real firm's.
   - **One profit** on Finance and Partnership, with its parts.
   - **Staffing** keeps the lead and familiar people on a critical or late matter; nobody resigns in the month they join.
-  - **Delegation:** hiring replaces leavers; an area passes to a successor or waits for one; from stage 2 a partner may run an area whose seat has not opened; two crashes in delegated areas fixed.
+  - **Delegation:** hiring replaces leavers; an area passes to a successor or waits for one; from stage 2 a partner may run pricing before its seat opens; two crashes in delegated areas fixed.
   - **Capacity levers** on the Org screen: lay-offs (now with a reputation cost), short time, deferring the incoming class.
   - **News:** the credit crunch, Lehman, the euro crisis and the Brexit vote, as headlines and events.
-  - **Golden snapshots regenerated** (seeds 1-3), and **the state cache, PT-M25's, PT-M30's and PT-M30a's off fixtures and PT-M19's US-only fixture re-recorded:** partners' comparison pay, agreed fees earned by work, staffing on late matters, the month of joining and the new partnership fields change every run; none depends on the systems those fixtures switch off.
+  - **Golden snapshots regenerated** (seeds 1-3), and **the state cache, PT-M25's, PT-M30's and PT-M30a's off fixtures and PT-M19's US-only fixture re-recorded:** partners' comparison pay, staffing on late matters, the month of joining and the new partnership fields change every run; none depends on the systems those fixtures switch off.
+
+- **PT-M30f, the playtest's screen fixes** (brief `docs/tasks/PT-M30f-playtest-screen-fixes.md`, issue #70; lane F beside PT-M30e). Presentation only: nothing in `ptk/sim`, no balance key, **golden snapshots and the state cache unchanged**.
+  - **What needs me:** cash at nothing, a critical matter behind its pace, a shrinking firm or office, a coming election and areas nobody runs lead Overview; month 1 lists the founding tasks; a firm summary row (`GET /summary`).
+  - **The ending:** a finished campaign opens on its story, score, best years, rank and milestones (`GET /ending`).
+  - **Terms before the click:** opening an office, putting merger terms, countering an approach and calling capital each show their cost and likely result, and ask first (read-only previews). Vote forecasts are a four-in-five range.
+  - **Partnership, delegation, mergers:** elections announced with their rule and result; the route to the next stage and why a pick is refused; Possible uses the form's own test.
+  - **Inbox and Holiday:** items link to where they are answered, are read once seen, filter by topic and page back; the Holiday lists the major events it answered.
+  - **Text:** no raw key, unfilled slot or miscounted noun on any screen (`ptk/api/player_text.py`; swept by `e2e/m30f.spec.ts`); quiet-month, trial and year-end wording.
+  - **And:** a person's pay, morale and matters; why an RFP was lost; the two profits reconciled; refused instructions by office; conversation outcomes; insurance renewals announced; energy costs on buttons; a seed field; the tutorial folds away.
+  - `m4`, `m11`, `m13`, `m19`-`m22` e2e specs confirm the new terms dialogs.
 
 - **PT-M30b, phase 3 balance** (brief `docs/tasks/PT-M30b-phase-3-balance.md`; runs alone in the simulation). Every row's verdict and reading is in the brief's "Decisions made".
   - **Switched on:** case merit (`cases.enabled: true`), with a motion to dismiss as pleadings end (ADR PT-0032 decision 13; `cases.dismissal.bp`); in-house keep-back at the dossier's low end (half its drift from 2005; `competitors.yaml`); delegated conversations in "automate every area" (`automation.areas.conversations.opt_in: false`; the product manager, 2026-12-20; ADR PT-0029 amended).

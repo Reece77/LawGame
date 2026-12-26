@@ -17,6 +17,7 @@ from simcore.kernel.calendar import format_turn, turn_to_ym, ym_to_turn
 from sqlalchemy import select
 
 from ptk import loader
+from ptk.api.player_text import clean_title
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
@@ -63,6 +64,7 @@ class HistoryYearOut(BaseModel):
     rank: int | None  # among active firms with a recorded year, the player included
     firms_ranked: int
     complete: bool  # all twelve months played
+    part: str | None = None  # PT-M30f: why a year is not whole: "to date", or "part year"
 
 
 class TimelineItemOut(BaseModel):
@@ -105,6 +107,7 @@ def years_view(state: GameState, snaps: list[tuple[int, dict[str, Any]]]) -> lis
     for turn, kpis in snaps:
         by_year.setdefault(turn_to_ym(turn, start)[0], []).append((turn, kpis))
     out = []
+    now = turn_to_ym(state.turn, start)[0]
     for year in sorted(by_year):
         rows = by_year[year]
         last = rows[-1][1]
@@ -127,6 +130,7 @@ def years_view(state: GameState, snaps: list[tuple[int, dict[str, Any]]]) -> lis
                 rank=rank,
                 firms_ranked=len(known) + 1 if rank is not None else 0,
                 complete=complete,
+                part=None if complete else "to date" if year == now else "part year",
             )
         )
     return out
@@ -146,7 +150,7 @@ def timeline_view(path: Path, state: GameState, data: GameData) -> list[Timeline
                 turn=r.turn,
                 date_label=format_turn(r.turn, start),
                 kind=r.template,
-                title=r.title,
+                title=clean_title(r.title),
                 link_kind=r.link_kind,
                 link_id=r.link_id,
             )

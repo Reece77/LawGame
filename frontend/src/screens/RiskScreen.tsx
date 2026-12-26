@@ -200,7 +200,7 @@ function caseColumns(respond: ReturnType<typeof useRespondCase>) {
       id: 'actions',
       header: '',
       cell: ({ row }) =>
-        row.original.stage !== 'closed' && row.original.choice === null ? (
+        row.original.stage !== 'closed' && !row.original.outcome && row.original.choice === null ? (
           <Answer
             pending={respond.isPending}
             choices={['cooperate', 'contest']}
@@ -249,7 +249,7 @@ function inquiryColumns(respond: ReturnType<typeof useRespondInquiry>) {
       id: 'actions',
       header: '',
       cell: ({ row }) =>
-        row.original.stage !== 'closed' && row.original.choice === null ? (
+        row.original.stage !== 'closed' && !row.original.outcome && row.original.choice === null ? (
           <Answer
             pending={respond.isPending}
             choices={['settle', 'contest']}
@@ -335,6 +335,7 @@ function Policy({ slug, r }: { slug: string; r: Risk }) {
   const terms = useSetPolicyTerms(slug);
   const sup = useSetSupervision(slug);
   const p = r.policy;
+  const renews = p?.renews_in_months ?? 0;
   return (
     <div className="tst-panel" data-testid="policy">
       <h3 className="tst-ptitle">Insurance</h3>
@@ -354,7 +355,15 @@ function Policy({ slug, r }: { slug: string; r: Risk }) {
         </Text>
       ) : (
         <Text size="sm" c="dimmed">
-          No policy yet: the first month buys one.
+          No policy yet: playing the first month buys one, on the terms chosen below or the
+          insurer&apos;s usual ones.
+        </Text>
+      )}
+      {p && renews <= 3 && (
+        <Text size="sm" c="yellow" data-testid="renewal-notice">
+          {renews <= 1 ? 'Renews next month' : `Renews in ${renews} months`}: the premium is set
+          again from the last year&apos;s fees, your claims and the market rate, so it can move a
+          long way. Choose the insurer, limit and deductible before then.
         </Text>
       )}
       {r.compulsory_limit_cents > 0 && (
@@ -497,6 +506,12 @@ export function RiskScreen() {
         <h3 className="tst-ptitle">
           <Glossed text="Client account reconciliation" />
         </h3>
+        {data.reconciliations[0] && (
+          <Text size="sm" mb="xs" data-testid="reconciliation-latest">
+            Latest: {data.reconciliations[0].label}. A month is listed only when the firm held
+            client money.
+          </Text>
+        )}
         <DataTable
           table={recs}
           label="Reconciliations"

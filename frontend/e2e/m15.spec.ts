@@ -21,7 +21,7 @@ test('a claim settles under the policy and a trust shortfall raises a critical e
   const claims = await page.getByTestId('claim-row').count();
   const settle = page.locator('[data-testid^="settle-claim-"]');
   await expect(settle).toBeVisible();
-  const claim = (await settle.getAttribute('data-testid'))!.replace('settle-claim-', '');
+  const claim = ((await settle.getAttribute('data-testid')) ?? '').replace('settle-claim-', '');
   await settle.click();
   await expect(page.getByTestId(`claim-stage-${claim}`)).toContainText('Settled');
   await expect(page.getByTestId(`claim-paid-${claim}`)).toContainText('/');

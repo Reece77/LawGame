@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { useTableViews } from '../hooks/useTableViews';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import { useClients, type ClientRow } from '../lib/api';
 import { usePracticeLabelsReady } from '../lib/practiceLabels';
 import { formatBpShort, formatMoneyWhole, humanize } from '../core/lib/format';
@@ -103,10 +104,11 @@ export function ClientsScreen() {
     columnVisibility: {},
     columnOrder: [],
   });
+  const labelled = useLabelledRows(clients.data ?? EMPTY, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: clients.data ?? EMPTY,
+    data: labelled,
     getRowId: (r) => String(r.id),
     ...views.tableProps,
   });

@@ -26,23 +26,33 @@ from typing import Any, Final
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.calendar import format_turn, turn_to_ym
 from sqlalchemy import func, select
 
 from ptk import loader
+from ptk.api.player_text import clean_title
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
 from ptk.db.models import InboxItemRow, TurnSnapshotRow
+from ptk.sim.automation.owners import area_def, area_slots, cant_automate, default_area_keys
 from ptk.sim.firmevents.describe import dollars
+from ptk.sim.geo.cities import person_office_id
+from ptk.sim.geo.models import HOME_OFFICE_ID
 from ptk.sim.ledger import CASH, REVOLVER, LedgerBalances, reported
 from ptk.sim.matters.models import PRO_BONO_CLIENT_ID
+from ptk.sim.partnership.governance import confidence_band
 from ptk.sim.state import GameState
-from ptk.sim.whatnext import Item, what_next
+from ptk.sim.whatnext import Item, getting_started, what_next
 
 BLOCKING, DUE, CHOICE, ADVICE = 0, 1, 2, 3
 DECEMBER: Final = 12
 MATTERS_NAMED: Final = 3  # the matters named in one need before "and N more"
+SHRINK_MONTHS: Final = 12  # tunable-exempt: a guidance window, not a rule
+SHRINK_SHARE: Final = 5  # tunable-exempt: guidance: one lawyer in five gone over the window
+SHRINK_LEAST: Final = 3  # tunable-exempt: guidance: fewer leavers than this are ordinary turnover
+ELECTION_WARN: Final = 3  # tunable-exempt: months ahead the managing partner's election is shown
+FOUNDING_STEPS: Final = ("staff", "hire", "bd", "policy")  # what month 1 can already do
 # What next's keys: (urgency, the screen that resolves it, or None for its own link)
 _WHAT_NEXT: Final[dict[str, tuple[int, str | None]]] = {
     "critical": (BLOCKING, "inbox"),
@@ -85,15 +95,93 @@ def _what_next_screen(item: Item) -> str:
 
 
 def _plural(n: int, one: str, many: str) -> str:
-    return f"{n} {one if n == 1 else many}"
+    return f"{n:,} {one if n == 1 else many}"
 
 
 def _names(names: list[str], total: int) -> str:
     """Up to MATTERS_NAMED distinct names of `total` matters, and how many more."""
     shown = names[:MATTERS_NAMED]
     more = total - len(shown)
-    text = ", ".join(shown)
+    text = "; ".join(shown)
     return f"{text} and {more} more" if more > 0 else text
+
+
+def _lawyers_by_office(state: GameState, turn: int) -> dict[int, int]:
+    """The firm's lawyers on the books at `turn`, by the office of the city they work in."""
+    data = loader.game_data()
+    firm = state.player.id
+    known = {p.id: p for p in state.people}
+    out: dict[int, int] = {}
+    for e in state.employments:
+        if e.entity_id != firm or e.start_turn > turn or e.person_id not in known:
+            continue
+        if not e.counts_as_staff and (e.end_turn is None or e.end_turn <= turn):
+            continue
+        person = known[e.person_id]
+        if data.role(person.role).kind == "lawyer":
+            oid = person_office_id(state, firm, person)
+            out[oid] = out.get(oid, 0) + 1
+    return out
+
+
+def shrinking(state: GameState) -> list[tuple[str, int, int]]:
+    """(name, lawyers a year ago, lawyers now) for the firm and each office that lost at least
+    one lawyer in five (and SHRINK_LEAST) over the year; the offices only when there are some."""
+    then = _lawyers_by_office(state, state.turn - SHRINK_MONTHS)
+    now = _lawyers_by_office(state, state.turn)
+
+    def lost(before: int, after: int) -> bool:
+        gone = before - after
+        return gone >= SHRINK_LEAST and gone * SHRINK_SHARE >= before
+
+    out: list[tuple[str, int, int]] = []
+    if lost(sum(then.values()), sum(now.values())):
+        out.append(("The firm", sum(then.values()), sum(now.values())))
+    abroad = state.geo.firm_offices(state.player.id)
+    if abroad:
+        geo = loader.game_data().geo
+        cities = [(HOME_OFFICE_ID, state.player.home_city), *((o.id, o.city) for o in abroad)]
+        for oid, city in cities:
+            before, after = then.get(oid, 0), now.get(oid, 0)
+            if lost(before, after):
+                label = geo.city(city).label if geo.has_city(city) else city
+                out.append((f"The {label} office", before, after))
+    return out
+
+
+def petition_likely(state: GameState) -> bool:
+    """The partners' *shown* confidence ranges put a no-confidence petition within reach: their
+    midpoints average below the petition's line (the true values are never read out)."""
+    fp = state.partnership.of(state.player.id)
+    you = state.founder_of(state.player.id)
+    if fp is None or fp.mp_id != you or fp.term_ends_turn is None:
+        return False
+    balance = loader.balance()
+    bands = [confidence_band(p, balance) for p in fp.equity_partners if p.person_id != you]
+    if not bands:
+        return False
+    middle = sum((lo + hi) / 2 for lo, hi in bands) / len(bands)
+    return middle < balance.partnership.confidence.petition_below
+
+
+def unrun_areas(state: GameState) -> list[tuple[str, str]]:
+    """(area label, why nobody can run it) for each area left to a managing partner who has
+    delegated others: nobody runs it unless they do."""
+    firm = state.player.id
+    data, balance = loader.game_data(), loader.balance()
+    owned = {(o.area, o.slot) for o in state.automation.owners if o.firm_id == firm}
+    if not owned:
+        return []
+    out: list[tuple[str, str]] = []
+    for area in default_area_keys(balance):
+        for slot in area_slots(state, firm, area, balance):
+            if (area, slot) in owned:
+                continue
+            why = cant_automate(state, firm, area, slot, balance, data)
+            label = area_def(balance, area).label
+            if why is not None and label not in [a for a, _ in out]:
+                out.append((label, why))
+    return out
 
 
 def needs(
@@ -111,6 +199,10 @@ def needs(
 
     def add(urgency: int, key: str, text: str, screen: str) -> None:
         out.append((urgency, len(out), key, text, screen))
+
+    if state.save_meta.game_state != "active":  # PT-M30f (D-1): nothing is left to decide
+        add(ADVICE, "ended", "The campaign is over: see how your firm's story ended.", "ending")
+        return _out(out)
 
     if balances is not None:
         cash = reported(balances, firm, CASH)
@@ -149,23 +241,72 @@ def needs(
         elif m.under_months:
             slow.append((not m.critical, -m.under_months, m.name))
     overdue = list(dict.fromkeys(n for *_, n in sorted(late)))
-    behind = list(dict.fromkeys(n for *_, n in sorted(slow)))
     if overdue:
         add(
             DUE,
             "overdue",
             f"{_plural(len(late), 'matter is', 'matters are')} past due or unstaffed: "
-            f"{_names(overdue, len(late))}. Staff them.",
+            f"{_names(overdue, len(late))}. Staff {'it' if len(late) == 1 else 'them'}.",
             "matters",
         )
+    urgent = list(dict.fromkeys(n for calm, _, n in sorted(slow) if not calm))
+    if urgent:  # PT-M30f (A-1): a critical matter behind its pace cannot wait for next month
+        n = sum(1 for calm, _, _ in slow if not calm)
+        add(
+            DUE,
+            "critical-behind",
+            f"{_plural(n, 'critical matter is', 'critical matters are')} behind the planned pace: "
+            f"{_names(urgent, n)}. Add hours before the deadline goes.",
+            "matters",
+        )
+    behind = list(dict.fromkeys(n for calm, _, n in sorted(slow) if calm))
     if behind:
+        n = sum(1 for calm, _, _ in slow if calm)
         add(
             CHOICE,
             "behind",
-            f"{_plural(len(slow), 'matter is', 'matters are')} behind the planned pace: "
-            f"{_names(behind, len(slow))}.",
+            f"{_plural(n, 'matter is', 'matters are')} behind the planned pace: "
+            f"{_names(behind, n)}.",
             "matters",
         )
+
+    for i, (who, before, after) in enumerate(shrinking(state)):  # PT-M30f (C-3)
+        add(
+            DUE,
+            f"shrinking-{i}",
+            f"{who} is shrinking: {before} lawyers a year ago, {after} now. Hire, or find out "
+            "why they leave.",
+            "recruitment" if i == 0 else "offices",
+        )
+
+    fp = state.partnership.of(firm)
+    you = state.founder_of(firm)
+    if fp is not None and fp.election_lost_turn is not None:  # PT-M30f (B-2)
+        text = "You lost the election: stay as a partner, or hand over and play your successor."
+        add(DUE, "election-choice", text, "partnership")
+    elif fp is not None and fp.term_ends_turn is not None:
+        left = fp.term_ends_turn - turn
+        if left <= ELECTION_WARN:
+            when = (
+                "when you press Continue"
+                if left <= 0
+                else f"at the end of {format_turn(fp.term_ends_turn, state.save_meta.start_ym)}"
+            )
+            whose = "Your term as managing partner ends" if fp.mp_id == you else "The term ends"
+            add(
+                DUE if left <= 0 else CHOICE,
+                "election",
+                f"{whose} and the partners vote {when}: check their confidence and lobby.",
+                "partnership",
+            )
+        elif petition_likely(state):
+            add(
+                CHOICE,
+                "petition",
+                "The partners' confidence in you is low enough for a petition, which forces an "
+                "election: lobby them, or change what they mind.",
+                "partnership",
+            )
 
     for item in what_next(state, recent, utilisation_bp, data, balance):
         urgency = _WHAT_NEXT.get(item.key, (ADVICE, None))[0]
@@ -265,6 +406,20 @@ def needs(
             "rates and follow Getting started, then Continue.",
             "",
         )
+    if turn == 0:  # PT-M30f (A-4): the founding tasks, each linked
+        for step in getting_started(state, data, balance):
+            if step.done or step.key not in FOUNDING_STEPS:
+                continue
+            if step.key == "staff" and not state.market.open_matters(firm):
+                continue
+            add(ADVICE, f"step-{step.key}", step.text, step.link_kind)
+
+    unrun = unrun_areas(state)
+    if unrun:  # PT-M30f (C-3)
+        named = "; ".join(f"{label} ({why})" for label, why in unrun[:MATTERS_NAMED])
+        more = f"; and {len(unrun) - MATTERS_NAMED} more" if len(unrun) > MATTERS_NAMED else ""
+        text = f"Nobody but you runs {named}{more}. They can't be delegated yet."
+        add(ADVICE, "unrun", text, "automation")
 
     if unread:
         add(
@@ -274,10 +429,13 @@ def needs(
             "inbox",
         )
 
-    out.sort(key=lambda r: (r[0], r[1]))
+    return _out(out)
+
+
+def _out(rows: list[tuple[int, int, str, str, str]]) -> list[NeedOut]:
     return [
-        NeedOut(key=k, urgency=u, urgency_label=_URGENCY_LABEL[u], text=t, screen=s)
-        for u, _, k, t, s in out
+        NeedOut(key=k, urgency=u, urgency_label=_URGENCY_LABEL[u], text=clean_title(t), screen=s)
+        for u, _, k, t, s in sorted(rows, key=lambda r: (r[0], r[1]))
     ]
 
 

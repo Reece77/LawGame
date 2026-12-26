@@ -436,8 +436,7 @@ def motion_title(state: GameState, v: Vote) -> str:
         rival = name(state.person(v.subject_id)) if v.subject_id is not None else "a rival"
         why = " after a petition" if v.param("petition") else ""
         return f"Managing partner election{why}: {sitting} against {rival}"
-    title = clean(vote_title(state, v))
-    return title[:1].upper() + title[1:]
+    return clean(vote_title(state, v))
 
 
 def practice_busy(

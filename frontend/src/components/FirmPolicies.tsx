@@ -97,8 +97,8 @@ function PolicyForm({ slug, p }: { slug: string; p: Policies }) {
         </Group>
         <Text size="sm" c="dimmed" data-testid="rate-current">
           {p.rate_rise_bp === null
-            ? `Following the market (${formatBpPercent(p.market_rise_bp)} a year).`
-            : `${formatBpPercent(p.rate_rise_bp)} each January (market ${formatBpPercent(p.market_rise_bp)}).`}{' '}
+            ? `Following the market: this January's rise was ${formatBpPercent(p.market_rise_bp)}; next January's is the market's then.`
+            : `${formatBpPercent(p.rate_rise_bp)} each January (the market's last rise ${formatBpPercent(p.market_rise_bp)}).`}{' '}
           Card {formatBpPercent(p.rate_index_bp)} of 2005's; market{' '}
           {formatBpPercent(p.market_index_bp)}.
         </Text>

@@ -45,7 +45,6 @@ from ptk.sim.partnership.comp import comp_shares, credits
 from ptk.sim.partnership.governance import (
     confidence_band,
     contribution,
-    practice_utilisation,
     vote_title,
     whip_count,
 )
@@ -140,6 +139,7 @@ class VoteOut(BaseModel):
     needed_weight: float
     yes_weight: float
     no_weight: float
+    voters: int | None = None  # PT-M30f (B-7): open votes: the equity partners who vote
     # PT-M30f (B-2): an open vote's likely result, and what a counted one changed
     verdict: str | None = None
     outcome: str | None = None
@@ -158,7 +158,7 @@ class PartnerCandidateOut(BaseModel):
     business_development: RangeOut  # book potential (displayed range)
     client_care: RangeOut
     relationships: int  # clients they work for this year
-    practice_need_bp: int  # the practice's utilisation last month
+    practice_need_bp: int | None  # the practice's utilisation last month (None: no hours yet)
     moving_on_label: str | None
 
 
@@ -440,6 +440,30 @@ def motion_title(state: GameState, v: Vote) -> str:
     return title[:1].upper() + title[1:]
 
 
+def practice_busy(
+    state: GameState, firm_id: int, data: GameData, balance: Balance
+) -> dict[str, int]:
+    """PT-M30f (issue 70, B-7): each practice's utilisation last month (bp), over the lawyers
+    whose home it is. The engine's own `practice_utilisation` reads the month being played, so
+    between months it is always nothing; a firm with no month played has no entry."""
+    worked: dict[int, int] = {}
+    for h in state.market.hours:
+        worked[h.person_id] = worked.get(h.person_id, 0) + h.tenths
+    if not worked:
+        return {}
+    hours: dict[str, int] = {}
+    capacity: dict[str, float] = {}
+    for e in state.staff(firm_id):
+        person = state.person(e.person_id)
+        if data.role(person.role).kind != "lawyer":
+            continue
+        key = home_practice(person, data)
+        hours[key] = hours.get(key, 0) + worked.get(person.id, 0)
+        level = balance.people.levels[person.level]
+        capacity[key] = capacity.get(key, 0.0) + level.capacity_hours * 10 / fx.MONTHS_PER_YEAR
+    return {k: round(10_000 * hours[k] / c) for k, c in capacity.items() if c}
+
+
 def election_out(state: GameState, fp: FirmPartnership, balance: Balance) -> ElectionOut | None:
     """PT-M30f (B-2): the next managing partner's election, how it would go at the partners'
     *shown* confidence, and what moves it. A challenger is never named ahead of the vote: who
@@ -572,9 +596,11 @@ def partnership_view(
                 needed_weight=pred.needed if pred else 0.0,
                 yes_weight=v.yes_weight,
                 no_weight=v.no_weight,
+                voters=len(fp.equity_partners) if v.status == "open" else None,
             )
         )
     candidates = []
+    busy = practice_busy(state, firm, data, balance)
     moving = {m.person_id: m for m in fp.moving_on}
     for e in state.staff(firm):
         pid = e.person_id
@@ -587,7 +613,7 @@ def partnership_view(
         practice = home_practice(person, data)
         m = moving.get(pid)
         primary = data.role(person.role).primary
-        need = practice_utilisation(state, firm, practice, balance, data)
+        need = busy.get(practice)
         candidates.append(
             PartnerCandidateOut(
                 person_id=pid,
@@ -602,7 +628,7 @@ def partnership_view(
                 business_development=_range(pid, state, "business_development"),
                 client_care=_range(pid, state, "client_care"),
                 relationships=len({r.client_id for r in state.market.hours if r.person_id == pid}),
-                practice_need_bp=round(need * 10_000),
+                practice_need_bp=need,
                 moving_on_label=_label(state, m.leave_turn) if m else None,
             )
         )

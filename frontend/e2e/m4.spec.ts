@@ -65,6 +65,7 @@ test('survive a lateral departure', async ({ page }) => {
   const approaches = page.getByTestId('approaches');
   await expect(approaches).toContainText('offers');
   await approaches.locator('[data-testid^="counter-"]').first().click();
+  await page.getByTestId('counter-confirm-confirm').click(); // PT-M30f: the terms first
   await expect(approaches).toContainText('countered');
 
   // The partner leaves anyway (a forced departure): clients may follow, capital is repaid.

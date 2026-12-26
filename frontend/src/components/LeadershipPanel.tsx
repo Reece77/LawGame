@@ -203,7 +203,7 @@ function SlotCard({
             placeholder={slot.candidates.length ? 'Choose' : 'Nobody eligible'}
             data={slot.candidates.map((c) => ({
               value: String(c.person_id),
-              label: `${c.name} (${humanize(c.level)}, ${c.fit})`,
+              label: `${c.name} (${[humanize(c.level), c.office, c.fit].filter(Boolean).join(', ')})`,
             }))}
             value={pick}
             onChange={setPick}

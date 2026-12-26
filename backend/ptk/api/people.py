@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from simcore.kernel.calendar import turn_to_ym
+from simcore.kernel.calendar import format_turn, turn_to_ym
 from simcore.people.formulas import current_ability, potential_phrase
 from simcore.people.models import PA_KEY, Person, RevealState, fam_key
 from simcore.people.reveal import revealed_range
@@ -87,6 +87,16 @@ class AdmissionOut(BaseModel):
     since: str | None
 
 
+class PersonMatterOut(BaseModel):
+    """PT-M30f (issue 70, A-7): an open matter the person is on."""
+
+    id: int
+    name: str
+    client: str
+    lead: bool
+    planned_hours: float  # a month
+
+
 class PersonOut(PersonRowOut):
     """The Person profile."""
 
@@ -107,6 +117,54 @@ class PersonOut(PersonRowOut):
     billable_target_hours: int
     book_cents: int | None  # own firm's partners only
     burnout_since_turn: int | None  # own firm only
+    # PT-M30f (A-7): own firm only
+    joined_label: str | None = None  # their contract's first month
+    contract: str | None = None  # salaried, on notice, or a share of profit
+    comp_last_cents: int | None = None  # an equity partner's last December allocation
+    matters: list[PersonMatterOut] = []
+    planned_hours: float | None = None  # a month, over their open matters
+
+
+def _work_fields(state: GameState, person: Person) -> dict[str, object]:
+    """PT-M30f (A-7): "who gets the next big matter" read from the Person screen."""
+    from ptk.sim.partnership.common import firm_partnership
+
+    firm = state.player.id
+    matters = [
+        PersonMatterOut(
+            id=m.id,
+            name=m.name,
+            client=state.market.client(m.client_id).name,
+            lead=m.lead_id == person.id,
+            planned_hours=t.planned_tenths / 10,  # tunable-exempt: tenths of an hour
+        )
+        for m in state.market.matters
+        if m.firm_id == firm and m.status == "open"
+        for t in m.team
+        if t.person_id == person.id
+    ]
+    fp = firm_partnership(state, firm)
+    partner = fp.partner(person.id)
+    equity = partner is not None and partner.klass == "equity"
+    employment = state.employment_of(person.id)
+    contract = None
+    if employment is not None:
+        contract = (
+            "Working out their notice"
+            if employment.status == "notice"
+            else "Equity partner: paid a share of the profit"
+            if equity
+            else "Permanent, on a salary"
+        )
+    return {
+        "joined_label": format_turn(employment.start_turn, state.save_meta.start_ym)
+        if employment is not None
+        else None,
+        "contract": contract,
+        "comp_last_cents": partner.comp_last_cents if partner is not None and equity else None,
+        "matters": sorted(matters, key=lambda x: -x.planned_hours),
+        "planned_hours": round(sum(x.planned_hours for x in matters), 1),
+    }
 
 
 def _range(person: Person, reveal: RevealState, key: str) -> tuple[int, int]:
@@ -258,6 +316,7 @@ def person_profile(state: GameState, person_id: int, data: GameData, balance: Ba
             "billable_target_hours": level.billable_target_hours,
             "book_cents": person.book_cents if own and person.book_cents else None,
             "burnout_since_turn": person.burnout_since if own else None,
+            **(_work_fields(state, person) if own else {}),
         }
     )
 

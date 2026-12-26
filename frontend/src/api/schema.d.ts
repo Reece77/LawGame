@@ -5246,6 +5246,7 @@ export interface components {
             /** Receivables Ageing */
             receivables_ageing: components["schemas"]["AgeBucketOut"][];
             fx?: components["schemas"]["FxOut"] | null;
+            profit_bridge?: components["schemas"]["ProfitBridgeOut"] | null;
         };
         /**
          * FirmPoliciesOut
@@ -5631,6 +5632,8 @@ export interface components {
             moves: string[];
             /** Delegated */
             delegated: boolean;
+            /** Counts */
+            counts: string;
         };
         /** @enum {string} */
         HiringChannel: "campus" | "recruiter" | "job_post" | "referral";
@@ -6744,6 +6747,8 @@ export interface components {
             difficulties: components["schemas"]["DifficultyOut"][];
             /** Backgrounds */
             backgrounds: components["schemas"]["BackgroundOut"][];
+            /** Trials */
+            trials: boolean;
         };
         /** MeterOut */
         MeterOut: {
@@ -6986,6 +6991,11 @@ export interface components {
             /** Clients */
             clients: number;
             pnl: components["schemas"]["ptk__api__offices__PnlOut"];
+            /**
+             * Refused
+             * @default []
+             */
+            refused?: string[];
             /** Currency */
             currency: string;
             /** Presence */
@@ -7277,7 +7287,7 @@ export interface components {
             /** Relationships */
             relationships: number;
             /** Practice Need Bp */
-            practice_need_bp: number;
+            practice_need_bp: number | null;
             /** Moving On Label */
             moving_on_label: string | null;
         };
@@ -7494,6 +7504,22 @@ export interface components {
             person_id: number;
         };
         /**
+         * PersonMatterOut
+         * @description PT-M30f (issue 70, A-7): an open matter the person is on.
+         */
+        PersonMatterOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Client */
+            client: string;
+            /** Lead */
+            lead: boolean;
+            /** Planned Hours */
+            planned_hours: number;
+        };
+        /**
          * PersonOrgOut
          * @description The org panel on a Person profile (own firm only).
          */
@@ -7595,6 +7621,19 @@ export interface components {
             book_cents: number | null;
             /** Burnout Since Turn */
             burnout_since_turn: number | null;
+            /** Joined Label */
+            joined_label?: string | null;
+            /** Contract */
+            contract?: string | null;
+            /** Comp Last Cents */
+            comp_last_cents?: number | null;
+            /**
+             * Matters
+             * @default []
+             */
+            matters?: components["schemas"]["PersonMatterOut"][];
+            /** Planned Hours */
+            planned_hours?: number | null;
         };
         /** PersonRefOut */
         PersonRefOut: {
@@ -7834,6 +7873,11 @@ export interface components {
             mod: number;
             /** Rate Bp */
             rate_bp: number;
+            /**
+             * Renews In Months
+             * @default 0
+             */
+            renews_in_months?: number;
             /** Exposure Cents */
             exposure_cents: number;
         };
@@ -8160,6 +8204,23 @@ export interface components {
             /** Standard Cents */
             standard_cents: number;
         };
+        /**
+         * ProfitBridgeOut
+         * @description PT-M30f (issue 70, A-13, B-4, D-7): the last closed year's two profits, reconciled. The
+         *     accounts' profit counts work when it is done; the partners divide what turned into cash.
+         */
+        ProfitBridgeOut: {
+            /** Year */
+            year: number;
+            /** Accounts Cents */
+            accounts_cents: number;
+            /** Working Capital Cents */
+            working_capital_cents: number;
+            /** Allocated Cents */
+            allocated_cents: number;
+            /** Text */
+            text: string;
+        };
         /** ProgrammeOut */
         ProgrammeOut: {
             /** Running */
@@ -8460,6 +8521,16 @@ export interface components {
             claims: string[];
             /** Won */
             won: boolean | null;
+            /**
+             * Winners
+             * @default []
+             */
+            winners?: string[];
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
         };
         /** @enum {string} */
         RiskOut: "low" | "medium" | "high";
@@ -8762,6 +8833,8 @@ export interface components {
             /** Level */
             level: string;
             fit: components["schemas"]["FitBand"];
+            /** Office */
+            office: string;
         };
         /** SeatDecisionOut */
         SeatDecisionOut: {
@@ -9227,6 +9300,10 @@ export interface components {
             reaction: string;
             /** Complete */
             complete: boolean;
+            /** Counts */
+            counts: string;
+            /** Amounts */
+            amounts: string;
         };
         /** TalkPromptOut */
         TalkPromptOut: {
@@ -9611,6 +9688,8 @@ export interface components {
             yes_weight: number;
             /** No Weight */
             no_weight: number;
+            /** Voters */
+            voters?: number | null;
             /** Verdict */
             verdict?: string | null;
             /** Outcome */

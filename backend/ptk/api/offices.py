@@ -24,10 +24,11 @@ from simcore.kernel.money import Cents
 from sqlalchemy import func, select
 
 from ptk import loader
+from ptk.api.player_text import clean
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
-from ptk.db.models import LedgerEntryRow, LedgerLineRow
+from ptk.db.models import InboxItemRow, LedgerEntryRow, LedgerLineRow
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.geo.actions import (
@@ -136,6 +137,8 @@ class OfficeOut(BaseModel):
     managing_partner: str | None
     clients: int  # the firm's clients whose work is this office's
     pnl: PnlOut  # US dollars, each line at the rate it was posted at
+    # PT-M30f (issue 70, C-4): instructions this office could not take, last 12 months
+    refused: list[str] = []  # "Mar 2011: ...", newest first
     currency: str  # PT-M19: the office's functional currency
     presence: str  # PT-M19: how the firm is there (ADR PT-0022)
     jurisdiction: str = ""  # PT-M19d: the jurisdiction it chose ("": its city's default)
@@ -396,6 +399,26 @@ def _ownership(rules: Any, ym: tuple[int, int]) -> str:
     return current
 
 
+def _refused(path: Path, firm_id: int, state: GameState) -> dict[int, list[str]]:
+    """PT-M30f (C-4): each office's refused work, from the inbox's own monthly lines."""
+    since = state.turn - 12  # tunable-exempt: the last year
+    with make_sessionmaker(shared_engine(path))() as session:
+        rows = session.scalars(
+            select(InboxItemRow)
+            .where(
+                InboxItemRow.firm_id == firm_id,
+                InboxItemRow.template == "matter_refused",
+                InboxItemRow.turn >= since,
+            )
+            .order_by(InboxItemRow.id.desc())
+        ).all()
+        out: dict[int, list[str]] = {}
+        for r in rows:
+            line = f"{format_turn(r.turn, state.save_meta.start_ym)}: {clean(r.body)}"
+            out.setdefault(r.link_id or 0, []).append(line)
+        return out
+
+
 def offices_out(
     state: GameState,
     path: Path,
@@ -467,6 +490,7 @@ def offices_out(
     last_ym = turn_to_ym(max(0, state.turn - 1), state.save_meta.start_ym)
     staff = [state.person(pid) for pid in state.staff_ids(fid)]
     city_label = {c.key: c.label for c in data.geo.cities}
+    refused = _refused(path, fid, state)
 
     def office_row(oid: int) -> OfficeOut:
         o = state.geo.office(oid) if oid else None
@@ -547,6 +571,7 @@ def offices_out(
             if o is not None and data.world.jurisdictions
             else "",
             local=local_out,
+            refused=refused.get(oid, []),
         )
 
     offices = [office_row(HOME_OFFICE_ID), *(office_row(o.id) for o in state.geo.firm_offices(fid))]

@@ -131,6 +131,8 @@ class RfpOut(BaseModel):
     team: list[FirmRefOut]  # the pitch team (people), if pitched
     claims: list[str]
     won: bool | None  # None while open
+    winners: list[str] = []  # PT-M30f (A-10): the firms chosen, once awarded
+    reason: str = ""  # one line from public facts: why the firm lost, or did not win a seat
 
 
 class RivalApproachOut(BaseModel):
@@ -235,7 +237,45 @@ def _person_ref(state: GameState, person_id: int) -> FirmRefOut:
     return FirmRefOut(id=p.id, name=f"{p.first_name} {p.last_name}")
 
 
-def _rfp(state: GameState, r: Any, data: GameData) -> RfpOut:
+def _lost_reason(state: GameState, r: Any, data: GameData, balance: Balance) -> str:
+    """PT-M30f (issue 70, A-10): one line on a lost RFP, from what the player can see: whether
+    it pitched, the seats, the incumbents and firms' public reputations (never a score)."""
+    if r.status == "open" or PLAYER_PANEL_KEY in r.winners:
+        return ""
+    if r.pitch is None:
+        return "You did not pitch."
+    winners = [k for k in r.winners if k != PLAYER_PANEL_KEY]
+    if not winners:
+        return "The client appointed nobody."
+    kept = [k for k in winners if k in r.incumbents]
+
+    def standing(firm_id: int) -> float:
+        rows = [reputation(state, firm_id, p, balance) for p in r.practices]
+        return sum(rows) / max(1, len(rows))
+
+    ours = standing(state.player.id)
+    ids = {f.key: f.id for f in state.rivals.firms}
+    ahead = [k for k in winners if k in ids and standing(ids[k]) > ours]
+    named = [name_for_key(state, data, k) for k in winners[:2]]
+    left = len(winners) - len(named)
+    names = f"{', '.join(named)} and {left} more" if left else " and ".join(named)
+    if ahead and kept:
+        why = "it already acts for the client and has the stronger reputation in this work"
+    elif ahead:
+        why = "its reputation in this work is stronger than yours"
+    elif kept:
+        why = "it already acts for the client, and incumbents start ahead"
+    else:
+        why = "it made the better pitch: a team that knows the practice counts for most"
+    if len(winners) > 1:
+        why = why.replace("it already acts", "they include firms that already act")
+        why = why.replace("has the stronger", "have the stronger")
+        why = why.replace("its reputation in this work is", "their reputations in this work are")
+        why = why.replace("it made the better pitch", "they made better pitches")
+    return f"{names} won: {why}."
+
+
+def _rfp(state: GameState, r: Any, data: GameData, balance: Balance) -> RfpOut:
     start = state.save_meta.start_ym
     client = state.market.client(r.client_id)
     contenders = [
@@ -258,6 +298,11 @@ def _rfp(state: GameState, r: Any, data: GameData) -> RfpOut:
         team=team,
         claims=list(r.pitch.claims) if r.pitch else [],
         won=None if r.status == "open" else PLAYER_PANEL_KEY in r.winners,
+        winners=[
+            state.player.name if k == PLAYER_PANEL_KEY else name_for_key(state, data, k)
+            for k in r.winners
+        ],
+        reason=_lost_reason(state, r, data, balance),
     )
 
 
@@ -288,7 +333,7 @@ def market_view(state: GameState, data: GameData, balance: Balance) -> MarketOut
             )
         )
     rfps = [
-        _rfp(state, r, data)
+        _rfp(state, r, data, balance)
         for r in state.rivals.rfps
         if r.player_invited
         and (r.status == "open" or PLAYER_PANEL_KEY in (*r.incumbents, *r.winners) or r.pitch)

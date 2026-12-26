@@ -41,6 +41,7 @@ export function NewGameScreen() {
   const [mode, setMode] = useState('campaign');
   const [challenge, setChallenge] = useState<string | null>(null);
   const [tutorial, setTutorial] = useState(false);
+  const [seed, setSeed] = useState<string | number>(''); // PT-M30f (A-18): '' = a random one
   const slug = slugify(firmName) || 'firm';
   const playable = (challenges.data ?? []).filter(
     (c) =>
@@ -68,6 +69,7 @@ export function NewGameScreen() {
                 .filter((a) => Number.isFinite(a) && a >= 0)
             : [],
         challenge: chosen?.id,
+        seed: seed === '' ? undefined : Number(seed),
         tutorial,
       },
       { onSuccess: (game) => navigate(`/game/${game.slug}`) },
@@ -180,6 +182,18 @@ export function NewGameScreen() {
           onChange={(e) => setChildAges(e.currentTarget.value)}
         />
       )}
+      <NumberInput
+        label="World seed"
+        description="Optional: the same seed and choices give the same game. Leave it empty for a new world."
+        placeholder="Random"
+        min={0}
+        max={Number.MAX_SAFE_INTEGER}
+        allowDecimal={false}
+        allowNegative={false}
+        value={seed}
+        onChange={setSeed}
+        data-testid="seed"
+      />
       <Checkbox
         label="Guide my first months (the tutorial; it changes nothing in the game)"
         checked={tutorial}

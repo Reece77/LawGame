@@ -177,6 +177,20 @@ function OfficesTable({ o }: { o: Offices }) {
     <div className="tst-panel" data-testid="offices-table">
       <h3 className="tst-ptitle">Offices</h3>
       <DataTable table={table} label="Offices" rowTestId="office-row" />
+      {o.offices
+        .filter((r) => (r.refused ?? []).length > 0)
+        .map((r) => (
+          <div key={r.id} data-testid={`office-refused-${r.id}`}>
+            <Text size="sm" fw={600} mt="xs">
+              {r.label}: work it could not take in the last year
+            </Text>
+            {(r.refused ?? []).map((line) => (
+              <Text key={line} size="xs">
+                <Glossed text={line} prose />
+              </Text>
+            ))}
+          </div>
+        ))}
       <Text size="xs" c="dimmed" mt="xs">
         Lease liabilities {formatMoneyWhole(o.lease_liabilities_cents)} · leases run{' '}
         {o.lease_months} months · fit-out {formatMoneyWhole(o.fit_out_per_seat_cents)} a seat

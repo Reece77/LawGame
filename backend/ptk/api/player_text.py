@@ -52,6 +52,7 @@ _ONE = re.compile(
 _ONE_OF = re.compile(r"\b(1 of (?:its|their|your|the|our)(?: [a-z'-]+){1,3}) (are|have|were)\b")
 _NOBODY_LEADS = re.compile(r"[Nn]obody leads on -\. The top: nobody yet\.")
 _SUBMITTED = re.compile(r"The firm submitted (with|without) a March submission")
+_CLINIC = re.compile(r"(^|[.!?] )?\bClinic Director\b")
 _NO_CUT = re.compile(r"\bcut its rates 0%")
 _TWICE = re.compile(r"\b([A-Z][^:]{3,60}?)(?= )([^:]{1,60}? )\1: ")
 _ID = re.compile(r"\b(person|matter|client) (\d+)\b")
@@ -87,6 +88,12 @@ def clean(text: str) -> str:
     text = _NOBODY_LEADS.sub("No firm is ranked yet.", text)
     text = _SUBMITTED.sub(
         lambda m: "The firm made " + ("a" if m.group(1) == "with" else "no") + " March submission",
+        text,
+    )
+    text = _CLINIC.sub(
+        lambda m: "the clinic's director"
+        if m.group(1) is None
+        else f"{m.group(1)}The clinic's director",
         text,
     )
     return _NO_CUT.sub("trimmed its rates", text)

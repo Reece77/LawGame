@@ -4,7 +4,14 @@ import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { humanize } from '../core/lib/format';
 import { Loading, LoadError } from '../core/components/ScreenState';
-import { useTrial, useTrialAction, useTrials, type Trial, type TrialStep } from '../lib/api';
+import {
+  useMeta,
+  useTrial,
+  useTrialAction,
+  useTrials,
+  type Trial,
+  type TrialStep,
+} from '../lib/api';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 
 // Trial weeks (PT-M30a; ADR PT-0032; spec 16): a case listed for trial plays as five steps
@@ -36,6 +43,7 @@ function trialColumns(slug: string) {
 export function TrialsScreen() {
   const { slug = '' } = useParams();
   const trials = useTrials(slug);
+  const meta = useMeta();
   const table = useTable({
     features: gameTableFeatures,
     columns: trialColumns(slug),
@@ -48,6 +56,12 @@ export function TrialsScreen() {
   return (
     <Stack>
       <Title order={2}>Trials</Title>
+      {meta.data && !meta.data.trials && (
+        <Alert color="gray" data-testid="trials-off">
+          Trial weeks are switched off in this game. Cases still settle or go to judgment: answer
+          settlement offers on each matter&apos;s page, and read the result in the Inbox.
+        </Alert>
+      )}
       <div className="tst-panel">
         <DataTable
           table={table}
@@ -137,7 +151,7 @@ export function TrialScreen() {
       {action.error && (
         <Alert
           color="red"
-          title="The engine refused that"
+          title="That can't be done"
           withCloseButton
           onClose={() => action.reset()}
           data-testid="trial-error"

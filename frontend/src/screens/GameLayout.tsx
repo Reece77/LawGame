@@ -101,6 +101,7 @@ export function GameLayout() {
                   })
                 }
                 loading={advance.isPending}
+                data-testid="continue"
                 disabled={!game.data || blockingId !== null}
               >
                 Continue

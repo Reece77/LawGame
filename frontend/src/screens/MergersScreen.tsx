@@ -227,7 +227,11 @@ function RevealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers })
           <Table.Tr>
             <Table.Td>Conflicts with your clients</Table.Td>
             <Table.Td className="tst-num">
-              {range(r.conflicts.lo, r.conflicts.hi)} (book of {r.book_clients} clients)
+              {range(r.conflicts.lo, r.conflicts.hi)} (
+              {r.book_clients === 0
+                ? 'they have no client here that you could clash with'
+                : `out of ${r.book_clients} client${r.book_clients === 1 ? '' : 's'} on their book`}
+              )
             </Table.Td>
           </Table.Tr>
         </Table.Tbody>

@@ -1,4 +1,4 @@
-import { Badge, Tabs, Title } from '@mantine/core';
+import { Badge, Tabs, Text, Title } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
@@ -101,13 +101,21 @@ function YearsTable({ rows }: { rows: YearRow[] }) {
     ...views.tableProps,
   });
   return (
-    <DataTable
-      views={views}
-      table={table}
-      label="Years"
-      rowTestId="history-year"
-      empty="No month has been played yet."
-    />
+    <>
+      <DataTable
+        views={views}
+        table={table}
+        label="Years"
+        rowTestId="history-year"
+        empty="No month has been played yet."
+      />
+      <Text size="xs" c="dimmed" mt="xs" data-testid="history-pep-note">
+        <Glossed
+          prose
+          text="PEP and margin here come from the accounts, over the twelve months to the year's last month. Partnership shows the profit allocated in December; Finance reconciles the two."
+        />
+      </Text>
+    </>
   );
 }
 

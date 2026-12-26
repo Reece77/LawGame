@@ -22,6 +22,7 @@ async function openOffice(page: Page, city: string, practice: RegExp, rival: str
   await form.getByLabel('Partners').fill('2');
   await form.getByLabel('Associates').fill('4');
   await page.getByTestId('open-submit').click();
+  await page.getByTestId('office-confirm-confirm').click(); // PT-M30f: its terms first
 }
 
 test('open Beijing and Singapore under their rules; PRC-law work is refused', async ({ page }) => {

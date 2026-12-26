@@ -115,7 +115,7 @@ export function MatterScreen() {
       {action.error && (
         <Alert
           color="red"
-          title="The engine refused that"
+          title="That can't be done"
           withCloseButton
           onClose={() => action.reset()}
           data-testid="matter-error"

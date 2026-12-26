@@ -20988,6 +20988,16 @@
                 "type": "null"
               }
             ]
+          },
+          "profit_bridge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProfitBridgeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -22115,6 +22125,10 @@
           "delegated": {
             "type": "boolean",
             "title": "Delegated"
+          },
+          "counts": {
+            "type": "string",
+            "title": "Counts"
           }
         },
         "type": "object",
@@ -22125,7 +22139,8 @@
           "subject_id",
           "month",
           "moves",
-          "delegated"
+          "delegated",
+          "counts"
         ],
         "title": "HeldTalkOut"
       },
@@ -25296,13 +25311,18 @@
             },
             "type": "array",
             "title": "Backgrounds"
+          },
+          "trials": {
+            "type": "boolean",
+            "title": "Trials"
           }
         },
         "type": "object",
         "required": [
           "scenarios",
           "difficulties",
-          "backgrounds"
+          "backgrounds",
+          "trials"
         ],
         "title": "MetaOut"
       },
@@ -26003,6 +26023,14 @@
           },
           "pnl": {
             "$ref": "#/components/schemas/ptk__api__offices__PnlOut"
+          },
+          "refused": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Refused",
+            "default": []
           },
           "currency": {
             "type": "string",
@@ -26925,7 +26953,14 @@
             "title": "Relationships"
           },
           "practice_need_bp": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Practice Need Bp"
           },
           "moving_on_label": {
@@ -27603,6 +27638,40 @@
         ],
         "title": "PersonIn"
       },
+      "PersonMatterOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "client": {
+            "type": "string",
+            "title": "Client"
+          },
+          "lead": {
+            "type": "boolean",
+            "title": "Lead"
+          },
+          "planned_hours": {
+            "type": "number",
+            "title": "Planned Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "client",
+          "lead",
+          "planned_hours"
+        ],
+        "title": "PersonMatterOut",
+        "description": "PT-M30f (issue 70, A-7): an open matter the person is on."
+      },
       "PersonOrgOut": {
         "properties": {
           "unit_id": {
@@ -27954,6 +28023,58 @@
               }
             ],
             "title": "Burnout Since Turn"
+          },
+          "joined_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined Label"
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract"
+          },
+          "comp_last_cents": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comp Last Cents"
+          },
+          "matters": {
+            "items": {
+              "$ref": "#/components/schemas/PersonMatterOut"
+            },
+            "type": "array",
+            "title": "Matters",
+            "default": []
+          },
+          "planned_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Hours"
           }
         },
         "type": "object",
@@ -28694,6 +28815,11 @@
           "rate_bp": {
             "type": "integer",
             "title": "Rate Bp"
+          },
+          "renews_in_months": {
+            "type": "integer",
+            "title": "Renews In Months",
+            "default": 0
           },
           "exposure_cents": {
             "type": "integer",
@@ -29592,6 +29718,40 @@
         ],
         "title": "ProductOut"
       },
+      "ProfitBridgeOut": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "title": "Year"
+          },
+          "accounts_cents": {
+            "type": "integer",
+            "title": "Accounts Cents"
+          },
+          "working_capital_cents": {
+            "type": "integer",
+            "title": "Working Capital Cents"
+          },
+          "allocated_cents": {
+            "type": "integer",
+            "title": "Allocated Cents"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "accounts_cents",
+          "working_capital_cents",
+          "allocated_cents",
+          "text"
+        ],
+        "title": "ProfitBridgeOut",
+        "description": "PT-M30f (issue 70, A-13, B-4, D-7): the last closed year's two profits, reconciled. The\naccounts' profit counts work when it is done; the partners divide what turned into cash."
+      },
       "ProgrammeOut": {
         "properties": {
           "running": {
@@ -30447,6 +30607,19 @@
               }
             ],
             "title": "Won"
+          },
+          "winners": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Winners",
+            "default": []
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
           }
         },
         "type": "object",
@@ -31341,6 +31514,10 @@
           },
           "fit": {
             "$ref": "#/components/schemas/FitBand"
+          },
+          "office": {
+            "type": "string",
+            "title": "Office"
           }
         },
         "type": "object",
@@ -31348,7 +31525,8 @@
           "person_id",
           "name",
           "level",
-          "fit"
+          "fit",
+          "office"
         ],
         "title": "SeatCandidateOut"
       },
@@ -32651,6 +32829,14 @@
           "complete": {
             "type": "boolean",
             "title": "Complete"
+          },
+          "counts": {
+            "type": "string",
+            "title": "Counts"
+          },
+          "amounts": {
+            "type": "string",
+            "title": "Amounts"
           }
         },
         "type": "object",
@@ -32666,7 +32852,9 @@
           "max_moves",
           "answers",
           "reaction",
-          "complete"
+          "complete",
+          "counts",
+          "amounts"
         ],
         "title": "TalkPreviewOut"
       },
@@ -33805,6 +33993,17 @@
           "no_weight": {
             "type": "number",
             "title": "No Weight"
+          },
+          "voters": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voters"
           },
           "verdict": {
             "anyOf": [

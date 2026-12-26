@@ -153,6 +153,7 @@ class MetaOut(BaseModel):
     scenarios: list[ScenarioOut]
     difficulties: list[DifficultyOut]
     backgrounds: list[BackgroundOut]  # the founding partner's (spec 2.1)
+    trials: bool  # PT-M30f (issue 70, D-8): cases are played as trial weeks (case merit on)
 
 
 class GlossaryTermOut(BaseModel):
@@ -294,7 +295,9 @@ def create_app() -> FastAPI:
     @app.get("/api/meta", response_model=MetaOut, operation_id="getMeta")
     def get_meta() -> MetaOut:
         data = loader.game_data()
+        cases = loader.balance().cases
         return MetaOut(
+            trials=cases is not None and cases.enabled,
             scenarios=[
                 ScenarioOut(
                     id=s.id,

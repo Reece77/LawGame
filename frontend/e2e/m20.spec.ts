@@ -40,6 +40,7 @@ test('open Brussels under the EU institutions', async ({ page }) => {
   await form.getByLabel('Partners').fill('1');
   await form.getByLabel('Associates').fill('2');
   await page.getByTestId('open-submit').click();
+  await page.getByTestId('office-confirm-confirm').click(); // PT-M30f: its terms first
 
   const brussels = page.getByTestId('offices-table').getByTestId('office-row').filter({
     hasText: 'Brussels',

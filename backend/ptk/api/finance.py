@@ -33,7 +33,7 @@ from ptk.sim.data_models import GameData
 from ptk.sim.errors import NotFoundError
 from ptk.sim.geo.consolidation import fx_line
 from ptk.sim.ledger import REPORTING, UNDISTRIBUTED_PROFIT, BalanceKey, LedgerEntry, reporting_value
-from ptk.sim.partnership.common import cumulative_pnl
+from ptk.sim.partnership.common import cumulative_pnl, firm_partnership
 from ptk.sim.state import GameState
 
 RECEIVABLE_BUCKETS = ((0, 30), (31, 60), (61, 90), (91, 180), (181, None))  # tunable-exempt: days
@@ -107,6 +107,17 @@ class FxOut(BaseModel):
     rates: list[FxRateOut]
 
 
+class ProfitBridgeOut(BaseModel):
+    """PT-M30f (issue 70, A-13, B-4, D-7): the last closed year's two profits, reconciled. The
+    accounts' profit counts work when it is done; the partners divide what turned into cash."""
+
+    year: int
+    accounts_cents: int  # the accrual profit
+    working_capital_cents: int  # added to unpaid work and bills in the year (taken off)
+    allocated_cents: int  # what December allocated
+    text: str
+
+
 class FinanceOut(BaseModel):
     date_label: str
     kpis: KpisOut
@@ -116,6 +127,7 @@ class FinanceOut(BaseModel):
     wip_ageing: list[AgeBucketOut]
     receivables_ageing: list[AgeBucketOut]
     fx: FxOut | None = None  # PT-M19: only a firm with offices abroad
+    profit_bridge: ProfitBridgeOut | None = None  # None before the first December allocation
 
 
 class DisputeOut(BaseModel):
@@ -190,11 +202,37 @@ def _days(months: int) -> int:
     return round(months * DAYS_PER_MONTH)
 
 
+def _bridge(state: GameState, entries: list[LedgerEntry], december: int) -> ProfitBridgeOut | None:
+    fp = firm_partnership(state, state.player.id)
+    if december < 0 or fp.last_profit_cents is None:
+        return None
+    year = turn_to_ym(december, state.save_meta.start_ym)[0]
+    accounts = statements.accrual_pnl(
+        [e for e in entries if december - 11 <= e.turn <= december]
+    ).profit_cents
+    allocated = fp.last_profit_cents
+    tied = accounts - allocated
+    if tied >= 0:
+        why = "less what work done and billed but not yet paid grew by in the year"
+    else:
+        why = "plus what earlier years' unpaid work and bills brought in"
+    return ProfitBridgeOut(
+        year=year,
+        accounts_cents=accounts,
+        working_capital_cents=tied,
+        allocated_cents=allocated,
+        text=(
+            f"Two profits for {year}. The accounts count work when it is done; the partners "
+            f"divide only what the firm could pay: the accounts' profit, {why}."
+        ),
+    )
+
+
 def finance_view(path: Path, state: GameState, data: GameData) -> FinanceOut:
     firm = state.player.id
     billing = state.billing
     last = state.turn - 1
-    year = turn_to_ym(max(0, last), state.save_meta.start_ym)[0]
+    year, month = turn_to_ym(max(0, last), state.save_meta.start_ym)
     start_year = state.save_meta.start_ym[0]
     # turn of January of `year`: months since the start
     jan = (year - start_year) * 12 - (state.save_meta.start_ym[1] - 1)
@@ -206,7 +244,8 @@ def finance_view(path: Path, state: GameState, data: GameData) -> FinanceOut:
     names = _names(data)
     statements_out: list[PnlOut] = []
     for label, lo, hi in (
-        (f"{year} to date", jan, last),
+        # B-9: a year whose December has been played is the year, not "to date"
+        (str(year) if month == 12 else f"{year} to date", jan, last),
         (str(year - 1), jan - 12, jan - 1),
     ):
         if hi < 0:
@@ -288,7 +327,9 @@ def finance_view(path: Path, state: GameState, data: GameData) -> FinanceOut:
         )
         for t, k in snaps[-24:]
     ]
+    december = last if month == 12 else jan - 1  # tunable-exempt: the last closed year
     return FinanceOut(
+        profit_bridge=_bridge(state, entries, december),
         fx=_fx(state, balances, entries, data, firm, last),
         date_label=_label(state, state.turn),
         kpis=kpis,

@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Loading, LoadError } from '../core/components/ScreenState';
 import { useTableViews } from '../hooks/useTableViews';
@@ -121,8 +121,8 @@ function Header({ p }: { p: Partnership }) {
   const band = (r: { lo: number; hi: number }) => formatRange(r.lo, r.hi);
   return (
     <SimpleGrid cols={{ base: 2, md: 6 }}>
-      <Tile label="PEP (last year)" value={money(p.last_pep_cents)} testId="kpi-pep" />
-      <Tile label="Profit (last year)" value={money(p.last_profit_cents)} />
+      <Tile label="PEP (allocated, last year)" value={money(p.last_pep_cents)} testId="kpi-pep" />
+      <Tile label="Allocated profit (last year)" value={money(p.last_profit_cents)} />
       <Tile label="Partners' capital" value={money(p.capital_cents)} />
       <Tile label="True-up owed" value={money(p.true_up_owed_cents)} />
       <Tile
@@ -432,7 +432,7 @@ function Votes({ p, act }: { p: Partnership; act: Act }) {
               <Table.Td>{v.outcome ?? v.verdict ?? v.status}</Table.Td>
               <Table.Td>
                 {v.predicted_yes
-                  ? `${formatRange(v.predicted_yes.lo, v.predicted_yes.hi)} of ${v.total_weight} expected`
+                  ? `${formatRange(v.predicted_yes.lo, v.predicted_yes.hi)} of ${v.total_weight} expected${v.voters ? ` (${v.voters} equity partners vote)` : ''}`
                   : v.kind === 'election'
                     ? `${v.yes_weight} for the sitting managing partner, ${v.no_weight} against`
                     : `${v.yes_weight} for, ${v.no_weight} against`}
@@ -603,7 +603,9 @@ function Candidates({ p, act }: { p: Partnership; act: Act }) {
               <Table.Td>
                 {formatRange(c.business_development.lo, c.business_development.hi)}
               </Table.Td>
-              <Table.Td>{pct(c.practice_need_bp)}</Table.Td>
+              <Table.Td>
+                {c.practice_need_bp == null ? 'no month played yet' : pct(c.practice_need_bp)}
+              </Table.Td>
               <Table.Td>
                 {c.proposed ? (
                   humanize(c.proposed)
@@ -685,6 +687,7 @@ function CounterModal(props: {
 }
 
 function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: Label }) {
+  const { slug = '' } = useParams();
   const [comp, setComp] = useState<Record<number, string | number>>({});
   const [countering, setCountering] = useState<ApproachRow | null>(null);
   return (
@@ -692,6 +695,10 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
       <Title order={4} mb="xs">
         Approaches and departures
       </Title>
+      <Text size="xs" c="dimmed" mb="xs">
+        Partners are here. Rivals&apos; approaches to associates and staff are on{' '}
+        <Link to={`/game/${slug}/market`}>Market</Link>.
+      </Text>
       {p.approaches.length === 0 && p.departures.length === 0 && (
         <Text c="dimmed" size="sm">
           No approaches or departures.
@@ -702,7 +709,8 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
           <Group key={a.approach_id} align="end" data-testid={`approach-${a.approach_id}`}>
             <Text size="sm">
               {a.suitor} offers {a.name} {money(a.offer_comp_cents)} a year ({a.guarantee_years}{' '}
-              years guaranteed); answer by {a.respond_by_label}. {a.status}, {a.stay_label}.
+              {a.guarantee_years === 1 ? 'year' : 'years'} guaranteed); answer by{' '}
+              {a.respond_by_label}. {a.status}, {a.stay_label}.
             </Text>
             {(a.status === 'open' || a.status === 'countered') && (
               <>
@@ -827,6 +835,16 @@ function Laterals({ p, act, practice: label }: { p: Partnership; act: Act; pract
   );
 }
 
+// PT-M30f (issue 70, A-14): what each covenant compares, and what keeps the firm inside it
+const COVENANT_HELP: Record<string, string> = {
+  leverage:
+    'It caps the loan at a share of the last twelve months’ fees: collect bills faster, cut costs or repay.',
+  'partner capital':
+    'It wants partners’ capital to be at least a share of what is drawn: call capital, or repay from cash.',
+  'partner departures':
+    'It counts the books of partners who leave against the firm’s fees: keep the partners, or repay.',
+};
+
 export function RevolverCard({ p, act }: { p: Partnership; act?: Act }) {
   const r = p.revolver;
   return (
@@ -848,7 +866,11 @@ export function RevolverCard({ p, act }: { p: Partnership; act?: Act }) {
       {r.forecast && (
         <Text size="sm" c="orange" data-testid="cfo-forecast">
           Forecast: on the last months&apos; trend the {r.forecast.covenant} covenant breaks in
-          about {r.forecast.months} months ({money(r.forecast.drawn_cents)} drawn by then).
+          about {r.forecast.months} month{r.forecast.months === 1 ? '' : 's'} (
+          {money(r.forecast.drawn_cents)} drawn by then). A breach raises the rate and can end with
+          the bank calling the loan.{' '}
+          {COVENANT_HELP[r.forecast.covenant] ??
+            'Collect bills faster, cut costs or call capital to stay inside it.'}
         </Text>
       )}
       {act && r.drawn_cents > 0 && (

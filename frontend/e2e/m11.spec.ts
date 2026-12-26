@@ -31,6 +31,7 @@ test('open a London office with a team lift and qualify a trainee', async ({ pag
   await form.getByLabel('Partners').fill('1');
   await form.getByLabel('Associates').fill('2');
   await page.getByTestId('open-submit').click();
+  await page.getByTestId('office-confirm-confirm').click(); // PT-M30f: its terms first
   const rows = page.getByTestId('offices-table').getByTestId('office-row');
   await expect(rows.filter({ hasText: 'London' })).toBeVisible();
   await expect(rows.filter({ hasText: 'Team lift' })).toBeVisible();

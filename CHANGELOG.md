@@ -13,6 +13,7 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
   - **Delegation:** hiring replaces leavers; an area passes to a successor or waits for one; from stage 2 a partner may run an area whose seat has not opened; two crashes in delegated areas fixed.
   - **Capacity levers** on the Org screen: lay-offs (now with a reputation cost), short time, deferring the incoming class.
   - **News:** the credit crunch, Lehman, the euro crisis and the Brexit vote, as headlines and events.
+  - **Golden snapshots regenerated** (seeds 1-3), and **the state cache, PT-M25's, PT-M30's and PT-M30a's off fixtures and PT-M19's US-only fixture re-recorded:** partners' comparison pay, agreed fees earned by work, staffing on late matters, the month of joining and the new partnership fields change every run; none depends on the systems those fixtures switch off.
 
 - **PT-M30b, phase 3 balance** (brief `docs/tasks/PT-M30b-phase-3-balance.md`; runs alone in the simulation). Every row's verdict and reading is in the brief's "Decisions made".
   - **Switched on:** case merit (`cases.enabled: true`), with a motion to dismiss as pleadings end (ADR PT-0032 decision 13; `cases.dismissal.bp`); in-house keep-back at the dossier's low end (half its drift from 2005; `competitors.yaml`); delegated conversations in "automate every area" (`automation.areas.conversations.opt_in: false`; the product manager, 2026-12-20; ADR PT-0029 amended).

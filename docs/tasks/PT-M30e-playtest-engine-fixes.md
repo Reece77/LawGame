@@ -53,6 +53,7 @@
 10. **N-2, news.** Four dated items in `macro_history.yaml` (`news:`): August 2007, September 2008, May 2010, June 2016. Each is a headline and one event, queued by the engine. They move no index: the macro history already carries the effect.
 11. **An expectation changed on purpose.** `test_an_owner_who_leaves_hands_the_area_back` asserted the behaviour D-3 reports as the defect; two tests of the successor and the waiting area replace it.
 
+12. **Retention does not weaken a downturn's firms.** Steady, seeds 1-40, to December 2011: one firm of 40 fails on `main` (seed 11) and one here (seed 1); median 51 lawyers and $41M of fees against 50 and $39M. Setting the new lay-off reputation cost to zero leaves seed 1 failing (seeds 1-20), so it is not the cause.
 
 ## Follow-ups
 

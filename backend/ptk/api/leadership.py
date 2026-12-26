@@ -15,7 +15,6 @@ transaction (ADR-0014), logged to `decision_log`, and returns the fresh view.
 from __future__ import annotations
 
 import os
-import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,6 +26,7 @@ from simcore.org.seats import FitBand
 from simcore.people.reveal import revealed_range
 
 from ptk import loader
+from ptk.api.player_text import clean
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
@@ -47,6 +47,7 @@ from ptk.sim.firmorg.seats import (
     seated_holder,
     slots,
 )
+from ptk.sim.geo.cities import has_offices, work_city
 from ptk.sim.player_actions import Action
 from ptk.sim.state import GameState
 
@@ -79,6 +80,7 @@ class SeatCandidateOut(BaseModel):
     name: str
     level: str
     fit: FitBand
+    office: str  # PT-M30f (issue 70, C-8): the office they work in ("" with one office)
 
 
 class SeatGuardrailOut(BaseModel):
@@ -178,11 +180,11 @@ class AnswerIn(BaseModel):
 # developers; the player reads it without them ("(from a second office, PT-M11)" -> "(from a
 # second office)", "(PT-M15)" -> "", "from PT-M12's knowledge systems" -> "from the knowledge
 # systems").
-_MILESTONE = re.compile(r"\s*\(PT-M\d+[a-z]?\)|,\s*PT-M\d+[a-z]?(?=\))|PT-M\d+[a-z]?'s")
-
-
-def player_text(text: str) -> str:
-    return _MILESTONE.sub(lambda m: "the" if m.group(0).endswith("'s") else "", text)
+def _office(state: GameState, firm: int, pid: int, data: GameData) -> str:
+    if not has_offices(state, firm):
+        return ""
+    key = work_city(state, firm, state.person(pid))
+    return data.geo.city(key).label if data.geo.has_city(key) else key.replace("_", " ").title()
 
 
 def _name(state: GameState, pid: int) -> str:
@@ -287,6 +289,7 @@ def leadership_out(state: GameState, data: GameData, b: Balance) -> LeadershipOu
                         name=_name(state, c),
                         level=state.person(c).level,
                         fit=fit_band(s, b),
+                        office=_office(state, firm, c, data),
                     )
                     for c, s in candidates(state, firm, seat, b)[: b.seats.candidates_shown]
                 ]
@@ -323,8 +326,8 @@ def leadership_out(state: GameState, data: GameData, b: Balance) -> LeadershipOu
                 stage=seat.stage,
                 open=open_,
                 who=seat.who,
-                effect=player_text(seat.effect),
-                authority_does=player_text(seat.authority.does),
+                effect=clean(seat.effect),
+                authority_does=clean(seat.authority.does),
                 slots=slots_out,
             )
         )

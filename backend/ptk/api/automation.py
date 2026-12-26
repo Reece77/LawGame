@@ -15,6 +15,7 @@ transaction (ADR-0014), logged to `decision_log`, and returns the fresh view.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,7 @@ from ptk.sim.automation.digest import area_months, kpis, owner_note
 from ptk.sim.automation.models import AreaDecision, AreaOwner, AutoProposal
 from ptk.sim.data_models import Balance, GameData
 from ptk.sim.errors import NotFoundError
+from ptk.sim.firmorg.rules import lawyer_count
 from ptk.sim.firmorg.seat_models import PGL
 from ptk.sim.firmorg.seats import managing_partner
 from ptk.sim.ledger import CASH, reported
@@ -128,6 +130,13 @@ class AutomationOut(BaseModel):
     areas: list[AreaRowOut]
     proposals: list[ProposalOut]
     owners: list[OwnerRecordOut]
+    # PT-M30f (C-1, D-3): where the firm stands on the way to each stage, and what a Give costs
+    stage: int
+    lawyers: int
+    next_stage: int | None
+    next_stage_at: int | None  # lawyers
+    give_energy: int
+    energy_left: int
 
 
 class DigestAreaOut(BaseModel):
@@ -257,10 +266,25 @@ def proposal_out(state: GameState, p: AutoProposal, b: Balance) -> ProposalOut:
     )
 
 
+_STAGE = re.compile(r"opens at stage (\d+)")
+
+
+def with_route(reason: str | None, lawyers: int, b: Balance) -> str | None:
+    """PT-M30f (C-1): "opens at stage 3" with the lawyers that stage takes."""
+    if reason is None or (m := _STAGE.search(reason)) is None:
+        return reason
+    stage = int(m.group(1))
+    return f"{reason}: {b.partnership.stages[stage]} lawyers, and you have {lawyers}"
+
+
 def automation_out(state: GameState, data: GameData, b: Balance, cash: int) -> AutomationOut:
     firm = state.player.id
     auto = state.automation
     last = state.turn - 1
+    lawyers = lawyer_count(state, firm, data)
+    stage = state.player.stage
+    stages = b.partnership.stages
+    you = managing_partner(state, firm)
     rows = []
     for area in owners.area_keys(b):
         a = owners.area_def(b, area)
@@ -269,7 +293,7 @@ def automation_out(state: GameState, data: GameData, b: Balance, cash: int) -> A
         for slot in owners.area_slots(state, firm, area, b):
             o = auto.owner(firm, area, slot)
             people = owners.eligible_people(state, firm, area, slot, b, data)
-            reason = owners.cant_automate(state, firm, area, slot, b, data)
+            reason = with_route(owners.cant_automate(state, firm, area, slot, b, data), lawyers, b)
             status = "automated" if o is not None else ("unavailable" if reason else "manual")
             lines = [
                 d for d in auto.decisions if d.turn == last and (d.area, d.slot) == (area, slot)
@@ -307,6 +331,12 @@ def automation_out(state: GameState, data: GameData, b: Balance, cash: int) -> A
         areas=rows,
         proposals=[proposal_out(state, p, b) for p in proposals],
         owners=owner_records(state, b),
+        stage=stage,
+        lawyers=lawyers,
+        next_stage=stage + 1 if stage + 1 < len(stages) else None,
+        next_stage_at=stages[stage + 1] if stage + 1 < len(stages) else None,
+        give_energy=b.automation.change_energy,
+        energy_left=(state.person_state(you).energy or 0) if you is not None else 0,
     )
 
 

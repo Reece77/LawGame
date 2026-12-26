@@ -37,6 +37,7 @@ test('open Dubai in the DIFC and take a DIFC Courts dispute', async ({ page }) =
   await form.getByLabel('Partners').fill('2');
   await form.getByLabel('Associates').fill('3');
   await page.getByTestId('open-submit').click();
+  await page.getByTestId('office-confirm-confirm').click(); // PT-M30f: its terms first
   const dubai = page.getByTestId('offices-table').getByTestId('office-row').filter({
     hasText: 'Dubai',
   });
@@ -92,6 +93,7 @@ test('open Riyadh through an association', async ({ page }) => {
   await form.getByLabel('Partners').fill('1');
   await form.getByLabel('Associates').fill('2');
   await page.getByTestId('open-submit').click();
+  await page.getByTestId('office-confirm-confirm').click(); // PT-M30f: its terms first
   const riyadh = page.getByTestId('offices-table').getByTestId('office-row').filter({
     hasText: 'Riyadh',
   });

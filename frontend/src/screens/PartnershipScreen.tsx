@@ -17,12 +17,13 @@ import {
 } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { Loading, LoadError } from '../core/components/ScreenState';
 import { useTableViews } from '../hooks/useTableViews';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { formatDecimal, formatRange, formatYesNo } from '../lib/units';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import {
   usePartnership,
   usePartnershipAction,
@@ -43,7 +44,11 @@ import {
   formatRatio,
   humanize,
 } from '../core/lib/format';
+import { ConfirmModal } from '../components/ConfirmModal';
+import { EnergyCost } from '../components/EnergyCost';
+import { ForecastLine } from '../components/ForecastLine';
 import { Glossed } from '../components/Term';
+import { useCapitalCallPreview, useCounterPreview } from '../lib/previewsApi';
 
 // The Partnership screen (spec 16; PT-M4): partners (points, comp, contribution, capital,
 // a market band and a confidence label), the agreement and its votes, the December round
@@ -117,8 +122,8 @@ function Header({ p }: { p: Partnership }) {
   const band = (r: { lo: number; hi: number }) => formatRange(r.lo, r.hi);
   return (
     <SimpleGrid cols={{ base: 2, md: 6 }}>
-      <Tile label="PEP (last year)" value={money(p.last_pep_cents)} testId="kpi-pep" />
-      <Tile label="Profit (last year)" value={money(p.last_profit_cents)} />
+      <Tile label="PEP (allocated, last year)" value={money(p.last_pep_cents)} testId="kpi-pep" />
+      <Tile label="Allocated profit (last year)" value={money(p.last_profit_cents)} />
       <Tile label="Partners' capital" value={money(p.capital_cents)} />
       <Tile label="True-up owed" value={money(p.true_up_owed_cents)} />
       <Tile
@@ -143,7 +148,13 @@ function ElectionChoice({ p, act }: { p: Partnership; act: Act }) {
     .filter((x) => x.klass === 'equity' && !x.is_you)
     .map((x) => ({ value: String(x.person_id), label: x.name }));
   return (
-    <Alert color="red" title="You lost the election">
+    <Alert color="red" title="You lost the election" data-testid="election-choice">
+      <Text size="sm" mb="xs">
+        <b>Stay</b>: you keep your seat, points and practice, the new managing partner runs the
+        firm, and you stand again when their term ends. <b>Hand over</b>: you play the partner you
+        choose from now on, and your old self stays as a senior partner. Nothing changes until you
+        choose.
+      </Text>
       <Group>
         <Button size="xs" onClick={() => act.mutate({ kind: 'election', choice: 'stay' })}>
           Stay as a partner
@@ -159,6 +170,30 @@ function ElectionChoice({ p, act }: { p: Partnership; act: Act }) {
           Hand over and play them
         </Button>
       </Group>
+    </Alert>
+  );
+}
+
+/** B-2: the next election, when it is near or the partners could force one. */
+function ElectionNotice({ p }: { p: Partnership }) {
+  const e = p.election;
+  if (!e || (!e.soon && !e.petition)) return null;
+  return (
+    <Alert
+      color={e.due || e.petition ? 'orange' : 'yellow'}
+      title={
+        e.due
+          ? 'The managing partner is elected when you press Continue'
+          : e.soon
+            ? `The managing partner is elected in ${formatMonths(e.months_left)} (${e.ends_label})`
+            : 'The partners may petition for an election'
+      }
+      data-testid="election-notice"
+    >
+      <Text size="sm">
+        <Glossed text={e.rule} prose />
+      </Text>
+      {e.vote && <ForecastLine vote={e.vote} testId="election-forecast" />}
     </Alert>
   );
 }
@@ -322,10 +357,11 @@ function Partners({ p, act, practice }: { p: Partnership; act: Act; practice: La
     [p.comp_system, p.december, act.isPending, practice],
   );
   const views = useTableViews('partners');
+  const labelled = useLabelledRows(p.partners, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: p.partners,
+    data: labelled,
     getRowId: (r) => String(r.person_id),
     ...views.tableProps,
   });
@@ -334,6 +370,10 @@ function Partners({ p, act, practice }: { p: Partnership; act: Act; practice: La
       <Title order={4} mb="xs">
         Partners
       </Title>
+      <Text size="xs" c="dimmed" mb="xs">
+        Lobbying is one conversation a partner a month
+        <EnergyCost action="lobby" />: it moves their vote on this month&apos;s motions.
+      </Text>
       <div data-testid="partners-table">
         <DataTable
           views={views}
@@ -382,7 +422,7 @@ function Votes({ p, act }: { p: Partnership; act: Act }) {
           <Table.Tr>
             <Table.Th>Motion</Table.Th>
             <Table.Th>Status</Table.Th>
-            <Table.Th>For (predicted or cast)</Table.Th>
+            <Table.Th>For (expected or cast)</Table.Th>
             <Table.Th>Needed</Table.Th>
             <Table.Th />
           </Table.Tr>
@@ -391,11 +431,15 @@ function Votes({ p, act }: { p: Partnership; act: Act }) {
           {p.votes.map((v: VoteRow) => (
             <Table.Tr key={v.vote_id} data-testid={`vote-${v.kind}`}>
               <Table.Td>{v.title}</Table.Td>
-              <Table.Td>{v.status}</Table.Td>
+              <Table.Td>
+                {v.outcome ?? (v.verdict ? `${v.status}, ${v.verdict}` : v.status)}
+              </Table.Td>
               <Table.Td>
                 {v.predicted_yes
-                  ? `${formatRange(v.predicted_yes.lo, v.predicted_yes.hi)} of ${v.total_weight}`
-                  : `${v.yes_weight} for, ${v.no_weight} against`}
+                  ? `${formatRange(v.predicted_yes.lo, v.predicted_yes.hi)} of ${v.total_weight} expected${v.voters ? ` (${v.voters} equity partners vote)` : ''}`
+                  : v.kind === 'election'
+                    ? `${v.yes_weight} for the sitting managing partner, ${v.no_weight} against`
+                    : `${v.yes_weight} for, ${v.no_weight} against`}
               </Table.Td>
               <Table.Td>{v.status === 'open' ? formatDecimal(v.needed_weight) : ''}</Table.Td>
               <Table.Td>
@@ -414,7 +458,7 @@ function Votes({ p, act }: { p: Partnership; act: Act }) {
         </Table.Tbody>
       </Table>
       <Text size="xs" c="dimmed">
-        Votes are counted when you press Continue.
+        Votes are counted when you press Continue. An expected range holds about four times in five.
       </Text>
     </Card>
   );
@@ -424,6 +468,9 @@ function Agreement({ p, act }: { p: Partnership; act: Act }) {
   const [term, setTerm] = useState<string | null>(null);
   const [value, setValue] = useState('');
   const [call, setCall] = useState<string | number>(100000);
+  const [confirming, setConfirming] = useState(false);
+  const { slug = '' } = useParams();
+  const preview = useCapitalCallPreview(slug, dollars(call), confirming);
   const parse = (t: string, v: string): string | number | boolean => {
     const current = p.agreement.find((x) => x.term === t)?.value;
     if (typeof current === 'boolean') return v === 'true' || v === 'yes';
@@ -469,16 +516,49 @@ function Agreement({ p, act }: { p: Partnership; act: Act }) {
           onClick={() => term && act.mutate({ kind: 'terms', term, value: parse(term, value) })}
         >
           Put to a vote
+          <EnergyCost action="propose_terms" />
         </Button>
       </Group>
       <Group mt="sm" align="end">
         <NumberInput label="Capital call ($)" size="xs" value={call} onChange={setCall} min={1} />
         <Button
           size="xs"
-          onClick={() => act.mutate({ kind: 'capital_call', amount_cents: dollars(call) })}
+          disabled={dollars(call) <= 0}
+          onClick={() => setConfirming(true)}
+          data-testid="call-capital"
         >
-          Call capital
+          Call capital…
         </Button>
+        <ConfirmModal
+          opened={confirming}
+          title={`A capital call of ${money(dollars(call))}`}
+          confirm="Put it to a vote"
+          onClose={() => setConfirming(false)}
+          onConfirm={() =>
+            act.mutate(
+              { kind: 'capital_call', amount_cents: dollars(call) },
+              { onSettled: () => setConfirming(false) },
+            )
+          }
+          pending={act.isPending}
+          ready={preview.data !== undefined}
+          refusal={preview.data?.refusal ?? preview.error?.message}
+          testId="capital-call"
+        >
+          <Text size="sm">
+            The equity partners vote on it when you press Continue. If it passes, they pay it in by
+            points and the cash reaches the firm that month; if it fails, nothing is paid.
+          </Text>
+          {preview.data && !preview.data.refusal && (
+            <Text size="sm">
+              Your own share: <b>{money(preview.data.your_share_cents)}</b>. It takes{' '}
+              {preview.data.energy} energy.
+            </Text>
+          )}
+          {preview.data?.vote && (
+            <ForecastLine vote={preview.data.vote} testId="capital-call-forecast" />
+          )}
+        </ConfirmModal>
         <Switch
           label="Draws suspended"
           checked={p.draws_suspended}
@@ -527,7 +607,9 @@ function Candidates({ p, act }: { p: Partnership; act: Act }) {
               <Table.Td>
                 {formatRange(c.business_development.lo, c.business_development.hi)}
               </Table.Td>
-              <Table.Td>{pct(c.practice_need_bp)}</Table.Td>
+              <Table.Td>
+                {c.practice_need_bp == null ? 'no month played yet' : pct(c.practice_need_bp)}
+              </Table.Td>
               <Table.Td>
                 {c.proposed ? (
                   humanize(c.proposed)
@@ -558,13 +640,69 @@ function Candidates({ p, act }: { p: Partnership; act: Act }) {
   );
 }
 
+/** A-11, B-1: a counter's terms and what it does to the odds, before it is made. */
+function CounterModal(props: {
+  approach: ApproachRow;
+  compCents: number;
+  act: Act;
+  onClose: () => void;
+}) {
+  const { slug = '' } = useParams();
+  const { approach: a, compCents, act, onClose } = props;
+  const preview = useCounterPreview(slug, a.approach_id, compCents, 1);
+  const c = preview.data;
+  return (
+    <ConfirmModal
+      opened
+      title={`Counter ${a.suitor}'s offer to ${a.name}`}
+      confirm="Make the counter"
+      onClose={onClose}
+      onConfirm={() =>
+        act.mutate(
+          {
+            kind: 'counter',
+            approach_id: a.approach_id,
+            comp_cents: compCents,
+            guarantee_years: 1,
+          },
+          { onSettled: onClose },
+        )
+      }
+      pending={act.isPending}
+      ready={c !== undefined}
+      refusal={c?.refusal ?? preview.error?.message}
+      testId="counter-confirm"
+    >
+      {c && (
+        <>
+          <Text size="sm">
+            {c.name} gets <b>{money(c.raise_cents)}</b> a year more, guaranteed until{' '}
+            {c.guarantee_until_label ?? 'no date'}. {c.suitor} offers {money(c.offer_comp_cents)} a
+            year. It is paid only if they stay; they answer by {c.answer_by_label}. It takes{' '}
+            {c.energy} energy.
+          </Text>
+          <Text size="sm" data-testid="counter-effect">
+            Now: <b>{c.stay_before}</b>. With this counter: <b>{c.stay_after}</b>.
+          </Text>
+        </>
+      )}
+    </ConfirmModal>
+  );
+}
+
 function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: Label }) {
+  const { slug = '' } = useParams();
   const [comp, setComp] = useState<Record<number, string | number>>({});
+  const [countering, setCountering] = useState<ApproachRow | null>(null);
   return (
     <Card withBorder data-testid="approaches">
       <Title order={4} mb="xs">
         Approaches and departures
       </Title>
+      <Text size="xs" c="dimmed" mb="xs">
+        Partners are here. Rivals&apos; approaches to associates and staff are on{' '}
+        <Link to={`/game/${slug}/market`}>the Market screen</Link>.
+      </Text>
       {p.approaches.length === 0 && p.departures.length === 0 && (
         <Text c="dimmed" size="sm">
           No approaches or departures.
@@ -575,13 +713,15 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
           <Group key={a.approach_id} align="end" data-testid={`approach-${a.approach_id}`}>
             <Text size="sm">
               {a.suitor} offers {a.name} {money(a.offer_comp_cents)} a year ({a.guarantee_years}{' '}
-              years guaranteed); answer by {a.respond_by_label}. {a.status}, {a.stay_label}.
+              {a.guarantee_years === 1 ? 'year' : 'years'} guaranteed); answer by{' '}
+              {a.respond_by_label}. {a.status}, {a.stay_label}.
             </Text>
             {(a.status === 'open' || a.status === 'countered') && (
               <>
                 <NumberInput
                   size="xs"
                   w={170}
+                  min={0}
                   label="Counter: $ a year more, 1 year guaranteed"
                   aria-label={`Counter for ${a.name} ($ a year more)`}
                   value={comp[a.approach_id] ?? 100000}
@@ -590,21 +730,22 @@ function Approaches({ p, act, practice }: { p: Partnership; act: Act; practice: 
                 <Button
                   size="xs"
                   data-testid={`counter-${a.approach_id}`}
-                  onClick={() =>
-                    act.mutate({
-                      kind: 'counter',
-                      approach_id: a.approach_id,
-                      comp_cents: dollars(comp[a.approach_id] ?? 100000),
-                      guarantee_years: 1,
-                    })
-                  }
+                  onClick={() => setCountering(a)}
                 >
-                  Counter
+                  {a.status === 'countered' ? 'Counter again…' : 'Counter…'}
                 </Button>
               </>
             )}
           </Group>
         ))}
+        {countering && (
+          <CounterModal
+            approach={countering}
+            compCents={dollars(comp[countering.approach_id] ?? 100000)}
+            act={act}
+            onClose={() => setCountering(null)}
+          />
+        )}
         {act.error && act.variables?.kind === 'counter' && (
           <Alert color="red" title="The counter was refused" data-testid="counter-error">
             {act.error.message}
@@ -642,6 +783,7 @@ function Laterals({ p, act, practice: label }: { p: Partnership; act: Act; pract
           onClick={() => practice && act.mutate({ kind: 'lateral_search', practice })}
         >
           Engage a recruiter
+          <EnergyCost action="lateral_search" />
         </Button>
       </Group>
       <Table>
@@ -669,6 +811,7 @@ function Laterals({ p, act, practice: label }: { p: Partnership; act: Act; pract
                         onClick={() => act.mutate({ kind: 'diligence', person_id: c.person_id })}
                       >
                         Diligence
+                        <EnergyCost action="diligence" />
                       </Button>
                     )}
                     <Button
@@ -696,6 +839,16 @@ function Laterals({ p, act, practice: label }: { p: Partnership; act: Act; pract
   );
 }
 
+// PT-M30f (issue 70, A-14): what each covenant compares, and what keeps the firm inside it
+const COVENANT_HELP: Record<string, string> = {
+  leverage:
+    'It caps the loan at a share of the last twelve months’ fees: collect bills faster, cut costs or repay.',
+  'partner capital':
+    'It wants partners’ capital to be at least a share of what is drawn: call capital, or repay from cash.',
+  'partner departures':
+    'It counts the books of partners who leave against the firm’s fees: keep the partners, or repay.',
+};
+
 export function RevolverCard({ p, act }: { p: Partnership; act?: Act }) {
   const r = p.revolver;
   return (
@@ -717,7 +870,11 @@ export function RevolverCard({ p, act }: { p: Partnership; act?: Act }) {
       {r.forecast && (
         <Text size="sm" c="orange" data-testid="cfo-forecast">
           Forecast: on the last months&apos; trend the {r.forecast.covenant} covenant breaks in
-          about {r.forecast.months} months ({money(r.forecast.drawn_cents)} drawn by then).
+          about {r.forecast.months} month{r.forecast.months === 1 ? '' : 's'} (
+          {money(r.forecast.drawn_cents)} drawn by then). A breach raises the rate and can end with
+          the bank calling the loan.{' '}
+          {COVENANT_HELP[r.forecast.covenant] ??
+            'Collect bills faster, cut costs or call capital to stay inside it.'}
         </Text>
       )}
       {act && r.drawn_cents > 0 && (
@@ -758,8 +915,9 @@ export function PartnershipScreen() {
         <>
           <Header p={p} />
           <ElectionChoice p={p} act={act} />
+          <ElectionNotice p={p} />
           {!p.you_are_mp && (
-            <Alert color="yellow">
+            <Alert color="yellow" data-testid="not-mp">
               You are not managing partner: your practice and your votes are yours, the firm's
               decisions are not.
             </Alert>

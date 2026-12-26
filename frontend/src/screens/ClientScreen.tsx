@@ -2,6 +2,7 @@ import { Alert, Badge, Button, Group, Select, SimpleGrid, Stack, Text, Title } f
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { EnergyCost } from '../components/EnergyCost';
 import { DataTable } from '../components/DataTable';
 import { RiskBadge } from '../components/RiskBadge';
 import {
@@ -159,6 +160,11 @@ function CrossSell({ slug, c }: { slug: string; c: ClientDetail }) {
           Introduction made.
         </Alert>
       )}
+      <Text size="xs" c="dimmed" mb="xs" data-testid="introduce-help">
+        Choose the colleague to introduce, then Introduce. It can win the client&apos;s work in that
+        practice; one that falls flat costs a little of the relationship, and the client will not
+        take another for some months.
+      </Text>
       <Stack gap={8}>
         {c.cross_sell.map((x) => (
           <Group key={x.practice} justify="space-between" data-testid="cross-sell-row">
@@ -175,12 +181,13 @@ function CrossSell({ slug, c }: { slug: string; c: ClientDetail }) {
                 Nobody at the firm practises this yet
               </Text>
             ) : (
-              <Group gap="xs">
+              <Group gap="xs" align="end">
                 <Select
                   size="xs"
                   w={200}
+                  label="Colleague to introduce"
                   aria-label={`Colleague for ${x.label}`}
-                  placeholder="Colleague"
+                  placeholder="Choose"
                   data={x.colleagues.map((p) => ({ value: String(p.id), label: p.name }))}
                   value={chosen[x.practice] ?? null}
                   onChange={(v) => setChosen({ ...chosen, [x.practice]: v })}
@@ -198,6 +205,7 @@ function CrossSell({ slug, c }: { slug: string; c: ClientDetail }) {
                   aria-label={`Introduce for ${x.label}`}
                 >
                   Introduce
+                  <EnergyCost action="introduce" />
                 </Button>
               </Group>
             )}

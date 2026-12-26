@@ -6,6 +6,7 @@ import { Link, useParams } from 'react-router';
 import { DataTable } from '../components/DataTable';
 import { RiskBadge } from '../components/RiskBadge';
 import { useTableViews } from '../hooks/useTableViews';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import {
   useMatterMoneyById,
   useMatters,
@@ -128,10 +129,11 @@ export function MattersScreen() {
     [slug, practice, money],
   );
   const views = useTableViews('matters');
+  const labelled = useLabelledRows(matters.data ?? EMPTY, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: matters.data ?? EMPTY,
+    data: labelled,
     getRowId: (r) => String(r.id),
     ...views.tableProps,
   });

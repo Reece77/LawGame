@@ -17,6 +17,7 @@ import { DataTable } from '../components/DataTable';
 import { Glossed } from '../components/Term';
 import { Loading, LoadError } from '../core/components/ScreenState';
 import { formatMoneyWhole, humanize } from '../core/lib/format';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import { usePracticeLabels } from '../lib/api';
 import {
   useAnswerBenchOffer,
@@ -81,6 +82,7 @@ function alumColumns(slug: string) {
   ]);
 }
 
+const NO_REFERRALS: Referral[] = []; // one empty list, so the rows keep their identity
 const refHelper = createColumnHelper<GameTableFeatures, Referral>();
 function refColumns(slug: string, practice: (key: string) => string) {
   return refHelper.columns([
@@ -364,10 +366,11 @@ export function AlumniScreen() {
     data: data?.alumni ?? [],
     getRowId: (r) => String(r.person_id),
   });
+  const labelled = useLabelledRows(data?.referrals ?? NO_REFERRALS, practice);
   const referrals = useTable({
     features: gameTableFeatures,
     columns: refColumns(slug, practice),
-    data: data?.referrals ?? [],
+    data: labelled,
     getRowId: (r) => `${r.date_label}-${r.alum}-${r.client_id}-${r.practice}`,
   });
   const secondments = useTable({

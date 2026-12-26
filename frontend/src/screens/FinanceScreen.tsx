@@ -19,6 +19,7 @@ import { Loading, LoadError } from '../core/components/ScreenState';
 import { useTableViews } from '../hooks/useTableViews';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
 import { formatPct } from '../lib/units';
+import { useLabelledRows } from '../hooks/useLabelledRows';
 import {
   useBills,
   useFinance,
@@ -337,10 +338,11 @@ function Bills({ slug, bills }: { slug: string; bills: Bill[] }) {
     columnVisibility: {},
     columnOrder: [],
   });
+  const labelled = useLabelledRows(bills, columns);
   const table = useTable({
     features: gameTableFeatures,
     columns,
-    data: bills,
+    data: labelled,
     getRowId: (b) => String(b.id),
     ...views.tableProps,
   });
@@ -465,6 +467,45 @@ export function FinanceScreen() {
       <Kpis f={f} />
       <FxLine f={f} />
       <Statements f={f} />
+      {f.profit_bridge && (
+        <Card withBorder data-testid="profit-bridge">
+          <Title order={4} mb="xs">
+            Two profits, reconciled
+          </Title>
+          <Text size="sm" mb="xs">
+            <Glossed text={f.profit_bridge.text} prose />
+          </Text>
+          <Table>
+            <Table.Tbody>
+              {[
+                [`Profit in the ${f.profit_bridge.year} accounts`, f.profit_bridge.accounts_cents],
+                [
+                  f.profit_bridge.working_capital_cents < 0
+                    ? 'Plus the fall in unpaid work and bills'
+                    : 'Less growth in unpaid work and bills',
+                  -f.profit_bridge.working_capital_cents,
+                ],
+                ['Profit allocated in December', f.profit_bridge.allocated_cents],
+              ].map(([label, cents]) => (
+                <Table.Tr key={label}>
+                  <Table.Td>
+                    <Glossed text={String(label)} prose />
+                  </Table.Td>
+                  <Table.Td className="tst-num" ta="right">
+                    {formatMoneyWhole(Number(cents))}
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+          <Text size="xs" c="dimmed" mt="xs">
+            <Glossed
+              prose
+              text="Partnership's PEP and profit are the allocated ones. Overview and History use the accounts' profit over twelve months. Undistributed profit on the balance sheet is what earlier years earned in the accounts and has not been allocated."
+            />
+          </Text>
+        </Card>
+      )}
       <SimpleGrid cols={{ base: 1, md: 3 }}>
         <BalanceSheet f={f} />
         <Ageing title="Unbilled WIP by age" rows={f.wip_ageing} testId="wip-ageing" />

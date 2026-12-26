@@ -15,7 +15,7 @@ moves; it reads only the public preview, and its moves are checked again when th
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -55,6 +55,31 @@ class HeldTalkOut(BaseModel):
     month: str
     moves: list[str]  # the checked moves, as labels
     delegated: bool  # held by the executive committee (the Conversations area)
+    counts: str  # PT-M30f (issue 70, D-5): what it counts toward, in words
+
+
+# PT-M30f (D-5): what a conversation moves and where its amounts are set. The size of the move
+# is never shown: the other side's hidden traits scale it.
+COUNTS: Final = {
+    "pitch": "Counts toward the client's choice when the RFP is awarded.",
+    "lateral": "Moves their asking terms and how likely they are to accept your offer.",
+    "pay_talk": "Moves the partner's confidence in you before the profit is allocated.",
+    "client_crisis": "Answers the client's complaint and moves the relationship.",
+    "rainmaker": "Moves the partner's confidence. A counter-offer is still made on Partnership.",
+    "merger": "Moves the other firm's goodwill before the terms are answered.",
+}
+AMOUNTS: Final = {
+    "pitch": "Offering on fees takes {fee} off the rates of a big matter.",
+    "lateral": "No amount is agreed here: you set pay and guarantee in the offer on Partnership.",
+    "pay_talk": "No amount is agreed here: you set gates and adjustments in the comp round.",
+    "rainmaker": "No amount is agreed here: you set pay and guarantee in the counter-offer.",
+    "merger": "No split is agreed here: you put the terms on Mergers.",
+}
+
+
+def amounts_text(kind: str, balance: Balance) -> str:
+    fee = f"{balance.talks.pitch_fee_cut_bp / 100:g}%"  # tunable-exempt: bp to per cent
+    return AMOUNTS.get(kind, "").format(fee=fee)
 
 
 class TalksOut(BaseModel):
@@ -94,6 +119,8 @@ class TalkPreviewOut(BaseModel):
     answers: list[TalkAnswerOut]
     reaction: str  # the answers so far, together ('level' before any)
     complete: bool  # every prompt answered: the conversation can be held
+    counts: str  # PT-M30f (D-5): what it counts toward
+    amounts: str  # where its amounts are set ("" when it offers none)
 
 
 class TalkIn(BaseModel):
@@ -143,6 +170,7 @@ def talks_out(state: GameState, data: GameData, balance: Balance) -> TalksOut:
             month=format_turn(h.turn, start),
             moves=[move_label(m) for m in h.moves],
             delegated=h.delegated,
+            counts=COUNTS.get(h.kind, ""),
         )
         for h in mine[:HELD_SHOWN]
     ]
@@ -198,6 +226,8 @@ def preview_out(state: GameState, body: TalkIn, data: GameData, balance: Balance
         answers=answers,
         reaction=service.reaction(shown) if answers else "level",
         complete=len(answers) == len(prompts),
+        counts=COUNTS.get(p.kind, ""),
+        amounts=amounts_text(p.kind, balance),
     )
 
 

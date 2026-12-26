@@ -80,6 +80,7 @@ test('merge with a generated firm through both votes and clearance', async ({ pa
   const fair = view.targets.find((t: { key: string }) => t.key === key).fair_share_pct;
   await deal.getByTestId('terms-share').fill(String(fair));
   await deal.getByTestId('put-terms').click();
+  await page.getByTestId('terms-confirm-confirm').click(); // PT-M30f: the terms first
   await expect(deal.getByTestId('deal-stage')).toHaveText('Terms');
 
   // their partners counter; the MP has won the partners round (a test-only route) and accepts
@@ -98,6 +99,7 @@ test('merge with a generated firm through both votes and clearance', async ({ pa
   );
   await page.getByTestId('terms-share').fill(String(open.counter_share_pct - 4));
   await page.getByTestId('put-terms').click();
+  await page.getByTestId('terms-confirm-confirm').click(); // PT-M30f: the terms first
   await expect(page.getByTestId('deal-stage')).toHaveText('Terms'); // saved before Continue
 
   // both partnerships vote: conflicts are cleared, and it closes the next month. PT-M15: the
@@ -141,6 +143,7 @@ test('form a verein with a London firm', async ({ page }) => {
   await approach(page, slug, 'Lovells', 'Verein');
   await expect(page.getByTestId('deal-stage')).toHaveText('Talks');
   await page.getByTestId('put-terms').click();
+  await page.getByTestId('terms-confirm-confirm').click(); // PT-M30f: the terms first
   await expect(page.getByTestId('deal-stage')).toHaveText('Terms'); // saved before Continue
   await advanceMonths(page, slug, 2); // both partnerships vote, then it closes
   await answerBlocking(page, slug);

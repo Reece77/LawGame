@@ -80,6 +80,10 @@ const queryClient: QueryClient = new QueryClient({
       void queryClient.invalidateQueries({ queryKey: ['tutorial'] });
       void queryClient.invalidateQueries({ queryKey: ['mode'] });
       void queryClient.invalidateQueries({ queryKey: ['challenge-rankings'] });
+      // PT-M30f: any action may spend energy or answer what needed the player
+      for (const key of ['energy', 'needs', 'guidance', 'summary']) {
+        void queryClient.invalidateQueries({ queryKey: [key] });
+      }
     },
   }),
   defaultOptions: {

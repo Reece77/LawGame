@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { formatMoneyWhole } from '../core/lib/format';
 import { formatCase, useLeadershipAction, type SeatPitch } from '../lib/leadership';
 
+const BP_A_POINT = 100; // units: basis points in one per cent
+
 // A seat holder's pitch in the inbox (PT-M8; TST formulas.md 27.1): what, why, the cost, a
 // low, central and high case, and Approve, Modify (a class size or a rate rise) or Decline.
 export function PitchCard({ slug, pitch }: { slug: string; pitch: SeatPitch }) {
@@ -11,6 +13,7 @@ export function PitchCard({ slug, pitch }: { slug: string; pitch: SeatPitch }) {
   const [value, setValue] = useState<number | null>(null);
   const pending = pitch.status === 'pending';
   const unit = pitch.case_unit;
+  const rise = unit === 'bp';
   return (
     <Card withBorder data-testid="pitch-card">
       <Group justify="space-between">
@@ -20,11 +23,11 @@ export function PitchCard({ slug, pitch }: { slug: string; pitch: SeatPitch }) {
         </Text>
         <Group gap={6}>
           <Badge size="xs" variant={pending ? 'filled' : 'light'} data-testid="pitch-status">
-            {pitch.status}
+            {pitch.status.replaceAll('_', ' ')}
           </Badge>
           {pitch.follow_through && (
             <Badge size="xs" color={pitch.follow_through === 'hit' ? 'teal' : 'red'}>
-              {pitch.follow_through}
+              {pitch.follow_through === 'hit' ? 'delivered' : 'fell short'}
             </Badge>
           )}
           <Text size="sm" c="dimmed">
@@ -61,9 +64,12 @@ export function PitchCard({ slug, pitch }: { slug: string; pitch: SeatPitch }) {
                 <NumberInput
                   size="xs"
                   w={130}
-                  label={unit === 'bp' ? 'Rise (bp)' : 'Size (people)'}
-                  value={value ?? ''}
-                  onChange={(v) => setValue(v === '' ? null : Number(v))}
+                  label={rise ? 'Rise, %' : 'Size (people)'}
+                  step={rise ? 0.5 : 1}
+                  value={value === null ? '' : rise ? value / BP_A_POINT : value}
+                  onChange={(v) =>
+                    setValue(v === '' ? null : Math.round(Number(v) * (rise ? BP_A_POINT : 1)))
+                  }
                 />
                 <Button
                   size="xs"

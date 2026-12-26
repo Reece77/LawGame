@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ptk import loader
-from ptk.api.leadership import player_text
+from ptk.api.player_text import clean as player_text
 
 
 def test_seat_help_reads_without_milestone_ids() -> None:

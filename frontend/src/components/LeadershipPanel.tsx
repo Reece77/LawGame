@@ -18,6 +18,7 @@ import { Loading, LoadError } from '../core/components/ScreenState';
 import { humanize } from '../core/lib/format';
 import { formatRange } from '../lib/units';
 import { useLeadership, useLeadershipAction, type Seat, type SeatSlot } from '../lib/leadership';
+import { EnergyCost } from './EnergyCost';
 import { Glossed } from '../components/Term';
 
 // The Org screen's Leadership panel (PT-M8; spec 9.1-9.2): every seat open at the firm's
@@ -97,6 +98,8 @@ export function LeadershipPanel({ slug }: { slug: string }) {
               slug={slug}
               act={action.mutate}
               busy={action.isPending}
+              // D-3: the partners choose an elected committee: no Appoint to refuse
+              elected={seat.key === 'exco' && v.exco_mode === 'elected'}
             />
           )),
         )}
@@ -119,12 +122,14 @@ function SlotCard({
   slug,
   act,
   busy,
+  elected,
 }: {
   seat: Seat;
   slot: SeatSlot;
   slug: string;
   act: Act;
   busy: boolean;
+  elected: boolean;
 }) {
   const [pick, setPick] = useState<string | null>(null);
   const h = slot.holder;
@@ -167,7 +172,7 @@ function SlotCard({
           <Text size="xs">
             {h.ranges.map((r) => `${r.label} ${formatRange(r.lo, r.hi)}`).join(' · ')}
           </Text>
-          {seat.who !== 'player' && (
+          {seat.who !== 'player' && !elected && (
             <Group>
               <Button
                 size="compact-xs"
@@ -183,7 +188,13 @@ function SlotCard({
           )}
         </Stack>
       )}
-      {seat.who !== 'player' && (!h || !h.eligible) && (
+      {elected && !h && (
+        <Text size="sm" data-testid="seat-elected">
+          The partners elect this member each December; propose an appointed committee above to
+          choose them yourself.
+        </Text>
+      )}
+      {seat.who !== 'player' && !elected && (!h || !h.eligible) && (
         <Group align="flex-end" mb={6}>
           <Select
             size="xs"
@@ -192,7 +203,7 @@ function SlotCard({
             placeholder={slot.candidates.length ? 'Choose' : 'Nobody eligible'}
             data={slot.candidates.map((c) => ({
               value: String(c.person_id),
-              label: `${c.name} (${humanize(c.level)}, ${c.fit})`,
+              label: `${c.name} (${[humanize(c.level), c.office, c.fit].filter(Boolean).join(', ')})`,
             }))}
             value={pick}
             onChange={setPick}
@@ -210,6 +221,7 @@ function SlotCard({
             }}
           >
             Appoint
+            <EnergyCost action="appoint_seat" />
           </Button>
         </Group>
       )}

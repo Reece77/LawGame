@@ -346,7 +346,7 @@ export interface paths {
         /**
          * List Inbox
          * @description PT-M9: items from automated areas are left out unless `everything` (the month's
-         *     digest links to them, TST formulas.md 40.4).
+         *     digest links to them, TST formulas.md 40.4). PT-M30f: `limit` reaches older items.
          */
         get: operations["listInbox"];
         put?: never;
@@ -1070,6 +1070,131 @@ export interface paths {
         };
         /** Get Needs */
         get: operations["getNeeds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Summary */
+        get: operations["getFirmSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/energy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Energy */
+        get: operations["getEnergy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/partnership/capital-call-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capital Call */
+        get: operations["previewCapitalCall"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/partnership/approaches/{approach_id}/counter-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Counter */
+        get: operations["previewCounter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/offices/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Office
+         * @description Writes nothing (module docstring); a POST only for the form's body.
+         */
+        post: operations["previewOffice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/mergers/{deal_id}/terms-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Terms
+         * @description Writes nothing (module docstring); a POST only for the form's body.
+         */
+        post: operations["previewTerms"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/saves/{slug}/ending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Ending */
+        get: operations["getEnding"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3669,6 +3794,18 @@ export interface components {
             proposals: components["schemas"]["ProposalOut"][];
             /** Owners */
             owners: components["schemas"]["OwnerRecordOut"][];
+            /** Stage */
+            stage: number;
+            /** Lawyers */
+            lawyers: number;
+            /** Next Stage */
+            next_stage: number | null;
+            /** Next Stage At */
+            next_stage_at: number | null;
+            /** Give Energy */
+            give_energy: number;
+            /** Energy Left */
+            energy_left: number;
         };
         /** BackgroundOut */
         BackgroundOut: {
@@ -3858,6 +3995,16 @@ export interface components {
         CapitalAnswerIn: {
             /** Accept */
             accept: boolean;
+        };
+        /** CapitalCallPreviewOut */
+        CapitalCallPreviewOut: {
+            /** Refusal */
+            refusal: string | null;
+            /** Energy */
+            energy: number;
+            /** Your Share Cents */
+            your_share_cents: number;
+            vote: components["schemas"]["VoteForecastOut"] | null;
         };
         /** CapitalConvertIn */
         CapitalConvertIn: {
@@ -4559,6 +4706,31 @@ export interface components {
              */
             seat?: boolean;
         };
+        /** CounterPreviewOut */
+        CounterPreviewOut: {
+            /** Refusal */
+            refusal: string | null;
+            /** Energy */
+            energy: number;
+            /** Name */
+            name: string;
+            /** Suitor */
+            suitor: string;
+            /** Offer Comp Cents */
+            offer_comp_cents: number;
+            /** Raise Cents */
+            raise_cents: number;
+            /** Guarantee Years */
+            guarantee_years: number;
+            /** Guarantee Until Label */
+            guarantee_until_label: string | null;
+            /** Answer By Label */
+            answer_by_label: string;
+            /** Stay Before */
+            stay_before: string;
+            /** Stay After */
+            stay_after: string;
+        };
         /** CovenantOut */
         CovenantOut: {
             /** Name */
@@ -4722,6 +4894,86 @@ export interface components {
             choice: "stay" | "hand_over";
             /** Successor Id */
             successor_id?: number | null;
+        };
+        /**
+         * ElectionOut
+         * @description PT-M30f (B-2): the managing partner's next election.
+         */
+        ElectionOut: {
+            /** Due */
+            due: boolean;
+            /** Soon */
+            soon: boolean;
+            /** Ends Label */
+            ends_label: string;
+            /** Months Left */
+            months_left: number;
+            /** Petition */
+            petition: boolean;
+            vote: components["schemas"]["VoteForecastOut"] | null;
+            /** Rule */
+            rule: string;
+        };
+        /** EndingOut */
+        EndingOut: {
+            /** Ended */
+            ended: boolean;
+            /** Outcome */
+            outcome: string;
+            /** Title */
+            title: string;
+            /** Ended Label */
+            ended_label: string;
+            /** Firm Name */
+            firm_name: string;
+            /** Story */
+            story: string[];
+            /** Score */
+            score: number;
+            /** Score Parts */
+            score_parts: components["schemas"]["ScorePartOut"][];
+            /** Lawyers */
+            lawyers: number;
+            first_year: components["schemas"]["EndingYearOut"] | null;
+            best_year: components["schemas"]["EndingYearOut"] | null;
+            last_year: components["schemas"]["EndingYearOut"] | null;
+            /** Ranking Year */
+            ranking_year: number | null;
+            /** Ranking */
+            ranking: components["schemas"]["RankedFirmOut"][];
+            /** Leaders */
+            leaders: components["schemas"]["LeaderOut"][];
+            /** Milestones */
+            milestones: components["schemas"]["TimelineItemOut"][];
+        };
+        /** EndingYearOut */
+        EndingYearOut: {
+            /** Year */
+            year: number;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Pep Cents */
+            pep_cents: number | null;
+            /** Equity Partners */
+            equity_partners: number;
+            /** Rank */
+            rank: number | null;
+            /** Firms Ranked */
+            firms_ranked: number;
+        };
+        /**
+         * EnergyOut
+         * @description A-5: the founding partner's energy this month and what each action spends.
+         */
+        EnergyOut: {
+            /** Left */
+            left: number;
+            /** Per Month */
+            per_month: number;
+            /** Costs */
+            costs: {
+                [key: string]: number;
+            };
         };
         /**
          * EnterPracticeIn
@@ -4994,6 +5246,7 @@ export interface components {
             /** Receivables Ageing */
             receivables_ageing: components["schemas"]["AgeBucketOut"][];
             fx?: components["schemas"]["FxOut"] | null;
+            profit_bridge?: components["schemas"]["ProfitBridgeOut"] | null;
         };
         /**
          * FirmPoliciesOut
@@ -5033,6 +5286,23 @@ export interface components {
             id: number;
             /** Name */
             name: string;
+        };
+        /** FirmSummaryOut */
+        FirmSummaryOut: {
+            /** Lawyers */
+            lawyers: number;
+            /** Lawyers Year Ago */
+            lawyers_year_ago: number | null;
+            /** Revenue 12M Cents */
+            revenue_12m_cents: number;
+            /** Revenue Months */
+            revenue_months: number;
+            /** Pep Cents */
+            pep_cents: number | null;
+            /** Revolver Drawn Cents */
+            revolver_drawn_cents: number;
+            /** Lockup Days */
+            lockup_days: number | null;
         };
         /** @enum {string} */
         FitBand: "weak" | "fair" | "good" | "strong" | "unknown";
@@ -5362,6 +5632,8 @@ export interface components {
             moves: string[];
             /** Delegated */
             delegated: boolean;
+            /** Counts */
+            counts: string;
         };
         /** @enum {string} */
         HiringChannel: "campus" | "recruiter" | "job_post" | "referral";
@@ -5392,6 +5664,22 @@ export interface components {
             firms_ranked: number;
             /** Complete */
             complete: boolean;
+            /** Part */
+            part?: string | null;
+        };
+        /**
+         * HolidayAnswerOut
+         * @description PT-M30f: a major event the holiday answered, with the choice made.
+         */
+        HolidayAnswerOut: {
+            /** Event Id */
+            event_id: number;
+            /** Date Label */
+            date_label: string;
+            /** Title */
+            title: string;
+            /** Choice */
+            choice: string;
         };
         /**
          * HolidayIn
@@ -5421,6 +5709,11 @@ export interface components {
             max_months: number;
             /** Default Months */
             default_months: number;
+            /**
+             * Answered
+             * @default []
+             */
+            answered?: components["schemas"]["HolidayAnswerOut"][];
         };
         /** HoursIn */
         HoursIn: {
@@ -5462,6 +5755,11 @@ export interface components {
              * @default
              */
             screen?: string;
+            /**
+             * Topic
+             * @default
+             */
+            topic?: string;
         };
         /** InfluenceOut */
         InfluenceOut: {
@@ -5701,6 +5999,15 @@ export interface components {
         LeaderIn: {
             /** Person Id */
             person_id: number | null;
+        };
+        /** LeaderOut */
+        LeaderOut: {
+            /** Name */
+            name: string;
+            /** From Label */
+            from_label: string;
+            /** To Label */
+            to_label: string | null;
         };
         /** LeadershipOut */
         LeadershipOut: {
@@ -6203,7 +6510,7 @@ export interface components {
             counter_share_pct: number | null;
             /** Their Yes Pct */
             their_yes_pct: number | null;
-            prediction: components["schemas"]["MergerPredictionOut"] | null;
+            prediction: components["schemas"]["VoteForecastOut"] | null;
             /** Conflicts */
             conflicts: components["schemas"]["MergerConflictOut"][];
             /** Ended */
@@ -6254,17 +6561,6 @@ export interface components {
             card_rise_pct: number;
             /** Surrender Cents */
             surrender_cents: number;
-        };
-        /** MergerPredictionOut */
-        MergerPredictionOut: {
-            /** Yes Lo */
-            yes_lo: number;
-            /** Yes Hi */
-            yes_hi: number;
-            /** Total */
-            total: number;
-            /** Needed */
-            needed: number;
         };
         /** MergerRangeOut */
         MergerRangeOut: {
@@ -6350,6 +6646,8 @@ export interface components {
             merger_blocked: string;
             /** Verein Blocked */
             verein_blocked: string;
+            /** Possible */
+            possible: string;
         };
         /** MergerTermsIn */
         MergerTermsIn: {
@@ -6395,6 +6693,25 @@ export interface components {
             /** Rates */
             rates: string;
         };
+        /** MergerTermsPreviewOut */
+        MergerTermsPreviewOut: {
+            /** Refusal */
+            refusal: string | null;
+            /** Energy */
+            energy: number;
+            /**
+             * Form
+             * @enum {string}
+             */
+            form: "merger" | "verein";
+            /** Lines */
+            lines: string[];
+            /** Absorbed */
+            absorbed: boolean;
+            /** Pep Change Pct */
+            pep_change_pct: number | null;
+            vote: components["schemas"]["VoteForecastOut"] | null;
+        };
         /** MergersOut */
         MergersOut: {
             /** Targets */
@@ -6430,6 +6747,8 @@ export interface components {
             difficulties: components["schemas"]["DifficultyOut"][];
             /** Backgrounds */
             backgrounds: components["schemas"]["BackgroundOut"][];
+            /** Trials */
+            trials: boolean;
         };
         /** MeterOut */
         MeterOut: {
@@ -6672,6 +6991,11 @@ export interface components {
             /** Clients */
             clients: number;
             pnl: components["schemas"]["ptk__api__offices__PnlOut"];
+            /**
+             * Refused
+             * @default []
+             */
+            refused?: string[];
             /** Currency */
             currency: string;
             /** Presence */
@@ -6687,6 +7011,39 @@ export interface components {
              */
             jurisdiction_label?: string;
             local: components["schemas"]["LocalOut"] | null;
+        };
+        /** OfficePreviewOut */
+        OfficePreviewOut: {
+            /** Refusal */
+            refusal: string | null;
+            /** Energy */
+            energy: number;
+            /** City */
+            city: string;
+            /** Presence */
+            presence: string | null;
+            /** Jurisdiction Label */
+            jurisdiction_label: string | null;
+            /** Limits */
+            limits: string[];
+            /** Who */
+            who: string;
+            /** Rent Cents */
+            rent_cents: number;
+            /** Lease Months */
+            lease_months: number;
+            /** Lease Total Cents */
+            lease_total_cents: number;
+            /** Fit Out Cents */
+            fit_out_cents: number;
+            /** Licence Cost Cents */
+            licence_cost_cents: number;
+            /** Licence Months */
+            licence_months: number | null;
+            /** Cash At Signing Cents */
+            cash_at_signing_cents: number;
+            /** Cash Cents */
+            cash_cents: number;
         };
         /** OfficesOut */
         OfficesOut: {
@@ -6930,7 +7287,7 @@ export interface components {
             /** Relationships */
             relationships: number;
             /** Practice Need Bp */
-            practice_need_bp: number;
+            practice_need_bp: number | null;
             /** Moving On Label */
             moving_on_label: string | null;
         };
@@ -7011,6 +7368,7 @@ export interface components {
             you_are_mp: boolean;
             /** Election Choice Pending */
             election_choice_pending: boolean;
+            election: components["schemas"]["ElectionOut"] | null;
             /** Term Ends Label */
             term_ends_label: string | null;
             /** December */
@@ -7146,6 +7504,22 @@ export interface components {
             person_id: number;
         };
         /**
+         * PersonMatterOut
+         * @description PT-M30f (issue 70, A-7): an open matter the person is on.
+         */
+        PersonMatterOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Client */
+            client: string;
+            /** Lead */
+            lead: boolean;
+            /** Planned Hours */
+            planned_hours: number;
+        };
+        /**
          * PersonOrgOut
          * @description The org panel on a Person profile (own firm only).
          */
@@ -7247,6 +7621,19 @@ export interface components {
             book_cents: number | null;
             /** Burnout Since Turn */
             burnout_since_turn: number | null;
+            /** Joined Label */
+            joined_label?: string | null;
+            /** Contract */
+            contract?: string | null;
+            /** Comp Last Cents */
+            comp_last_cents?: number | null;
+            /**
+             * Matters
+             * @default []
+             */
+            matters?: components["schemas"]["PersonMatterOut"][];
+            /** Planned Hours */
+            planned_hours?: number | null;
         };
         /** PersonRefOut */
         PersonRefOut: {
@@ -7486,6 +7873,11 @@ export interface components {
             mod: number;
             /** Rate Bp */
             rate_bp: number;
+            /**
+             * Renews In Months
+             * @default 0
+             */
+            renews_in_months?: number;
             /** Exposure Cents */
             exposure_cents: number;
         };
@@ -7812,6 +8204,23 @@ export interface components {
             /** Standard Cents */
             standard_cents: number;
         };
+        /**
+         * ProfitBridgeOut
+         * @description PT-M30f (issue 70, A-13, B-4, D-7): the last closed year's two profits, reconciled. The
+         *     accounts' profit counts work when it is done; the partners divide what turned into cash.
+         */
+        ProfitBridgeOut: {
+            /** Year */
+            year: number;
+            /** Accounts Cents */
+            accounts_cents: number;
+            /** Working Capital Cents */
+            working_capital_cents: number;
+            /** Allocated Cents */
+            allocated_cents: number;
+            /** Text */
+            text: string;
+        };
         /** ProgrammeOut */
         ProgrammeOut: {
             /** Running */
@@ -7907,6 +8316,17 @@ export interface components {
             lo: number;
             /** Hi */
             hi: number;
+        };
+        /** RankedFirmOut */
+        RankedFirmOut: {
+            /** Rank */
+            rank: number;
+            /** Name */
+            name: string;
+            /** Revenue Cents */
+            revenue_cents: number;
+            /** Is You */
+            is_you: boolean;
         };
         /** RankingRowOut */
         RankingRowOut: {
@@ -8101,6 +8521,16 @@ export interface components {
             claims: string[];
             /** Won */
             won: boolean | null;
+            /**
+             * Winners
+             * @default []
+             */
+            winners?: string[];
+            /**
+             * Reason
+             * @default
+             */
+            reason?: string;
         };
         /** @enum {string} */
         RiskOut: "low" | "medium" | "high";
@@ -8364,6 +8794,13 @@ export interface components {
             /** Founding Label */
             founding_label: string;
         };
+        /** ScorePartOut */
+        ScorePartOut: {
+            /** Label */
+            label: string;
+            /** Points */
+            points: number;
+        };
         /** SearchOut */
         SearchOut: {
             /** Id */
@@ -8396,6 +8833,8 @@ export interface components {
             /** Level */
             level: string;
             fit: components["schemas"]["FitBand"];
+            /** Office */
+            office: string;
         };
         /** SeatDecisionOut */
         SeatDecisionOut: {
@@ -8861,6 +9300,10 @@ export interface components {
             reaction: string;
             /** Complete */
             complete: boolean;
+            /** Counts */
+            counts: string;
+            /** Amounts */
+            amounts: string;
         };
         /** TalkPromptOut */
         TalkPromptOut: {
@@ -9182,6 +9625,8 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** @enum {string} */
+        Verdict: "likely to pass" | "too close to call" | "likely to fail";
         /** VereinMemberOut */
         VereinMemberOut: {
             /** Key */
@@ -9208,6 +9653,18 @@ export interface components {
             /** Costs Cents */
             costs_cents: number;
         };
+        /** VoteForecastOut */
+        VoteForecastOut: {
+            /** Yes Lo */
+            yes_lo: number;
+            /** Yes Hi */
+            yes_hi: number;
+            /** Total */
+            total: number;
+            /** Needed */
+            needed: number;
+            verdict: components["schemas"]["Verdict"];
+        };
         /** VoteOut */
         VoteOut: {
             /** Vote Id */
@@ -9231,6 +9688,12 @@ export interface components {
             yes_weight: number;
             /** No Weight */
             no_weight: number;
+            /** Voters */
+            voters?: number | null;
+            /** Verdict */
+            verdict?: string | null;
+            /** Outcome */
+            outcome?: string | null;
         };
         /** WaiverIn */
         WaiverIn: {
@@ -10505,6 +10968,7 @@ export interface operations {
         parameters: {
             query?: {
                 everything?: boolean;
+                limit?: number;
             };
             header?: never;
             path: {
@@ -13189,6 +13653,428 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NeedsOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getFirmSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FirmSummaryOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEnergy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnergyOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewCapitalCall: {
+        parameters: {
+            query: {
+                amount_cents: number;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CapitalCallPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewCounter: {
+        parameters: {
+            query?: {
+                comp_cents?: number;
+                guarantee_years?: number;
+                seat?: boolean;
+            };
+            header?: never;
+            path: {
+                slug: string;
+                approach_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CounterPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewOffice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenOfficeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfficePreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    previewTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                deal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergerTermsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergerTermsPreviewOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getEnding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndingOut"];
                 };
             };
             /** @description Bad Request */

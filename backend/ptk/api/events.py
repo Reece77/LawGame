@@ -22,6 +22,7 @@ from simcore_llm.settings import load_settings, month_key, month_spend, reset_da
 from sqlalchemy import select
 
 from ptk import loader
+from ptk.api.player_text import clean, clean_title
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.db.core import make_sessionmaker, shared_engine
@@ -120,19 +121,22 @@ def event_view(state: GameState, event: GameEvent) -> EventOut:
         category=event.category,
         severity=event.severity,
         status=event.status,
-        title=event.title or "(being written)",
-        body=event.body,
+        title=clean_title(event.title) or "(being written)",
+        body=clean(event.body),
         choices=[
             EventChoiceOut(
                 key=c.key,
-                label=c.label,
-                effects=choice_texts(c, lambda e: effect_text(state, event, e, balance)),
+                label=clean(c.label),
+                effects=[
+                    clean(t)
+                    for t in choice_texts(c, lambda e: effect_text(state, event, e, balance))
+                ],
             )
             for c in event.choices
         ],
         chosen=event.chosen,
         source=event.source,
-        storyline=story.title if story else None,
+        storyline=clean_title(story.title) if story else None,
         people=[
             EventRefOut(id=p, name=full_name(known[p])) for p in event.person_ids if p in known
         ],
@@ -221,7 +225,7 @@ def make_events_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
                     turn=r.turn,
                     date_label=format_turn(r.turn, state.save_meta.start_ym),
                     kind=r.kind,
-                    text=r.text,
+                    text=clean(r.text),
                     source=r.source,
                 )
                 for r in rows

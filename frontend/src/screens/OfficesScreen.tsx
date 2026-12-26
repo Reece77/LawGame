@@ -10,10 +10,13 @@ import {
   Stack,
   Text,
   Title,
+  Table,
 } from '@mantine/core';
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useState } from 'react';
 import { useParams } from 'react-router';
+import { ConfirmModal } from '../components/ConfirmModal';
+import { useOfficePreview, type OfficePreview, type OpenOfficeBody } from '../lib/previewsApi';
 import { DataTable } from '../components/DataTable';
 import {
   useCloseOffice,
@@ -174,6 +177,20 @@ function OfficesTable({ o }: { o: Offices }) {
     <div className="tst-panel" data-testid="offices-table">
       <h3 className="tst-ptitle">Offices</h3>
       <DataTable table={table} label="Offices" rowTestId="office-row" />
+      {o.offices
+        .filter((r) => (r.refused ?? []).length > 0)
+        .map((r) => (
+          <div key={r.id} data-testid={`office-refused-${r.id}`}>
+            <Text size="sm" fw={600} mt="xs">
+              {r.label}: work it could not take in the last year
+            </Text>
+            {(r.refused ?? []).map((line) => (
+              <Text key={line} size="xs">
+                <Glossed text={line} prose />
+              </Text>
+            ))}
+          </div>
+        ))}
       <Text size="xs" c="dimmed" mt="xs">
         Lease liabilities {formatMoneyWhole(o.lease_liabilities_cents)} · leases run{' '}
         {o.lease_months} months · fit-out {formatMoneyWhole(o.fit_out_per_seat_cents)} a seat
@@ -268,6 +285,67 @@ function PresenceLimits({ o }: { o: Offices }) {
   );
 }
 
+/** C-2: an office's cost, people and presence, before the lease is signed. */
+function OfficeTerms({ t, seats }: { t: OfficePreview; seats: string }) {
+  const short = t.cash_at_signing_cents > t.cash_cents;
+  return (
+    <Table data-testid="office-terms">
+      <Table.Tbody>
+        <Table.Tr>
+          <Table.Td>Who</Table.Td>
+          <Table.Td>{t.who}</Table.Td>
+        </Table.Tr>
+        <Table.Tr>
+          <Table.Td>Space</Table.Td>
+          <Table.Td>{seats} seats</Table.Td>
+        </Table.Tr>
+        {t.presence && (
+          <Table.Tr>
+            <Table.Td>Presence</Table.Td>
+            <Table.Td data-testid="office-terms-presence">
+              {humanize(t.presence)}
+              {t.jurisdiction_label && ` (${t.jurisdiction_label})`}
+              {t.limits.map((x) => (
+                <Text size="xs" c="dimmed" key={x}>
+                  {x}
+                </Text>
+              ))}
+            </Table.Td>
+          </Table.Tr>
+        )}
+        <Table.Tr>
+          <Table.Td>Rent</Table.Td>
+          <Table.Td>
+            {formatMoneyWhole(t.rent_cents)} a month for {formatMonths(t.lease_months)} (
+            {formatMoneyWhole(t.lease_total_cents)} in all)
+          </Table.Td>
+        </Table.Tr>
+        <Table.Tr>
+          <Table.Td>Paid now</Table.Td>
+          <Table.Td data-testid="office-terms-cash">
+            {formatMoneyWhole(t.cash_at_signing_cents)}: fit-out {formatMoneyWhole(t.fit_out_cents)}
+            {t.licence_cost_cents > 0 && `, licence ${formatMoneyWhole(t.licence_cost_cents)}`}
+            <Text size="xs" c={short ? 'red' : 'dimmed'}>
+              {short ? 'More than' : 'From'} the {formatMoneyWhole(t.cash_cents)} of cash in hand,
+              before any recruiter&apos;s fee
+            </Text>
+          </Table.Td>
+        </Table.Tr>
+        {t.licence_months !== null && (
+          <Table.Tr>
+            <Table.Td>Licence</Table.Td>
+            <Table.Td>takes {formatMonths(t.licence_months)}</Table.Td>
+          </Table.Tr>
+        )}
+        <Table.Tr>
+          <Table.Td>Your time</Table.Td>
+          <Table.Td>{t.energy} energy</Table.Td>
+        </Table.Tr>
+      </Table.Tbody>
+    </Table>
+  );
+}
+
 function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const open = useOpenOffice(slug);
   const practices = usePracticeMarket(slug).data ?? [];
@@ -286,6 +364,22 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
   const [presence, setPresence] = useState<string | null>(null);
   const choices = chosen?.choices ?? [];
   const choice = choices.find((j) => j.key === jurisdiction) ?? choices[0];
+  const [confirming, setConfirming] = useState(false);
+  const body: OpenOfficeBody | null = city
+    ? {
+        city,
+        seats: Number(seats),
+        how: how as 'organic' | 'lateral_group' | 'team_lift',
+        practice,
+        rival_key: how === 'team_lift' ? rival : null,
+        partner_id: how === 'organic' && partner ? Number(partner) : null,
+        partners,
+        associates,
+        jurisdiction: choices.length > 1 && choice ? choice.key : null,
+        presence: (presence ?? null) as OpenOfficeBody['presence'],
+      }
+    : null;
+  const preview = useOfficePreview(slug, confirming ? body : null);
   const partnersHere = o.lawyers.filter(
     (l) => l.office_id === 0 && (l.level === 'equity partner' || l.level === 'income partner'),
   );
@@ -315,6 +409,16 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
             }}
             data-testid="open-jurisdiction"
           />
+        )}
+        {choice && choice.presence.length === 1 && (
+          <Text size="sm" data-testid="only-presence">
+            Presence: {humanize(choice.presence[0] ?? '')} (the only kind open now)
+          </Text>
+        )}
+        {choice && choice.presence.length === 0 && (
+          <Text size="sm" c="orange">
+            {choice.label} lets no foreign firm open now.
+          </Text>
         )}
         {choice && choice.presence.length > 1 && (
           <Select
@@ -391,24 +495,23 @@ function OpenForm({ o, slug }: { o: Offices; slug: string }) {
           disabled={city === null}
           loading={open.isPending}
           data-testid="open-submit"
-          onClick={() =>
-            city &&
-            open.mutate({
-              city,
-              seats: Number(seats),
-              how: how as 'organic' | 'lateral_group' | 'team_lift',
-              practice,
-              rival_key: how === 'team_lift' ? rival : null,
-              partner_id: how === 'organic' && partner ? Number(partner) : null,
-              partners,
-              associates,
-              jurisdiction: choices.length > 1 && choice ? choice.key : null,
-              presence: (presence ?? null) as Parameters<typeof open.mutate>[0]['presence'],
-            })
-          }
+          onClick={() => setConfirming(true)}
         >
-          Sign the lease
+          Review the lease…
         </Button>
+        <ConfirmModal
+          opened={confirming}
+          title={`Open an office in ${chosen?.label ?? ''}`}
+          confirm="Sign the lease"
+          onClose={() => setConfirming(false)}
+          onConfirm={() => body && open.mutate(body, { onSettled: () => setConfirming(false) })}
+          pending={open.isPending}
+          ready={preview.data !== undefined}
+          refusal={preview.data?.refusal ?? preview.error?.message}
+          testId="office-confirm"
+        >
+          {preview.data && !preview.data.refusal && <OfficeTerms t={preview.data} seats={seats} />}
+        </ConfirmModal>
       </Group>
       {open.error && (
         <Alert color="red" mt="xs" data-testid="open-error">

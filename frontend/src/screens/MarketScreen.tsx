@@ -16,6 +16,7 @@ import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CompetitorsPanel } from '../components/Competitors';
 import { DataTable } from '../components/DataTable';
+import { EnergyCost } from '../components/EnergyCost';
 import { useTableViews } from '../hooks/useTableViews';
 import {
   useApproachFreeAgents,
@@ -174,7 +175,23 @@ function Approaches({ slug, approaches }: { slug: string; approaches: MarketView
         Approaches to our people
       </Title>
       {counter.error && <Alert color="red">{counter.error.message}</Alert>}
+      <Text size="xs" c="dimmed" mb="xs" data-testid="approaches-help">
+        Associates and staff are here. Equity partners&apos; approaches, with their odds and
+        counter-offers, are on <Link to={`/game/${slug}/partnership`}>the Partnership screen</Link>.
+        A counter matches the rival&apos;s offer: they stay, and their pay rises to it from the next
+        payroll.
+      </Text>
       <Table>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>Person</Table.Th>
+            <Table.Th>Rival</Table.Th>
+            <Table.Th>Offer</Table.Th>
+            <Table.Th>Status</Table.Th>
+            <Table.Th>Odds</Table.Th>
+            <Table.Th />
+          </Table.Tr>
+        </Table.Thead>
         <Table.Tbody>
           {approaches.map((a) => (
             <Table.Tr key={a.id} data-testid="approach-row">
@@ -185,10 +202,13 @@ function Approaches({ slug, approaches }: { slug: string; approaches: MarketView
                 <Link to={`/game/${slug}/market/rivals/${a.firm.id}`}>{a.firm.name}</Link>
               </Table.Td>
               <Table.Td className="tst-num">{formatMoneyWhole(a.offer_cents)} a year</Table.Td>
+              <Table.Td>
+                {a.status === 'pending' ? 'Deciding' : humanize(a.status)}, since {a.made_label}
+              </Table.Td>
               <Table.Td>{a.odds}</Table.Td>
               <Table.Td>
                 <Button size="xs" loading={counter.isPending} onClick={() => counter.mutate(a.id)}>
-                  Counter
+                  Counter with {formatMoneyWhole(a.offer_cents)}
                 </Button>
               </Table.Td>
             </Table.Tr>
@@ -239,10 +259,17 @@ function Rfps({ slug, rfps, claims }: { slug: string; rfps: Rfp[]; claims: strin
               Contenders: {r.contenders.join(' · ')}
             </Text>
             {r.status === 'open' && !r.pitched && <Pitch slug={slug} rfp={r} claims={claims} />}
+            {r.reason && (
+              <Text size="sm" data-testid="rfp-reason">
+                <Glossed text={r.reason} prose />
+              </Text>
+            )}
             {r.pitched && (
               <Text size="sm">
                 Pitched with {r.team.map((t) => t.name).join(', ')}
-                {r.claims.length > 0 ? `; claims: ${r.claims.map(humanize).join(', ')}` : ''}
+                {r.claims.length > 0
+                  ? `; claims: ${r.claims.map((c) => CLAIM_LABEL[c] ?? humanize(c)).join(', ')}`
+                  : ''}
               </Text>
             )}
           </div>
@@ -264,6 +291,16 @@ function Pitch({ slug, rfp, claims }: { slug: string; rfp: Rfp; claims: string[]
     </Button>
   );
 }
+
+// PT-M30f (issue 70, A-10): what each claim needs to count for you; one that doesn't stand up
+// counts against the pitch. The engine judges it (rivals/rfp.py `substantiated`).
+const CLAIM_LABEL: Record<string, string> = { ai_efficiency: 'AI efficiency' };
+const CLAIM_HELP: Record<string, string> = {
+  references: 'Helps if you have closed a matter for a client in this sector; hurts if not.',
+  track_record: 'Helps if you have closed three matters in this practice; hurts if not.',
+  continuity: "Helps if the pitch's lead is this client's relationship partner; hurts if not.",
+  ai_efficiency: 'From 2023: helps if your technology keeps up with rivals; hurts if not.',
+};
 
 function PitchForm({ slug, rfp, claims }: { slug: string; rfp: Rfp; claims: string[] }) {
   const people = usePeople(slug);
@@ -293,7 +330,12 @@ function PitchForm({ slug, rfp, claims }: { slug: string; rfp: Rfp; claims: stri
       >
         <Group gap="xs">
           {claims.map((c) => (
-            <Checkbox key={c} value={c} label={<Glossed text={humanize(c)} prose />} />
+            <Checkbox
+              key={c}
+              value={c}
+              label={<Glossed text={CLAIM_LABEL[c] ?? humanize(c)} prose />}
+              description={CLAIM_HELP[c]}
+            />
           ))}
         </Group>
       </Checkbox.Group>
@@ -305,6 +347,7 @@ function PitchForm({ slug, rfp, claims }: { slug: string; rfp: Rfp; claims: stri
         data-testid="pitch-button"
       >
         Pitch
+        <EnergyCost action="pitch" />
       </Button>
       {pitch.error && (
         <Text c="red" size="xs">

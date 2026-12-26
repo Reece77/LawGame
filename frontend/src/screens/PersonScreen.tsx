@@ -6,7 +6,7 @@ import { rangeText } from '../core/lib/attr';
 import { StrainBar } from '../components/StrainBar';
 import { usePerson, type PersonProfile } from '../lib/api';
 import { Loading, LoadError } from '../core/components/ScreenState';
-import { formatHours, formatMoneyWhole, humanize } from '../core/lib/format';
+import { formatHours, formatMoneyWhole, formatWhole, humanize } from '../core/lib/format';
 import { Glossed, Term } from '../components/Term';
 
 // The Person profile (spec 16): skills and personality as revealed ranges, the practice
@@ -38,6 +38,70 @@ function Rows({ items }: { items: PersonProfile['skills'] }) {
         </div>
       ))}
     </>
+  );
+}
+
+// PT-M30f (issue 70, A-7): morale, pay, contract and this month's matters, so "who gets the
+// next big matter" can be answered here.
+function Work({ slug, p }: { slug: string; p: PersonProfile }) {
+  const matters = p.matters ?? [];
+  return (
+    <SimpleGrid cols={{ base: 1, md: 2 }} data-testid="person-work">
+      <Panel title="Contract and morale">
+        <div className="tst-row">
+          <span>
+            <Glossed text="Morale" />
+          </span>
+          <span className="tst-num" data-testid="person-morale">
+            {p.morale == null
+              ? 'Not tracked for founding partners'
+              : `${formatWhole(p.morale)} out of 100`}
+          </span>
+        </div>
+        <div className="tst-row">
+          <span>Contract</span>
+          <span data-testid="person-contract">
+            <Glossed text={p.contract ?? 'None'} prose />
+            {p.joined_label ? `, since ${p.joined_label}` : ''}
+          </span>
+        </div>
+        <div className="tst-row">
+          <span>Pay</span>
+          <span className="tst-num" data-testid="person-pay">
+            {p.comp_last_cents != null
+              ? `${formatMoneyWhole(p.comp_last_cents)} allocated last December`
+              : p.salary_cents
+                ? `${formatMoneyWhole(p.salary_cents)} a year`
+                : 'A share of the profit, first allocated in December'}
+          </span>
+        </div>
+      </Panel>
+      <Panel title="Open matters">
+        {matters.length === 0 ? (
+          <Text size="sm" c="dimmed">
+            <Glossed
+              text="Not on a named matter: their hours go to the clients' flow work."
+              prose
+            />
+          </Text>
+        ) : (
+          <>
+            {matters.map((m) => (
+              <div className="tst-row" key={m.id} data-testid="person-matter">
+                <span>
+                  <Link to={`/game/${slug}/matters/${m.id}`}>{m.name}</Link>
+                  {m.lead && ' (lead)'}
+                </span>
+                <span className="tst-num">{formatHours(m.planned_hours)} a month</span>
+              </div>
+            ))}
+            <Text size="xs" c="dimmed">
+              {formatHours(p.planned_hours ?? 0)} planned a month in all.
+            </Text>
+          </>
+        )}
+      </Panel>
+    </SimpleGrid>
   );
 }
 
@@ -167,6 +231,8 @@ export function PersonScreen() {
           <Rows items={p.personality} />
         </Panel>
       </SimpleGrid>
+
+      {p.own_firm && <Work slug={slug} p={p} />}
 
       {p.own_firm && <PersonOrgPanel slug={slug} personId={p.id} />}
 

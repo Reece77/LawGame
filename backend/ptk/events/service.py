@@ -40,6 +40,7 @@ from ptk.sim.data_models import Balance, GameData
 from ptk.sim.firmevents.content import CONTENT
 from ptk.sim.firmevents.data import CATALOG, SCHEME
 from ptk.sim.firmevents.render import subject_names
+from ptk.sim.partnership.common import firm_partnership
 from ptk.sim.state import GameState
 
 log = logging.getLogger(__name__)
@@ -259,8 +260,8 @@ def fallback_text(
                 lines.append(f"{firm.name} delivers for {who} on {row.name}")
             if row.closed_turn == turn and row.outcome in ("lost", "collapsed"):
                 lines.append(f"Setback for {who} as {row.name} ends badly")
-        facts = lines[:3] or [f"A quiet month in the New York legal market ({date})."]
-        text = "\n".join(lines[:3]) or "Quiet month for New York's law firms"
+        facts = lines[:3] or [f"No headlines about {firm.name} this month ({date})."]
+        text = "\n".join(lines[:3]) or f"No headlines about {firm.name} this month"
         return text, facts
     if kind == "matter_brief" and ref_id is not None:
         m = state.market.matter(ref_id)
@@ -294,10 +295,13 @@ def fallback_text(
         f"Last month's work at standard rates: ${kpis.monthly_fees_cents // CENTS_PER_DOLLAR:,}.",
     ]
     if kind == "year_end_letter":
-        text = (
-            f"Partners, {year} is done. " + " ".join(facts) + " Thank you for the year's work; "
-            "the year ahead asks as much of us again."
-        )
+        # PT-M30f (issue 70, B-10): the letter knows how the year ended
+        profit = firm_partnership(state, firm.id).last_profit_cents
+        thanks = " Thank you for the year's work; the year ahead asks as much of us again."
+        if profit is not None and profit < 0:
+            facts.append(f"The year closed at a loss of ${-profit // CENTS_PER_DOLLAR:,}.")
+            thanks = " It was a hard year, and the next must be a better one."
+        text = f"Partners, {year} is done. " + " ".join(facts) + thanks
         return text, facts
     return "Partners, a short note on where the firm stands. " + " ".join(facts), facts
 

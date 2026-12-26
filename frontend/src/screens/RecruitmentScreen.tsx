@@ -19,6 +19,7 @@ import {
 import { createColumnHelper, useTable } from '@tanstack/react-table';
 import { useCallback, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
+import { EnergyCost } from '../components/EnergyCost';
 import { DataTable } from '../components/DataTable';
 import { Term } from '../components/Term';
 import { Loading, LoadError } from '../core/components/ScreenState';
@@ -274,6 +275,7 @@ function SearchesTable({ r, run }: { r: Recruitment; run: (a: RecruitmentAction)
                       onClick={() => run({ kind: 'scout', searchId: s.id })}
                     >
                       Scout
+                      <EnergyCost action="scout" />
                     </Button>
                   )}
                   {s.status === 'open' && (
@@ -369,6 +371,7 @@ function candidateColumns(
               onClick={() => run({ kind: 'interview', candidateId: c.id })}
             >
               {c.interviewed ? 'Interview again' : 'Interview'}
+              <EnergyCost action="interview" />
             </Button>
             <Button
               size="compact-xs"
@@ -377,6 +380,7 @@ function candidateColumns(
               onClick={() => run({ kind: 'reference', candidateId: c.id })}
             >
               References
+              <EnergyCost action="reference_check" />
             </Button>
             {c.pending_offer_id === null ? (
               <>

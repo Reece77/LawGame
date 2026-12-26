@@ -122,11 +122,16 @@ def test_the_programme_row_pools_seeds() -> None:
 @pytest.mark.parametrize(
     ("target", "at", "past"),
     [
-        ("T17", 25 / 40, 26 / 40),
-        ("T4.steady", 1.41, 1.42),
+        ("T17", 26 / 40, 27 / 40),
+        ("T4.steady", 1.4373, 1.45),
         ("PT-M24.leavers", 0.0208, 0.022),  # 58.4% against 56.3% (0.020755)
-        ("PT-M26.cases", 0.0, 0.5),
+        ("PT-M26.cases", 0.5, 1.0),
         ("T9.heeded", 6 / 40, 7 / 40),
+        # PT-M30e (Reece, 2026-12-26): these three, and T4.steady, T17 and PT-M26.cases above,
+        # at the nightly on 743159b
+        ("T8.corporate", -0.0995, -0.09),
+        ("PT-M26.cash", 0.063, 0.07),
+        ("T24.return", 0.0733, 0.08),
     ],
 )
 def test_the_rows_left_for_reece_are_known_misses_at_their_readings(
@@ -143,7 +148,8 @@ def test_the_rows_left_for_reece_are_known_misses_at_their_readings(
 
 @pytest.mark.parametrize(
     "target",
-    ["T13", "T22.five_year", "T24.return", "PT-M26.cash", "PT-M24.growth", "PT-M14.fixed_fees"],
+    # PT-M30e (Reece, 2026-12-26): T24.return and PT-M26.cash miss again and have rows above
+    ["T13", "T22.five_year", "PT-M24.growth", "PT-M14.fixed_fees"],
 )
 def test_the_rows_pt_m30b_closed_have_no_known_miss(target: str) -> None:
     from ptk.balance.known_misses import known_miss

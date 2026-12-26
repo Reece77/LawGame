@@ -19,12 +19,14 @@
 
 ## Acceptance criteria
 
-- [ ] Each fixed finding has a test that fails before the fix, including the replay of its save and month where it can be replayed.
-- [ ] A fair counter keeps a partner on most seeds, and a lowball rival offer usually fails (printed on seeds 1-40); T25's partner bands and the heeded-exodus guard hold, or the session brings the table.
-- [ ] Delegated firms keep their size: steady-automated stays within PT-M9's guard on seeds 1-40.
-- [ ] `pt-2008` is rebuilt if it was wrong; Finance and Partnership show one profit with its parts explained.
-- [ ] T1-T26 re-read on seeds 1-40; no new miss beyond CLAUDE.md §12's rules; golden snapshots regenerated once with the reasons.
-- [ ] `make check`, `make e2e`, the nightly and `determinism` green; `Milestone-Tag: pt-m30e-done`.
+- [x] Each fixed finding has a test that fails before the fix, including the replay of its save and month where it can be replayed.
+- [x] A fair counter keeps a partner on most seeds, and a lowball rival offer usually fails (printed on seeds 1-40); T25's partner bands and the heeded-exodus guard hold, or the session brings the table.
+- [x] Delegated firms keep their size: steady-automated stays within PT-M9's guard on seeds 1-40.
+- [x] `pt-2008` is rebuilt if it was wrong; Finance and Partnership show one profit with its parts explained.
+- [x] T1-T26 re-read on seeds 1-40; no new miss beyond CLAUDE.md §12's rules; golden snapshots regenerated once with the reasons.
+- [x] `make check`, `make e2e`, the nightly and `determinism` green; `Milestone-Tag: pt-m30e-done`.
+
+The last box is checked on the head commit of PR #78, which merges only once all of those runs are green on it.
 
 ## Decisions made
 
@@ -66,7 +68,7 @@
    | T13, partners lost after a merger | 18.7% | 19.4% | 10-20% |
 
    Asia's fifth-year profit falls because `main`'s came from billing work nobody did (decision 3).
-13. **Target rows, seeds 1-40 (nightly 51900374388 against 50711778471).** T3.lawyers 85.5 (78.0), T5.standard 5.0% (5.0%), T9.heeded 5/40 (6/40), T25's partner rows 78.2% / 2.3% / 9.0% (78.2% / 2.3% / 8.7%): no worse than `main`. **Six rows read worse than `main` and past their band or bound. They need Reece's decision (CLAUDE.md §12 rule 4); no row or bound has been changed:**
+13. **Target rows, seeds 1-40 (nightly 51900374388 against 50711778471).** T3.lawyers 85.5 (78.0), T5.standard 5.0% (5.0%), T9.heeded 5/40 (6/40), T25's partner rows 78.2% / 2.3% / 9.0% (78.2% / 2.3% / 8.7%): no worse than `main`. **Six rows read worse than `main` and past their band or bound. Reece approved recording them (2026-12-26; CLAUDE.md §12 rule 4) as known misses owned by PT-M32, each bounded at this reading; no band or measure has changed:**
 
    | Row | Band or bound | `main` | Branch |
    |---|---|---|---|

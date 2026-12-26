@@ -95,11 +95,14 @@
 
 16. **The Org screen's plans, 50 at a time.** Seed 2's 2034 firm is about three times larger with retention fixed and has 319 paused hiring plans (89 on `main`). Rendering them all took Org past PT-M30c's speed gate (ratio 8.74 against 8.26). Active plans come first, then the newest; the gate is unchanged.
 
+17. **A click's cost, in the database layer.** Larger firms and settled practice saves took single clicks past the e2e's 5-second waits (`m14` and two `m30f` tests on CI; `m6`, `m7a`, `m8` and `m9` behind the 2034 saves locally, on `main` too). Two causes, fixed with no change to any result or wait:
+   - each new state made the garbage collector rescan every cached save; it now scans only what is new, with a full pass once the frozen objects have grown by half (0.7 s a write to 0.12 s beside a 2034 save);
+   - `write_billing` and `write_people` looked their rows up one at a time; `core.preload` reads them together (a click on `pt-2022`, 2.9 s to 1.7 s).
+
 ## Follow-ups
 
 - **Home offices still take every matter they are awarded**, and agreed fees are billed in full on matters nobody works. The intake limit covers offices abroad, where the playtest found it; for PT-M32, since a home limit moves every strategy.
 - **A wave of associate resignations under delegation:** in the 2008 replay 31 associates resigned in 2013 at steady morale (57 to 78 lawyers by late 2011, 41 by May 2014). Not explained; for PT-M32.
-- **Several large saves open in one server slow every write** (inherited; `db.saves._settle_collector` rescans every cached state each time a new one is cached). With the 2034 saves loaded first, `m6`, `m7a`, `m8` and `m9` miss their 5-second waits in one local `make e2e` run, on `main` and here alike; they pass alone and in CI's shards. PT-M30f's B-3 test joins them here, because seed 2's 2034 firm is now about three times larger (284 people against 94 at month 300).
 - **Reopening a long save after a restart is slow** (inherited): a screen's requests each load the uncached save, and together they queue. Eight at once on the 2034 save take 166 s here and 103 s on `main`; one load alone takes 9 s and 6 s. One load per save at a time in `db.saves.read_state` would fix it.
 - **A delegate interviews for one hiring plan at a time**, so a large firm replaces a wave of leavers slowly.
 - **A lost malpractice claim can take a year's profit** ($21.3M in the 2008 replay). By design; PT-M32 may want the insurance cover looked at.

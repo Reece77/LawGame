@@ -13,6 +13,7 @@ All notable changes are recorded here. Golden snapshot regenerations must be lis
   - **Delegation:** hiring replaces leavers; an area passes to a successor or waits for one; from stage 2 a partner may run pricing before its seat opens; two crashes in delegated areas fixed.
   - **Capacity levers** on the Org screen: lay-offs (now with a reputation cost), short time, deferring the incoming class.
   - **Org screen:** hiring plans show active ones first, then the newest, 50 at a time (a 2034 save held 319 paused plans).
+  - **Speed, identical results:** a write reads the rows it updates together, and the garbage collector no longer rescans every open save after each one.
   - **News:** the credit crunch, Lehman, the euro crisis and the Brexit vote, as headlines and events.
   - **Golden snapshots regenerated** (seeds 1-3), and **the state cache, PT-M25's, PT-M30's and PT-M30a's off fixtures and PT-M19's US-only fixture re-recorded:** partners' comparison pay, staffing on late matters, the month of joining and the new partnership fields change every run; none depends on the systems those fixtures switch off.
 

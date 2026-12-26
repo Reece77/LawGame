@@ -212,16 +212,30 @@ def read_state(path: Path) -> tuple[GameState, dict[BalanceKey, int]]:
 # runner), stalling whichever request it landed in. The cached state is immutable, so after
 # each new state is cached the collector clears what it can (the replaced states included)
 # and then freezes what is left, which it no longer scans. Frozen objects are still freed by
-# reference counting, and the next new state unfreezes and collects everything again, so
-# nothing is kept longer than before. It changes no result, only when memory is scanned.
+# reference counting. It changes no result, only when memory is scanned.
+#
+# PT-M30e: every new state unfroze and rescanned every cached save, so a click in a small firm
+# waited for the 2034 saves beside it (0.7 s with one, against 0.15 s; seconds on CI with
+# several). Each new state now scans only what is not frozen yet. Unreachable cycles among the
+# frozen objects wait for the next full pass, once they have grown by half since the last.
 _collector_guard = threading.Lock()
+_FULL_PASS_GROWTH = 1.5  # frozen objects, over the fewest since the last full pass
+_frozen_low = 0
 
 
 def _settle_collector() -> None:
+    global _frozen_low
     with _collector_guard:
-        gc.unfreeze()
         gc.collect()
         gc.freeze()
+        frozen = gc.get_freeze_count()
+        if frozen > _FULL_PASS_GROWTH * _frozen_low:
+            gc.unfreeze()
+            gc.collect()
+            gc.freeze()
+            _frozen_low = gc.get_freeze_count()
+        else:
+            _frozen_low = min(_frozen_low, frozen)
 
 
 # PT-M30c: one writer at a time per save, process-wide. A turn and an action, or two actions,

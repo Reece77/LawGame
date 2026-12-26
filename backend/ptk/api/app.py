@@ -16,8 +16,10 @@ from ptk.api.capital import make_capital_router
 from ptk.api.careers import make_careers_router
 from ptk.api.cases import make_cases_router
 from ptk.api.competitors import make_competitors_router
+from ptk.api.ending import make_ending_router
 from ptk.api.events import blocking_event_id, make_events_router
 from ptk.api.finance import make_finance_router
+from ptk.api.firm_summary import make_summary_router
 from ptk.api.founder import make_founder_router
 from ptk.api.funding import make_funding_router
 from ptk.api.history import make_history_router
@@ -31,6 +33,8 @@ from ptk.api.offices import make_offices_router
 from ptk.api.org import make_org_router
 from ptk.api.partnership import make_partnership_router
 from ptk.api.people import make_router
+from ptk.api.player_text import clean, clean_title, name_ids
+from ptk.api.previews import make_previews_router
 from ptk.api.risk import make_risk_router
 from ptk.api.screens import make_screens_router
 from ptk.api.standing import make_standing_router
@@ -191,6 +195,15 @@ class HolidayIn(BaseModel):
     until_month: int | None = Field(default=None, ge=1, le=12)
 
 
+class HolidayAnswerOut(BaseModel):
+    """PT-M30f: a major event the holiday answered, with the choice made."""
+
+    event_id: int
+    date_label: str
+    title: str
+    choice: str
+
+
 class HolidayOut(BaseModel):
     months_played: int
     reason: str
@@ -199,6 +212,8 @@ class HolidayOut(BaseModel):
     to_label: str
     max_months: int
     default_months: int
+    # PT-M30f (A-21): the major events answered for the player with their first choice
+    answered: list[HolidayAnswerOut] = []
 
 
 class GameOut(BaseModel):
@@ -239,13 +254,26 @@ def _game(slug: str) -> GameOut:
     )
 
 
+def _refusal(request: Request, message: str) -> str:
+    """PT-M30f (A-9): a refusal in the player's words: names for ids, labels for keys."""
+    slug = request.path_params.get("slug")
+    if slug:
+        try:
+            path = saves.open_save(get_settings().resolved_save_dir(), slug)
+            message = name_ids(message, saves.read_state(path)[0])
+        except SimError:
+            pass  # no such save: the refusal is about that
+    return clean(message)
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="Partner Track", version="0.1.0")
 
     @app.exception_handler(SimError)
-    async def _sim_error(_request: Request, exc: SimError) -> JSONResponse:
+    async def _sim_error(request: Request, exc: SimError) -> JSONResponse:
         status = next((s for cls, s in _STATUS.items() if isinstance(exc, cls)), 400)
-        return JSONResponse(status_code=status, content={"code": exc.code, "message": exc.message})
+        content = {"code": exc.code, "message": _refusal(request, exc.message)}
+        return JSONResponse(status_code=status, content=content)
 
     errors: dict[int | str, dict[str, Any]] = {
         400: {"model": ErrorBody},
@@ -377,8 +405,24 @@ def create_app() -> FastAPI:
             start = saves.read_state(path)[0].save_meta.start_ym
             until = ym_to_turn(body.until_year, body.until_month, start)
         result = run_holiday(path, balance, data, months=body.months, until_turn=until)
-        start = saves.read_state(path)[0].save_meta.start_ym
+        after = saves.read_state(path)[0]
+        start = after.save_meta.start_ym
+        answered = []
+        for event_id in result.answered:
+            event = after.events.event(event_id)
+            picked = event.choice(event.chosen or "") if event is not None else None
+            if event is None or picked is None:
+                continue
+            answered.append(
+                HolidayAnswerOut(
+                    event_id=event.id,
+                    date_label=format_turn(event.turn, start),
+                    title=clean_title(event.title),
+                    choice=clean(picked.label),
+                )
+            )
         return HolidayOut(
+            answered=answered,
             months_played=result.months_played,
             reason=result.reason,
             reason_text=REASON_TEXT[result.reason],
@@ -394,6 +438,9 @@ def create_app() -> FastAPI:
     app.include_router(make_matters_router(errors))
     app.include_router(make_cases_router(errors))  # PT-M30a
     app.include_router(make_needs_router(errors))  # PT-M30c: Needs you now
+    app.include_router(make_summary_router(errors))  # PT-M30f: the Overview's summary row
+    app.include_router(make_previews_router(errors))  # PT-M30f: before an action, its terms
+    app.include_router(make_ending_router(errors))  # PT-M30f: the end of the campaign
     app.include_router(make_events_router(errors))
     app.include_router(make_screens_router(errors))
     app.include_router(make_finance_router(errors))

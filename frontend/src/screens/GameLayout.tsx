@@ -86,13 +86,26 @@ export function GameLayout() {
             )}
             <Text data-testid="date">{game.data?.date_label ?? ''}</Text>
             <HolidayButton slug={slug} disabled={ended || !game.data || blockingId !== null} />
-            <Button
-              onClick={() => advance.mutate()}
-              loading={advance.isPending}
-              disabled={ended || !game.data || blockingId !== null}
-            >
-              {ended ? 'Campaign over' : 'Continue'}
-            </Button>
+            {ended ? (
+              // PT-M30f (D-1): the campaign's last button opens its ending
+              <Button component={Link} to={`/game/${slug}/ending`} data-testid="see-ending">
+                See how it ended
+              </Button>
+            ) : (
+              <Button
+                onClick={() =>
+                  advance.mutate(undefined, {
+                    onSuccess: (g) => {
+                      if (g.game_state !== 'active') go('ending');
+                    },
+                  })
+                }
+                loading={advance.isPending}
+                disabled={!game.data || blockingId !== null}
+              >
+                Continue
+              </Button>
+            )}
           </Group>
         </Group>
       </AppShell.Header>
@@ -126,6 +139,7 @@ export function GameLayout() {
           <NavLink component={Link} to={`/game/${slug}/press`} label="Press" />
           <NavLink component={Link} to={`/game/${slug}/partnership`} label="Partnership" />
           <NavLink component={Link} to={`/game/${slug}/history`} label="History" />
+          {ended && <NavLink component={Link} to={`/game/${slug}/ending`} label="The ending" />}
           <NavLink component={Link} to={`/game/${slug}/founder`} label="Founder" />
           <NavLink component={Link} to={`/game/${slug}/family`} label="Family" />
           <NavLink component={Link} to={`/game/${slug}/glossary`} label="Glossary" />

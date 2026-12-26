@@ -25,6 +25,9 @@ from simcore.people.models import Person
 from simcore.people.reveal import revealed_range, shown_rating
 
 from ptk import loader
+from ptk.api.forecast import VoteForecastOut, chance, combine, forecast
+from ptk.api.needs import ELECTION_WARN, petition_likely
+from ptk.api.player_text import clean
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
@@ -43,12 +46,11 @@ from ptk.sim.partnership.governance import (
     confidence_band,
     contribution,
     practice_utilisation,
-    predicted,
     vote_title,
     whip_count,
 )
 from ptk.sim.partnership.kpis import explain
-from ptk.sim.partnership.models import AGREEMENT_TERMS, FirmPartnership
+from ptk.sim.partnership.models import AGREEMENT_TERMS, FirmPartnership, Vote
 from ptk.sim.state import GameState
 
 BAND_STEP = 10_000_000  # tunable-exempt: market bands are shown in $100,000 steps
@@ -138,6 +140,9 @@ class VoteOut(BaseModel):
     needed_weight: float
     yes_weight: float
     no_weight: float
+    # PT-M30f (B-2): an open vote's likely result, and what a counted one changed
+    verdict: str | None = None
+    outcome: str | None = None
 
 
 class PartnerCandidateOut(BaseModel):
@@ -248,12 +253,25 @@ class PracticeOut(BaseModel):
     label: str
 
 
+class ElectionOut(BaseModel):
+    """PT-M30f (B-2): the managing partner's next election."""
+
+    due: bool  # the vote is counted when this month ends
+    soon: bool
+    ends_label: str
+    months_left: int
+    petition: bool  # the shown confidence is low enough for a petition
+    vote: VoteForecastOut | None  # for you, at the partners' shown confidence
+    rule: str
+
+
 class PartnershipOut(BaseModel):
     stage: int
     practices: list[PracticeOut]  # for the lateral search
     mp_name: str | None
     you_are_mp: bool
     election_choice_pending: bool
+    election: ElectionOut | None
     term_ends_label: str | None
     december: bool
     comp_system: str
@@ -378,6 +396,94 @@ def _range(person_id: int, state: GameState, key: str) -> RangeOut:
     return RangeOut(lo=lo, hi=hi)
 
 
+# PT-M30f (A-15): the agreement's terms and their values in words
+TERM_WORDS = {
+    "comp_system": "the compensation system",
+    "two_tier": "two tiers of partner",
+    "voting": "voting",
+    "admission_bp": "the votes needed to admit a partner",
+    "equity_lockstep_bp": "the votes needed for equity at a lockstep firm",
+    "terms_bp": "the votes needed to change the agreement",
+    "capital_call_bp": "the votes needed for a capital call",
+    "deequity_bp": "the votes needed to de-equitise a partner",
+    "track_years": "the partnership track, in years",
+    "mp_term_years": "the managing partner's term, in years",
+    "retirement_age": "the retirement age",
+    "notice_months": "a departing partner's notice, in months",
+    "capital_share_bp": "the capital partners keep in",
+    "draw_share_bp": "the share drawn across the year",
+    "retain_bp": "the profit held back as a reserve",
+    "exco_elected": "an elected executive committee",
+}
+
+
+def motion_title(state: GameState, v: Vote) -> str:
+    """The motion as the partners would read it: no term's key, no basis points."""
+    if v.kind == "terms":
+        term, value = str(v.param("term")), v.param("value")
+        shown = (
+            ("yes" if value else "no")
+            if isinstance(value, bool)
+            else f"{value / 100:g}%"
+            if term.endswith("_bp") and isinstance(value, int | float)
+            else clean(str(value))
+        )
+        words = TERM_WORDS.get(term, clean(term))
+        return f"Change the agreement: {words} to {shown}"
+    if v.kind == "election":
+        incumbent = v.param("incumbent")
+        sitting = name(state.person(incumbent)) if isinstance(incumbent, int) else "the incumbent"
+        rival = name(state.person(v.subject_id)) if v.subject_id is not None else "a rival"
+        why = " after a petition" if v.param("petition") else ""
+        return f"Managing partner election{why}: {sitting} against {rival}"
+    title = clean(vote_title(state, v))
+    return title[:1].upper() + title[1:]
+
+
+def election_out(state: GameState, fp: FirmPartnership, balance: Balance) -> ElectionOut | None:
+    """PT-M30f (B-2): the next managing partner's election, how it would go at the partners'
+    *shown* confidence, and what moves it. A challenger is never named ahead of the vote: who
+    stands turns on ambition, which the firm may not know."""
+    if fp.term_ends_turn is None or fp.mp_id is None:
+        return None
+    you = state.founder_of(fp.firm_id)
+    cfg = balance.partnership
+    left = max(0, fp.term_ends_turn - state.turn)
+    vote = None
+    if fp.mp_id == you:
+        rows = []
+        for p in fp.equity_partners:
+            weight = p.points if fp.agreement.voting == "points" else 1.0
+            lo, hi = confidence_band(p, balance)
+            u = cfg.votes.election_weight * ((lo + hi) / 2 - 50) / 50  # tunable-exempt: midpoint
+            if left == 0 and p.lobbied_turn == state.turn:
+                u += cfg.votes.lobby_points
+            rows.append(chance(weight, u, cfg.votes.noise_sd, sure=p.person_id == you))
+        vote = combine(rows, fp.agreement.admission_bp / 10_000)
+    ends = _label(state, fp.term_ends_turn)
+    return ElectionOut(
+        due=left == 0,
+        soon=left <= ELECTION_WARN,
+        ends_label=ends,
+        months_left=left,
+        petition=petition_likely(state),
+        vote=vote,
+        rule=(
+            f"The partners vote at the end of {ends}. One partner may stand against the managing "
+            f"partner, who stays with {fp.agreement.admission_bp / 100:g}% of the votes cast. "
+            "Lobbying helps only in the month of the vote; before then, confidence is what counts."
+        ),
+    )
+
+
+def _outcome(state: GameState, v: Vote) -> str | None:
+    """What a counted election decided; votes "for" are for the sitting managing partner."""
+    if v.kind != "election" or v.status not in ("passed", "failed"):
+        return None
+    winner = v.param("incumbent") if v.status == "passed" else v.subject_id
+    return f"{name(state.person(winner))} won" if isinstance(winner, int) else None
+
+
 def partnership_view(
     state: GameState,
     balances: dict[BalanceKey, Cents],
@@ -448,18 +554,20 @@ def partnership_view(
     for v in fp.votes:
         if v.status != "open" and (v.resolved_turn or 0) < turn - 24:  # tunable-exempt: 2 years
             continue
-        pred = predicted(state, fp, v, balance, data) if v.status == "open" else None
+        pred = forecast(state, fp, v, balance, data) if v.status == "open" else None
         votes.append(
             VoteOut(
                 vote_id=v.id,
                 kind=v.kind,
-                title=vote_title(state, v),
+                title=motion_title(state, v),
+                outcome=_outcome(state, v),
                 status=v.status,
                 opened_label=_label(state, v.opened_turn),
                 threshold_bp=v.threshold_bp,
                 predicted_yes=RangeOut(lo=round(pred.yes_lo), hi=round(pred.yes_hi))
                 if pred
                 else None,
+                verdict=pred.verdict if pred else None,
                 total_weight=pred.total if pred else v.yes_weight + v.no_weight,
                 needed_weight=pred.needed if pred else 0.0,
                 yes_weight=v.yes_weight,
@@ -609,6 +717,7 @@ def partnership_view(
         practices=[PracticeOut(key=pr.key, label=pr.label) for pr in data.practices],
         mp_name=name(state.person(mp)) if mp else None,
         you_are_mp=mp is not None and mp == you,
+        election=election_out(state, fp, balance),
         election_choice_pending=fp.election_lost_turn is not None,
         term_ends_label=_label(state, fp.term_ends_turn) if fp.term_ends_turn is not None else None,
         december=december,

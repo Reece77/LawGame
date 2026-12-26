@@ -32,9 +32,9 @@ function YearsTable({ rows }: { rows: YearRow[] }) {
           cell: ({ row }) => (
             <>
               {row.original.year}
-              {!row.original.complete && (
+              {row.original.part && (
                 <Badge size="xs" ml="xs" variant="light">
-                  to date
+                  {row.original.part}
                 </Badge>
               )}
             </>

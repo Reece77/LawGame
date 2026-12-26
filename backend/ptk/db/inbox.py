@@ -59,14 +59,19 @@ def inbox_rows(
     return rows
 
 
-def list_inbox(session: Session, firm_id: int, *, limit: int = 200) -> list[InboxMessage]:
-    """Newest first."""
+def list_inbox(
+    session: Session, firm_id: int, *, limit: int = 200, with_digest: bool = True
+) -> list[InboxMessage]:
+    """Newest first; without the automated areas' items when `with_digest` is off (PT-M30f: so
+    `limit` counts what the inbox shows)."""
     stmt = (
         select(InboxItemRow)
         .where(InboxItemRow.firm_id == firm_id)
         .order_by(InboxItemRow.id.desc())
         .limit(limit)
     )
+    if not with_digest:
+        stmt = stmt.where(InboxItemRow.in_digest.is_(False))
     return [
         InboxMessage(
             id=r.id,

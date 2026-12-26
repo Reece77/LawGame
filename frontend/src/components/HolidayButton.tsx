@@ -79,14 +79,27 @@ export function HolidayButton({ slug, disabled }: { slug: string; disabled: bool
             </Group>
           )}
           <Text size="xs" c="dimmed">
-            Stops for critical decisions, December votes, settlement offers and approaches to your
-            partners.
+            Stops for critical decisions, December votes, your election, settlement offers and
+            approaches to your partners. It answers other major events for you with their first
+            choice, and lists each one here when it ends.
           </Text>
           {holiday.error && <Alert color="red">{holiday.error.message}</Alert>}
           {result && (
             <Alert color="blue" data-testid="holiday-result">
               {result.months_played} month{result.months_played === 1 ? '' : 's'},{' '}
               {result.from_label} to {result.to_label}. Stopped because {result.reason_text}.
+              {(result.answered ?? []).length > 0 && (
+                <Stack gap={2} mt="xs" data-testid="holiday-answered">
+                  <Text size="sm" fw={600}>
+                    Answered for you:
+                  </Text>
+                  {(result.answered ?? []).map((a) => (
+                    <Text size="sm" key={a.event_id}>
+                      {a.date_label}: {a.title}. Chose: {a.choice}.
+                    </Text>
+                  ))}
+                </Stack>
+              )}
             </Alert>
           )}
           <Group justify="end">

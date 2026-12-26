@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from simcore.kernel.calendar import format_turn
 
 from ptk import loader
+from ptk.api.player_text import clean
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
@@ -223,7 +224,7 @@ def _news(state: GameState, firm_id: int | None = None) -> list[NewsOut]:
                 date_label=format_turn(m.turn, start),
                 firm=FirmRefOut(id=m.firm_id, name=firm.name if firm else ""),
                 action=m.action,
-                text=m.detail,
+                text=clean(m.detail),
             )
         )
     return out

@@ -29,10 +29,14 @@ import {
   type MergerDeal,
   type MergerIntegration,
   type MergerTarget,
+  type MergerTermsIn,
   type Mergers,
 } from '../lib/mergersApi';
 import { gameTableFeatures, type GameTableFeatures } from '../lib/table';
-import { formatDecimal, formatPct, formatRange } from '../lib/units';
+import { formatPct, formatRange } from '../lib/units';
+import { useTermsPreview, type TermsPreview } from '../lib/previewsApi';
+import { ConfirmModal } from '../components/ConfirmModal';
+import { ForecastLine } from '../components/ForecastLine';
 import { usePracticeLabels } from '../lib/api';
 import { Loading, LoadError } from '../core/components/ScreenState';
 
@@ -86,10 +90,8 @@ const targetColumns = (practice: (key: string) => string) =>
       sortFn: 'basic',
       cell: (c) => num(formatPct(c.getValue())),
     }),
-    targetHelper.accessor((r) => (r.integrable ? 'merger or verein' : 'verein'), {
-      id: 'form',
-      header: 'Possible',
-    }),
+    // PT-M30f (D-2): by the test the approach itself uses, so the table and the form agree
+    targetHelper.accessor('possible', { header: 'Possible now' }),
   ]);
 
 function TargetsPanel({ m, slug }: { m: Mergers; slug: string }) {
@@ -144,8 +146,10 @@ function TargetsPanel({ m, slug }: { m: Mergers; slug: string }) {
         </Button>
       </Group>
       {blocked && (
-        <Text size="sm" c="orange" mb="xs">
-          {chosen?.name}: {blocked}
+        <Text size="sm" c="orange" mb="xs" data-testid="approach-blocked">
+          {chosen?.name}: {form === 'merger' ? 'no merger' : 'no verein'} now, because {blocked}.
+          {form === 'merger' && !chosen?.verein_blocked && ' It could join a verein.'}
+          {form === 'verein' && !chosen?.merger_blocked && ' It could merge.'}
         </Text>
       )}
       {approach.error && (
@@ -232,6 +236,29 @@ function RevealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers })
   );
 }
 
+/** D-2: the terms in sentences, what they do to your partners' profits, and your vote. */
+function TermsSummary({ t }: { t: TermsPreview | undefined }) {
+  if (!t) return null;
+  return (
+    <>
+      {t.lines.map((line) => (
+        <Text size="sm" key={line}>
+          <Glossed text={line} prose />
+        </Text>
+      ))}
+      {t.pep_change_pct !== null && (
+        <Text size="sm" data-testid="terms-pep-change">
+          <Glossed
+            prose
+            text={`Your partners' PEP on public figures: ${t.pep_change_pct >= 0 ? 'up' : 'down'} ${formatPct(Math.abs(t.pep_change_pct))}.`}
+          />
+        </Text>
+      )}
+      {t.vote && <ForecastLine vote={t.vote} testId="terms-forecast" />}
+    </>
+  );
+}
+
 function TermsForm({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) {
   const put = usePutTerms(slug);
   const start = d.counter_share_pct ?? d.terms?.our_share_pct ?? 50;
@@ -241,6 +268,16 @@ function TermsForm({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) 
   const [comp, setComp] = useState<string>(d.terms?.comp_system ?? 'modified_lockstep');
   const [rates, setRates] = useState<string>(d.terms?.rates ?? 'blend');
   const verein = d.form === 'verein';
+  const [confirming, setConfirming] = useState(false);
+  const body: MergerTermsIn = {
+    our_share_bp: Math.round(share * 100),
+    name: name as 'ours' | 'theirs' | 'combined',
+    mp: mp as 'ours' | 'theirs',
+    comp_system: comp,
+    rates: rates as 'ours' | 'theirs' | 'higher' | 'blend',
+  };
+  const preview = useTermsPreview(slug, d.id, body);
+  const t = preview.data;
   return (
     <Card withBorder data-testid="terms-form">
       <Title order={5}>{verein ? 'Join the verein' : 'Terms'}</Title>
@@ -297,6 +334,9 @@ function TermsForm({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) 
           />
         </Group>
       )}
+      <Stack gap={4} mt="xs" data-testid="terms-preview">
+        <TermsSummary t={t} />
+      </Stack>
       {!verein && (share < m.absorbed_below_pct || (name === 'theirs' && mp === 'theirs')) && (
         <Text size="sm" c="orange" mt="xs" data-testid="absorption-warning">
           On these terms your firm is absorbed (their name and managing partner, or under{' '}
@@ -308,22 +348,34 @@ function TermsForm({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) 
         mt="sm"
         disabled={!m.is_mp || d.diligence_running}
         loading={put.isPending}
-        onClick={() =>
-          put.mutate({
-            deal_id: d.id,
-            terms: {
-              our_share_bp: share * 100,
-              name: name as 'ours' | 'theirs' | 'combined',
-              mp: mp as 'ours' | 'theirs',
-              comp_system: comp,
-              rates: rates as 'ours' | 'theirs' | 'higher' | 'blend',
-            },
-          })
-        }
+        onClick={() => setConfirming(true)}
         data-testid="put-terms"
       >
-        Put to both partnerships ({m.costs.merger_terms} energy)
+        Put to both partnerships ({m.costs.merger_terms} energy)…
       </Button>
+      <ConfirmModal
+        opened={confirming}
+        title={`${verein ? 'A verein' : 'A merger'} with ${d.firm}`}
+        confirm="Put to both partnerships"
+        onClose={() => setConfirming(false)}
+        onConfirm={() =>
+          put.mutate({ deal_id: d.id, terms: body }, { onSettled: () => setConfirming(false) })
+        }
+        pending={put.isPending}
+        ready={t !== undefined && !preview.isPlaceholderData}
+        refusal={t?.refusal ?? preview.error?.message}
+        testId="terms-confirm"
+      >
+        <TermsSummary t={t} />
+        {t?.absorbed && (
+          <Alert color="orange">
+            Your firm is absorbed on these terms: if both partnerships pass them, the campaign ends.
+          </Alert>
+        )}
+        <Text size="sm" c="dimmed">
+          Both partnerships vote next month; each needs {formatPct(m.vote_pct)}.
+        </Text>
+      </ConfirmModal>
       {(!m.is_mp || d.diligence_running) && (
         <Text size="xs" c="dimmed" mt={4} data-testid="put-terms-reason">
           {!m.is_mp
@@ -362,7 +414,13 @@ function DealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) {
           ` · diligence fees ${formatMoneyWhole(d.diligence_fees_cents)}`}
         {d.ended && ` · ended ${d.ended}: ${d.ended_reason}`}
       </Text>
-      {d.terms && (
+      {d.terms && d.form === 'verein' && (
+        <Text size="sm" mt="xs" data-testid="deal-terms">
+          A verein: separate firms, books and profits under one brand
+          {d.their_yes_pct !== null && ` · their partners ${formatPct(d.their_yes_pct)} in favour`}
+        </Text>
+      )}
+      {d.terms && d.form !== 'verein' && (
         <Text size="sm" mt="xs" data-testid="deal-terms">
           Terms: your partners {formatPct(d.terms.our_share_pct)} of the pool · name {d.terms.name}{' '}
           · MP {d.terms.mp === 'ours' ? 'you' : 'theirs'} · {humanize(d.terms.comp_system)} · card{' '}
@@ -370,13 +428,7 @@ function DealCard({ d, slug, m }: { d: MergerDeal; slug: string; m: Mergers }) {
           {d.their_yes_pct !== null && ` · their partners ${formatPct(d.their_yes_pct)} in favour`}
         </Text>
       )}
-      {d.prediction && d.stage === 'terms' && (
-        <Text size="sm" c="dimmed">
-          Your partners: {formatRange(d.prediction.yes_lo, d.prediction.yes_hi)} of{' '}
-          {d.prediction.total} votes likely yes; {formatDecimal(d.prediction.needed)} needed (
-          {formatPct(m.vote_pct)}).
-        </Text>
-      )}
+      {d.prediction && d.stage === 'terms' && <ForecastLine vote={d.prediction} />}
       {d.stage === 'countered' && (
         <Alert color="yellow" mt="xs" data-testid="counter">
           They ask that your partners take {formatPct(d.counter_share_pct ?? 0)} of the merged pool.

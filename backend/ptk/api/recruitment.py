@@ -8,9 +8,9 @@ probability. Every action runs in its own short transaction through `saves.run_a
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 from simcore.hiring.formulas import monthly_salary_cents, policy_pay_cents
 from simcore.hiring.models import Candidate
@@ -20,8 +20,9 @@ from simcore.kernel.calendar import MONTH_ABBR, format_turn, turn_to_ym
 from simcore.kernel.money import pct_of
 
 from ptk import loader
-from ptk.api.inbox_links import item_screen
+from ptk.api.inbox_links import item_screen, item_topic
 from ptk.api.people import RangeOut, _row_fields
+from ptk.api.player_text import clean, clean_title
 from ptk.config import get_settings
 from ptk.db import inbox, saves
 from ptk.db.core import make_sessionmaker, shared_engine
@@ -197,6 +198,10 @@ class OfferPreviewOut(BaseModel):
     ask_cents: int
 
 
+INBOX_PAGE = 200  # tunable-exempt: items the inbox shows at first
+INBOX_MOST = 5000  # tunable-exempt: the most one request returns
+
+
 class InboxItemOut(BaseModel):
     id: int
     turn: int
@@ -210,6 +215,7 @@ class InboxItemOut(BaseModel):
     in_digest: bool = False  # PT-M9: from an automated area (listed in the month's digest)
     # PT-M30c: the route (under /game/{slug}/) of the screen that resolves it ("" the Overview)
     screen: str = ""
+    topic: str = ""  # PT-M30f (A-22, C-5): the inbox's filter, from the item's screen
 
 
 class CostLineOut(BaseModel):
@@ -563,29 +569,33 @@ def make_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         responses=errors,
         operation_id="listInbox",
     )
-    def list_inbox(slug: str, everything: bool = False) -> list[InboxItemOut]:
+    def list_inbox(
+        slug: str,
+        everything: bool = False,
+        limit: Annotated[int, Query(ge=1, le=INBOX_MOST)] = INBOX_PAGE,
+    ) -> list[InboxItemOut]:
         """PT-M9: items from automated areas are left out unless `everything` (the month's
-        digest links to them, TST formulas.md 40.4)."""
+        digest links to them, TST formulas.md 40.4). PT-M30f: `limit` reaches older items."""
         path = _path(slug)
         state = saves.read_state(path)[0]
         with make_sessionmaker(shared_engine(path))() as session:
-            items = inbox.list_inbox(session, state.player.id)
+            items = inbox.list_inbox(session, state.player.id, limit=limit, with_digest=everything)
         return [
             InboxItemOut(
                 id=i.id,
                 turn=i.turn,
                 date_label=_label(i.turn, state),
                 template=i.template,
-                title=i.title,
-                body=i.body,
+                title=clean_title(i.title),
+                body=clean(i.body),
                 link_kind=i.link_kind,
                 link_id=i.link_id,
                 read=i.read,
                 in_digest=i.in_digest,
                 screen=item_screen(i.link_kind, i.link_id, i.template),
+                topic=item_topic(i.link_kind, i.template),
             )
             for i in items
-            if everything or not i.in_digest
         ]
 
     @router.post(

@@ -260,7 +260,7 @@ class MoveIn(BaseModel):
     office_id: int
 
 
-def _options(data: GameData, city: str, ym: tuple[int, int]) -> list[PresenceOut]:
+def presence_options(data: GameData, city: str, ym: tuple[int, int]) -> list[PresenceOut]:
     """PT-M21: the presence types open now in each of the city's jurisdictions, with their
     limits: local-law work (the rules provider's answer), the practices a row is limited to,
     a licence, a least share of local partners, a cap on foreign lawyers and an end date."""
@@ -459,7 +459,7 @@ def offices_out(
                 if data.world.jurisdictions
                 else [],
                 choices=_choices(data, c.key, ym) if data.world.jurisdictions else [],
-                options=_options(data, c.key, ym),
+                options=presence_options(data, c.key, ym),
             )
         )
     pnl = _pnl(path, fid, state.turn, data)
@@ -579,7 +579,9 @@ def offices_out(
                 currency=market.currency if market is not None else REPORTING,
                 presence=list(market.presence_open(ym)) if market is not None else [],
                 tax_pct=(gj.provider(market).tax_bp(market, ym) / 100) if market else 0.0,
-                options=[x for x in _options(data, o.city, ym) if x.jurisdiction == market.key]
+                options=[
+                    x for x in presence_options(data, o.city, ym) if x.jurisdiction == market.key
+                ]
                 if market is not None and cdef is not None
                 else [],
             )
@@ -674,6 +676,23 @@ def _path(slug: str) -> Path:
     return saves.open_save(get_settings().resolved_save_dir(), slug)
 
 
+def open_office_action(actor: int, body: OpenOfficeIn) -> OpenOffice:
+    """The action the form asks for (also PT-M30f's preview of it)."""
+    return OpenOffice(
+        actor_id=actor,
+        city=body.city,
+        seats=body.seats,
+        how=body.how,
+        practice=body.practice,
+        partner_id=body.partner_id,
+        rival_key=body.rival_key,
+        partners=body.partners,
+        associates=body.associates,
+        presence=body.presence,
+        jurisdiction=body.jurisdiction,
+    )
+
+
 def _act(slug: str, make: Any) -> Path:
     path = _path(slug)
     state = saves.read_state(path)[0]
@@ -702,19 +721,7 @@ def make_offices_router(errors: dict[int | str, dict[str, Any]]) -> APIRouter:
         return _view(
             _act(
                 slug,
-                lambda a: OpenOffice(
-                    actor_id=a,
-                    city=body.city,
-                    seats=body.seats,
-                    how=body.how,
-                    practice=body.practice,
-                    partner_id=body.partner_id,
-                    rival_key=body.rival_key,
-                    partners=body.partners,
-                    associates=body.associates,
-                    presence=body.presence,
-                    jurisdiction=body.jurisdiction,
-                ),
+                lambda a: open_office_action(a, body),
             )
         )
 

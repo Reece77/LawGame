@@ -15,7 +15,6 @@ transaction (ADR-0014), logged to `decision_log`, and returns the fresh view.
 from __future__ import annotations
 
 import os
-import re
 from pathlib import Path
 from typing import Any, Literal
 
@@ -27,6 +26,7 @@ from simcore.org.seats import FitBand
 from simcore.people.reveal import revealed_range
 
 from ptk import loader
+from ptk.api.player_text import clean
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
@@ -178,13 +178,6 @@ class AnswerIn(BaseModel):
 # developers; the player reads it without them ("(from a second office, PT-M11)" -> "(from a
 # second office)", "(PT-M15)" -> "", "from PT-M12's knowledge systems" -> "from the knowledge
 # systems").
-_MILESTONE = re.compile(r"\s*\(PT-M\d+[a-z]?\)|,\s*PT-M\d+[a-z]?(?=\))|PT-M\d+[a-z]?'s")
-
-
-def player_text(text: str) -> str:
-    return _MILESTONE.sub(lambda m: "the" if m.group(0).endswith("'s") else "", text)
-
-
 def _name(state: GameState, pid: int) -> str:
     p = state.person(pid)
     return f"{p.first_name} {p.last_name}"
@@ -323,8 +316,8 @@ def leadership_out(state: GameState, data: GameData, b: Balance) -> LeadershipOu
                 stage=seat.stage,
                 open=open_,
                 who=seat.who,
-                effect=player_text(seat.effect),
-                authority_does=player_text(seat.authority.does),
+                effect=clean(seat.effect),
+                authority_does=clean(seat.authority.does),
                 slots=slots_out,
             )
         )

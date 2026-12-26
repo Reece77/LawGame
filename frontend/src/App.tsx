@@ -3,6 +3,7 @@ import { AutomationScreen } from './screens/AutomationScreen';
 import { ClientScreen } from './screens/ClientScreen';
 import { ClientsScreen } from './screens/ClientsScreen';
 import { ConversationScreen } from './screens/ConversationScreen';
+import { EndingScreen } from './screens/EndingScreen';
 import { FamilyScreen } from './screens/FamilyScreen';
 import { FinanceScreen } from './screens/FinanceScreen';
 import { FounderScreen } from './screens/FounderScreen';
@@ -69,6 +70,7 @@ export default function App() {
             <Route path="conversations" element={<ConversationScreen />} />
             <Route path="press" element={<PressScreen />} />
             <Route path="partnership" element={<PartnershipScreen />} />
+            <Route path="ending" element={<EndingScreen />} />
             <Route path="history" element={<HistoryScreen />} />
             <Route path="founder" element={<FounderScreen />} />
             <Route path="family" element={<FamilyScreen />} />

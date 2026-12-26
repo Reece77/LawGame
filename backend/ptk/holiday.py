@@ -11,7 +11,11 @@ until the date `until_turn`, and stops after a month when, in this order:
 4. a rival made one of the firm's partners an approach during the holiday (`approach`);
 5. the other side made a settlement offer on one of the firm's cases during it
    (`settlement_offer`);
-6. the date was reached (`date`) or the months played (`months`).
+6. the managing partner's election comes with the next Continue (`election`, PT-M30f);
+7. the date was reached (`date`) or the months played (`months`).
+
+Minor and major events are answered with their first choice, as a Continue does; the result
+lists each one with the choice made for the player (PT-M30f, issue 70 A-21).
 
 A holiday cannot start while a critical event waits (409 `critical_event_open`, as Continue).
 """
@@ -33,7 +37,14 @@ from ptk.sim.partnership.careers import eligible
 from ptk.sim.state import GameState
 
 type StopReason = Literal[
-    "game_over", "critical_event", "vote", "approach", "settlement_offer", "date", "months"
+    "game_over",
+    "critical_event",
+    "vote",
+    "approach",
+    "settlement_offer",
+    "election",
+    "date",
+    "months",
 ]
 
 DECEMBER: Final = 12  # tunable-exempt: the vote month (spec 5.5)
@@ -44,6 +55,7 @@ REASON_TEXT: Final[dict[str, str]] = {
     "vote": "the partnership has a vote to prepare",
     "approach": "a rival approached one of your partners",
     "settlement_offer": "the other side made a settlement offer",
+    "election": "the managing partner's election is due at the end of this month",
     "date": "the date you chose has come",
     "months": "the months you chose have passed",
 }
@@ -59,6 +71,7 @@ class HolidayResult:
     reason: StopReason
     start_turn: int
     end_turn: int
+    answered: tuple[int, ...] = ()  # PT-M30f: major events answered for the player, by id
 
 
 def vote_waiting(state: GameState, balance: Balance) -> bool:
@@ -101,11 +114,26 @@ def stop_reason(
         for m in state.market.open_matters(firm)
     ):
         return "settlement_offer"
+    if fp is not None and fp.term_ends_turn is not None and state.turn >= fp.term_ends_turn:
+        return "election"
     if until_turn is not None and state.turn >= until_turn:
         return "date"
     if played >= months:
         return "months"
     return None
+
+
+def answered_for_player(state: GameState, start_turn: int, waiting: frozenset[int]) -> set[int]:
+    """The major events that Continue answered with their first choice since the holiday began:
+    its own, and those `waiting` then."""
+    return {
+        e.id
+        for e in state.events.events
+        if e.entity_id == state.player.id
+        and e.severity == "major"
+        and e.status == "auto"
+        and (e.turn >= start_turn or e.id in waiting)
+    }
 
 
 def run_holiday(
@@ -129,11 +157,14 @@ def run_holiday(
     if state.ended:
         raise HolidayError("the game is over")
     check_continue(state.events, state.player.id)  # a critical event waits: 409, as Continue
+    waiting = frozenset(e.id for e in state.events.events if e.status == "open")
     played = 0
+    answered: set[int] = set()
     while True:
         saves.run_turn(path, balance, data, adapter=adapter)
         played += 1
         state = saves.read_state(path)[0]
+        answered |= answered_for_player(state, start, waiting)
         reason = stop_reason(state, start, played, months, until_turn, balance)
         if reason is not None:
-            return HolidayResult(played, reason, start, state.turn)
+            return HolidayResult(played, reason, start, state.turn, tuple(sorted(answered)))

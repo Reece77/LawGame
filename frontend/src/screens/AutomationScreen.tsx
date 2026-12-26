@@ -86,7 +86,22 @@ function Body({ slug, a }: { slug: string; a: Automation }) {
     helper.display({
       id: 'owner',
       header: 'Owner',
-      cell: ({ row }) => <OwnerCell slug={slug} area={row.original} act={action.mutate} />,
+      cell: ({ row }) => {
+        const v = action.variables;
+        const here =
+          v?.kind === 'give' && v.area === row.original.area && v.slot === row.original.slot;
+        return (
+          <OwnerCell
+            slug={slug}
+            area={row.original}
+            act={action.mutate}
+            energy={a.energy_left < a.give_energy ? a : null}
+            // D-3: a refused Give says why beside the pick it refused
+            refused={here ? (action.error?.message ?? null) : null}
+            busy={here && action.isPending}
+          />
+        );
+      },
     }),
     helper.accessor((r) => r.limit_cents ?? -1, {
       id: 'limit',
@@ -152,6 +167,18 @@ function Body({ slug, a }: { slug: string; a: Automation }) {
           critical events always do.
         </Text>
       </Group>
+      <Text size="sm" data-testid="stage-route">
+        <Glossed
+          prose
+          text={`Stage ${a.stage}, with ${a.lawyers} lawyers.${
+            a.next_stage === null || a.next_stage_at === null
+              ? ' Every seat is open.'
+              : a.next_stage_at > a.lawyers
+                ? ` Stage ${a.next_stage} opens at ${a.next_stage_at} lawyers (${a.next_stage_at - a.lawyers} more), with its seats.`
+                : ` Stage ${a.next_stage} opens when this month ends.`
+          } Giving an area to someone takes ${a.give_energy} energy (${a.energy_left} left this month).`}
+        />
+      </Text>
       {action.error && (
         <Alert
           color="red"
@@ -184,7 +211,21 @@ function Body({ slug, a }: { slug: string; a: Automation }) {
 
 type Act = ReturnType<typeof useAutomationAction>['mutate'];
 
-function OwnerCell({ slug, area, act }: { slug: string; area: Area; act: Act }) {
+function OwnerCell({
+  slug,
+  area,
+  act,
+  energy,
+  refused,
+  busy,
+}: {
+  slug: string;
+  area: Area;
+  act: Act;
+  energy: Automation | null; // set when too little is left to give an area
+  refused: string | null;
+  busy: boolean;
+}) {
   const [pick, setPick] = useState<string | null>(null);
   if (area.owner) {
     return (
@@ -208,7 +249,8 @@ function OwnerCell({ slug, area, act }: { slug: string; area: Area; act: Act }) 
   if (area.eligible.length === 0)
     return (
       <Text size="xs" data-testid={`no-owner-${rowKey(area)}`}>
-        You (nobody at the firm can own this area yet)
+        You. Nobody can own it yet: {area.reason ?? 'nobody is eligible'}.{' '}
+        <Link to={`/game/${slug}/org`}>Fill seats on Org</Link>
       </Text>
     );
   return (
@@ -228,7 +270,8 @@ function OwnerCell({ slug, area, act }: { slug: string; area: Area; act: Act }) 
       />
       <Button
         size="compact-xs"
-        disabled={pick === null}
+        loading={busy}
+        disabled={pick === null || energy !== null}
         onClick={() =>
           pick !== null &&
           act({ kind: 'give', area: area.area, slot: area.slot, personId: Number(pick) })
@@ -237,10 +280,20 @@ function OwnerCell({ slug, area, act }: { slug: string; area: Area; act: Act }) 
       >
         Give
       </Button>
-      {pick === null && (
-        <Text size="xs" c="dimmed">
-          Pick an owner, then Give
+      {refused ? (
+        <Text size="xs" c="red" data-testid={`give-refused-${rowKey(area)}`}>
+          {refused}
         </Text>
+      ) : energy ? (
+        <Text size="xs" c="orange">
+          Needs {energy.give_energy} energy; {energy.energy_left} left this month
+        </Text>
+      ) : (
+        pick === null && (
+          <Text size="xs" c="dimmed">
+            Pick an owner, then Give
+          </Text>
+        )
       )}
     </Group>
   );

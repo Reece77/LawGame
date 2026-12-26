@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from simcore.kernel.calendar import format_turn
 
 from ptk import loader
+from ptk.api.forecast import VoteForecastOut, forecast
 from ptk.config import get_settings
 from ptk.db import saves
 from ptk.sim.data_models import Balance, GameData
@@ -62,6 +63,8 @@ class MergerTargetOut(BaseModel):
     reason: str  # why it cannot be integrated, if not
     merger_blocked: str  # why it cannot be approached for a merger now ('' when it can)
     verein_blocked: str
+    # PT-M30f (D-2): what can be proposed now, by the test the approach itself uses
+    possible: str
 
 
 class MergerRangeOut(BaseModel):
@@ -105,13 +108,6 @@ class MergerConflictOut(BaseModel):
     outcome: str
 
 
-class MergerPredictionOut(BaseModel):
-    yes_lo: float
-    yes_hi: float
-    total: float
-    needed: float
-
-
 class MergerDealOut(BaseModel):
     id: int
     firm_key: str
@@ -128,7 +124,7 @@ class MergerDealOut(BaseModel):
     terms: MergerTermsOut | None
     counter_share_pct: int | None
     their_yes_pct: int | None
-    prediction: MergerPredictionOut | None
+    prediction: VoteForecastOut | None
     conflicts: list[MergerConflictOut]
     ended: str | None
     ended_reason: str
@@ -212,11 +208,18 @@ def _city(data: GameData, hq: str) -> str:
     return data.geo.city(key).label if key is not None else "Elsewhere"
 
 
-def _prediction(
+def _possible(merger: bool, verein: bool) -> str:
+    if merger:
+        return "merger or verein" if verein else "merger"
+    return "verein" if verein else "neither now"
+
+
+def merger_forecast(
     state: GameState, deal: Deal, data: GameData, balance: Balance
-) -> MergerPredictionOut | None:
-    """The player's predicted vote on the terms put (a range, ADR PT-0007 2)."""
-    from ptk.sim.partnership.governance import predicted, threshold_for
+) -> VoteForecastOut | None:
+    """The player's predicted vote on the terms put (a range, ADR PT-0007 2;
+    PT-M30f: `ptk.api.forecast`)."""
+    from ptk.sim.partnership.governance import threshold_for
     from ptk.sim.partnership.models import Vote
 
     fp = state.partnership.of(state.player.id)
@@ -236,8 +239,7 @@ def _prediction(
         opened_turn=state.turn,
         threshold_bp=threshold_for(fp, "merger", params),
     )
-    p = predicted(state, fp, vote, balance, data)
-    return MergerPredictionOut(yes_lo=p.yes_lo, yes_hi=p.yes_hi, total=p.total, needed=p.needed)
+    return forecast(state, fp, vote, balance, data)
 
 
 def mergers_out(state: GameState, data: GameData, balance: Balance) -> MergersOut:
@@ -250,6 +252,8 @@ def mergers_out(state: GameState, data: GameData, balance: Balance) -> MergersOu
         if f.kind == "boutique":
             continue
         side = rival_side(f, data)
+        merger_no = eligible(state, f, "merger", balance)
+        verein_no = eligible(state, f, "verein", balance)
         ft = fit(state, f, data, balance, ours)
         top = sorted(side.practices, key=lambda pn: (-pn[1], pn[0]))[:3]
         targets.append(
@@ -272,8 +276,9 @@ def mergers_out(state: GameState, data: GameData, balance: Balance) -> MergersOu
                 fair_share_pct=round(ft.fair_share_bp / 100),
                 integrable=ft.integrable,
                 reason=ft.reason,
-                merger_blocked=eligible(state, f, "merger", balance) or ft.reason,
-                verein_blocked=eligible(state, f, "verein", balance),
+                merger_blocked=merger_no or ft.reason,
+                verein_blocked=verein_no,
+                possible=_possible(not (merger_no or ft.reason), not verein_no),
             )
         )
     targets.sort(key=lambda t: (-t.complement_pct, t.key))
@@ -329,7 +334,7 @@ def mergers_out(state: GameState, data: GameData, balance: Balance) -> MergersOu
                 else None,
                 counter_share_pct=d.counter_share_bp // 100 if d.counter_share_bp else None,
                 their_yes_pct=d.their_yes_bp // 100 if d.their_yes_bp is not None else None,
-                prediction=_prediction(state, d, data, balance),
+                prediction=merger_forecast(state, d, data, balance),
                 conflicts=[
                     MergerConflictOut(
                         our_client=state.market.client(c.our_client_id).name,

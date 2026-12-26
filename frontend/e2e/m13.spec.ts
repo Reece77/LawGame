@@ -136,7 +136,11 @@ test('form a verein with a London firm', async ({ page }) => {
   await practiceCopy(page, slug);
   await page.goto(`/game/${slug}/mergers`);
   await approach(page, slug, 'Eversheds', 'Verein');
-  await expect(page.getByTestId('past-deals')).toContainText('declined to talk');
+  // PT-M30e: the practice save's firm has two real years behind it, and Eversheds talks to it;
+  // the player walks away, which ends the deal and frees them to approach another firm
+  await expect(page.getByTestId('deal-stage')).toHaveText('Talks');
+  await page.getByRole('button', { name: 'Walk away' }).click();
+  await expect(page.getByTestId('past-deals')).toContainText('Eversheds');
   await advanceMonths(page, slug, 1);
   await answerBlocking(page, slug);
   await page.reload();

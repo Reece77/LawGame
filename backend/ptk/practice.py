@@ -595,8 +595,14 @@ def risk_demo(
     balances = dict(apply_entries({}, entries))
     books = Books(firm, state.turn, reported(balances, firm, CASH))
     state = insurance.insurance_month(state, firm, books, balance, data)
+    # PT-M30e: the settled firm has claims of its own; the demo's are two new ones
+    held = {c.id for c in state.risk.claims}
+    suing = {c.client_id for c in state.risk.claims}  # a client sues once
+    weights = balance.risk.claims.practice_weight
     picked: dict[int, int] = {}  # client -> matter: two matters of two clients
     for m in state.market.open_matters(firm):
+        if m.client_id in suing or weights.get(m.practice, 1.0) < 1.0:
+            continue
         if m.team and m.lead_id is not None and m.client_id not in picked and len(picked) < 2:
             picked[m.client_id] = m.id
     chosen = set(picked.values())
@@ -625,8 +631,7 @@ def risk_demo(
     )
     forced = balance.model_copy(update={"risk": r.model_copy(update={"claims": c})})
     state = cl.make_claims(state, after, rng, forced, data)
-    mine = [x for x in state.risk.claims if x.firm_id == firm]
-    first, second = mine[-2], mine[-1]
+    first, second = (x for x in state.risk.claims if x.firm_id == firm and x.id not in held)
     state = replace(state, risk=with_claim(state.risk, replace(second, surfaces_turn=state.turn)))
     claim = first
     for _ in range(6):  # notice, investigation, defence, the offer: one stage a step

@@ -97,6 +97,7 @@ class AutomationBalance(_Strict):
     high_ego: float
     proposal_month: int = Field(ge=1, le=12)  # the development area's admissions proposals
     pro_bono_month: int = Field(ge=1, le=12)  # the pro bono area reviews the policy
+    replace_months: int = Field(ge=1)  # PT-M30e: the hiring area's memory of leavers
     areas: dict[str, AreaDef]
 
     @model_validator(mode="after")

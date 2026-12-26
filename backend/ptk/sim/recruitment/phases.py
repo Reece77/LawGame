@@ -303,19 +303,31 @@ def _level_label(level: str) -> str:
     return level.replace("_", " ").replace("associate ", "class-year-")
 
 
+def new_joiners(state: GameState) -> frozenset[int]:
+    """People whose employment starts this month."""
+    return frozenset(
+        e.person_id
+        for e in state.employments
+        if e.start_turn == state.turn and e.status == "active"
+    )
+
+
 # --- The context ------------------------------------------------------------------------------
 
 
 class PTRecruiting:
     """Partner Track's `RecruitingContext[GameState, LedgerEntry, LogItem]` (SC-0015)."""
 
-    __slots__ = ("balance", "config", "data", "hiring", "morale", "resign")
+    __slots__ = ("balance", "config", "data", "hiring", "joined", "morale", "resign")
 
     keys: Final = KEYS
     text: Final = TEXT
     accounts: Final = ACCOUNTS
 
-    def __init__(self, balance: Balance, data: GameData) -> None:
+    def __init__(
+        self, balance: Balance, data: GameData, joined: frozenset[int] = frozenset()
+    ) -> None:
+        self.joined = joined  # PT-M30e: people who start this month (`new_joiners`)
         self.balance = balance
         self.data = data
         self.config = balance
@@ -499,8 +511,9 @@ class PTRecruiting:
         return month_multiplier(level, month, self.balance)
 
     def resigns(self, person: Person) -> bool:
-        """Equity partners do not resign here (their flight is PT-M4)."""
-        return person.level != EQUITY_PARTNER
+        """Equity partners do not resign here (their flight is PT-M4); nor does anyone in the
+        month they join (PT-M30e: the month's hires resigned with the fee just paid)."""
+        return person.level != EQUITY_PARTNER and person.id not in self.joined
 
     # --- SearchRules ------------------------------------------------------------------------
 

@@ -92,6 +92,10 @@ class Partner:
     promised_cents: int = 0  # extra comp promised (a counter-offer), at the next allocation
     promised_points: float = 0.0  # extra points promised (lobbying), at the next allocation
     comp_last_cents: int = 0  # the last December allocation
+    # PT-M30e: a year's comp they expect where that allocation was not a full year's pay (the
+    # comp agreed when they joined, until a full year is allocated; their share of the P&L
+    # profit after a year whose cash went into WIP and receivables)
+    expected_cents: int = 0
     satisfaction: float = hidden_field(default=0.0)  # hidden: -1..0.5 (spec 8.5)
     confidence: float = hidden_field(default=65.0)  # hidden: 0-100 in the MP (ADR PT-0007 1)
     gate_steps: int = 0  # the comp round's gate (modified lockstep), this December

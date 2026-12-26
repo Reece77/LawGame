@@ -20,6 +20,8 @@ rest act through the player's own action functions. Rules read only what the fir
 - Associate hiring and campus (CHRO): PT-M8's campus targets in the register months; when the
   firm's last month ran at or above `busy_bp`, a lateral plan of `lateral_step` for each
   practice group without one (before there are groups, the CHRO's own plan per practice);
+  PT-M30e: at or above `replace_bp`, a practice below its associates of
+  `automation.replace_months` ago (lay-offs left out) also gets a plan for those who left;
   the pay policy kept at `pay_pct_bp` of the market (above it is a one-off).
 - Associate development (CHRO): sponsors for associates in the prospects levels who have none;
   in `automation.proposal_month` (November), the partnership candidates the business case
@@ -234,6 +236,33 @@ def bd(run: AutoRun) -> None:
             made += 1
 
 
+def _leavers(run: AutoRun, practice: str) -> int:
+    """PT-M30e: how far a practice's associates and counsel at the home office are below what
+    they were `automation.replace_months` ago, people the firm let go left out: the leavers
+    the area has still to replace."""
+    from ptk.sim.geo.cities import person_office_id
+
+    state = run.state
+    then = state.turn - run.balance.automation.replace_months
+    before = now = 0
+    for e in state.employments:
+        if e.entity_id != run.firm_id:
+            continue
+        gone = e.end_turn if e.status != "active" else None
+        was = e.start_turn <= then and (gone is None or gone > then)
+        if not was and gone is not None:
+            continue
+        p = state.person(e.person_id)
+        role = run.data.role(p.role)
+        if role.kind != "lawyer" or role.practice != practice or p.level in PARTNER_LEVELS:
+            continue
+        if person_office_id(state, run.firm_id, p):
+            continue
+        before += int(was and e.end_reason != "fired")
+        now += int(gone is None)
+    return max(0, before - now)
+
+
 def hiring(run: AutoRun) -> None:
     from ptk.sim.firmorg.actions import CreatePlan
     from ptk.sim.recruitment.actions import SetPayPolicy
@@ -242,7 +271,8 @@ def hiring(run: AutoRun) -> None:
     b, state = run.balance, run.state
     util = firm_utilisation_bp(run)
     busy = run.noisy(run.rail("busy_bp"), "busy_bp")
-    if util >= busy:
+    replacing = util >= run.rail("replace_bp")  # PT-M30e
+    if util >= busy or replacing:
         step = run.rail("lateral_step")
         groups = _groups(run)
         targets: list[tuple[int | None, str, int]]
@@ -251,17 +281,22 @@ def hiring(run: AutoRun) -> None:
         else:  # before practice groups: the CHRO's own plans, one per practice held
             targets = [(None, p, run.owner.person_id) for p in _held(run)]
         for unit, practice, leader in targets:
-            plans = run.state.org.entity_plans(run.firm_id)
-            if any(
-                p.status == "active"
-                and p.channel != "campus"
+            plans = [
+                p
+                for p in run.state.org.entity_plans(run.firm_id)
+                if p.status == "active"
                 and p.unit_id == unit
                 and (unit is not None or p.role == run.data.practice_role(practice).key)
-                for p in plans
-            ):
+            ]
+            if any(p.channel != "campus" for p in plans):
                 continue
-            n = max(1, run.noisy(step))
+            coming = sum(max(0, p.target - p.hired) for p in plans)
+            short = max(0, _leavers(run, practice) - coming) if replacing else 0
+            n = max(short, max(1, run.noisy(step)) if util >= busy else 0)
+            if n <= 0:
+                continue
             where = "the firm" if unit is None else run.state.org.unit(unit).name  # type: ignore[union-attr]
+            why = f"at {util / 100:.0f}% utilisation" if short < n else "to replace leavers"
             run.attempt(
                 CreatePlan(
                     actor_id=run.owner.person_id,
@@ -272,10 +307,10 @@ def hiring(run: AutoRun) -> None:
                     ratio_bp=b.authority.plan_ratio_bp,
                     unit_id=unit,
                 ),
-                f"opened a plan for {n} lateral associate(s) in {where}"
-                f" at {util / 100:.0f}% utilisation",
+                f"opened a plan for {n} lateral associate(s) in {where} {why}",
                 mistake=not run.right,
                 link=("org", unit or 0),
+                replaces_bp=BP * short // n,
             )
     want = run.rail("pay_pct_bp")
     policy = state.player.pay_policy

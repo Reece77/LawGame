@@ -31,6 +31,8 @@ from ptk.sim.firmorg.seats import (
 from ptk.sim.state import GameState
 
 SINGLE = 0
+EQUITY = "equity_partner"
+ACTING_STAGE = 2  # tunable-exempt: the stage at which seats begin (spec 3, 9.1)
 NEUTRAL = 10.0  # tunable-exempt: the attribute scale's middle, for a person the firm cannot see
 
 
@@ -72,6 +74,30 @@ def _partner(state: GameState, firm_id: int, person_id: int) -> bool:
     return p.level in PARTNER_LEVELS and person_id != managing_partner(state, firm_id)
 
 
+def acting_partners(state: GameState, firm_id: int) -> tuple[int, ...]:
+    """PT-M30e: who may run an area whose seat has not opened yet: from stage 2, any equity
+    partner but the MP and the founder. (Lateral partners, the way a firm grows to stage 3,
+    could only be delegated to the executive committee, which opens at stage 3.)"""
+    if state.firm(firm_id).stage < ACTING_STAGE:
+        return ()
+    founder = state.founder_of(firm_id)
+    return tuple(
+        e.person_id
+        for e in sorted(state.staff(firm_id), key=lambda e: e.person_id)
+        if e.person_id != founder and _equity(state, firm_id, e.person_id)
+    )
+
+
+def _equity(state: GameState, firm_id: int, person_id: int) -> bool:
+    return _partner(state, firm_id, person_id) and state.person(person_id).level == EQUITY
+
+
+def may_keep(state: GameState, firm_id: int, person_id: int) -> bool:
+    """PT-M30e: with nobody eligible for an area (its seat fell vacant, or opened and is not
+    filled yet), its owner goes on running it while they are an equity partner here."""
+    return _equity(state, firm_id, person_id)
+
+
 def eligible_people(
     state: GameState, firm_id: int, area: str, slot: int, b: Balance, data: GameData
 ) -> tuple[int, ...]:
@@ -93,7 +119,7 @@ def eligible_people(
         pid = seated_holder(state, firm_id, seat, slot, b)
         return () if pid is None else (pid,)
     if not in_play(state, firm_id, seat):
-        return ()
+        return acting_partners(state, firm_id)
     out = []
     for s in slots(state, firm_id, seat, b):
         pid = seated_holder(state, firm_id, seat, s, b)
@@ -125,7 +151,10 @@ def cant_automate(
     if seat.key == PGL:
         return "the group needs a leader who is an equity partner"
     if not in_play(state, firm_id, seat):
-        return f"the {seat.label.lower()} seat opens at stage {seat.stage}"
+        return (
+            f"the {seat.label.lower()} seat opens at stage {seat.stage}; from stage "
+            f"{ACTING_STAGE} an equity partner other than you can run it until then"
+        )
     if seat.key == EXCO:
         return "appoint the executive committee"
     return f"fill the {seat.label.lower()} seat"

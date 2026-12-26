@@ -58,7 +58,7 @@ from ptk.sim.matters import phase as matters
 from ptk.sim.mergers import phase as mergers
 from ptk.sim.modes.goals import judge as judge_challenge
 from ptk.sim.partnership import phase as partnership
-from ptk.sim.recruitment.phases import PTRecruiting
+from ptk.sim.recruitment.phases import PTRecruiting, new_joiners
 from ptk.sim.reputation import turn_hooks as standing
 from ptk.sim.risk import phase as risk
 from ptk.sim.rivals import phase as rival_phase
@@ -273,7 +273,7 @@ def people_updates(ctx: TurnContext) -> TurnContext:
     books (PT-M4); alumni send work, the alumni programme is paid (PT-M30)."""
     mentoring = growth_multipliers(ctx.state, ctx.balance)  # TST 13.5, before anyone grows
     state = people_phase(ctx.state, ctx.rng, ctx.data, ctx.balance, ctx.work, mentoring)
-    recruiting = PTRecruiting(ctx.balance, ctx.data)
+    recruiting = PTRecruiting(ctx.balance, ctx.data, new_joiners(state))
     state, departures = hiring.morale_and_departures(
         state, ctx.rng, recruiting, ctx.work, morale_stream="morale", resign_stream="resign"
     )

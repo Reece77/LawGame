@@ -75,6 +75,14 @@ def fixed_due(e: Engagement, share: float) -> int:
     return max(0, times(e.price_cents, min(1.0, max(0.0, share))) - e.billed_cents)
 
 
+def kept_pace(progress: float, elapsed_months: int, planned_months: int, under_pace: float) -> bool:
+    """PT-M30e: a matter's work kept up with its plan: the share of it done is at least
+    `progress.under_pace` of the share of its planned months gone by. A client pays an agreed
+    fee (fixed, retainer, success) in full only for a matter that was worked."""
+    gone = min(1.0, max(0, elapsed_months) / max(1, planned_months))
+    return progress >= under_pace * gone
+
+
 def overrun_writedown(
     e: Engagement, expected_cents: int, wip: int, fee: int, cfg: BillingBalance
 ) -> int:

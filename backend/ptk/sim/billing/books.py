@@ -14,7 +14,6 @@ from ptk.sim.ledger import CLIENT_BANK, OWED_TO_CLIENTS, AccountCode, LedgerEntr
 WIP_POSTED = "Work in progress at standard rates"
 BILLS = "Bills issued"
 RETAINERS = "Retainers: advance bills and months earned"
-UNEARNED = "Retainers: fees not earned, returned"  # PT-M30e
 COLLECTIONS = "Collections"
 CLIENT_TRANSFERS = "Bills paid from client money"
 CREDIT_NOTES = "Credit notes (disputes and short payments)"

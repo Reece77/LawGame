@@ -113,9 +113,7 @@ def _setup(client: TestClient) -> dict[str, Any]:
     rows = {(r["area"], r["slot"]): r for r in view["areas"]}
     assert rows[("billing", 0)]["status"] == "unavailable"  # no CFO yet
     assert "seat" in rows[("billing", 0)]["reason"]
-    # PT-M30e: the seat that runs Knowledge opens later, so an equity partner may until then
-    assert rows[("knowledge", 0)]["status"] == "manual"
-    assert rows[("knowledge", 0)]["eligible"]
+    assert rows[("knowledge", 0)]["status"] == "unavailable"
     cfo = _appoint(client, "cfo")
     chro = _appoint(client, "chro")
     view = client.post(

@@ -1,70 +1,58 @@
-"""PT-M30e P-3 and P-6, P-7: agreed fees are earned by work, a late matter keeps its people, and
-nobody resigns in the month they join."""
+"""PT-M30e P-3, P-6 and P-7: an office takes the work its people can do, a late matter keeps its
+people, and nobody resigns in the month they join."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 
-from hypothesis import given
-from hypothesis import strategies as st
-
+from ptk.balance.game import start_game
 from ptk.sim.automation.limits import commitment
-from ptk.sim.billing import formulas as fx
 from ptk.sim.billing.actions import WriteDownMatter
-from ptk.sim.billing.phase import billing_month
 from ptk.sim.data_models import Balance, GameData
-from ptk.sim.ledger import CASH, DEFERRED_FEES
-from ptk.sim.matters.intake import with_matter
-from ptk.sim.matters.staffing import default_team, fee_earners
+from ptk.sim.geo.cities import matter_office_id, person_office_id
+from ptk.sim.ledger import LedgerEntry, apply_entries
+from ptk.sim.matters.staffing import default_team, fee_earners, monthly_need
 from ptk.sim.recruitment.phases import PTRecruiting, new_joiners
-from ptk.sim.streams import RngFactory
 from tests.billing_support import played
-from tests.unit.test_billing import _open_matter, _with_engagement
+from tests.geo_support import london_game
+from tests.unit.test_billing import _open_matter
+
+REFUSED = "matter_refused"
 
 
-@given(
-    progress=st.floats(0, 1),
-    elapsed=st.integers(0, 200),
-    planned=st.integers(1, 120),
-    pace=st.floats(0, 1),
-)
-def test_a_finished_matter_always_kept_pace(
-    progress: float, elapsed: int, planned: int, pace: float
-) -> None:
-    assert fx.kept_pace(1.0, elapsed, planned, pace)
-    if fx.kept_pace(progress, elapsed, planned, pace):  # monotone in the work done
-        assert fx.kept_pace(min(1.0, progress + 0.1), elapsed, planned, pace)
+def cash_in(cents: int) -> LedgerEntry:
+    return LedgerEntry.transfer(
+        turn=0, firm_id=1, memo="Capital", debit="1000_cash", credit="3000_partners_capital",
+        amount=cents,
+    )  # fmt: skip
 
 
-def test_a_retainer_is_not_earned_on_a_matter_nobody_works(
+def test_an_office_turns_work_away_when_its_people_are_booked(
     data: GameData, balance: Balance
 ) -> None:
-    """P-3's cause: agreed fees billed in full on matters far behind their plan (one Hong Kong
-    lawyer's $40.2M at 264% realisation). Fails before the fix: $5,000 a month for no work."""
-    game = played(data, balance, 24, 4, seed=3)
-    mid = _open_matter(game.state)
-    e = game.state.billing.engagement(mid)
-    m = game.state.market.matter(mid)
-    assert e is not None and m is not None
-    idle = replace(m, phase_progress=0.0, opened_turn=game.state.turn - 20, planned_months=24)
-    state = replace(game.state, market=with_matter(game.state.market, idle))
-    state = _with_engagement(
-        state,
-        replace(
-            e,
-            model="retainer",
-            price_cents=500_000,
-            term_months=1,
-            wip_cents=0,
-            advance_turn=state.turn,
-        ),
+    """P-3's cause: every matter a client awarded was opened, so four Hong Kong lawyers held 155
+    open matters and billed their agreed fees ($40.2M a year for one lawyer, 264% realisation).
+    Fails before the fix: the London office's open matters outgrow its people."""
+    g = start_game(data, balance, 1)
+    opened = london_game(data, balance)
+    g.state = opened.state
+    g.balances = dict(apply_entries({}, [cash_in(20_000_000_00), *opened.entries]))
+    refused = 0
+    for _ in range(12):
+        g.turn()
+        refused += sum(1 for i in g.logs if i.turn == g.months[-1].turn and i.kind == REFUSED)
+    state = g.state
+    office = state.geo.firm_offices(1)[0]
+    at_office = [m for m in state.market.open_matters(1) if matter_office_id(state, m) == office.id]
+    hours = sum(
+        e.capacity
+        for e in fee_earners(state, 1, data, balance)
+        if person_office_id(state, 1, e.person) == office.id
     )
-    state = replace(state, billing=replace(state.billing, deferred_cents=500_000))
-    month = billing_month(state, RngFactory(3), data, balance)
-    moved = [x for x in month.entries if any(ln.account == DEFERRED_FEES for ln in x.lines)]
-    returned = sum(ln.amount for x in moved for ln in x.lines if ln.account == CASH)
-    assert returned == -500_000  # the term is over with nothing done: it goes back
-    assert month.state.billing.deferred_cents == 0
+    need = sum(monthly_need(m) for m in at_office)
+    # it takes work up to 1.5 x its people's hours, then one matter more; people may leave after
+    assert need <= 3 * hours
+    assert refused > 0
 
 
 def test_default_staffing_keeps_the_people_on_a_late_matter(

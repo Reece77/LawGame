@@ -1223,6 +1223,7 @@ class DeferralBalance(_Strict):
 class CapacityBalance(_Strict):
     """PT-M30e: the player's capacity levers in a downturn."""
 
+    office_load: float = Field(gt=0)
     lay_off_rep: float = Field(ge=0)
     short_time: ShortTimeBalance
     deferral: DeferralBalance

@@ -49,6 +49,7 @@ class AreaDef(_Strict):
     available: bool = True  # False: the area exists but its system is a later milestone's
     opt_in: bool = False  # PT-M28: off by default; "every area" helpers and scripts leave it
     unavailable_reason: str = ""
+    acting: bool = False  # PT-M30e: before its seat opens, an equity partner may run it
     energy: int = Field(ge=0)  # workload a month (TST 40.3)
     weights: dict[str, float] = Field(default_factory=dict)  # s for a seatless owner
     guardrails: tuple[Guardrail, ...] = ()  # the area's own (the seat's are added)

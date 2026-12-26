@@ -75,9 +75,9 @@ def _partner(state: GameState, firm_id: int, person_id: int) -> bool:
 
 
 def acting_partners(state: GameState, firm_id: int) -> tuple[int, ...]:
-    """PT-M30e: who may run an area whose seat has not opened yet: from stage 2, any equity
-    partner but the MP and the founder. (Lateral partners, the way a firm grows to stage 3,
-    could only be delegated to the executive committee, which opens at stage 3.)"""
+    """PT-M30e: who may stand in for an area's seat: from stage 2, any equity partner but the
+    MP and the founder. They run an area whose seat has not opened when it is marked `acting`
+    (pricing), and any delegated area whose seat has fallen vacant (`run._successor`)."""
     if state.firm(firm_id).stage < ACTING_STAGE:
         return ()
     founder = state.founder_of(firm_id)
@@ -119,7 +119,7 @@ def eligible_people(
         pid = seated_holder(state, firm_id, seat, slot, b)
         return () if pid is None else (pid,)
     if not in_play(state, firm_id, seat):
-        return acting_partners(state, firm_id)
+        return acting_partners(state, firm_id) if a.acting else ()
     out = []
     for s in slots(state, firm_id, seat, b):
         pid = seated_holder(state, firm_id, seat, s, b)
@@ -151,10 +151,10 @@ def cant_automate(
     if seat.key == PGL:
         return "the group needs a leader who is an equity partner"
     if not in_play(state, firm_id, seat):
-        return (
-            f"the {seat.label.lower()} seat opens at stage {seat.stage}; from stage "
-            f"{ACTING_STAGE} an equity partner other than you can run it until then"
-        )
+        opens = f"the {seat.label.lower()} seat opens at stage {seat.stage}"
+        if a.acting:
+            opens += f"; from stage {ACTING_STAGE} an equity partner other than you can run it"
+        return opens
     if seat.key == EXCO:
         return "appoint the executive committee"
     return f"fill the {seat.label.lower()} seat"

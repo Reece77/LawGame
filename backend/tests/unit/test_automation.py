@@ -89,12 +89,7 @@ def test_a_vacant_seat_cannot_be_automated(led, data: GameData) -> None:  # type
     pid = next(e.person_id for e in state.staff(firm) if not state.person(e.person_id).is_founder)
     with pytest.raises(AutomationError):
         _act(cfo_less, GiveArea(mp(state), "billing", pid), data, b)
-    # PT-M30e (N-3): the chief knowledge officer's seat opens later; until then a partner acts
-    assert owners.cant_automate(state, firm, "knowledge", 0, b, data) is None
-    assert all(
-        state.person(p).level == "equity_partner"
-        for p in owners.eligible_people(state, firm, "knowledge", 0, b, data)
-    )
+    assert owners.cant_automate(state, firm, "knowledge", 0, b, data) is not None
 
 
 def test_giving_and_taking_back_an_area(led, data: GameData) -> None:  # type: ignore[no-untyped-def]

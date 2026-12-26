@@ -1,4 +1,4 @@
-"""PT-M30e P-2, C-1, D-3: delegated hiring replaces leavers, a delegated area may be run by a
+"""PT-M30e P-2, C-1, D-3: delegated hiring replaces leavers, pricing may be run by a
 partner before its seat opens, and the areas that crashed or were refused now act."""
 
 from __future__ import annotations
@@ -37,23 +37,27 @@ def _chro(state: GameState, data: GameData, b: Balance) -> GameState:
     return give(state, data, b, "hiring", people[0])
 
 
-def test_before_a_seat_opens_a_partner_can_run_its_area(
+def test_before_its_seat_opens_a_partner_can_run_pricing(
     firm: tuple[GameState, Balance], data: GameData
 ) -> None:
-    """The route to stage 3: laterals could only be delegated to a committee that opens at
-    stage 3. Fails before the fix."""
+    """Pricing's seat opens at stage 3; from stage 2 an equity partner may run it. Fails before
+    the fix. Lateral partners and knowledge stay the player's until their seats open (delegated
+    earlier, laterals cost steady-automated a third of its 2015 revenue)."""
     state, b = firm
-    people = owners.eligible_people(state, FIRM, "laterals", 0, b, data)
+    people = owners.eligible_people(state, FIRM, "pricing", 0, b, data)
     assert people and mp(state) not in people
     assert all(state.person(p).level == "equity_partner" for p in people)
-    assert owners.cant_automate(state, FIRM, "laterals", 0, b, data) is None
-    state = give(state, data, b, "laterals", people[0])
-    owner = state.automation.owner(FIRM, "laterals")
+    assert owners.cant_automate(state, FIRM, "pricing", 0, b, data) is None
+    state = give(state, data, b, "pricing", people[0])
+    owner = state.automation.owner(FIRM, "pricing")
     assert owner is not None and owner.person_id == people[0]
     first = replace(
         state, firms=tuple(replace(f, stage=1) if f.id == FIRM else f for f in state.firms)
     )
-    assert owners.eligible_people(first, FIRM, "laterals", 0, b, data) == ()
+    assert owners.eligible_people(first, FIRM, "pricing", 0, b, data) == ()
+    for area in ("laterals", "knowledge"):
+        assert owners.eligible_people(state, FIRM, area, 0, b, data) == ()
+        assert "opens at stage" in (owners.cant_automate(state, FIRM, area, 0, b, data) or "")
 
 
 def test_delegated_hiring_replaces_leavers(firm: tuple[GameState, Balance], data: GameData) -> None:

@@ -1,6 +1,7 @@
 import { Card, Table, Text, Title } from '@mantine/core';
 import { formatMoneyWhole } from '../core/lib/format';
 import type { ProfitSplit as Split } from '../lib/api';
+import { Glossed } from './Term';
 
 // PT-M30e (playtest B-4): last year's one profit and where it went, the same on Finance and
 // Partnership. The engine owns every number; this only lists them.
@@ -19,14 +20,18 @@ export function ProfitSplit({ split }: { split: Split | null | undefined }) {
         <Table.Tbody>
           {rows.map(([label, cents]) => (
             <Table.Tr key={label}>
-              <Table.Td>{label}</Table.Td>
+              <Table.Td>
+                <Glossed text={label} />
+              </Table.Td>
               <Table.Td className="tst-num" ta="right">
                 {formatMoneyWhole(cents)}
               </Table.Td>
             </Table.Tr>
           ))}
           <Table.Tr>
-            <Table.Td fw={600}>Shared among the equity partners</Table.Td>
+            <Table.Td fw={600}>
+              <Glossed text="Shared among the equity partners" />
+            </Table.Td>
             <Table.Td className="tst-num" ta="right" fw={600} data-testid="profit-shared">
               {formatMoneyWhole(split.shared_cents)}
             </Table.Td>

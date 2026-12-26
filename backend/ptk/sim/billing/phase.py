@@ -838,12 +838,8 @@ class _Run:
             v = self.views.get(mid)
             if e.model != "retainer" or v is None:
                 continue
-            # PT-M30e: a client pays a month's retainer for a month's work: on a matter left
-            # behind its plan the fee is the work done, and the rest covers the next month
-            fee = e.price_cents if self.paced(v) else min(e.price_cents, e.wip_cents)
-            unearned = 0
+            fee = e.price_cents
             if e.advance_turn == self.turn:  # an advance bill covered this month: earn it
-                unearned = e.price_cents - fee
                 self.books.move(
                     bk.RETAINERS,
                     DEFERRED_FEES,
@@ -861,7 +857,7 @@ class _Run:
                     self.office(e.client_id),
                 )
                 self.deferred -= fee
-            elif fee > 0:  # the first month: billed as it is earned
+            else:  # the first month: billed as it is earned
                 bill = self.issue(
                     client_id=e.client_id,
                     matter_id=mid,
@@ -883,24 +879,10 @@ class _Run:
                 last_bill_turn=self.turn,
                 months_billed=e.months_billed + 1,
             )
-            over = e.months_billed >= e.term_months
-            if unearned and (over or v.status != "open"):
-                self.books.move(
-                    bk.UNEARNED,
-                    DEFERRED_FEES,
-                    CASH,
-                    unearned,
-                    e.practice,
-                    self.office(e.client_id),
-                )
-                self.deferred -= unearned
-            if over:  # the term is over: the rest bills hourly
+            if e.months_billed >= e.term_months:  # the term is over: the rest bills hourly
                 self.eng[mid] = replace(e, model="hourly", advance_turn=None)
                 continue
-            advance = e.price_cents - unearned
-            if v.status == "open" and advance <= 0:
-                e = replace(e, advance_turn=self.turn + 1)
-            elif v.status == "open":  # next month, in advance: debit receivables, credit 2200
+            if v.status == "open":  # next month, in advance: debit receivables, credit 2200
                 bill = self.issue(
                     client_id=e.client_id,
                     matter_id=mid,
@@ -908,21 +890,15 @@ class _Run:
                     model="retainer",
                     kind="retainer_advance",
                     standard=0,
-                    fee=advance,
+                    fee=fee,
                     memo=bk.RETAINERS,
                     disputable=False,
                     rejectable=False,
                     revenue=DEFERRED_FEES,
                 )
-                self.deferred += advance
+                self.deferred += fee
                 e = self.pay_from_funds(replace(e, advance_turn=self.turn + 1), bill)
             self.eng[mid] = e
-
-    def paced(self, v: MatterBillingView) -> bool:
-        """PT-M30e: the matter was worked at a pace its agreed fee pays for."""
-        elapsed = self.turn - v.opened_turn + 1
-        under = self.balance.progress.under_pace
-        return fx.kept_pace(v.progress, elapsed, v.planned_months, under)
 
     # --- 6. closings ------------------------------------------------------------------------
 
@@ -943,17 +919,13 @@ class _Run:
             elif e.model == "contingency":
                 e = self.contingency(e, v)
             elif e.model == "fixed":
-                # PT-M30e: a deal or case that ended with its work far behind (a trial date
-                # reached with no one on it) owes the share done, not the whole fixed fee
-                done = v.outcome in DONE_OUTCOMES and self.paced(v)
-                share = 1.0 if done else v.progress
+                share = 1.0 if v.outcome in DONE_OUTCOMES else v.progress
                 amount = fx.fixed_due(e, share)
                 if amount > 0 or e.wip_cents > 0:
                     e = self.fixed_bill(e, amount, final=True)
             elif e.model != "retainer":
                 e = self.fees_bill(e, v, final=True)
-            bonus = e.bonus_cents if self.paced(v) else times(e.bonus_cents, v.progress)
-            if e.model == "success" and v.outcome in WIN_OUTCOMES and bonus > 0:
+            if e.model == "success" and v.outcome in WIN_OUTCOMES and e.bonus_cents > 0:
                 bill = self.issue(
                     client_id=e.client_id,
                     matter_id=mid,
@@ -961,13 +933,15 @@ class _Run:
                     model="success",
                     kind="success",
                     standard=0,
-                    fee=bonus,
+                    fee=e.bonus_cents,
                     memo=bk.CLOSINGS,
                     rejectable=False,
                     revenue=SUCCESS_FEES,
                 )
-                self.realised(0, bonus)
-                e = self.pay_from_funds(replace(e, billed_cents=e.billed_cents + bonus), bill)
+                self.realised(0, e.bonus_cents)
+                e = self.pay_from_funds(
+                    replace(e, billed_cents=e.billed_cents + e.bonus_cents), bill
+                )
             if e.funds_cents > 0:
                 refund = min(e.funds_cents, self.funds.get((self.firm_id, e.client_id), 0))
                 self.client_book.pay_out(bk.REFUNDS, e.client_id, refund)

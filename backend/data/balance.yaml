@@ -1271,6 +1271,7 @@ succession: # PT-M17: spec 2.5, TST 45.5; ADR PT-0007 3
   adviser_memory: 20 # opinions kept
   risky_votes: [capital_call, terms] # votes a bold senior partner backs
 capacity: # PT-M30e: the player's levers in a downturn (playtest N-1; ptk/sim/recruitment/capacity.py) [A]
+  office_load: 1.5 # x an office abroad's hours a month: it turns new matters away while its open ones already need this much (playtest P-3)
   lay_off_rep: 1.5 # reputation points, every practice, lost per tenth of the firm let go (2009's mass lay-offs were front-page legal news)
   short_time: # everyone below partner on a share of full hours and pay
     min_bp: 6000 # bp of full hours and pay, the least (a three-day week)
@@ -1450,6 +1451,7 @@ automation: # PT-M9: automation everywhere (spec 9.4; TST formulas.md 40)
       rule: pricing
       seat: pricing_director
       seat_rule: true
+      acting: true # PT-M30e: from stage 2 an equity partner may run it until the seat opens
       energy: 10
       does: "Sets each January's rate rise within a band around the market's."
     bd:

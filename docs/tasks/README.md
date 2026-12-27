@@ -151,3 +151,14 @@ PT-M31 (dynasty) follows PT-M30b and runs alone.
 | [PT-M30f-playtest-screen-fixes.md](PT-M30f-playtest-screen-fixes.md) | Screen fixes from the automated playtest (issue #70) | F | PT-M30d |
 
 
+
+## v3, closing (2026-12-26)
+
+| Brief | Milestone | Lane | Depends on |
+| --- | --- | --- | --- |
+| [PT-M30g-london-2010-start.md](PT-M30g-london-2010-start.md) | The London 2010 start (a firm's home region) | alone in the simulation | PT-M30f |
+| [PT-M30h-automated-playtest-2.md](PT-M30h-automated-playtest-2.md) | Automated playtest 2: re-score after the fixes (docs only) | G | PT-M30f |
+| [PT-M31-dynasty.md](PT-M31-dynasty.md) | Dynasty mode, 2035-2064 | alone | PT-M30g |
+| [PT-M32-v3-balance.md](PT-M32-v3-balance.md) | v3 balance and performance; closes v3 | alone | PT-M31 |
+
+RNG ids: PT-M30g 380-389, PT-M31 390-399. ADR PT-0033 reserved for dynasty.
